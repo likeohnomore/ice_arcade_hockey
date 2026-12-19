@@ -1,0 +1,55 @@
+// Общий словарь координат. Ось Y идёт от ворот синих вниз к воротам красных.
+// Логика работает с постоянным шагом, независимо от частоты отрисовки.
+'use strict';
+const Rink = (() => {
+const PI=Math.PI,TAU=2*PI,abs=Math.abs,cos=Math.cos,sin=Math.sin,hyp=Math.hypot;
+const B=257,H=928,M=H/2,G=84,N=53,R=78,dt=1/120;
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)), mix=(a,b,t)=>a+(b-a)*t, approach=(a,b,d)=>a+clamp(b-a,-d,d);
+const diff=(a,b)=>Math.atan2(sin(a-b),cos(a-b)),turn=(a,b,d)=>a+clamp(diff(b,a),-d,d);
+const dist=(a,b)=>hyp(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
+const opp=t=>t===0?G:H-G,own=t=>H-opp(t),dir=t=>t?1:-1;
+const goal=t=>({x:0,y:opp(t)}), speed=s=>hyp(s.vx,s.vy);
+function gap(a,b,p){
+ const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
+ return hyp(a.x+t*dx-p.x,a.y+t*dy-p.y);
+}
+const posts=[{x:N,y:G},{x:-N,y:G},{x:N,y:H-G},{x:-N,y:H-G}];
+
+const state = {
+ mode:'match', phase:'ready', age:0, serial:0, stageTime:0, time:90, ot:false,
+ score:[0,0], shots:[0,0], saves:[0,0], stats:{}, men:[], keepers:[], p:null, user:null,
+ notice:null, noticeT:0, marks:[], dust:[], aiOnly:false,
+ resultText:'', resultUntil:0, shotStyle:'', goalTeam:-1, scorer:null,
+ kick:0, flash:0, eventText:'', eventUntil:0, goalLabel:'', trial:null
+};
+const keys = {};
+function clearKeys(){
+ Object.assign(keys,{x:0,y:0,aimX:0,aimY:0,goalX:null,run:false,held:false,start:0,queue:0,queuedAim:null,brake:false,followUp:0,returnPass:null});
+}
+clearKeys();
+function feedback(message){
+ if(state.mode==='match')return;
+ state.resultText=message;state.resultUntil=state.age+1.35;
+}
+function say(title,note='',t=1){state.notice={title,note};state.noticeT=t}
+function accent(text,length=.8){
+ state.eventText=text;state.eventUntil=state.age+length;
+}
+function impact(power){
+ state.kick=Math.max(state.kick,power);
+}
+const hooks = {sound:()=>{},finish:()=>{},resetInput:()=>{}};
+function playSound(name){hooks.sound(name)}
+const tune = Object.freeze({
+ speed:246, sprint:314, push:785, drag:75, brake:1090,
+ passSpeed:642, wrist:636, slap:872, oneTimer:924, releaseTime:.39,
+ reboundTime:.92, reboundWindow:.36, period:90, goalPause:1.75
+});
+return {
+ state, keys, hooks, tune, clearKeys, feedback, say, accent, impact, playSound,
+ PI,TAU,abs,cos,sin,hyp,B,H,M,G,N,R,dt,clamp,mix,approach,diff,turn,dist,angle,
+ opp,own,dir,goal,speed,gap,posts,
+ actions:{},skating:{},stops:{},tactics:{},goalies:{},teams:{},physics:{},match:{},arena:{},actors:{},camera:{},
+ audio:{},ui:{},controls:{},pad:{},main:{},view:{}
+};
+})();

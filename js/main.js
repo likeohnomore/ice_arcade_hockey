@@ -1,0 +1,25 @@
+// Цикл экрана с фиксированным шагом моделирования.
+'use strict';
+(() => {
+const { arena, camera: lens, controls, dt, match, state, ui, view } = Rink;
+
+let acc=0,last=0;
+let lastScreen='';
+function loop(now){
+ const elapsed=Math.min(.08,(now-(last||now))/1000);last=now;
+ Rink.pad.poll(now);
+ if(view.screen==='play'||view.screen==='home'){
+  if(view.screen==='play'&&view.stickID===null&&!view.demonstrating&&view.device!=='pad'&&state.phase!=='goal')controls.dirKeys();
+  acc+=elapsed*(view.screen==='home'?.7:view.demonstrating?.275:1);
+  while(acc>=dt){
+   if(view.demonstrating){ui.teachPass();if(view.screen==='example'){acc=0;break}}
+   match.tick();acc-=dt;if(view.screen==='end')break
+  }
+  lens.updateCam(elapsed);ui.showHUD()
+ }
+ if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();
+ lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
+}
+arena.buildIce();ui.lobby();lens.resize();requestAnimationFrame(loop)
+
+})();
