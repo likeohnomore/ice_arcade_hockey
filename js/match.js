@@ -1,0 +1,139 @@
+// Состав, вбрасывание, время, последовательность шагов и реакция на гол.
+'use strict';
+(() => {
+const { G, M, PI, actions, angle, approach, clamp, clearKeys, cos, dir, dist, dt, feedback, hooks, keys, mix, opp, own, physics, playSound, say, sin, skating, state, teams, tune, turn } = Rink;
+
+function player(t,i,x,y){
+ const a=dir(t)*PI/2;
+ return {t,i,x,y,vx:0,vy:0,face:a,course:a,side:i===1?-1:1,step:i,lean:0,back:false,skating:false,
+  drive:0,braking:0,pushLeg:1,startBurst:0,sprint:0,transfer:0,glance:a,
+  secondChance:0,goalPose:0,wind:0,reachForPass:0,impactTime:0,deke:0,dekeWait:0,cutSide:0,
+  stick:{x,y},lock:0,poke:0,cool:0,down:0,stun:0,rush:0,follow:0,challenge:null,
+  intent:null,think:0,aiDelay:0,number:[[91,17,88],[97,29,13]][t][i],glide:0,brake:false}
+}
+
+function goalie(t){return Rink.goalies.create(t)}
+function begin(type='match',auto=false){
+ state.trial=type==='stop'?Rink.stops.create():null;
+ if(state.trial)type='free';
+ state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
+ state.resultText=state.shotStyle='';state.resultUntil=0;
+ state.stats={catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
+ state.marks=[];state.dust=[];resetRound();
+}
+
+function resetRound(){
+ state.run=null;
+ clearKeys();state.goalTeam=-1;state.scorer=null;state.goalLabel='';state.kick=state.flash=0;state.eventUntil=0;state.men=[];state.keepers=[];state.noticeT=0;state.serial++;state.dust=[];
+ state.p={frozen:null,route:null,rebound:0,attackSide:-1,deflected:false,lastPass:-10,passTeam:-1,lastShot:'',x:0,y:M,vx:0,vy:0,holder:null,last:null,shot:false,target:null,flight:0,lock:0,loose:0,trail:[],hit:0,origin:null};
+ if(state.mode==='match'){
+  for(let t=0;t<2;t++){
+   const d=dir(t);
+   // Оба звена начинают в одной и той же стойке относительно своих ворот.
+   state.men.push(player(t,0,19*d,M-d*43),player(t,1,134*d,M-d*119),player(t,2,-134*d,M-d*119));
+   state.keepers.push(goalie(t))
+  }
+  state.user=state.men[0];state.phase='ready';state.stageTime=state.aiOnly?.06:1.55;
+ }else{
+  state.phase='live';state.user=player(0,0,state.mode==='pair'?-98:state.mode==='trio'?-118:0,state.mode==='free'||state.mode==='solo'?M+132:M+46);state.men.push(state.user);
+  if(state.mode==='pair')state.men.push(player(0,2,133,M+19),player(1,0,8,G+198));
+  if(state.mode==='trio')state.men.push(player(0,2,129,428),player(0,1,-37,608),player(1,0,-12,288),player(1,2,58,192));
+  if(['pair','trio','duel'].includes(state.mode))state.keepers.push(goalie(1));
+ }
+ Rink.tactics.reset();
+ for(const s of state.men)skating.stickPos(s);
+ if(state.trial)Rink.stops.setRoute();
+ if(state.mode!=='match'&&state.mode!=='free'){actions.take(state.user);skating.stickPos(state.user);state.p.x=state.user.stick.x;state.p.y=state.user.stick.y}
+ state.waiting=state.mode==='trio';
+ if(state.waiting)Rink.tactics.plan()
+}
+
+function tick(){
+ if(state.phase==='end')return;
+ if(state.waiting){
+  if(!keys.x&&!keys.y&&!keys.held&&state.p.holder===state.user&&!state.user.intent&&!state.user.deke)return;
+  state.waiting=false
+ }
+ state.age+=dt;state.noticeT-=dt;
+ state.kick*=Math.exp(-dt*17);state.flash=Math.max(0,state.flash-dt);
+ state.p.rebound=Math.max(0,state.p.rebound-dt);
+ keys.followUp=Math.max(0,keys.followUp-dt);
+ updateParticles();
+ if(state.trial?.wait>0){Rink.stops.next();return}
+ if(state.phase==='goal'){
+  state.stageTime-=dt;
+  celebrate();
+  if(state.stageTime<=0){
+   if(state.ot){state.phase='end';hooks.finish()}else resetRound()
+  }return
+ }
+ if(state.phase==='ready'){
+  state.stageTime-=dt;
+  if(state.stageTime>0)return;
+  state.phase='live';playSound('whistle');
+  const win=state.aiOnly?(state.serial+Math.floor(state.age*1.72))%2:keys.queue>0?0:1;
+  const wing=state.aiOnly||win===1?(state.serial%2===1?2:1):(keys.x<0?1:2);
+  const f=state.men.find(s=>s.t===win&&s.i===wing);
+  state.p.vx=f.x*2.35;state.p.vy=(f.y-M)*2.35;state.p.target=f;state.p.flight=.74;state.p.lock=.102;
+  for(const s of state.men)if(!s.i)s.lock=.26;
+  if(win===0&&!state.aiOnly)state.user=f;keys.queue=0
+ }
+ if(state.mode==='match'&&!state.ot){
+  state.time=Math.max(0,state.time-dt);
+  if(state.time<=0){
+   if(state.score[0]!==state.score[1]){state.phase='end';playSound('whistle');hooks.finish();return}
+   state.ot=true;resetRound();say('ОВЕРТАЙМ','До первого гола',1.35);return
+  }
+ }
+ if((state.mode==='pair'||state.mode==='trio')&&state.p.holder?.t===1||state.mode!=='match'&&state.mode!=='free'&&state.p.loose>4&&state.p.y>M+60){
+  const lost=state.p.holder?.t===1;resetRound();feedback(lost?'Защитник забрал шайбу · ещё раз':'Новая попытка');return
+ }
+ keys.queue=Math.max(0,keys.queue-dt);
+ if(keys.returnPass&&(keys.returnPass.until<state.age||state.p.target!==keys.returnPass.receiver))keys.returnPass=null;
+ Rink.tactics.plan();
+ for(const s of state.men){
+  for(const k of ['lock','poke','stun','cool','down','rush','follow','glide','think','aiDelay','impactTime','startBurst','deke','dekeWait'])s[k]=Math.max(0,s[k]-dt);
+  if(s===state.user&&!state.aiOnly&&state.p.target!==s){
+   const focus=state.p.holder===s?null:state.p;
+   skating.move(s,keys.x,keys.y,keys.run,state.mode==='free'?null:focus,keys.brake)
+  }else teams.ai(s)
+ }
+ for(const g of state.keepers)Rink.goalies.guard(g);
+ physics.collide();
+ if(state.p.frozen)Rink.goalies.outlet(state.p.frozen);
+ else if(state.mode!=='free')physics.battle();
+ if(state.trial)Rink.stops.evaluate();
+}
+
+function updateParticles(){
+ 
+ for(let m of state.marks)m.life-=dt;
+ while(state.marks.length&&state.marks[0].life<=0)state.marks.shift();
+ for(let i=state.dust.length-1;i>=0;i--){let b=state.dust[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0)state.dust.splice(i,1)}
+}
+
+function celebrate(){
+ // После сирены тела продолжают скользить, автор гола поворачивается к трибунам.
+ const passed=tune.goalPause-state.stageTime;
+ state.p.y=approach(state.p.y,opp(state.goalTeam)+dir(state.goalTeam)*17,dt*167);
+ state.p.x=clamp(state.p.x,-42,42);
+ for(const s of state.men){
+  const won=s.t===state.goalTeam,lead=s===state.scorer;
+  s.goalPose=approach(s.goalPose,won?1:-1,dt*(lead?4.6:2.6));
+  s.follow=Math.max(0,s.follow-dt);s.drive*=.93;s.braking*=.92;
+  s.down=Math.max(0,s.down-dt);s.wind*=.88;
+  const target=lead?{x:s.x<0?-185:185,y:opp(s.t)-dir(s.t)*115}:state.scorer;
+  const aim=won&&target?angle(s,target):s.face;
+  const speedTo=won&&target&&dist(s,target)>48?(lead?92:118):0;
+  s.vx=mix(s.vx,speedTo*cos(aim),dt*5);
+  s.vy=mix(s.vy,speedTo*sin(aim),dt*5);
+  s.x+=s.vx*dt;s.y+=s.vy*dt;
+  s.face=turn(s.face,lead&&passed>.43?PI*.49:aim,dt*5.2);s.glance=s.face;
+  s.transfer*=.88;s.lean*=.94;s.brake=false;
+  physics.wall(s,16,0);physics.netSolid(s,16);skating.stickPos(s)
+ }
+ for(const g of state.keepers)g.drop=approach(g.drop,g.t===state.goalTeam?0:1,dt*7);
+}
+
+Object.assign(Rink.match, { player, goalie, begin, resetRound, tick, updateParticles, celebrate });
+})();

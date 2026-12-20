@@ -1,0 +1,64 @@
+// Проверка в Chrome. Для запуска нужен Playwright. Виртуальный контроллер существует только на тестовой странице.
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('url');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']});
+ try{
+ for(const file of ['index.html','Led_V03_5.html']){
+ const errors=[];
+ const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{
+ window.requestAnimationFrame=f=>{window.frame=f};window.gameTime=200;
+ window.virtualPad={index:1,connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+ Object.defineProperty(navigator,'getGamepads',{value:()=>[null,window.virtualPad]})
+ });
+ await page.goto(pathToFileURL(path.resolve(__dirname,'..',file)).href);
+ const play=(n=1,pressed=[],axis=[0,0,0,0])=>page.evaluate(({n,pressed,axis})=>{
+ const pad=window.virtualPad;
+ if(pad){
+  pad.axes=axis;
+  pad.buttons.forEach((b,i)=>{b.pressed=pressed.includes(i)&&i!==7;b.value=pressed.includes(i)?1:0});
+ }
+ for(let j=0;j<n;j++)window.frame(window.gameTime+=1000/120);
+ const {state:s,view,keys}=Rink;
+ return {screen:view.screen,phase:s.phase,device:view.device,connected:view.connected,
+  active:document.activeElement?.textContent?.trim().slice(0,20),run:keys.run,brake:keys.brake,age:s.age,
+  x:keys.x,y:keys.y,goal:keys.goalX,shots:s.shots[0],pass:s.stats.pass[0],complete:s.stats.complete[0],
+  t:s.user.number,vec:s.user.intent?.x,held:keys.held,speed:Rink.speed(s.user),deke:s.user.deke,
+  mode:s.mode,puck:s.p.holder?.number,one:s.stats.one[0],again:s.serial};
+ },{n,pressed,axis});
+ const hit=async i=>{await play(1,[i]);return play()};
+ await play(3);
+ assert.equal((await play(2,[],[.11,-.01,-.1,.09])).device,'keyboard');
+ const first=await hit(13);console.log(file,first.active);assert.match(first.active,/Тренировка/);
+ await hit(0);assert.equal((await hit(0)).mode,'trio');
+ assert.equal((await play(20)).age,0);
+ const cut=await play(42,[3]);assert.equal(cut.pass,1);assert.equal(cut.t,88);
+ await play(22);
+ const back=await play(2,[file==='index.html'?0:4]);assert.equal(back.t,91);
+ const rec=await play(54);assert.equal(rec.complete,2);
+ await hit(8);const deke=await play(4,[1]);assert.ok(deke.deke>0);
+ const sprint=await play(25,[7],[0,-1,.89,0]);assert.equal(sprint.run,true);assert.equal(sprint.goal,1);assert.ok(sprint.speed>110);
+ const brake=await play(12,[6]);assert.ok(brake.brake&&brake.speed<sprint.speed);
+ await hit(8);
+ const charge=await play(35,[file==='index.html'?2:5],[0,-.8,-1,0]);assert.equal(charge.held,true);assert.ok(charge.y<-.65);assert.equal(charge.goal,-1);
+ const fire=await play(1,[],[0,-.7,-1,0]);assert.ok(fire.vec<0);
+ assert.equal((await play(22)).shots,1);
+ assert.equal((await hit(9)).screen,'pause');
+ assert.equal((await hit(1)).screen,'play');
+ await hit(8);await play(6,[2]);await page.evaluate(()=>window.virtualPad=null);
+ const disc=await play(3);assert.equal(disc.connected,false);assert.equal(disc.screen,'pause');assert.ok(!disc.held);
+ await page.keyboard.press('Escape');await play(2);await page.keyboard.press('KeyR');
+ await page.keyboard.down('KeyW');await play(12);await page.keyboard.down('KeyU');await page.keyboard.press('KeyK');assert.equal((await play(1)).vec,-44);
+ await page.keyboard.up('KeyU');await page.keyboard.up('KeyW');await page.keyboard.press('KeyR');
+ await play(2);await page.mouse.click(830,340,{button:'right'});assert.equal((await play(2)).t,88);
+ await page.mouse.click(640,140,{button:'left'});assert.equal((await play(62)).one,1);
+ await page.keyboard.press('KeyR');await play(2);await page.mouse.click(870,210,{button:'left'});
+ assert.equal((await play(1)).vec,44);
+ assert.deepEqual(errors,[]);await page.close();
+ console.log('OK: gamepad menu, dead zone, give and go, deke, sprint, brake, independent aim, pause, disconnect, keyboard and mouse');
+ }
+ }finally{await browser.close()}
+})().then(()=>process.exit(0),e=>{console.error(e);process.exit(1)})
+
+
