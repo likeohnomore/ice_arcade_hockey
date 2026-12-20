@@ -1,0 +1,217 @@
+'use strict';
+Rink.players=(()=>{
+ const {state,clamp,speed,sin,cos,PI,dir}=Rink;
+ const {add,sub,mul,dot,length,unit,cross,dir:forward,right,at,joint,up,begin,finish,form,ball,rod,flat}=Rink.mesh;
+ const c=Rink.view.c;let Y,Z,sinY,cosY;
+ const white=0xf5fbff,shadow=0x9caec6,black=0x081323,carbon=0x192a3b,metal=0xa7c7dd,skin=0xe6a075;
+ const kits=[
+  {main:0xe32426,light:0xff4430,dark:0x9e1120,trim:0xffdf96,pants:0x142039,helmet:0xc11520},
+  {main:0x0966d3,light:0x168ef2,dark:0x063c95,trim:0x65f7ee,pants:0x0b1c3b,helmet:0x08448f}
+ ];
+ const pos=(o,x,dx,y,dy,z=0)=>[o[0]+x[0]*dx+y[0]*dy,o[1]+x[1]*dx+y[1]*dy,o[2]+x[2]*dx+y[2]*dy+z];
+ const digits=['75557','26227','71747','71717','55711','74717','74757','71111','75757','75717'];
+ function printNumber(num,origin,h,v){
+  const put=(x,y)=>pos(origin,h,x,v,y);
+  const str=String(num);
+  for(let i=0;i<str.length;i++){
+   const rows=digits[Number(str[i])],start=i*4-(str.length*4-1)/2;
+   for(let j=0;j<5;j++){
+    const bits=Number(rows[j]);
+    for(let n=0;n<3;n++)if(bits&(4>>n)){
+     const x=start+n,y=2.5-j;
+     flat(put(x,y),put(x+1.04,y),put(x+1.04,y-1.04),put(x,y-1.04),white)
+    }
+   }
+  }
+ }
+ function sweater(hip,neck,side,k,number,keeper=false){
+  const z=unit(sub(neck,hip)),f=unit(cross(side,z)),r=cross(z,f),w=keeper?1.18:1;
+  form(hip,neck,r,[
+   [-.08,9.7*w,6.45,k.dark],[.01,9.45*w,6.55,k.trim],[.052,9.45*w,6.5,k.pants],
+   [.102,9.38*w,6.46,white],[.168,9.4*w,6.39,k.main],[.25,8.94*w,6.08,k.main],
+   [.36,8.6*w,6.17,k.main],[.7,9.63*w,6.72,k.main],[.87,10.6*w,6.24,k.dark],
+   [.93,10*w,5.75,k.light],[1.045,5.4,4.52]],12);
+  form(add(neck,z,-.75),add(neck,z,2.52),r,[[0,5.13,4.65,k.pants],[.54,4.36,3.98,k.trim],[.71,4.36,3.98,black],[1,3.35,3.36]],10);
+  const mid=at(hip,neck,.58);
+  // Спина и грудь не должны показывать плоскую графику с изнанки.
+  if((f[0]*sinY+f[1]*cosY)*Z+f[2]*Y<0){
+   printNumber(number,add(mid,f,-6.84),mul(r,1.61),mul(z,1.88));
+   return
+  }
+  const front=add(mid,f,6.83);
+  const emblem=(x,y)=>pos(front,r,x,z,y);
+  flat(emblem(-4.4,3.7),emblem(4.4,3.7),emblem(3.2,-2.1),emblem(-3.2,-2.1),white);
+  flat(emblem(-3.2,-2.1),emblem(3.2,-2.1),emblem(0,-4.75),emblem(0,-4.75),white);
+  const mark=add(front,f,.13),m=(x,y)=>pos(mark,r,x,z,y);
+  flat(m(-3.55,3.1),m(3.55,3.1),m(2.42,-1.95),m(-2.42,-1.95),k.pants);
+  flat(m(-2.42,-1.95),m(2.42,-1.95),m(0,-3.85),m(0,-3.85),k.pants);
+  if(k===kits[0])for(const i of [-1,0,1])rod(add(m(i*1.7,1.45),f,.25),add(m(i*1.55,-1.4-Math.abs(i)*.45),f,.22),.48,k.trim);
+  else for(const i of [-1,1])rod(add(m(2.25*i,1.3),f,.21),add(m(0,-1.55),f,.21),.68,k.trim)
+ }
+ function helmet(o,a,k,mask=false){
+  const f=forward(a),s=right(a),p=(x,y,z)=>pos(o,s,x,f,y,z);
+  const shell=mask?white:k.helmet;
+  form(p(0,1.52,-6.8),p(0,1,1.5),s,[[0,2.75,3.1,mask?white:0x975042],[.31,4.2,4.65,mask?white:skin],[.8,4.38,4.28,skin],[1,4,3.9]],10);
+  form(p(0,0,-1.9),p(0,.15,6),s,[[0,5.25,5.46,mask?shadow:black],[.18,5.71,6.2,shell],
+   [.48,5.71,6.38,shell],[.72,5.16,5.89,shell],[.92,3.4,4.08,shell],[1,1.48,1.6]],12,.48);
+  for(const i of [-1,1]){
+   ball(p(4.5*i,0,-1.68),.98,2.49,2.72,shell,s,.09);
+   rod(p(4.2*i,1.9,-2.6),p(2.3*i,4.05,-5.43),.48,black);
+   rod(p(2.42*i,-2.1,5.26),p(2.42*i,.71,5.62),.44,black);
+   rod(p(4.49*i,-2.84,3.42),p(4.84*i,-.37,3.65),.37,black);
+   rod(p(i*4.86,2.76,-.8),p(4.25*i,5.63,-1.06),.83,carbon);
+   rod(p(4.25*i,5.63,-1.06),p(0,6.25,-1.25),1.02,0x263953);
+   rod(p(i*4.06,5.85,-.76),p(0,6.59,-.76),.34,0xa7e9ff);
+   if(mask){
+    rod(p(i*3.94,5.8,-1.2),p(2.39*i,5.15,-5.3),.45,carbon);
+    rod(p(i*1.27,6.38,-1.2),p(i,5.52,-5.65),.38,carbon)
+   }
+  }
+  if(mask)rod(p(-3.8,5.96,-3.46),p(3.8,5.96,-3.46),.42,carbon);
+  else rod(p(-1.6,5,-4.53),p(1.6,5,-4.53),.43,black);
+  rod(p(0,-4.48,4.76),p(0,-1.79,5.93),.58,mask?k.main:k.trim);
+  rod(p(0,-1.79,5.93),p(0,2.23,5.91),.58,mask?k.main:k.trim)
+ }
+ function boot(o,a){
+  const f=forward(a),s=right(a),p=(x,y,z)=>pos(o,s,x,f,y,z);
+  rod(p(0,-4,.59),p(0,6.45,.59),.62,metal);
+  for(const i of [-1,1])rod(p(0,3.8*i,1),p(0,3.8*i,2.8),.9,white);
+  form(p(0,-5,4.6),p(0,6.9,4),s,[[0,2.33,1.95,carbon],[.26,3.04,2.66,black],[.69,3.1,2.05,carbon],[1,2.5,1.65]],8,.16);
+  form(p(0,-.8,4),p(0,-1.47,9.2),s,[[0,3.12,3.74,carbon],[.74,3.22,3.83,black],[1,3.31,3.53]],8);
+  for(let i=0;i<3;i++)rod(p(-1.66,1.94+i,7.44-i*.61),p(1.66,1.94+i,7.44-i*.61),.3,shadow)
+ }
+ function leg(hip,foot,a,i,dir,k){
+  const ankle=add(foot,up,6.8),out=right(a);
+  const knee=joint(hip,ankle,15.92,15.34,add(dir,out,i*.18));
+  form(hip,knee,out,[[0,5.14,6.28,k.pants],[.38,5.58,5.9,k.pants],[.72,5.1,5.37,0x263752],[.79,5.22,5.44,k.pants],[.88,5.31,5.4]],9);
+  form(knee,ankle,out,[[-.23,4.26,4.38,k.dark],[.03,4.84,4.76,k.main],[.24,4.52,4.72,white],[.35,4.33,4.52,k.pants],[.46,4.27,4.47,k.trim],[.52,4.1,4.37,k.main],[.61,3.97,4.16,white],[.89,3.44,3.61,white],[1,3.1,3.23]],9);
+  boot(foot,a)
+ }
+ function arm(shoulder,hand,i,f,r,k,keeper=false){
+  const pole=add(add(mul(r,i),f,-.79),up,-.62);
+  const elbow=joint(shoulder,hand,11.3,11.25,pole);
+  const w=keeper?1.11:1;
+  form(shoulder,elbow,f,[[-.3,2.33,2.4,k.light],[-.16,4.82*w,4.92*w,k.main],[.12,5.36*w,5*w,k.main],[.68,4.24,4.36,k.dark],[1.12,3.91,3.89]],9);
+  form(elbow,hand,r,[[-.19,3.85,3.91,k.dark],[.05,4.04,4.18,white],[.22,3.98,4.02,k.pants],[.38,3.88,3.95,k.trim],[.48,3.81,3.89,k.main],[.88,3.09,3.27]],8);
+  if(keeper)return;
+  form(elbow,hand,r,[[.5,4.15,4.26,k.pants],[.64,4.24,4.02,k.light],[.72,4.11,4.16,black],[1.17,3.98,3.42,carbon],[1.28,2.28,1.88]],8,.18);
+  const side=mul(r,i);
+  for(const t of [.77,.92,1.07]){
+   const o=add(at(elbow,hand,t),side,3.19);
+   rod(add(o,up,-1.95),add(o,up,1.84),.69,k.dark)
+  }
+ }
+ function stick(grip,heel,tip,k){
+  const top=at(grip,heel,-.135);
+  rod(top,grip,1.22,black);
+  rod(grip,heel,1.12,0x142535,.95);
+  rod(at(grip,heel,.45),at(grip,heel,.65),1.16,k.trim);
+  rod(at(grip,heel,.65),at(grip,heel,.78),1.11,k.main);
+  rod(at(grip,heel,.78),at(grip,heel,.86),1.16,white);
+  form(heel,tip,up,[[0,1.77,1.52,black],[.68,1.88,1.13,0x1d2c3b],[.81,1.98,1.05,black],[1,1.62,1]],7)
+ }
+ function skater(s){
+  const a=s.face,f=forward(a),r=right(a),i=s.side;
+  const wind=Math.max(s.wind,s.intent?sin(PI*s.intent.left/s.intent.total):0);
+  const slide=s.braking,run=s.drive,rate=clamp(speed(s)/286,0,1.2),swing=s.transfer;
+  const deke=sin(s.deke/.36*PI)*s.cutSide,raise=Math.max(0,s.goalPose);
+  const follow=clamp(s.follow/.245,0,1),check=s.rush>0?1:s.challenge?.62:0;
+  const ready=state.phase==='ready'&&!s.i?1:0;
+  const squat=slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*3.2+(s.stun?5:0);
+  const lean=s.lean*6+deke*4,shift=lean*.65-swing*2.7;
+  const lift=sin(state.age*4.7+s.number)*.43+Math.cos(s.step*2)*run*.86;
+  const hip=pos([0,5,32.45+lift],f,-4-rate*2,r,shift,-squat*.78-rate*1.9+raise*2);
+  const pitch=.48+rate*.24+ready*.29+check*.29+wind*.18+follow*.18-raise*.4-Math.min(s.goalPose,0)*.26;
+  const chest=pos(hip,f,19.5*sin(pitch),r,lean*.71-swing*1.21,19.5*cos(pitch));
+  const yaw=a+s.lean*.18+i*(wind*.68-follow*.55+check*.64)+swing*.17+deke*.45;
+  const spine=unit(sub(chest,hip)),axis=right(yaw),front=forward(yaw);
+  const head=pos(chest,f,3.85+rate*1.05,r,0,6.32+raise*1.5);
+  const k=kits[s.t];
+  for(const j of [-1,1]){
+   const blade=Rink.skating.blade(s,j);
+   const foot=[(blade.x-s.x)/Rink.geo.modelUnit,(blade.y-s.y)/Rink.geo.modelUnit,blade.lift*4.24];
+   leg(add(hip,r,j*4.36),foot,blade.angle,j,f,k)
+  }
+  sweater(hip,chest,axis,k,s.number);
+  rod(chest,head,3.68,k.dark);
+  helmet(head,s.glance,k);
+  let grip=pos(chest,f,9.83+check*3.5,r,-i*4+deke*6,-10.65+wind*6+follow*7);
+  const h=1.83+follow*21;
+  let tip=[(s.stick.x-s.x)/Rink.geo.modelUnit,(s.stick.y-s.y)/Rink.geo.modelUnit,h];
+  let heel=pos(tip,f,-11.8,r,i*4.46,0);
+  if(raise){
+   grip=at(grip,pos(chest,f,5,r,i*13,5),raise);
+   heel=at(heel,pos(chest,f,8,r,i*22,48),raise);
+   tip=at(tip,pos(chest,f,11,r,i*10,50),raise)
+  }
+  let lower=at(grip,heel,Math.min(.57,(15.8+wind*1.9)/Math.max(1,length(sub(grip,heel)))));
+  stick(grip,heel,tip,k);
+  for(const j of [-1,1]){
+   const shoulder=add(add(chest,axis,j*9.18),spine,-1.68);
+   arm(shoulder,j===i?lower:grip,j,front,axis,k)
+  }
+ }
+ function fallen(s){
+  const f=forward(s.course),r=right(s.course),k=kits[s.t],o=[0,0,5.3];
+  const hip=add(o,f,-3),chest=add(o,f,15);
+  for(const j of [-1,1]){
+   const toe=pos(o,f,-27,r,10*j,-3);
+   rod(add(hip,r,j*4),at(hip,toe,.54),5,k.pants);
+   rod(at(hip,toe,.52),toe,3.85,k.main,3.1);
+   boot(toe,s.course+j*.54);
+   arm(add(chest,r,j*8),pos(chest,f,8,r,j*18,-1),j,f,r,k)
+  }
+  sweater(hip,chest,r,k,s.number);
+  helmet(add(chest,f,7),s.face,k);
+  stick(pos(o,f,12,r,18,0),pos(o,f,-25,r,25,-3),pos(o,f,-24,r,14,-3),k)
+ }
+ function keeper(g){
+  const d=dir(g.t),k=kits[g.t],f=[0,d,0],r=[d,0,0],save=g.drop;
+  const shift=g.lean*7+g.slide*save*4;
+  const hip=[shift*.36,0,26.8-save*11.4],chest=[shift,9*d,43.32-save*13.4+sin(state.age*4)*.46];
+  const holding=state.p.frozen===g;
+  for(const j of [-1,1]){
+   const toe=[j*d*(11.7+save*15.25),7*d,0],knee=[j*d*(7.4-save*3.26)+shift*.55,9*d,19.7-save*12.3];
+   const ankle=add(toe,up,4.1);
+   boot(toe,d*PI/2-j*.88);
+   rod(add(hip,r,j*5),knee,6.88,k.pants);
+   const pad=add(knee,f,3.5),low=add(ankle,f,3.5);
+   form(low,pad,f,[[-.14,4.24,4.92,shadow],[0,4.48,5.02,white],[.24,4.83,5.02,shadow],[.3,4.94,5.02,white],[.74,4.94,5.02,shadow],[.8,4.98,5.02,white],[1.27,4.96,4.9]],10);
+   const stripe=unit(cross(unit(sub(pad,low)),f));
+   for(const n of [1,2]){
+    const p=pos(low,stripe,j*(n*2-1),f,4.64),q=pos(pad,stripe,j*(n*2-1),f,4.82);
+    rod(at(p,q,-.07),at(p,q,1.13),.88,n===1?k.main:k.pants)
+   }
+  }
+  sweater(hip,chest,mul(r,-1),k,1,true);
+  helmet(add(add(chest,up,8),f,2),g.glance,k,true);
+  for(const j of [-1,1]){
+   let hand=pos(chest,r,j*(18.5+g.reach*5.2),f,8.4,-9+(g.slide===j*d?g.reach*12:0));
+   if(j===1&&holding)hand=pos(chest,r,11.5,f,10,-4);
+   arm(add(chest,r,j*10.4),hand,j,f,r,k,true);
+   if(j===1){
+    ball(hand,7.94,4.81,8.6,white,r);
+    const palm=add(hand,f,3.6);
+    ball(palm,5.88,2.1,5.8,holding?black:0xad8460,r);
+    for(const n of [-2,0,2])rod(pos(palm,r,n,f,2,-3),pos(palm,r,n*1.8,f,1.31,4.8),.42,0x5c4235);
+    if(holding){
+     const radius=Rink.geo.puckR/Rink.geo.keeperUnit;
+     rod(add(palm,f,2.1),add(palm,f,2.1+radius*2/3),radius,black)
+    }
+   }else{
+    const b=Rink.goalies.blade(g);
+    const tip=g.poke>0?[(b.x-g.x)/Rink.geo.keeperUnit,(b.y-g.y)/Rink.geo.keeperUnit,2]:[d*8,23*d,2];
+    const heel=add(tip,r,-17);
+    stick(hand,heel,tip,k);rod(at(hand,heel,.43),heel,2.49,white);
+    form(add(hand,up,-7.7),add(hand,up,7.28),r,[[0,5.44,3.38,white],[.36,5.83,3.53,k.pants],[.53,5.76,3.62,k.main],[.65,5.87,3.62,white],[1,5.12,3]],8)
+   }
+  }
+ }
+ function draw(s){
+  ({Y,Z,sinY,cosY}=Rink.view.optics); const zoom=c.getTransform().a;
+  begin(zoom);
+  if(s.keeper)keeper(s);else if(s.down>0)fallen(s);else skater(s);
+  finish(c,0,0)
+ }
+ return {draw}
+})();

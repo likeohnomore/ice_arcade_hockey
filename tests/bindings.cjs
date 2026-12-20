@@ -1,0 +1,82 @@
+// Проверка переназначения с клавиатуры, мыши и виртуального геймпада в настоящем браузере.
+'use strict';
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const path=require('node:path'),{pathToFileURL}=require('node:url');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+ for(const file of ['index.html','Led_V03_6.html']){
+ const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
+ page.setDefaultTimeout(3000);
+ const errors=[];page.on('pageerror',err=>errors.push(err.message));
+ await page.addInitScript(()=>{
+  window.requestAnimationFrame=f=>window.frame=f;window.now=100;
+  window.pad={connected:true,index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))};
+  Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})
+ });
+ const tick=(n=1,keys=[])=>page.evaluate(({n,keys})=>{
+  window.pad.buttons.forEach((v,i)=>v.pressed=keys.includes(i));
+  for(let i=0;i<n;i++)window.frame(window.now+=1000/120);
+  const {state:s,view,keys:control}=Rink;
+  return {screen:view.screen,shots:s.shots[0],pass:s.stats.pass[0],id:s.user.number,y:control.y,held:control.held,mode:s.mode}
+ },{n,keys});
+ const button=(name,i=0)=>page.locator('[data-action="'+name+'"][data-idx="'+i+'"]');
+ const tab=dev=>page.locator('[data-dev="'+dev+'"]').click();
+ const click=id=>page.locator('#'+id).click();
+ const key=k=>page.keyboard.press(k);
+ const swap=async(a,b)=>{await button(a).click();await key(b)};
+ const get=(a,i)=>button(a,i).textContent();
+ await page.goto(pathToFileURL(path.resolve(__dirname,'..',file)).href);
+ await tick(3);await click('help');
+ await swap('shoot','Space');
+ assert.equal(await get('pass'),'X');assert.equal(await get('shoot'),'Пробел');
+ await swap('up','KeyF');await swap('cut','KeyH');
+ await swap('shoot','Escape');assert.equal(await get('shoot'),'Пробел');
+ await button('pass',2).click();await page.locator('#bindPrompt').click({button:'middle'});
+ await page.waitForFunction(()=>!Rink.bind.editing,null,{polling:25});
+ assert.equal(await get('pass',2),'СКМ');
+ await tab('pad');await button('pass').click();await tick(1,[2]);await tick();
+ assert.equal(await get('pass'),'X');assert.equal(await get('shoot'),'A');
+ await page.reload();await tick(2);await click('help');
+ assert.equal(await get('up'),'F');assert.equal(await get('cut'),'H');
+ assert.equal(await get('pass',2),'СКМ');await tab('pad');assert.equal(await get('shoot'),'A');
+ await click('bindDone');await click('practice');await page.locator('#panel button').first().click();await tick(2);
+ assert.match(await page.locator('#keys').textContent(),/H · выход/);
+ await page.keyboard.down('KeyW');assert.equal((await tick()).y,0);await page.keyboard.up('KeyW');
+ await page.keyboard.down('KeyF');assert.ok((await tick(8)).y<-.99);await page.keyboard.up('KeyF');
+ await key('Space');assert.equal((await tick(30)).shots,1);
+ await key('KeyR');await tick();await key('KeyX');assert.equal((await tick()).pass,1);
+ await key('KeyR');await tick();await page.mouse.click(764,328,{button:'middle'});assert.equal((await tick()).pass,2);
+ await key('KeyR');await tick();assert.equal((await tick(3,[0])).held,true);assert.equal((await tick(34)).shots,2);
+ await tick(1,[8]);await tick();assert.equal((await tick(1,[2])).pass,3);
+ await tick();await tick(1,[9]);assert.equal((await tick()).screen,'pause');
+ await page.locator('#panel button').filter({hasText:'Управление'}).click();
+ await tab('pad');await click('bindReset');await click('bindReset');assert.equal(await get('shoot'),'X');
+ await tab('pc');assert.equal(await get('up'),'F');await click('bindReset');await click('bindReset');
+ assert.equal(await get('up'),'W');assert.equal(await get('shoot'),'X');
+ await key('Escape');assert.equal((await tick()).screen,'pause');
+ await key('Escape');await key('KeyR');
+ const before=await tick(2);
+ await page.mouse.move(764,328);await page.mouse.down({button:'left'});
+ assert.equal((await tick(10)).held,true);
+ await page.mouse.down({button:'right'});await page.mouse.up({button:'right'});
+ assert.equal((await tick()).held,false);await page.mouse.up({button:'left'});
+ const after=await tick(15);
+ assert.equal(after.pass,before.pass+1);assert.equal(after.shots,before.shots);
+ await page.reload();await tick(2);await click('help');assert.equal(await get('up'),'W');
+ // Старый профиль с персональными назначениями получает свободную кнопку для щелчка.
+ await page.evaluate(()=>{
+  const saved=JSON.parse(localStorage.getItem('led.input.v1'));
+  Object.assign(saved.pad,{pass:[0,4],shoot:[2,5],trick:[1],cut:[10]});delete saved.pad.slap;
+  localStorage.setItem('led.input.v1',JSON.stringify(saved))
+ });
+ await page.reload();await tick(2);await click('help');await tab('pad');
+ assert.equal(await get('cut'),'LS');assert.equal(await get('slap'),'Y');
+ assert.equal(await get('trick'),'B');assert.equal(await get('pass',1),'LB');await tab('pc');
+ await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('test')}});
+ await swap('up','KeyT');assert.match(await page.locator('#bindNote').textContent(),/Только до/);
+ assert.equal(await get('up'),'T');
+ assert.deepEqual(errors,[]);await page.close();console.log(file,'Настройки, замена занятых кнопок, игра, сохранение, пауза, сброс и отказ хранилища проверены.')
+ }
+ }finally{await browser.close()}
+})().then(()=>process.exit(0),e=>{console.error(e);process.exit(1)});

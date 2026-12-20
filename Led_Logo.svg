@@ -1,0 +1,23 @@
+<svg viewBox="-8 -10 362 172" width="362" height="172" role="img" aria-labelledby="title" xmlns="http://www.w3.org/2000/svg">
+  <title id="title">Лёд — Аркадный хоккей</title>
+  <defs>
+   <linearGradient id="frost" x1="0" x2=".07" y1="0" y2="1">
+    <stop stop-color="#fff"/><stop offset=".54" stop-color="#f6fdff"/>
+    <stop offset=".545" stop-color="#ddf5ff"/><stop offset="1" stop-color="#b2e3ff"/>
+   </linearGradient>
+   <path id="letters" fill-rule="evenodd" d="M0 128V102H12L18 96 29 28H101V128H71V53H53L44 108 24 128Z M111 28H204V53H141V66H194V89H141V103H204V128H111Z M212 144V103H220L226 96 237 28H318V103H330V144H302V128H240V144Z M252 103H289V53H261L255 96Z"/>
+   <path id="dots" d="M129 0H153V19H129Z M162 0H186V19H162Z"/>
+  </defs>
+  <g transform="translate(30 0) skewX(-12)">
+   <g stroke="#071a33" fill="#071a33" stroke-width="12" stroke-linejoin="round">
+    <use href="#letters" transform="translate(0 7)"/>
+    <use href="#letters"/>
+    <use href="#dots"/>
+   </g>
+   <use href="#letters" transform="translate(0 7)" fill="#3479b7"/>
+   <use href="#letters" transform="translate(0 3)" fill="#71c7ed"/>
+   <use href="#letters" fill="url(#frost)"/>
+   <use href="#dots" transform="translate(0 4)" fill="#b02029"/>
+   <use href="#dots" fill="#ff4939"/>
+  </g>
+ </svg>

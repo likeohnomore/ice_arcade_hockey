@@ -1,0 +1,167 @@
+// Все координаты сцены в футах. Экранные координаты заданы на высоте 1080.
+'use strict';
+(()=>{
+const {state,view,profiles,scene,clamp,mix,geo:{FT}}=Rink;
+const {can,c}=view,rad=Math.PI/180;
+const f=view.optics={W:1920,H:1080,k:20,worldX:0,worldY:100,cx:960,cy:540,cosY:1,sinY:0,Y:.53,Z:.85};
+let sx=0,sy=0,lastRound=-1;
+function resize(){
+ view.w=innerWidth||1;view.h=innerHeight||1;view.dpr=Math.min(2,devicePixelRatio||1);
+ can.width=Math.round(view.w*view.dpr);can.height=Math.round(view.h*view.dpr);updateCam(1)
+}
+function project(s,h=0){return scene.project(s.x/FT,s.y/FT,h)}
+function mouse(x,y){
+ if(f.Y<.015)return null;
+ const p=scene.inverseIce(x*f.W/view.w,y*f.H/view.h);
+ return p&&{x:p[0]*FT,y:p[1]*FT}
+}
+// Обратное дифференциальное преобразование в точке игрока.
+// Сохраняем отклонение стика и скорость при любом угле и приближении.
+function vector(x,y,s=state.user){
+ if(!x&&!y)return [0,0];
+ const {cosY:a,sinY:b,Y,Z,invD}=f;
+ let u=x,v=y;
+ if(s&&Y>=.015){
+  const [l,,d]=scene.camSpace(s.x/FT,s.y/FT);
+  u=x*Y-l*Z*invD*y;v=y*Math.max(.16,1-d*invD)
+ }
+ const norm=Math.hypot(x,y)/(Math.hypot(u,v)||1);
+ const clean=n=>Math.abs(n)<1e-10?0:n;
+ return [clean((u*a+v*b)*norm),clean((-u*b+v*a)*norm)]
+}
+function axes(){
+ const yaw=(f.sideCam?90-(f.wide?0:f.diag*clamp((100-f.worldY)/56,-1,1)):0)*rad;
+ f.cosY=Math.cos(yaw);f.sinY=Math.sin(yaw);
+ const dist=f.invD?f.Z/f.invD:0;
+ f.camX=f.worldX+dist*f.sinY;f.camY=f.worldY+dist*f.cosY;
+ scene.frame(f)
+}
+function updateCam(elapsed){
+ view.redraw=true;if(!view.w||!view.h||!state.user)return;
+ const p=profiles.current(),home=view.screen==='home',side=!home&&profiles.side;
+ const w=view.w,h=view.h,W=1080*w/h,H=1080,phone=view.touch,wide=!home&&p.mode===3;
+ const angle=(home?31:p.tilt)*rad,Y=Math.sin(angle),Z=Math.cos(angle);
+ const invD=((home?60:p.persp)/100)/(side?138:128);
+ const yRef=Math.max(Y,.22);
+ const scale=side?Math.min(H*.8/(85*yRef),W/96):Math.min(H/(86*Math.sin(32*rad)),W/94);
+ const top=home?0:Math.min(.147, (h<=500?47:60)/h)*H;
+ const padHeight=Math.min(.46*H,(h<=570?151:160)*H/h);
+ const bot=home?0:phone?(wide?padHeight:H*.07):Math.min(.1,45/h)*H;
+ const room=H-top-bot;
+ let k=scale*p.zoom/100;
+ if(!wide&&w/h<1.12)k=Math.min(H/62,W/(side?65:55))*p.zoom/100;
+ if(home)k=Math.min(W/(w>h?63:36),H/(w>h?42:76));
+ Object.assign(f,{sideCam:side,wide,diag:p.diag,Y,Z,invD,D_clip:invD?.8/invD:1e9,W,H,
+   markerMode:home?'off':p.marker||'always',k,cx:home&&w>h?W*.729:W/2,cy:home&&w<=h?H*.245:(H+top-bot)/2});
+ const snap=elapsed>=.25||state.serial!==lastRound;lastRound=state.serial;
+ const puck=state.mode==='free'?state.user:state.p,owner=state.user;
+ const vx=clamp(puck.vx*.12/FT,-9,9),vy=clamp(puck.vy*.12/FT,-10,10);
+ let x=puck.x/FT,y=puck.y/FT;
+ if(!wide){
+  x+=vx;y+=vy;
+  if(state.p.target){x=mix(x,state.p.target.x/FT,.18);y=mix(y,state.p.target.y/FT,.18)}
+  if(!home&&state.mode!=='free'&&state.phase==='live'){
+   if(state.p.holder?.t===0)y-=5;else if(state.p.holder?.t===1)y+=5;
+   if(!state.aiOnly){x=mix(x,owner.x/FT,.1);y=mix(y,owner.y/FT,.1)}
+  }
+  if(state.trial){x=(state.trial.start.x+state.trial.goal.x)/(2*FT);y=(state.trial.start.y+state.trial.goal.y)/(2*FT)}
+  const extent=side?W/k:room/(k*yRef),width=side?room/(k*yRef):W/k;
+  const edge=home?12:clamp(extent*.45,9,92);
+  const flex=Math.max(home?26:0,44-width*.4);
+  x=clamp(x*(home?.85:side?.32:.44),-flex,flex);
+  y=clamp(y,edge,200-edge);
+  if(state.phase==='goal'){y=state.goalTeam?200-edge:edge;x*=.35}
+ }else{x=0;y=100}
+ const smooth=snap||wide?1:1-Math.exp(-elapsed*(state.phase==='goal'?8:10));
+ f.worldX=mix(f.worldX,x,smooth);f.worldY=mix(f.worldY,y,smooth);
+ axes();
+ if(wide){
+  // В перспективе ближняя торцевая линия крупнее дальней. Учитываем реальный контур.
+  let fit=Infinity;
+  for(const a of scene.RINK_LOOP){
+   const [u,v,d]=scene.camSpace(a.x,a.y);
+   const ratio=Math.max(.16,1-d*invD);
+   fit=Math.min(fit,(W*.475)*ratio/(Math.abs(u)||.001),room*.47*ratio/(Math.abs(v)||.001))
+  }
+  f.k=Math.min(fit,side?W/209:W/90);f.fitted=f.k/scale*100;
+  scene.frame(f)
+ }
+ // Мягкое сопровождение у края с жёсткой гарантией видимости шайбы на быстрых передачах.
+ let tx=0,ty=0;
+ const a=project(puck),board=phone&&!home;
+ if(!home&&!wide&&!a.clipped){
+  const margin=Math.min(75,W*.12);
+  tx=clamp(a.sx,margin,W-margin)-a.sx;
+  const ease=snap?1:1-Math.exp(-elapsed*16);
+  sx=clamp(mix(sx,tx,ease),30-a.sx,W-30-a.sx);
+  const px=(a.sx+sx)*h/H;
+  const joy=view.stickID!==null?view.origin:[73,h-(h<=570?72:81)];
+  // Резервируем место под реальные кнопки и под перемещаемый большим пальцем стик.
+  const right=board?clamp((px-w+241)/52,0,1):0;
+  const left=board?clamp((145-Math.abs(px-joy[0]))/56,0,1):0;
+  const joyRoom=clamp((h-joy[1]+87)*H/h,bot,H*.62);
+  const safe=Math.max(bot,mix(bot,padHeight,right),mix(bot,joyRoom,left));
+  const bottom=H-safe-(phone?25:62);
+  let min=top+85;
+  if(state.trial||state.mode==='free')min+=38;
+  ty=clamp(a.sy,Math.min(min,bottom),bottom)-a.sy;
+  sy=clamp(mix(sy,ty,ease),top+20-a.sy,Math.min(H-bot-22,bottom+32)-a.sy)
+ }else sx=sy=0;
+ f.cx+=sx;f.cy+=sy;
+ // Сохраняем пропорции при предпросмотре и оставляем место для панели.
+ if(view.screen==='lens'){
+  const box=view.$('lensPanel').getBoundingClientRect();
+  const portrait=box.width>w*.7;
+  const inset=portrait?0:(box.right+6)*H/h;
+  const availH=portrait?(box.top-6)*H/h:H;
+  const ratio=Math.min((W-inset)/W,availH/H);
+  const fit=wide?ratio:Math.max(ratio,.84);
+  f.cx=(W+inset)*.5+(f.cx-W*.5)*fit;
+  f.cy=availH*.5+(f.cy-(H+top-bot)*.5)*fit;
+  f.k*=fit;
+  if(!wide){
+   const x=f.cx+(a.sx-W/2)*fit,y=f.cy+(a.sy-(H+top-bot)*.5)*fit;
+   f.cx+=clamp(x,inset+36,W-36)-x;
+   f.cy+=clamp(y,54,availH-32)-y
+  }
+ }
+ scene.frame(f);
+ Object.assign(view.camera,{x:f.worldX*FT,y:f.worldY*FT,z:f.k/FT*h/H,cx:f.cx*h/H,cy:f.cy*h/H});
+ if(state.phase==='goal'){
+  const pos=scene.project(0,Rink.opp(state.goalTeam)/FT,1);
+  view.$('banner').style.top=pos.sy>H*.5?'24%':'68%';
+ }else view.$('banner').style.top=''
+}
+function render(){
+ if(!state.user)return;
+ c.setTransform(can.width/f.W,0,0,can.height/f.H,0,0);
+ scene.drawArenaBackdrop();scene.drawIceAndMarkings();
+ scene.drawNetShadow(0);scene.drawNetShadow(1);
+ Rink.actors.surface();
+ const q=state.p,z=view.screen==='lens'&&view.previewFlight?1.2:(q.z||0)/FT;
+ const pk={x:q.x/FT,y:q.y/FT,z,state:q.shot||q.rebound>0||z>0?'shot':q.holder?'held':'loose'};
+ const puck=state.mode!=='free'&&!q.frozen;
+ const items=[],add=(d,paint)=>items.push({d,paint});
+ const depth=(x,y,z=0)=>scene.camSpace(x,y,z)[2];
+ for(const s of [...state.men,...state.keepers])add(depth(s.x/FT,s.y/FT),()=>Rink.actors.draw(s));
+ for(const t of [0,1]){
+  const gy=Rink.own(t)/FT,post=Rink.N/FT;
+  const d0=f.sideCam?depth(-post,gy):depth(0,gy);
+  const d1=f.sideCam?depth(post,gy):depth(0,gy-Rink.dir(t)*Rink.geo.netDepth/FT);
+  add(Math.min(d0,d1),()=>scene.netPart(t,'far'));
+  add(Math.max(d0,d1),()=>scene.netPart(t,'near'))
+ }
+ const loop=scene.RINK_LOOP;
+ for(let i=0;i<loop.length;i++){
+  const a=loop[i],b=loop[(i+1)%loop.length],x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+  const far=scene.isInnerFacing(x,y,a.nx,a.ny);
+  add(depth(x,y)+(far?-1.5:1.5),()=>scene.drawBoardSegment(a,b,far))
+ }
+ if(puck)add(depth(pk.x,pk.y,pk.z)+.5,()=>scene.drawPuckAndMarker(pk));
+ for(const o of items.sort((a,b)=>a.d-b.d))o.paint();
+ Rink.actors.overlay();
+ if(puck)scene.drawPuckAndMarker(pk,true);
+ if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}
+}
+Object.assign(Rink.camera,{resize,updateCam,render,vector,mouse,project})
+})();
