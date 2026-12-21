@@ -17,11 +17,14 @@ Rink.record=(event,data)=>{
  if(event==='goal'&&!s.p.holder&&s.p.last?.t===data.team&&s.p.lastShot==='ДОБИВАНИЕ')byLabel[data.team]++;
  log(event,data)
 };
+const results=[];
 let ot=0;
 for(let i=0;i<count;i++){
  byLabel=[0,0];match.begin('match',true);s.age=i*3.711;
  for(let j=0;j<43200&&s.phase!=='end';j++)match.tick();
  assert.equal(s.phase,'end','Матч '+i);
+ results.push({i,initialAge:i*3.711,seconds:+(s.age-i*3.711).toFixed(3),ot:s.ot,score:s.score,shots:s.shots,
+  passes:s.stats.pass,complete:s.stats.complete,hits:s.stats.hits,followShots:s.stats.followShots,followGoals:s.stats.followGoals});
  if(s.ot)ot++;
  if(s.stats.followGoals)assert.deepEqual(s.stats.followGoals,byLabel);
  for(const t of [0,1]){
@@ -31,7 +34,11 @@ for(let i=0;i<count;i++){
   a.followShots+=s.stats.followShots[t];a.followGoals+=byLabel[t]
  }
 }
-console.log({root,count,ot,total});
+const longest=Math.max(...results.map(r=>r.seconds));
+const version=read('index.html').match(/name="version" content="([^"]+)"/)?.[1];
+console.log({version,count,ot,longest,total});
+if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify({version,node:process.version,v8:process.versions.v8,
+ count,ot,longest,total,results},null,2)+'\n');
 if(path.resolve(root)===path.resolve(__dirname,'..')){
  match.begin('match');
  for(const g of s.keepers){

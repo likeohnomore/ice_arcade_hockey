@@ -6,6 +6,7 @@ const { B, G, H, N, abs, actions, angle, approach, clamp, diff, dir, dist, dt, g
 function ai(s){
  let t=s.t,d=dir(t),k=opp(t),h=state.p.holder,distGoal=(k-s.y)*d,tx=0,ty=0,focus=null,fast=false;
  const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
+ const rookie=t===1&&!state.aiOnly&&state.difficulty==='rookie';
  // Перед силовым защитник опускает плечо. Пас или уход в сторону срывает замысел.
  if(s.challenge){
   const plan=s.challenge;
@@ -53,7 +54,9 @@ function ai(s){
     if(covered&&candidate&&best>30)actions.arm(s,'pass',0,candidate);
     else actions.arm(s,'shot',.48-.14*turnCost,null,false,x)
    }
-   else if(candidate&&best>30&&(pressure||!laneOpen||distGoal>245||abs(s.x)>99||best>93)&&
+   // Не отказываемся от открытого броска с пятака ради очередной стенки.
+   else if(candidate&&best>30&&!(laneOpen&&distGoal>36&&distGoal<127&&abs(s.x)<71)&&
+    (pressure||!laneOpen||distGoal>245||abs(s.x)>99||best>93)&&
     state.age-state.p.lastPass>((candidate===state.run?.runner) ? .32 : .47))actions.arm(s,'pass',0,candidate);
    else if(g&&distGoal>36&&hyp(s.x,distGoal)<209&&(laneOpen||distGoal<145)&&abs(s.x)<143){
     let target=(g.x>0?-1:1)*(13+2.4*Math.sin(s.number+state.age*7));
@@ -99,13 +102,21 @@ function ai(s){
      ty=own(t)+d*(behind?-32:-23)
     }
     if(state.mode==='pair'&&deep>160){tx=mix(tx*.65,h.x*.72,clamp((338-deep)/108,0,1));ty=own(t)+d*clamp(deep*.62,62,186)}
-    if(s.think<=0&&s.cool<=0&&s.poke<=0){
-     s.think=.252+s.i*.03;
+    // У новичка защитник сначала отступает к воротам и держит дистанцию.
+    // На пятаке, при свободной шайбе и у вратаря правила остаются общими.
+    const regroup=rookie&&deep>115&&state.age-(state.p.controlAt??-1)<.51;
+    if(regroup){
+     const position=(s.y-own(t))*d;
+     tx=state.p.x*.52;
+     ty=own(t)+d*clamp(deep-113,76,Math.max(76,position))
+    }
+    if(!regroup&&s.think<=0&&s.cool<=0&&s.poke<=0){
+     s.think=(rookie ? .37 : .252)+s.i*.03;
      const facing=abs(diff(s.face,angle(s,state.p))),l=dist(s,state.p),lane=gap(s,state.p,h);
      if(l<34&&l>12&&lane>10&&facing<1.16)actions.jab(s);
-     else if(state.mode==='match'&&speed(s)>107&&dist(s,h)>54&&dist(s,h)<107&&
-       abs(diff(s.face,angle(s,h)))<.72&&(lane<21||abs(h.x)>112)&&!h.intent){
-      s.challenge={carrier:h,at:state.age+.125,angle:angle(s,h)}
+     else if(state.mode==='match'&&speed(s)>(rookie?135:107)&&dist(s,h)>54&&dist(s,h)<(rookie?88:107)&&
+       abs(diff(s.face,angle(s,h)))<(rookie ? .47 : .72)&&(lane<21||abs(h.x)>112)&&!h.intent){
+      s.challenge={carrier:h,at:state.age+(rookie ? .19 : .125),angle:angle(s,h)}
      }
     }
    }

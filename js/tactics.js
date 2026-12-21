@@ -5,10 +5,41 @@ const {state,keys,dir,own,opp,clamp,dist,speed,abs,gap,mix,goal}=Rink;
 const available=s=>s.down<=0&&s.stun<=0;
 const human=s=>s===state.user&&!state.aiOnly;
 function reset(){
+ state.offer=null;
  state.lines=[0,1].map(t=>({
   t,all:state.men.filter(m=>m.t===t),rivals:state.men.filter(m=>m.t!==t),
   owner:null,side:0,wing:null,pressure:null,anchor:null,next:0,until:0,zone:-1
  }));
+}
+// Ищем вариант обратной передачи до смены владения. Полевые обеих команд
+// используют один расчёт, даже когда первым пасующим управляет человек.
+function afterPass(s,f,route,manual){
+ const returning=state.run?.runner===f&&state.run.receiver===s;
+ state.run=null;state.offer=null;
+ if(s.keeper)return;
+ const t=s.t,d=dir(t),net=opp(t),depth=(net-s.y)*d;
+ const side=Math.sign(s.x-f.x)||Math.sign(s.x)||s.side;
+ const cover=state.lines[t].all.find(m=>m!==s&&m!==f&&available(m)&&m.rush<=0&&
+  (route.y-m.y)*d>44&&abs(m.x)<165);
+ const move={t,runner:s,receiver:f,side,until:state.age+1.62,from:s.y,manual,cover};
+ if(manual){
+  state.run=move;
+ }else if(!returning&&cover&&depth>106&&(net-route.y)*d>24){
+  const left=(net-route.y)*d;
+  const x=side*clamp(depth*.22,54,112),y=net-d*clamp(Math.min(left-96,depth-204),70,depth-36);
+  const spot={x,y};
+  const path=Rink.passing.corridor(t,route,spot,clamp(dist(route,spot)/620,.08,.54));
+  const blocked=state.lines[t].rivals.some(o=>available(o)&&dist(s,o)>26&&gap(s,spot,o)<18);
+  if(!blocked&&path.lane>5&&path.space>32&&dist(route,spot)>72&&dist(s,spot)<300){
+   state.run={...move,spot}
+  }
+ }
+ if(!state.run&&!returning&&state.lines[t].all.length>=3){
+  // При закрытой стенке не бежим в опеку. Смещаемся ниже или освобождаем центр.
+  state.offer={...move,until:state.age+1.04}
+ }
+ Rink.record('support',{team:t,number:s.number,choice:manual?'manual':returning?'return':state.run?'cut':cover?'angle':'hold',
+  cover:cover?.number})
 }
 function nearPuck(s){
  const p=state.p,eta=clamp(dist(s,p)/510,.035,.28);
@@ -25,12 +56,14 @@ function assignAttack(line,carrier){
  const zone=depth>114*Rink.geo.FT?0:depth>64*Rink.geo.FT?1:depth>0?2:3;
  // Смена стороны происходит по завершении передачи, а не при каждом переходе через ось X.
  const cut=state.run?.receiver===carrier&&mates.includes(state.run.runner)?state.run:null;
- if(line.owner!==carrier||!mates.includes(line.wing)||line.cut!==cut){
+ const offer=state.offer?.receiver===carrier&&mates.includes(state.offer.runner)?state.offer:null;
+ if(line.owner!==carrier||!mates.includes(line.wing)||line.cut!==cut||line.offer!==offer){
   const side=abs(carrier.x)>32?-Math.sign(carrier.x):
    Math.sign(mates.slice().sort((a,b)=>(a.y-b.y)*-d)[0]?.x||-d);
   const rating=m=>side*m.x*.8+(m.y-carrier.y)*d*.51+(m===state.p.last?18:0);
-  line.wing=cut?.runner||mates.sort((a,b)=>rating(b)-rating(a))[0];
-  line.side=cut?.side||side;line.owner=carrier;line.zone=-1;line.cut=cut;
+  const wing=offer&&(offer.cover?offer.runner:mates.find(m=>m!==offer.runner));
+  line.wing=cut?.runner||wing||mates.sort((a,b)=>rating(b)-rating(a))[0];
+  line.side=cut?.side||(offer?.cover?offer.side:side);line.owner=carrier;line.zone=-1;line.cut=cut;line.offer=offer;
  }
  line.zone=zone;
  for(const m of line.all)m.role=m===carrier?'carrier':m===cut?.runner?'cut':m===line.wing?'wing':'point'
@@ -67,14 +100,26 @@ function assignDefense(line,owner){
 }
 function plan(){
  const p=state.p;
+ if(state.offer&&(state.age>=state.offer.until||!available(state.offer.runner)||
+   (p.holder||p.target)!==state.offer.receiver))state.offer=null;
  if(state.run&&(state.age>=state.run.until||!available(state.run.runner)||
    (p.holder||p.target)!==state.run.receiver))state.run=null;
+ if(state.run&&!state.run.manual&&(!available(state.run.cover)||state.run.cover.rush>0||
+    (state.run.receiver.y-state.run.cover.y)*dir(state.run.t)<12)){
+  state.offer={...state.run,cover:null};state.run=null
+ }
+ if(state.offer?.cover&&!available(state.offer.cover))state.offer={...state.offer,cover:null};
  for(const line of state.lines){
   const target=p.target&&p.flight>0?p.target:null;
   const owner=p.holder||target||p.frozen;
   const mode=p.frozen?'outlet':p.holder?'carry':target?'pass':p.shot?'shot':'loose';
   if(line.mode===mode&&line.track===owner&&(state.age<line.next||p.frozen)&&
-    (!line.cut||line.cut===state.run||!line.owner))continue;
+    (!line.cut||line.cut===state.run||!line.owner)&&(!line.offer||line.offer===state.offer||!line.owner))continue;
+  // Запоминаем страхующего при потере даже через короткую фазу свободной шайбы.
+  if(line.owner&&owner?.t!==line.t){
+   line.safety=line.all.find(m=>m.role==='point'&&available(m));
+   line.recoverUntil=state.age+1.05
+  }
   line.mode=mode;line.track=owner;line.next=state.age+(mode==='loose'?.085:.14);
   if(p.frozen?.t===line.t){
    // Выбираем фланги по текущей позиции, чтобы при выходе из зоны не меняться местами.
@@ -85,6 +130,7 @@ function plan(){
    });
    line.owner=null;line.pressure=null
   }else if(owner?.t===line.t){
+   line.safety=null;
    assignAttack(line,owner);
    if(target)target.role='receiver';
    line.pressure=null
@@ -127,13 +173,22 @@ function support(s,line){
  const {owner:h,side,zone}=line,t=s.t,d=dir(t),net=opp(t);
  const depth=(net-h.y)*d;
  let x,y;
+ if(line.offer?.runner===s&&line.offer.cover){
+  const across=line.offer.side;
+  x=across*clamp(abs(h.x)*.6+65,92,159);
+  y=net-d*clamp(depth+32,100,912);
+  const o=opening(s,line,x,y);
+  return {x:clamp(x+o.x,-201,201),y:net-d*clamp(depth+32-o.y*.45,96,912),fast:false}
+ }
  if(s.role==='cut'&&line.cut){
   // При игре в стенку пробегаем мимо защитника, затем поворачиваем к дальней штанге.
   const left=(net-line.cut.from)*d;
   x=side*clamp(left*.22,54,112);
-  y=net-d*clamp(Math.min(depth-96,left-204),70,485);
+  y=net-d*clamp(Math.min(depth-96,left-204),70,line.cut.manual?485:920);
+  // Пока шайба в пути, сохраняем проверенную точку возврата.
+  if(line.cut.spot&&state.p.target===h)({x,y}=line.cut.spot);
   const o=opening(s,line,x,y);
-  return {x:x+o.x*.52,y:net-d*clamp((net-y)*d-o.y*.45,60,520),fast:true}
+  return {x:x+o.x*.52,y:net-d*clamp((net-y)*d-o.y*.45,60,line.cut.manual?520:920),fast:true}
  }
  if(s.role==='wing'){
   // Встречный пас на свободном фланге. При входе в зону атакуем дальнюю штангу.
@@ -184,6 +239,13 @@ function defend(s,line){
  const depth=(p.y-net)*d;
  if(s.role==='cover')return {x:clamp(p.x*.2,-74,74),y:opp(t)-d*289,fast:false};
  if(s.role==='follow')return {x:clamp(s.x,-125,125),y:opp(t)-d*126,fast:false};
+ if(s===line.safety&&line.recoverUntil>state.age&&depth>535&&
+    (p.y-s.y)*d>32&&s.role==='slot'){
+  // При контратаке встречаем у синей, не отдавая центр уходом сразу к своим воротам.
+  const lead=clamp(p.vy*d*.16,-46,0);
+  return {x:clamp((p.x+p.vx*.12)*.62,-112,112),
+   y:net+d*clamp(depth-122+lead,365,745),fast:false}
+ }
  if(s.role==='slot'){
   const threat=Math.min(depth,...line.rivals.filter(available).map(m=>(m.y-net)*d));
   if(line.all.length>=3){
@@ -226,5 +288,5 @@ function yieldLane(s,line,dx,dy){
  }
  return [dx,dy]
 }
-Object.assign(Rink.tactics,{reset,plan,support,defend,yieldLane,nearPuck});
+Object.assign(Rink.tactics,{reset,plan,support,defend,yieldLane,nearPuck,afterPass});
 })();

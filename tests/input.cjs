@@ -38,6 +38,11 @@ const step=n=>{while(n-->0)match.tick()};
 const tap=code=>{key(code);key(code,false)};
 assert.equal(bind.scheme,'standard');assert.equal(bind.mobileDeke,'off');
 assert.equal(bind.hint('pass'),'J');
+assert.equal(s.difficulty,'normal');
+el('rookie').onclick();assert.equal(boot().game.state.difficulty,'rookie');
+ui.startGame('match');assert.equal(s.difficulty,'rookie');
+assert.equal(bind.scheme,'standard');el('normal').onclick();
+assert.equal(boot().game.state.difficulty,'normal');
 ui.startGame('match');
 for(const [time,label]of [[.45,'РАНО'],[.44,'ПРИНЯТО'],[.43,'ПРИНЯТО']]){
  game.clearKeys();s.stageTime=time;tap('KeyJ');ui.showHUD();
@@ -45,15 +50,18 @@ for(const [time,label]of [[.45,'РАНО'],[.44,'ПРИНЯТО'],[.43,'ПРИН
 }
 ui.startGame('pair');tap('KeyL');assert.equal(s.user.intent.power,1);
 ui.startGame('pair');key('KeyW');step(104);tap('KeyJ');key('KeyW',false);key('KeyD');step(18);
-assert.ok(s.p.target===s.user&&s.p.route.input.active);tap('KeyK');step(36);assert.equal(s.stats.one[0],1);
+assert.ok(s.p.target===s.user&&s.p.route.input.active);assert.equal(s.p.route.kind,'standard');
+tap('KeyK');step(36);assert.equal(s.stats.one[0],1);
 ui.startGame('match');s.phase='live';actions.take(s.men[3]);tap('KeyJ');assert.notEqual(s.user.i,0);
 bind.select('casual');assert.equal(bind.hint('pass'),'Пробел');
+ui.startGame('pair');key('KeyW');step(104);tap('Space');assert.equal(s.p.route.kind,'lead');key('KeyW',false);
 ui.startGame('match');s.phase='live';actions.take(s.men[3]);tap('Space');assert.ok(s.user.rush>0);
 tap('KeyX');assert.ok(s.user.i!==0&&!k.held);
 ui.startGame('pair');poll(0,-.87);assert.ok(k.run&&v.device==='pad');
 assert.equal(bind.hint('pass'),'✕');assert.equal(bind.hint('shoot'),'□');
 poll(0,-.8);assert.ok(k.run);poll(0,-.74);assert.ok(!k.run);
 poll(0,-.84);step(104);poll(0,-.84,0);poll(1,0);step(12);assert.ok(s.p.route.input.active);
+assert.equal(s.p.route.kind,'lead');
 poll(1,0,2);poll(0,0);step(44);assert.equal(s.stats.one[0],1);
 bind.select('standard');ui.startGame('free');poll(0,-1);assert.ok(!k.run);poll(0,-1,7);assert.ok(k.run);
 bind.detect({id:'Xbox'});assert.equal(bind.hint('pass','pad'),'A');
@@ -64,6 +72,7 @@ const stick=v.can,main=el('main'),pass=el('pass');
 ui.startGame('pair');stick.onpointerdown(ptr(100,300));stick.onpointermove(ptr(100,254));assert.ok(k.run);
 stick.onpointermove(ptr(100,257));assert.ok(k.run);stick.onpointermove(ptr(100,260));assert.ok(!k.run);
 step(104);pass.onpointerdown(ptr(0,0,2));pass.onpointerup(ptr(0,0,2));stick.onpointermove(ptr(145,300));
+assert.equal(s.p.route.kind,'lead');assert.equal(s.stats.lead[0],1);
 step(8);assert.ok(s.p.route.input.active);stick.onpointercancel(ptr());assert.ok(!k.run&&!k.x&&!k.y);
 main.onpointerdown(ptr());main.onpointerup(ptr());assert.ok(k.queue);step(58);assert.equal(s.stats.one[0],1);
 for(const mode of ['off','button','swipe']){

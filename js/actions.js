@@ -15,6 +15,7 @@ function take(s){
  const give=keys.returnPass;
  keys.returnPass=null;
  if(state.run&&state.run.t!==s.t)state.run=null;
+ if(state.offer&&state.offer.t!==s.t)state.offer=null;
  if(second)state.stats.rebounds[s.t]++;
  state.p.rebound=0;keys.followUp=0;state.p.lastShot='';
  if(prev&&receiver&&s!==prev){
@@ -27,7 +28,7 @@ function take(s){
    (opp(s.t)-s.y)*dir(s.t)>42&&dist(s,Rink.goal(s.t))<189&&abs(keeper.x-s.x)>.48*abs(s.x)+9;
  const instant=s===receiver&&prev&&prev.t===s.t&&!prev.keeper&&(controlled?keys.queue>0:cpuShot);
  const aim=controlled?keys.queuedAim??(instant?Math.sign(s.x||s.side)*aimLimit:null):keeper?(keeper.x>0?-14:14):null;
- state.p.route=null;
+ state.p.route=null;state.p.controlAt=state.age;
  s.contact={x:state.p.x-s.x,y:state.p.y-s.y,at:state.age};
  if(!prev&&!receiver||hyp(s.contact.x,s.contact.y)>30)s.contact=null;
  state.p.holder=s;state.p.last=s;state.p.shot=false;state.p.target=null;state.p.flight=0;state.p.trail.length=0;state.p.origin=null;state.p.loose=0;
@@ -64,19 +65,12 @@ function selectDefender(){
   state.user.challenge=null;keys.held=false;keys.queue=0;keys.followUp=0
  }
 }
-// Прогноз точки приёма учитывает дистанцию, движение партнёра и положение крюка.
-function routeTo(from,f){
- const r=dist(from,f);
- const v=clamp(468+r*.85,490,tune.passSpeed+65);
- const flight=clamp((r-14)/v,.04,1.1);
- const lead=flight*clamp(.65-flight*.37,.38,.62);
- const x=clamp(f.x+f.vx*lead,-B+20,B-20),y=clamp(f.y+f.vy*lead,23,H-23);
- const a=Math.atan2(from.y-y,from.x-x),reach=Math.min(16,r*.23);
- return {x,y,tipX:x+cos(a)*reach,tipY:y+sin(a)*reach,speed:v}
-}
+const routeTo=Rink.passing.classic;
 function laneClear(s,f){
  const from=s.keeper?s:state.p.holder===s?state.p:s;
- const aim=routeTo(from,f),point={x:aim.tipX,y:aim.tipY};
+ const aim=Rink.passing.route(s,f,from);
+ if(aim.safe!==undefined)return aim.safe;
+ const point={x:aim.tipX,y:aim.tipY};
  const len=dist(from,point);
  return !state.men.some(o=>{
   if(o.t===s.t||o.down>0||o.stun>0)return false;
@@ -87,27 +81,26 @@ function laneClear(s,f){
 }
 function bestMate(s,x=0,y=0){
  let best=null,lo=Infinity;
- const directed=hyp(x,y)>.19;
+ const directed=hyp(x,y)>.19,smart=Rink.passing.assisted(s);
  for(const f of state.men){
   if(f===s||f.t!==s.t||f.down>0||f.stun>0||f.rush>0||dist(f,s)<31)continue;
   const n=dist(f,s),blocked=!laneClear(s,f);
-  const sector=directed?Math.round(abs(diff(Math.atan2(y,x),angle(s,f)))/(Math.PI/4)):0;
+  const offset=directed?abs(diff(Math.atan2(y,x),angle(s,f))):0;
+  const sector=Math.round(offset/(Math.PI/4));
   const gain=(f.y-s.y)*dir(s.t);
   // При явном направлении приоритет у выбранного фланга, даже под давлением.
   const runner=state.run?.runner===f&&state.run.until>state.age;
-  const cost=n*.27-gain*.36+(blocked?(directed?108:167):0)+[0,48,165,420,525][sector]-(runner&&!directed?148:0);
+  const deliberate=smart&&directed&&offset<.49;
+  const cost=n*.27-gain*.36+(blocked?(smart?235:directed?108:167):0)+[0,48,165,420,525][sector]-
+   (runner&&!directed&&(!blocked||state.run.manual)?148:0)-(deliberate?650:0);
   if(cost<lo){best=f;lo=cost}
  }
  return best
 }
 function sendPass(s,f,cut=false){
- const p=state.p,route=routeTo(p,f);
- state.run=null;
- if(!s.keeper&&(cut||state.aiOnly||s.t===1)&&(opp(s.t)-s.y)*dir(s.t)>82){
-  const side=Math.sign(s.x-f.x)||s.side;
-  state.run={t:s.t,runner:s,receiver:f,side,until:state.age+1.62,from:s.y,manual:cut};
-  if(cut)accent('ПАС И ВЫХОД',.7)
- }
+ const p=state.p,route=Rink.passing.route(s,f,p);
+ Rink.tactics.afterPass(s,f,route,cut);
+ if(state.run?.manual)accent('ПАС И ВЫХОД',.7);
  const dx=route.tipX-p.x,dy=route.tipY-p.y;
  const len=hyp(dx,dy)||1;
  const vx=dx/len*route.speed,vy=dy/len*route.speed;
@@ -117,7 +110,11 @@ function sendPass(s,f,cut=false){
  }else{
   release(s,vx,vy,.16);state.stats.pass[s.t]++
  }
- p.attempt=null;Rink.record('pass',{from:s.number||1,to:f.number,team:s.t});
+ p.attempt=null;Rink.record('pass',{from:s.number||1,to:f.number,team:s.t,kind:route.kind,x:route.x,y:route.y});
+ if(!s.keeper&&route.kind!=='standard'){
+  state.stats[route.kind][s.t]++;
+  if(state.mode!=='match')feedback(route.kind==='lead'?'Пас на ход':'Пас под крюк')
+ }
  p.route=route;p.target=f;p.flight=len/route.speed+.24;
  p.trail.length=0;keys.queuedAim=null;keys.queue=0;keys.returnPass=null;
  if(!state.aiOnly&&s.t===0){

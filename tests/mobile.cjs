@@ -59,7 +59,13 @@ const server=http.createServer((req,res)=>{
   assert.ok(await page.evaluate(()=>Rink.state.user.deke>0));
   await tap('pause');await page.locator('#panel button').filter({hasText:'Управление'}).tap();
   await option('off').tap();await page.locator('#panel .list button').tap();
-  await page.evaluate(()=>Rink.ui.lobby());await tap('play');
+  await page.evaluate(()=>Rink.ui.lobby());await tap('rookie');await tap('play');
+  assert.equal(await page.evaluate(()=>Rink.state.difficulty),'rookie');
+  await tap('pause');
+  await page.locator('#panel button').filter({hasText:'Сложность · Новичок'}).tap();
+  await page.locator('#panel button').filter({hasText:'Обычный'}).tap();
+  assert.deepEqual(await page.evaluate(()=>[Rink.state.difficulty,Rink.view.screen,Rink.state.time]),['normal','pause',90]);
+  await page.locator('#panel button').filter({hasText:'Продолжить'}).tap();
   await page.evaluate(()=>{Rink.state.stageTime=.23});
   await labels('ПАС','БРОСОК');await tap('pass');
   assert.ok(await page.evaluate(()=>Rink.keys.queue>0));

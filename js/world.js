@@ -25,7 +25,7 @@ function gap(a,b,p){
 const posts=[{x:N,y:G},{x:-N,y:G},{x:N,y:H-G},{x:-N,y:H-G}];
 
 const state = {
- mode:'match', phase:'ready', age:0, serial:0, stageTime:0, time:90, ot:false,
+ mode:'match', difficulty:'normal', phase:'ready', age:0, serial:0, stageTime:0, time:90, ot:false,
  score:[0,0], shots:[0,0], saves:[0,0], stats:{}, men:[], keepers:[], p:null, user:null,
  notice:null, noticeT:0, marks:[], dust:[], aiOnly:false,
  resultText:'', resultUntil:0, shotStyle:'', goalTeam:-1, scorer:null,
@@ -47,7 +47,7 @@ function accent(text,length=.8){
 function impact(power){
  state.kick=Math.max(state.kick,power);
 }
-const hooks = {sound:()=>{},finish:()=>{},resetInput:()=>{}};
+const hooks = {smartPass:()=>false,sound:()=>{},finish:()=>{},resetInput:()=>{}};
 function playSound(name){hooks.sound(name)}
 const tune = Object.freeze({
  speed:246, sprint:314, push:785, drag:75, brake:1090, faceoffWindow:.44,

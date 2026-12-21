@@ -55,6 +55,7 @@ function menu(move,press,now,lr){
  if(press(1)||press(9)&&view.screen==='pause'){
   if(lens)Rink.lensPanel.close();
   else if(view.screen==='pause')ui.resumeGame();
+  else if(view.screen==='difficulty')ui.pauseGame();
   else if(view.screen==='drills'||view.screen==='end'||view.screen==='install')ui.lobby();
   else if(view.screen==='bindings'){if(!Rink.bind.cancel())Rink.bind.close()}
   else if(view.screen==='help')available.at(-1).click();
