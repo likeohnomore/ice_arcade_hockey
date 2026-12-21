@@ -123,7 +123,7 @@ Rink.players=(()=>{
   const recoil=pulse<1?sin(PI*Math.sqrt(pulse))*(1-fall):0;
   const sideKick=recoil*((s.bump?.x||0)*r[0]+(s.bump?.y||0)*r[1]);
   const push=recoil*((s.bump?.x||0)*f[0]+(s.bump?.y||0)*f[1]);
-  const ready=state.phase==='ready'&&!s.i?1:0;
+  const ready=(state.phase==='ready'||s.drawLock>0)&&!s.i?1:0;
   const pin=state.pin,press=pin&&(pin.h===s||pin.d===s)?clamp((state.age-pin.at)*12,0,1):0;
   const guard=s.shelter,block=Rink.crease.stance(s),box=s.box/.19;
   const squat=14*block+box*3+press*4+s.shield*2.7+slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*3.2+(s.stun?5:0)+s.balance*4;

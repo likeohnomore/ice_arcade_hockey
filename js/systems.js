@@ -5,7 +5,7 @@ Rink.systems=(()=>{
 const {state,keys,geo,dir,hyp,dist,speed,clamp,abs,diff,angle,goal,gap,own,opp,mix,H,B,G,N,tune}=Rink;
 const K=H-G,along=(t,o)=>t?o.y:H-o.y,Y=(t,u)=>t?u:H-u;
 const sat=x=>clamp(x,0,1),manual=s=>s===state.user&&!state.aiOnly;
-const fit=m=>m&&!m.down&&!m.stun&&!m.rush&&!m.block;
+const fit=m=>m&&!(m.drawLock>0)&&!m.down&&!m.stun&&!m.rush&&!m.block;
 const enabled=()=>state.mode==='match'&&state.systems!==false;
 const ahead=(s,time)=>({x:s.x+s.vx*time,y:s.y+s.vy*time});
 const styles={

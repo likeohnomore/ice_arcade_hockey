@@ -45,8 +45,8 @@ assert.equal(bind.scheme,'standard');el('normal').onclick();
 assert.equal(boot().game.state.difficulty,'normal');
 ui.startGame('match');
 for(const [time,label]of [[.45,'РАНО'],[.44,'ПРИНЯТО'],[.43,'ПРИНЯТО']]){
- game.clearKeys();s.stageTime=time;tap('KeyJ');ui.showHUD();
- assert.ok(el('banner').innerHTML.startsWith(label));assert.equal(k.queue>0,time<=.44)
+ ui.startGame('match');s.stageTime=time;tap('KeyJ');ui.showHUD();
+ assert.ok(el('banner').innerHTML.startsWith(label));assert.equal(!!s.draw.accepted,time<=.44);assert.equal(k.queue,0)
 }
 ui.startGame('pair');tap('KeyL');assert.equal(s.user.intent.power,1);
 ui.startGame('pair');key('KeyW');step(104);tap('KeyJ');key('KeyW',false);key('KeyD');step(18);
@@ -335,4 +335,37 @@ console.log('OK · проброс в матче, 24 сочетания каме�
   ui.lobby();el('teamPlan').click();hit('Баланс');assert.equal(storage.get(styleKey),'balance')
  }
  console.log('OK · схема, уровень, пауза во время паса, кнопка назад, повторный вход и возврат к Балансу')
+}
+
+// Проверяем одно и то же действие через настоящие обработчики ввода.
+{
+ const {game,key,poll,el}=boot(),{ui,state:s,controls,bind,view}=game;
+ const stick=view.can,step=n=>{while(n-->0)game.match.tick()};
+ for(const scheme of ['standard','casual'])for(const device of ['keyboard','pad','touch'])
+ for(const tv of [false,true])for(const [kind,side] of [['back',0],['wing',1],['wing',-1],['tie',1],['tie',-1]]){
+  bind.select(scheme);controls.device(device);game.profiles.switchTo(tv);
+  ui.startGame('match',false,5,0);s.stageTime=.16;
+  const x=tv?0:side,y=tv?side:0,tie=kind==='tie',standard=scheme==='standard';
+  if(device==='keyboard'){
+   const dir=tv?(y>0?'KeyS':'KeyW'):(x>0?'KeyD':'KeyA');
+   const code=tie?(standard?'KeyK':'KeyX'):(standard?'KeyJ':'Space');
+   if(side)key(dir);key(code);key(code,false);if(side)key(dir,false)
+  }else if(device==='pad'){
+   poll(x,y,tie?2:0);poll(0,0)
+  }else{
+   const action=el(tie?'main':'pass');
+   stick.onpointerdown(ptr(110,220));stick.onpointermove(ptr(110+50*x,220+50*y));
+   action.onpointerdown(ptr(0,0,2));action.onpointerup(ptr(0,0,2));stick.onpointerup(ptr())
+  }
+  const msg=[scheme,device,tv,kind,side].join(' ');
+  assert.equal(s.draw.accepted?.kind,kind,msg);
+  if(side)assert.equal(s.draw.accepted.side,side,msg);
+  step(80);assert.ok(!game.keys.held&&!game.keys.queue&&!s.shots[0],msg)
+ }
+ bind.select('standard');controls.device('keyboard');
+ ui.startGame('match');key('KeyJ');while(s.stageTime>.2)step(1);
+ assert.ok(!s.draw.accepted);key('KeyJ',false);key('KeyJ');key('KeyJ',false);
+ ui.pauseGame();ui.resumeGame();assert.equal(s.draw.accepted.kind,'back');
+ key('KeyK');key('KeyK',false);assert.equal(s.draw.accepted.kind,'back');
+ console.log('OK · 60 вариантов ввода на точке, удержание, пауза и повтор')
 }

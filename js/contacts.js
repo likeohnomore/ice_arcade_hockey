@@ -114,6 +114,8 @@ Rink.contacts=(()=>{
  function nearby(p){
   const list=[],travel=speed(p)*dt;
   for(const s of state.men){
+   // В начале розыгрыша клюшки выполняют один взмах, не бьют шайбу повторно.
+   if(!s.i&&s.lock>0&&state.draw?.released&&!state.draw.done&&p.loose<.115)continue;
    if(s===p.last&&s.lock>0&&!p.deflected)continue;
    const r=40+travel;
    if(Math.abs(s.x-p.x)>r||Math.abs(s.y-p.y)>r){p.contacts.delete(s);continue}

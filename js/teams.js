@@ -160,7 +160,7 @@ function ai(s){
    const b=state.p.chip;
    if(b?.owner===s&&state.age<b.until){tx=b.target.x;ty=b.target.y}
    else{
-    const eta=clamp(dist(s,state.p)/450,.018,.29);
+    const eta=state.draw?.tied>0?clamp(dist(s,state.p)/640,.014,.135):clamp(dist(s,state.p)/450,.018,.29);
     tx=state.p.x+state.p.vx*eta;ty=state.p.y+state.p.vy*eta
    }
   }
@@ -258,7 +258,7 @@ function ai(s){
   if((s.y-y)*(ty-y)<0&&abs(s.x)<42&&abs(tx)<50)tx=(s.x<0?-1:1)*52;
  }
  let dx=tx-s.x,dy=ty-s.y;
- if(!job&&!outlet&&h!==s&&state.p.target!==s)[dx,dy]=Rink.tactics.yieldLane(s,line,dx,dy);
+ if(!job&&!outlet&&h!==s&&state.p.target!==s&&!(state.draw?.tied>0&&s.role==='chase'))[dx,dy]=Rink.tactics.yieldLane(s,line,dx,dy);
  const mag=hyp(dx,dy),receiving=state.p.target===s;
  const gathering=s===h&&distGoal>190;
  const pace=gathering?(rookie?.78:.89):fast?.96:.95;

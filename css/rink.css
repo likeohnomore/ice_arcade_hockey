@@ -351,3 +351,41 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
  .course .list .btn:not(.muted){padding:4px 10px}.course .stepTitle small{margin-top:0;font-size:10px}
  .course .track{margin:5px 0}.courseHead{float:right;gap:12px;margin-left:12px}
 }
+
+/* Вбрасывания. Шкала показывает время до касания, зелёный участок — окно ввода. */
+#banner.faceoff:not(.goal){min-width:min(310px,92vw);max-width:96vw;padding:9px 16px 11px;background:#08223ef5;border:1px solid #6da0c580;border-radius:12px;box-shadow:0 6px 16px #04182a3b;transform:none;letter-spacing:.02em;font-size:clamp(17px,3.8vh,25px)}
+#banner.faceoff:not(.goal) small{letter-spacing:0;font:700 clamp(11px,1.9vh,14px)/1.2 'Segoe UI',sans-serif;color:#d9edff}
+.drawRail{display:block;position:relative;margin:10px 4px 1px;height:7px;border-radius:8px;background:linear-gradient(to right,#466888 var(--gate),#34ca9f var(--gate))}
+.drawRail i{position:absolute;background:white;border-radius:3px;box-shadow:0 1px 5px #062540ac;width:5px;height:15px;top:-4px;left:var(--cursor);margin-left:-2.5px}
+#banner.faceoff[data-signal="go"]:not(.goal){background:#055b51f7;color:#fff;border-color:#94ffdb}
+#banner.faceoff[data-signal="ok"]{color:#7dfcce}
+#banner.faceoff[data-signal="early"]{color:#ffcd75}
+#main[data-mode="ready"]{font-size:13px}
+.dropMap{margin:2px auto 13px;width:min(100%,360px)}
+.miniIce{position:relative;border-radius:18%/42%;aspect-ratio:200/85;border:3px solid #a7c7df;background:linear-gradient(90deg,transparent 37%,#579cd9 37% 38%,transparent 38% 49.5%,#e46671 49.5% 50.5%,transparent 50.5% 62%,#579cd9 62% 63%,transparent 63%),#e6f4fc}
+.miniIce:before,.miniIce:after{content:'';position:absolute;top:37%;height:26%;width:4%;background:#a6d9f9;border:1px solid #dc5d6e}
+.miniIce:before{left:4%;border-radius:0 20px 20px 0}
+.miniIce:after{right:4%;border-radius:20px 0 0 20px}
+.miniIce .dropSpot{transform:translate(-50%,-50%);border-radius:50%;width:clamp(34px,10vw,44px);aspect-ratio:1;position:absolute;display:grid;place-items:center;z-index:1}
+.dropSpot:before{content:'';background:#d34552;width:34%;aspect-ratio:1;border-radius:50%;outline:1.5px solid #d34552;outline-offset:4px;box-shadow:0 0 0 4px #f7fafb}
+.dropSpot:first-child:before{background:#096fb0;outline-color:#096fb0}
+.miniIce .dropSpot[aria-pressed=true]:before{background:#03365e;outline:3px solid #065471;box-shadow:0 0 0 5px #62eed2;width:44%}
+.miniIce button.dropSpot:focus-visible{outline:2px dashed #002955}
+.dropCaption,.dropTips>span{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.dropCaption{font-size:11px;margin-top:8px}
+.dropCaption strong{font-size:14px;color:#7dedda}
+.dropTips{border-radius:10px;background:#061b32;padding:8px 12px;color:#e5f2ff;display:grid;gap:4px;font-size:14px}
+.dropTips b{color:#ffda8b}
+.dropHelp{margin-top:10px;font-size:13px;line-height:1.4}
+.dropMenu .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dropMenu .list .btn{font-size:14px;padding:8px 12px}
+@media(max-height:530px){
+ #banner.faceoff:not(.goal){padding:4px 12px 6px;font-size:15px;top:max(48px,env(safe-area-inset-top))}
+ #banner.faceoff:not(.goal) small{font-size:11px}
+ .drawRail{height:5px;margin-top:6px}.drawRail i{height:11px;top:-3px}
+ .dropMenu .note{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;align-items:center}
+ .dropMap{grid-row:span 2;margin:auto}.dropCaption{margin-top:3px}
+ .dropHelp{margin:0;font-size:12px}.dropTips{font-size:12px}
+}
+@media(max-width:390px){.dropMenu .list .btn{font-size:13px;padding:6px 8px}.dropCaption strong{font-size:12px}}
+.drawRead{display:block;color:#ffda8b;font-size:.94em;margin-top:3px}

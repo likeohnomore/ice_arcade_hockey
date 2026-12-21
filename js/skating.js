@@ -1,7 +1,7 @@
 // Опорная нога, ускорение, поворот, следы лезвий и физическая точка крюка.
 'use strict';
 (() => {
-const { G, H, N, PI, abs, angle, approach, clamp, cos, diff, dist, dt, goal, hyp, impact, keys, mix, physics, playSound, sin, speed, state, tune, turn } = Rink;
+const { G, H, N, PI, abs, angle, approach, clamp, cos, diff, dir, dist, dt, goal, hyp, impact, keys, mix, physics, playSound, sin, speed, state, tune, turn } = Rink;
 
 function stickPos(s){
  const a=s.face;
@@ -23,7 +23,13 @@ function stickPos(s){
   side=mix(side,clamp(lat,-20,20),.84)
  }
  const k=s.stick;k.x=s.x+reach*(cos(a)*fwd-sin(a)*side);k.y=s.y+reach*(sin(a)*fwd+cos(a)*side);
- if(!carry&&state.phase==='ready'&&s.i===0){k.x=s.t===0?4:-4;k.y=Rink.M+(s.t===0?3:-3)}
+ if(!carry&&s.i===0){
+  if(state.phase==='ready'){k.x=state.p.x-Math.sign(s.x-state.p.x)*4;k.y=state.p.y-dir(s.t)*3}
+  else if(s.drawLock>0&&state.draw?.tied>0){
+   const q=state.draw;
+   k.x=q.spot.x+q.side*5*Math.sin((.36-s.drawLock)*16);k.y=q.spot.y-dir(s.t)*1.5
+  }
+ }
  if(state.p.target===s){
   const reach=clamp(dist(s,state.p)-2,5,21),aTo=angle(s,state.p);
   const weight=clamp((120-dist(s,state.p))/62,0,1);

@@ -28,7 +28,7 @@ Rink.school=(()=>{
   match.begin('match',false,play.red.length);
   const q=s.lesson={play,side,guided,helped:guided,started:false,over:false,done:false,elapsed:0,cursor:0,
    passes:0,backFor:0,postFor:0,screen:false,release:null,save:null};
-  s.phase='live';s.stageTime=0;
+  s.draw=null;s.phase='live';s.stageTime=0;
   s.men=[];
   for(const [t,layout] of [play.red,play.blue].entries())for(const [i,[x,y]]of layout.entries()){
    const m=match.player(t,i,x*side,y);

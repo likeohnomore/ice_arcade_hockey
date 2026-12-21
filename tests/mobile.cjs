@@ -87,8 +87,8 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await page.evaluate(()=>[Rink.state.difficulty,Rink.view.screen,Rink.state.time]),['normal','pause',90]);
   await page.locator('#panel button').filter({hasText:'Продолжить'}).tap();
   await page.evaluate(()=>{Rink.state.stageTime=.23});
-  await labels('ПАС','БРОСОК');await tap('pass');
-  assert.ok(await page.evaluate(()=>Rink.keys.queue>0));
+  await labels('ПАС','БОРЬБА');await tap('pass');
+  assert.ok(await page.evaluate(()=>Rink.state.draw.accepted?.kind==='back'&&!Rink.keys.queue));
   await page.evaluate(()=>{
    const {actions:A,state:s}=Rink;s.phase='live';s.age=4;A.take(s.men[3])
   });

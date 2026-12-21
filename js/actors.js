@@ -74,6 +74,18 @@ function surface(){
   ring(pickup,3.8,'#08775e',2.8,'#12b38824');
   ring(pickup,.65,null,1,'#08775e')
  }
+ if(state.phase==='ready'&&state.draw&&!state.aiOnly){
+  const cmd=state.draw.accepted||Rink.faceoff.choice();
+  const {man,x,y}=Rink.faceoff.pick(0,cmd);
+  const target=cmd.kind==='tie'?{x:p.x+cmd.side*48,y:p.y}: {x,y};
+  const ink=state.draw.accepted?'#007256':'#106086';
+  c.save();
+  ring(target,2.4,'#fff',6);ring(target,2.4,ink,3,'#40cea42f');
+  c.setLineDash([11,8]);
+  scene.strokeLine3D(p.x/FT,p.y/FT,0,target.x/FT,target.y/FT,0,ink,2.6);
+  if(cmd.kind==='back'&&state.skaterCount===3)ring(man,1.95,ink,2);
+  c.restore()
+ }
  if(state.lesson?.guided&&!state.lesson.over){
   const t=Rink.school.target(state.lesson);
   if(t){

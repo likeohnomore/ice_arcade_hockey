@@ -71,6 +71,16 @@ function updateCam(elapsed){
   x=clamp(x*(home?.85:side?.32:.44),-flex,flex);
   y=clamp(y,edge,200-edge);
   if(state.phase==='goal'){y=state.goalTeam?200-edge:edge;x*=.35}
+  // На учебной точке удерживаем в кадре крайних и адресата оттяжки.
+  // Во время приёма камера остаётся на точке, даже когда шайба меняет курс.
+  if(state.draw?.practice&&!home&&view.screen!=='lens'){
+   const spot=state.draw.spot;
+   x=spot.x/FT-Math.sign(spot.x)*3;y=spot.y/FT;
+   f.k=Math.min(f.k,W/(side?66:58),room/(side?66:60)/Math.max(.5,Y));
+   if(phone&&h>530)f.cy=(H+top-padHeight)/2+Math.min(49,H*.045);
+   if(!side)f.cy+=clamp((spot.y/FT-100)/69,0,1)*clamp((h-500)/245,0,1)*H*.124;
+   if(phone&&h<=530)f.cy=H*.54
+  }
  }else{x=0;y=100}
  const smooth=snap||wide?1:1-Math.exp(-elapsed*(state.phase==='goal'?8:10));
  f.worldX=mix(f.worldX,x,smooth);f.worldY=mix(f.worldY,y,smooth);

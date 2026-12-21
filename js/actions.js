@@ -177,11 +177,7 @@ function passVector(){
 function passKey(cut=false){
  if(state.boardDrill?.finished)return;
  Rink.record("input",{action:cut?"cut":"pass",phase:state.phase});
- if(state.phase==='ready'){
-  if(state.stageTime<=tune.faceoffWindow){keys.queue=tune.faceoffWindow+Rink.dt;keys.start=state.age}
-  else keys.earlyUntil=state.age+.38;
-  return
- }
+ if(Rink.faceoff.press())return;
  if(state.phase!=='live'||state.p.frozen)return;
  if(state.p.holder===state.user){
   const bank=!cut&&Rink.bank.plan();
@@ -217,6 +213,7 @@ function feint(s,side){
 
 function actionDown(){
  Rink.record("input",{action:"shoot"});
+ if(Rink.faceoff.press(true))return;
  if(state.creaseDrill?.done||state.boardDrill?.finished||state.phase!=='live'||state.p.frozen||keys.held||state.user.down>0||state.user.stun>0||state.checkDrill?.kind)return;
  if(state.bank&&state.bank.stage!=='finish')return;
  if(state.p.target===state.user&&state.p.flight>0){

@@ -51,6 +51,7 @@ function press(code,mouse=false){
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='difficulty')ui.pauseGame();
   else if(view.screen==='strategy')ui.closePlan();
+  else if(['drawMenu','drawReport'].includes(view.screen))Rink.drawPanel.back();
   else if(['school','lessonCard','report'].includes(view.screen))Rink.lessons.back();
   else if(view.screen==='drills'||view.screen==='install')ui.lobby();
   else if(view.screen==='help')$('panel').querySelector('.list button').click();
@@ -66,6 +67,7 @@ function press(code,mouse=false){
  if(state.mode!=='free')playAction(action);
 }
 function playAction(action){
+ if(state.draw?.practice&&state.draw.done)return;
  if(Rink.bind.casual&&(action==='pass'||action==='shoot'))return casualAction(action);
  if((action==='pass'||action==='cut')&&state.mode!=='duel')actions.passKey(action==='cut');
  if(action==='shoot')actions.actionDown();
@@ -159,7 +161,7 @@ can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
 // Один источник для подписей и действий сенсорных кнопок.
 const layouts={
  block:['БЛОК','СМЕНА'],clear:['ВЫНОС','СМЕНА'],relief:['ПАС','ВЫНОС'],
- bankAim:['ПАС','БРОСОК'],bank:['ПРОБРОС','БРОСОК'],ready:['ПАС','БРОСОК'],free:['СТОП','РЫВОК'],solo:['ПРОБРОС','БРОСОК'],
+ bankAim:['ПАС','БРОСОК'],bank:['ПРОБРОС','БРОСОК'],ready:['ПАС','БОРЬБА'],free:['СТОП','РЫВОК'],solo:['ПРОБРОС','БРОСОК'],
  wait:['ПАС','ПРИЁМ'],attack:['ПАС','БРОСОК'],receive:['ПАС','С ХОДУ'],
  defend:['СИЛОВОЙ','СМЕНА'],rebound:['СМЕНА','ДОБИТЬ']
 };
@@ -184,6 +186,9 @@ function touchMode(){
 }
 function casualAction(action){
  const mode=touchMode();
+ if(mode==='ready'||state.draw?.released&&!state.draw.done&&state.age-state.draw.at<=.19){
+  if(action==='pass')actions.passKey();else actions.actionDown();return
+ }
  if(action==='pass'){
   if(mode==='free')keys.brake=true;
   else if(mode==='block')Rink.crease.start(state.user);
