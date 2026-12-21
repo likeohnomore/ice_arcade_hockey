@@ -1,7 +1,7 @@
 // Стандартная раскладка Gamepad API. Читаем один снимок на кадр и выделяем фронты кнопок.
 'use strict';
 (() => {
-const {state,keys,controls,ui,view,actions,clamp}=Rink;
+const {state,keys,controls,ui,view,clamp}=Rink;
 const { $ }=view;
 const {held}=Rink.bind;
 let active=null,previous=[],lastNav=0,nav=0,screen='',selection=null,enabled=true;
@@ -19,6 +19,7 @@ function buttons(p){
  })
 }
 function showDevice(p){
+ Rink.bind.detect(p);
  view.connected=!!p;
  $('device').hidden=!p;
  if(view.screen==='bindings'&&!Rink.bind.editing)Rink.bind.idle();
@@ -41,16 +42,14 @@ function menu(move,press,now,lr){
   screen=view.screen;
   selection=available.includes(document.activeElement)?document.activeElement:available[0];nav=0;
  }
- if(move&&view.screen==='help'){
-  root.scrollTop+=move*6;
- }else if(move&&(!nav||nav!==move||now>lastNav)){
+ if(move&&(!nav||nav!==move||now>lastNav)){
   selection=available[(available.indexOf(selection)+move+available.length)%available.length];
   lastNav=now+(nav===move?165:360)
  }
  nav=move;
  if(document.activeElement!==selection){
   selection.focus({preventScroll:true});
-  if(view.screen!=='help')selection.scrollIntoView({block:'nearest'})
+  selection.scrollIntoView({block:'nearest'})
  }
  if(lens&&lr&&selection.type==='range'&&now>lastNav){selection.value=+selection.value+lr;selection.dispatchEvent(new Event('input'));lastNav=now+95}
  if(press(1)||press(9)&&view.screen==='pause'){
@@ -95,24 +94,16 @@ function poll(now){
    const x=Number(down('right'))-Number(down('left')),y=Number(down('down'))-Number(down('up'));
    const len=Math.hypot(x,y);
    controls.setMotion(len?x/len:lx,len?y/len:ly);
-   keys.run=down('run')||state.mode==='free'&&down('shoot');
+   view.padBoost=Rink.bind.casual&&!len&&controls.boostAt(Math.hypot(p.axes[0],p.axes[1]),view.padBoost);
+   keys.run=view.padBoost||down('run')||state.mode==='free'&&down('shoot');
    keys.brake=down('brake')||state.mode==='free'&&down('pass');
    const [ax,ay]=Rink.camera.vector(rx,ry);
    const across=Rink.profiles.side?ry:rx;
    controls.setAim(ax,ay,rx||ry?clamp(across*1.35,-1,1):null);
    if(state.mode!=='free'){
-    if((fire('pass')||fire('cut'))&&state.mode!=='duel')actions.passKey(fire('cut'));
-    if(fire('slap')){
-     if(state.p.holder===state.user){
-      Rink.record('input',{action:'slap'});
-      keys.held=false;actions.arm(state.user,'shot',1)
-     }else if(state.p.target===state.user||state.p.rebound>0&&state.p.attackSide===0){
-      actions.actionDown();actions.actionUp()
-     }else if(state.phase==='live')actions.check(state.user)
-    }
-    if(fire('trick'))actions.trick();
-    if(fire('shoot'))actions.actionDown();
-    if(was('shoot')&&!down('shoot'))actions.actionUp()
+    if(fire('pass')||fire('cut'))controls.playAction(fire('cut')?'cut':'pass');
+    for(const action of ['slap','trick','shoot'])if(fire(action))controls.playAction(action);
+    if(was('shoot')&&!down('shoot'))controls.releaseShot()
    }
   }
  }

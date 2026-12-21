@@ -64,18 +64,13 @@ function surface(){
   const target=actions.bestMate(state.user,...actions.passVector());
   if(target){
    const safe=actions.laneClear(state.user,target);
-   const color=safe?'#008450':'#da1636',unit=clamp(f.H/view.h,.8,3);
-   const route=actions.routeTo(p,target);
-   const from=pos(p),to=pos({x:route.tipX,y:route.tipY});
-   c.save();c.lineCap='round';
-   if(!safe)c.setLineDash([6*unit,5*unit]);
+   ring(target,1.95,'#fff',6);c.setLineDash([9,6]);
+   const color=safe?'#007557':'#c74c0d';ring(target,1.95,color,3);
+   const from=pos(p),to=pos(target);
    if(!from.clipped&&!to.clipped){
-    c.beginPath();c.moveTo(from.sx,from.sy);c.lineTo(to.sx,to.sy);
-    c.lineWidth=3.8*unit;c.strokeStyle='#ffffffd9';c.stroke();
-    c.lineWidth=2*unit;c.strokeStyle=color;c.stroke()
+    c.globalAlpha=.6;c.lineWidth=2;c.strokeStyle=color;c.beginPath();c.moveTo(from.sx,from.sy);c.lineTo(to.sx,to.sy);c.stroke();c.globalAlpha=1
    }
-   ring(target,1.95,'#fff',4*unit);ring(target,1.95,color,2*unit);
-   c.restore();
+   c.setLineDash([]);
   }
   if(keys.held||keys.goalX!==null)ring({x:actions.aimBias(state.user)*aimLimit,y:Rink.G},.45,'#bc2d19',3,'#ff613599')
  }
@@ -93,13 +88,12 @@ function overlay(){
   const q=pos(a,.1);if(!q.clipped)scene.oval(c,q.sx,q.sy,2,2,'#ffffffbf')
  }
  if(state.aiOnly||state.phase==='goal')return;
- const recipient=state.p.holder===state.user?actions.bestMate(state.user,...actions.passVector()):null;
  for(const s of state.men){
   if(s.t)continue;
   const {sx:x,sy:y,clipped}=pos(s);
   if(!view.viewWide&&(clipped||x<12||x>W-12||y<24||y>H-25)){
    const u=clamp(x,22,W-22),v=clamp(y,Math.max(78,64*H/view.h),H-Math.max(69,54*H/view.h));
-   c.save();c.translate(u,v);c.rotate(Math.atan2(y-v,x-u));c.beginPath();c.moveTo(12,0);c.lineTo(-8,-9);c.lineTo(-8,9);c.closePath();c.fillStyle=s===state.user?'#00694a':s===recipient?(actions.laneClear(state.user,s)?'#008450':'#da1636'):'#d5291b';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();c.restore();continue
+   c.save();c.translate(u,v);c.rotate(Math.atan2(y-v,x-u));c.beginPath();c.moveTo(12,0);c.lineTo(-8,-9);c.lineTo(-8,9);c.closePath();c.fillStyle=s===state.user?'#00694a':'#d5291b';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();c.restore();continue
   }
   if(state.p.holder===state.user&&s!==state.user&&(state.mode==='trio'||s.role==='cut')&&Rink.dist(s,state.p)>42)
    badge(s,s.role==='cut'?'ВЫХОД':s.role==='wing'?'ФЛАНГ':'СТРАХОВКА','#092543ed')

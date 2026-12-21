@@ -2,8 +2,8 @@
 'use strict';
 Rink.bind=(()=>{
  const {view,ui}=Rink,{$}=view;
- const key='led.input.v1';
- const defaults={
+ const key='led.input.v2';
+ const legacy={
   pc:{
    up:['KeyW','ArrowUp'],left:['KeyA','ArrowLeft'],down:['KeyS','ArrowDown'],right:['KeyD','ArrowRight'],
    run:['ShiftLeft','ShiftRight'],brake:['KeyZ'],aimL:['KeyU'],aimR:['KeyO'],
@@ -18,7 +18,21 @@ Rink.bind=(()=>{
  const names={up:'Вверх',down:'Вниз',left:'Влево',right:'Вправо',get aimL(){return Rink.profiles.side?'Прицел вверх':'Прицел влево'},get aimR(){return Rink.profiles.side?'Прицел вниз':'Прицел вправо'},run:'Рывок',brake:'Торможение',pass:'Пас / смена',shoot:'Бросок / тычок',slap:'Щелчок / силовой',cut:'Пас и выход',trick:'Финт / силовой',hit:'Силовой приём',pause:'Пауза',repeat:'Повтор тренировки'};
  const labels={ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',Space:'Пробел',ShiftLeft:'Shift',ShiftRight:'R Shift',Mouse0:'ЛКМ',Mouse1:'СКМ',Mouse2:'ПКМ',Backspace:'⌫',NumpadAdd:'Num +',NumpadSubtract:'Num −',NumpadMultiply:'Num ×',NumpadDivide:'Num /',NumpadEnter:'Num ↵',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Backquote:'`',Minus:'−',Equal:'=',Period:'.',Comma:',',Slash:'/',Backslash:'\\'};
  const pads=['A','B','X','Y','LB','RB','LT','RT','Back','Start','LS','RS','↑','↓','←','→'];
+ const sony=['✕','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3','↑','↓','←','→'];
+ const standard={pc:{...legacy.pc,pass:['KeyJ','Mouse2'],shoot:['KeyK','KeyX','Enter','Mouse0'],
+    brake:['Space','KeyZ'],slap:['KeyL'],trick:['KeyE'],cut:['KeyI','KeyQ']},pad:legacy.pad};
+ const casual={pc:{...legacy.pc,trick:['KeyE']},pad:{...legacy.pad}};
+ delete casual.pc.cut;delete casual.pc.hit;delete casual.pad.cut;delete casual.pad.slap;
+ const presets={standard,casual};
  const map={},lookup={pc:new Map(),pad:new Map()};
+ let defaults=standard,scheme='standard',glyph='auto',detected='xbox',mobileDeke='off';
+ const profiles={};
+ const glyphMode=()=>glyph==='auto'?detected:glyph;
+ function actionName(a){
+  if(scheme==='casual'&&a==='pass')return 'Пас / силовой';
+  if(scheme==='casual'&&a==='shoot')return 'Бросок / смена';
+  return names[a]
+ }
  let current='pc',back,editing,resetting=false,expires=0,writable=true;
  const copy=v=>JSON.parse(JSON.stringify(v));
  const valid=(dev,code)=>dev==='pad'?Number.isInteger(code)&&code>=0&&code<pads.length:
@@ -36,26 +50,51 @@ Rink.bind=(()=>{
   map[dev]=Object.fromEntries(Object.keys(defaults[dev]).map(a=>[a,group[a].slice()]));
   lookup[dev]=fresh;return true
  }
- let saved;
- try{saved=JSON.parse(localStorage.getItem(key))}catch{}
- // Раскладка V03.5 остаётся рабочей. Новую команду ставим на незанятую кнопку.
- if(saved?.pad&&typeof saved.pad==='object'&&!saved.pad.slap){
-  const taken=Object.values(saved.pad).flat();
-  saved.pad.slap=[pads.findIndex((_,i)=>!taken.includes(i))]
+ function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+ const saved=read(key),old=read('led.input.v1');
+ // Старые страницы продолжают читать собственные настройки.
+ if(old?.pad&&typeof old.pad==='object'&&!old.pad.slap){
+  const taken=Object.values(old.pad).flat();
+  old.pad.slap=[pads.findIndex((_,i)=>!taken.includes(i))]
  }
- for(const dev of ['pc','pad'])if(!set(dev,saved?.[dev]))set(dev,defaults[dev]);
+ if(saved?.profiles?.legacy||old?.pc||old?.pad){
+  presets.legacy=legacy;profiles.legacy=old
+ }
+ for(const name of Object.keys(presets))if(saved?.profiles?.[name])profiles[name]=saved.profiles[name];
+ if(['xbox','ps'].includes(saved?.glyph))glyph=saved.glyph;
+ if(['button','swipe'].includes(saved?.mobileDeke))mobileDeke=saved.mobileDeke;
+ function activate(name){
+  scheme=name;defaults=presets[scheme];
+  for(const dev of ['pc','pad'])if(!set(dev,profiles[scheme]?.[dev]))set(dev,defaults[dev])
+ }
+ activate(Object.hasOwn(presets,saved?.scheme)?saved.scheme:presets.legacy?'legacy':'standard');
  function save(){
-  try{localStorage.setItem(key,JSON.stringify(map));writable=true}catch{writable=false}
+  profiles[scheme]=copy(map);
+  try{localStorage.setItem(key,JSON.stringify({scheme,glyph,profiles,mobileDeke}));writable=true}catch{writable=false}
+ }
+ function select(name){
+  if(!Object.hasOwn(presets,name)||name===scheme)return;
+  profiles[scheme]=copy(map);activate(name);save()
+ }
+ function detect(p){
+  const next=/(054c|dualsense|dualshock|playstation|sony interactive|ps[345] controller)/i.test(p?.id||'')?'ps':'xbox';
+  if(next===detected)return;
+  detected=next;
+  if(view.screen==='bindings'&&!editing)paint()
+ }
+ function setMobileDeke(mode){
+  if(['off','button','swipe'].includes(mode)){mobileDeke=mode;save()}
+  return writable
  }
  function label(code,dev=current){
-  if(dev==='pad')return pads[code];
+  if(dev==='pad')return (glyphMode()==='ps'?sony:pads)[code];
   return labels[code]||code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ')
  }
  function hint(action,dev=view.device==='pad'?'pad':'pc'){
-  return label(map[dev][action][0],dev)
+  return map[dev][action]?label(map[dev][action][0],dev):''
  }
  const lookupCode=(dev,code)=>lookup[dev].get(code);
- const held=(dev,a,test)=>map[dev][a].some(test);
+ const held=(dev,a,test)=>map[dev][a]?.some(test)??false;
  function note(text,style=''){
   const el=$('bindNote');
   if(!el)return;
@@ -77,19 +116,25 @@ Rink.bind=(()=>{
  function paint(){
   const groups=[['Движение',['up','left','down','right','run','brake','aimL','aimR']],['Действия',['pass','shoot','slap','trick','cut','hit','repeat','pause']]];
   $('bindRows').innerHTML=groups.map(([group,items])=>'<section><h3>'+group+'</h3>'+items.filter(a=>map[current][a]).map(a=>
-    '<div class="bindRow"><span>'+names[a]+'</span><div>'+map[current][a].map((code,i)=>
-     '<button class="cap" data-action="'+a+'" data-idx="'+i+'" aria-label="'+names[a]+' · '+label(code)+'">'+label(code)+'</button>').join('')+'</div></div>').join('')+'</section>').join('');
+    '<div class="bindRow"><span>'+actionName(a)+'</span><div>'+map[current][a].map((code,i)=>
+     '<button class="cap" data-action="'+a+'" data-idx="'+i+'" aria-label="'+actionName(a)+' · '+label(code)+'">'+label(code)+'</button>').join('')+'</div></div>').join('')+'</section>').join('');
   for(const el of $('bindRows').querySelectorAll('button')){
    el.onclick=()=>begin(el.dataset.action,Number(el.dataset.idx))
   }
   for(const tab of $('bindTabs').querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.dev===current));
-  $('bindHelp').textContent=current==='pc'?'Короткое нажатие — кистевой бросок, удержание — щелчок. Мышью можно выбрать угол. Esc всегда открывает паузу.':'Левый стик задаёт движение и направление. Правый уточняет прицел '+(Rink.profiles.side?'вверх или вниз.':'влево или вправо.')+' В меню A подтверждает выбор, B возвращает назад.';
+  $('bindGlyphs').hidden=current!=='pad';
+  for(const el of $('bindScheme').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.scheme===scheme));
+  for(const el of $('bindGlyphs').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.glyph===glyph));
+  $('bindHelp').textContent=(current==='pc'?'Мышь задаёт прицел. Esc открывает паузу. ':
+   (scheme==='casual'?'На краю левого стика включается рывок. ':'Левый стик задаёт направление. ')+
+   'Правый уточняет прицел. В меню '+label(0)+' подтверждает выбор, '+label(1)+' возвращает назад. ')+
+   'Короткое нажатие даёт кистевой бросок, удержание — щелчок. Смени направление во время паса для поправки приёма.';
   idle()
  }
  function begin(action,index){
   cancel();editing={action,index,dev:current};
   $('bindCover').hidden=false;
-  $('bindName').textContent=names[action];
+  $('bindName').textContent=actionName(action);
   $('bindPrompt').textContent=current==='pc'?'Нажми клавишу или кнопку мыши':'Нажми кнопку геймпада';
   expires=setTimeout(cancel,14000)
  }
@@ -105,7 +150,7 @@ Rink.bind=(()=>{
   group[action][index]=code;
   if(!set(dev,group))return true;
   save();cancel();paint();
-  const msg=from&&from!==action?names[action]+' — '+label(code)+'   ·   '+names[from]+' — '+label(old):names[action]+' — '+label(code);
+  const msg=from&&from!==action?actionName(action)+' — '+label(code)+'   ·   '+actionName(from)+' — '+label(old):actionName(action)+' — '+label(code);
   note(msg+(writable?'  ✓':'  ·  Только до закрытия страницы'),writable?'ok':'warn');
   $('bindRows').querySelector('[data-action="'+action+'"][data-idx="'+index+'"]').focus({preventScroll:true});
   return true
@@ -117,10 +162,21 @@ Rink.bind=(()=>{
   const panel=$('panel');panel.classList.add('mapping');panel.querySelector('.list').remove();
   panel.insertAdjacentHTML('beforeend',`
    <div id="bindTabs"><button data-dev="pc">Клавиатура и мышь</button><button data-dev="pad">Геймпад</button></div>
+   <div class="bindOptions">
+   <div id="bindScheme" role="group" aria-label="Схема управления"><button data-scheme="casual">Казуал</button><button data-scheme="standard">Стандарт</button></div>
+   <div id="bindGlyphs" role="group" aria-label="Обозначения кнопок"><button data-glyph="auto">Авто</button><button data-glyph="xbox">Xbox</button><button data-glyph="ps">PlayStation</button></div>
+   </div>
    <div id="bindNote" aria-live="polite"></div><div id="bindRows"></div>
    <p id="bindHelp"></p>
    <footer><button id="bindReset">Сбросить</button><button id="bindDone">Понятно</button></footer>
    <div id="bindCover" hidden><div><h3 id="bindName"></h3><b id="bindPrompt"></b><p>Если кнопка занята, действия обменяются кнопками.</p><button id="bindCancel">Отмена · Esc</button></div></div>`);
+  if(presets.legacy)$('bindScheme').insertAdjacentHTML('beforeend','<button data-scheme="legacy">Мои · 03.06a</button>');
+  for(const el of panel.querySelectorAll('[data-scheme],[data-glyph]'))el.onclick=()=>{
+   cancel();
+   if(el.dataset.scheme)select(el.dataset.scheme);
+   else{glyph=el.dataset.glyph;save()}
+   paint();if(!writable)note('Настройка действует до закрытия страницы','warn')
+  };
   $('bindTabs').querySelectorAll('button').forEach(el=>el.onclick=()=>{
    cancel();current=el.dataset.dev;paint()
   });
@@ -161,5 +217,6 @@ Rink.bind=(()=>{
   }
  },true);
  addEventListener('blur',()=>{if(view.screen==='bindings')cancel()});
- return {hint,label,lookupCode,held,show,cancel,close,capture,idle,get editing(){return editing}}
+ return {hint,label,lookupCode,held,show,cancel,close,capture,idle,detect,select,setMobileDeke,
+  get editing(){return editing},get scheme(){return scheme},get casual(){return scheme==='casual'},get mobileDeke(){return mobileDeke}}
 })();

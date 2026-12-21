@@ -33,7 +33,7 @@ const state = {
 };
 const keys = {};
 function clearKeys(){
- Object.assign(keys,{x:0,y:0,across:null,aimX:0,aimY:0,goalX:null,run:false,held:false,start:0,queue:0,queuedAim:null,brake:false,followUp:0,returnPass:null});
+ Object.assign(keys,{x:0,y:0,screenX:null,screenY:null,across:null,aimX:0,aimY:0,goalX:null,run:false,held:false,start:0,queue:0,queuedAim:null,brake:false,followUp:0,returnPass:null,earlyUntil:0});
 }
 clearKeys();
 function feedback(message){
@@ -50,7 +50,7 @@ function impact(power){
 const hooks = {sound:()=>{},finish:()=>{},resetInput:()=>{}};
 function playSound(name){hooks.sound(name)}
 const tune = Object.freeze({
- speed:246, sprint:314, push:785, drag:75, brake:1090,
+ speed:246, sprint:314, push:785, drag:75, brake:1090, faceoffWindow:.44,
  passSpeed:642, wrist:636, slap:872, oneTimer:924, releaseTime:.39,
  reboundTime:.92, reboundWindow:.36, period:90, goalPause:1.75
 });

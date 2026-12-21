@@ -19,7 +19,7 @@ function setAim(x=0,y=0,goalX=null){
 function setMotion(x,y){
  // Поперечное отклонение для броска оставляем в координатах кнопок.
  // Поворот ТВ-камеры сам по себе не должен менять выбранную штангу.
- keys.across=Rink.profiles.side?y:x;
+ keys.screenX=x;keys.screenY=y;keys.across=Rink.profiles.side?y:x;
  [keys.x,keys.y]=lens.vector(x,y)
 }
 function mouseAim(){
@@ -49,18 +49,30 @@ function press(code,mouse=false){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='drills'||view.screen==='install')ui.lobby();
-  else if(view.screen==='help')$('panel').querySelector('button').click();
+  else if(view.screen==='help')$('panel').querySelector('.list button').click();
   return
  }
  if(view.screen!=='play')return;
  if(view.demonstrating){if(action==='repeat')ui.startGame('pair');return}
- if(!mouse&&['pass','cut','shoot'].includes(action))view.mouse=null;
+ if(!mouse&&['pass','cut','shoot','slap'].includes(action))view.mouse=null;
  const already=down(action);
  view.heldKeys.add(code);dirKeys();
  if(already)return;
  if(action==='repeat')ui.redo();
- if((action==='pass'||action==='cut')&&state.mode!=='free'&&state.mode!=='duel')actions.passKey(action==='cut');
- if(action==='shoot'&&state.mode!=='free')actions.actionDown();
+ if(state.mode!=='free')playAction(action);
+}
+function playAction(action){
+ if(Rink.bind.casual&&(action==='pass'||action==='shoot'))return casualAction(action);
+ if((action==='pass'||action==='cut')&&state.mode!=='duel')actions.passKey(action==='cut');
+ if(action==='shoot')actions.actionDown();
+ if(action==='slap'){
+  if(state.p.holder===state.user){
+   Rink.record('input',{action:'slap'});
+   keys.held=false;actions.arm(state.user,'shot',1)
+  }else if(state.p.target===state.user||state.p.rebound>0&&state.p.attackSide===0){
+   actions.actionDown();actions.actionUp()
+  }else if(state.phase==='live')actions.check(state.user)
+ }
  if(action==='trick')actions.trick();
  if(action==='hit'&&state.phase==='live'&&state.mode!=='free')actions.check(state.user)
 }
@@ -68,8 +80,12 @@ function release(code,cancel=false){
  if(view.demonstrating||!view.heldKeys.delete(code))return;
  dirKeys();
  if(view.screen==='play'&&lookupCode('pc',code)==='shoot'&&!down('shoot')){
-  if(cancel)keys.held=false;else actions.actionUp()
+  releaseShot(cancel)
  }
+}
+function releaseShot(cancel=false,touch=false){
+ if(cancel||(touch||Rink.bind.casual)&&state.p.holder!==state.user)keys.held=false;
+ else actions.actionUp()
 }
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||view.screen==='bindings')return;
@@ -99,7 +115,12 @@ addEventListener('mouseup',e=>{
 });
 function stickMove(){
  if(view.stickID===null||!view.rawMove)return;
- setMotion(...view.rawMove)
+ setMotion(...view.rawMove);
+ keys.run=view.boost||state.mode==='free'&&view.buttonID!==null;
+ keys.brake=state.mode==='free'&&view.passID!==null
+}
+function boostAt(radius,previous){
+ return radius>=(previous ? .77 : .85)
 }
 can.onpointerdown=e=>{
  if(e.pointerType==='mouse'||view.demonstrating||view.screen!=='play'||view.stickID!==null||e.clientX>view.w*.7&&view.touch)return;
@@ -108,15 +129,19 @@ can.onpointerdown=e=>{
   can.setPointerCapture(e.pointerId);press('Mouse'+e.button,true);return
  }
  can.setPointerCapture(e.pointerId);view.stickID=e.pointerId;
- view.rawMove=[0,0];view.origin=[e.clientX,e.clientY];$('joy').style.cssText='left:'+(view.origin[0]-54)+'px;top:'+(view.origin[1]-54)+'px;bottom:auto'
+ view.boost=false;view.rawMove=[0,0];view.origin=[e.clientX,e.clientY];$('joy').style.cssText='left:'+(view.origin[0]-54)+'px;top:'+(view.origin[1]-54)+'px;bottom:auto'
 };
 can.onpointermove=e=>{
  if(e.pointerType!=='touch'&&view.screen==='play'&&view.device==='keyboard'&&!view.demonstrating){
   view.mouse={x:e.clientX,y:e.clientY};mouseAim();return
  }
  if(view.stickID!==e.pointerId)return;let x=e.clientX-view.origin[0],y=e.clientY-view.origin[1],l=hyp(x,y);
- view.rawMove=l<5?[0,0]:[x/Math.max(41,l),y/Math.max(41,l)];stickMove();keys.run=l>51||state.mode==='free'&&view.buttonID!==null;
- $('knob').style.transform='translate('+view.rawMove[0]*34+'px,'+view.rawMove[1]*34+'px)'
+ const radius=l/54,m=Rink.clamp((radius-.09)/.65,0,1);
+ view.rawMove=l?[x/l*m,y/l*m]:[0,0];
+ view.boost=boostAt(radius,view.boost);$('joy').classList.toggle('boost',view.boost);
+ stickMove();
+ const draw=34/Math.max(54*.85,l);
+ $('knob').style.transform='translate('+x*draw+'px,'+y*draw+'px)'
 };
 can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
  if(e.pointerType==='mouse'&&e.type!=='pointercancel')return;
@@ -124,7 +149,8 @@ can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
   for(const n of [0,1,2])release('Mouse'+n,e.type!=='pointerup');
   return
  }
- if(view.stickID!==e.pointerId)return;view.stickID=null;dirKeys();$('joy').style.cssText='';$('knob').style.transform=''
+ if(view.stickID!==e.pointerId)return;
+ view.stickID=null;view.boost=false;dirKeys();$('joy').classList.remove('boost');$('joy').style.cssText='';$('knob').style.transform=''
 };
 // Один источник для подписей и действий сенсорных кнопок.
 const layouts={
@@ -143,12 +169,19 @@ function touchMode(){
  if(mode==='solo'||mode==='duel')return 'wait';
  return 'defend'
 }
+function casualAction(action){
+ const mode=touchMode();
+ if(action==='pass'){
+  if(mode==='free')keys.brake=true;
+  else if(mode==='defend')actions.check(state.user);
+  else if(mode!=='wait'&&state.mode!=='duel')actions.passKey()
+ }else if(mode==='free')keys.run=true;
+ else if(mode==='defend')actions.selectDefender();
+ else if(mode!=='ready'&&mode!=='wait')actions.actionDown()
+}
 $('pass').onpointerdown=e=>{
  if(view.screen!=='play'||view.passID!==null)return;e.preventDefault();view.passID=e.pointerId;$('pass').setPointerCapture(e.pointerId);
- const mode=touchMode();
- if(mode==='free')keys.brake=true;
- else if(mode==='defend')actions.check(state.user);
- else if(mode!=='wait')actions.passKey()
+ view.shotGesture=null;casualAction('pass')
 };
 $('pass').onpointerup=$('pass').onpointercancel=$('pass').onlostpointercapture=e=>{
  if(view.passID!==e.pointerId)return;
@@ -156,24 +189,36 @@ $('pass').onpointerup=$('pass').onpointercancel=$('pass').onlostpointercapture=e
 };
 $('main').onpointerdown=e=>{
  if(view.screen!=='play'||view.buttonID!==null)return;e.preventDefault();view.buttonID=e.pointerId;$('main').setPointerCapture(view.buttonID);
- const mode=touchMode();
- if(mode==='free')keys.run=true;
- else if(mode==='defend')actions.selectDefender();
- else if(mode!=='ready'&&mode!=='wait')actions.actionDown()
+ casualAction('shoot');
+ view.shotGesture=Rink.bind.mobileDeke==='swipe'&&keys.held&&state.p.holder===state.user?
+  {x:e.clientX,y:e.clientY,time:e.timeStamp,player:state.user}:null
+};
+$('main').onpointermove=e=>{
+ const g=view.shotGesture;
+ if(!g||view.buttonID!==e.pointerId||e.timeStamp-g.time>260||!keys.held||state.p.holder!==g.player)return;
+ const dx=e.clientX-g.x,dy=e.clientY-g.y;
+ if(hyp(dx,dy)<38)return;
+ const [x,y]=lens.vector(dx,dy),s=g.player;
+ const side=-Math.sin(s.face)*x+Math.cos(s.face)*y;
+ if(Math.abs(side)<.65*hyp(x,y))return;
+ view.shotGesture=null;keys.held=false;actions.trick(Math.sign(side))
+};
+$('deke').onpointerdown=e=>{
+ if(view.screen!=='play'||Rink.bind.mobileDeke!=='button'||state.p.holder!==state.user)return;
+ e.preventDefault();actions.trick()
 };
 $('main').onpointerup=e=>{
- if(e.pointerId!==view.buttonID)return;view.buttonID=null;
- if(state.mode==='free')keys.run=false;
- else if(state.p.holder===state.user)actions.actionUp();
- else keys.held=false
+ if(e.pointerId!==view.buttonID)return;view.buttonID=null;view.shotGesture=null;
+ if(state.mode==='free')keys.run=!!view.boost;
+ else releaseShot(false,true)
 };
 $('main').onpointercancel=$('main').onlostpointercapture=e=>{
- if(view.buttonID===e.pointerId){view.buttonID=null;keys.held=false;keys.run=false}
+ if(view.buttonID===e.pointerId){view.buttonID=null;view.shotGesture=null;keys.held=false;keys.run=!!view.boost}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view.screen==='play')ui.pauseGame()});
 addEventListener('blur',()=>{if(view.screen==='play')ui.pauseGame()});
 addEventListener('resize',lens.resize);
 addEventListener('contextmenu',e=>e.preventDefault());
 
-Object.assign(Rink.controls, { stickMove,dirKeys, initPad, device, setAim, setMotion, touchMode, layouts });
+Object.assign(Rink.controls, { stickMove,dirKeys, initPad, device, setAim, setMotion, touchMode, layouts, playAction, releaseShot, boostAt });
 })();

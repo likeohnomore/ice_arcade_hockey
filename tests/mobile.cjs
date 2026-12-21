@@ -51,6 +51,14 @@ const server=http.createServer((req,res)=>{
   })));
   await tap('install');assert.ok(await page.evaluate(()=>window.invited));
   await tap('install');assert.equal(await page.evaluate(()=>Rink.view.screen),'install');
+  await page.evaluate(()=>Rink.ui.lobby());await tap('help');
+  const option=kind=>page.locator('#mobileDeke [data-mode="'+kind+'"]');
+  assert.equal(await option('off').getAttribute('aria-pressed'),'true');
+  await option('button').tap();await page.locator('#panel .list button').tap();
+  await page.evaluate(()=>Rink.ui.startGame('duel'));await tap('deke');
+  assert.ok(await page.evaluate(()=>Rink.state.user.deke>0));
+  await tap('pause');await page.locator('#panel button').filter({hasText:'Управление'}).tap();
+  await option('off').tap();await page.locator('#panel .list button').tap();
   await page.evaluate(()=>Rink.ui.lobby());await tap('play');
   await page.evaluate(()=>{Rink.state.stageTime=.23});
   await labels('ПАС','БРОСОК');await tap('pass');
@@ -75,11 +83,11 @@ const server=http.createServer((req,res)=>{
     Rink.skating.stickPos(o);camera.updateCam(1);
     const marks=[],ctx=v.c,stroke=ctx.stroke;
     ctx.stroke=function(...args){
-     if(this.strokeStyle===(safe?'#008450':'#da1636'))marks.push(this.getLineDash().length);
+     if(this.strokeStyle===(safe?'#007557':'#c74c0d'))marks.push(this.getLineDash().length);
      return stroke.apply(this,args)
     };
     try{camera.render()}finally{ctx.stroke=stroke}
-    return a.laneClear(s.user,mate)===safe&&marks.includes(safe?0:2)
+    return a.laneClear(s.user,mate)===safe&&marks.includes(2)
    },clear);
    assert.ok(ok,'Состояние линии '+clear)
   }

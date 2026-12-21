@@ -106,9 +106,15 @@ function tick(){
   }else teams.ai(s)
  }
  for(const g of state.keepers)Rink.goalies.guard(g);
+ const receiver=state.p.target;
  physics.collide();
  if(state.p.frozen)Rink.goalies.outlet(state.p.frozen);
  else if(state.mode!=='free')physics.battle();
+ if(receiver?.t===0&&state.p.target!==receiver&&state.p.holder!==receiver){
+  keys.queue=0;keys.queuedAim=null;keys.returnPass=null;
+  if(state.handOff===receiver)state.handOff=null;
+  if(!state.p.target)state.p.route=null
+ }
  if(state.trial)Rink.stops.evaluate();
 }
 

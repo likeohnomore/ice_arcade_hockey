@@ -5,7 +5,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  try{
- for(const file of ['index.html','Led_Rev_03.06a.html']){
+ for(const file of ['index.html','Led_Rev_03.07.html']){
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.setDefaultTimeout(3000);
  const errors=[];page.on('pageerror',err=>errors.push(err.message));
@@ -28,24 +28,31 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
  const get=(a,i)=>button(a,i).textContent();
  await page.goto(pathToFileURL(path.resolve(__dirname,'..',file)).href);
  await tick(3);await click('help');
- await swap('shoot','Space');
- assert.equal(await get('pass'),'X');assert.equal(await get('shoot'),'Пробел');
+ await page.locator('[data-scheme="casual"]').click();
+ assert.equal(await get('pass'),'Пробел');await swap('pass','KeyF');
+ await page.locator('[data-scheme="standard"]').click();
+ assert.equal(await get('pass'),'J');
+ await swap('shoot','KeyJ');
+ assert.equal(await get('pass'),'K');assert.equal(await get('shoot'),'J');
  await swap('up','KeyF');await swap('cut','KeyH');
- await swap('shoot','Escape');assert.equal(await get('shoot'),'Пробел');
- await button('pass',2).click();await page.locator('#bindPrompt').click({button:'middle'});
+ await swap('shoot','Escape');assert.equal(await get('shoot'),'J');
+ await button('pass',1).click();await page.locator('#bindPrompt').click({button:'middle'});
  await page.waitForFunction(()=>!Rink.bind.editing,null,{polling:25});
- assert.equal(await get('pass',2),'СКМ');
- await tab('pad');await button('pass').click();await tick(1,[2]);await tick();
+ assert.equal(await get('pass',1),'СКМ');
+ await tab('pad');
+ await page.locator('[data-glyph="ps"]').click();assert.equal(await get('shoot'),'□');
+ await page.locator('[data-glyph="auto"]').click();
+ await button('pass').click();await tick(1,[2]);await tick();
  assert.equal(await get('pass'),'X');assert.equal(await get('shoot'),'A');
  await page.reload();await tick(2);await click('help');
  assert.equal(await get('up'),'F');assert.equal(await get('cut'),'H');
- assert.equal(await get('pass',2),'СКМ');await tab('pad');assert.equal(await get('shoot'),'A');
+ assert.equal(await get('pass',1),'СКМ');await tab('pad');assert.equal(await get('shoot'),'A');
  await click('bindDone');await click('practice');await page.locator('#panel button').first().click();await tick(2);
  assert.match(await page.locator('#keys').textContent(),/H · выход/);
  await page.keyboard.down('KeyW');assert.equal((await tick()).y,0);await page.keyboard.up('KeyW');
  await page.keyboard.down('KeyF');assert.ok((await tick(8)).y<-.99);await page.keyboard.up('KeyF');
- await key('Space');assert.equal((await tick(30)).shots,1);
- await key('KeyR');await tick();await key('KeyX');assert.equal((await tick()).pass,1);
+ await key('KeyJ');assert.equal((await tick(30)).shots,1);
+ await key('KeyR');await tick();await key('KeyK');assert.equal((await tick()).pass,1);
  await key('KeyR');await tick();await page.mouse.click(764,328,{button:'middle'});assert.equal((await tick()).pass,2);
  await key('KeyR');await tick();assert.equal((await tick(3,[0])).held,true);assert.equal((await tick(34)).shots,2);
  await tick(1,[8]);await tick();assert.equal((await tick(1,[2])).pass,3);
@@ -53,7 +60,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
  await page.locator('#panel button').filter({hasText:'Управление'}).click();
  await tab('pad');await click('bindReset');await click('bindReset');assert.equal(await get('shoot'),'X');
  await tab('pc');assert.equal(await get('up'),'F');await click('bindReset');await click('bindReset');
- assert.equal(await get('up'),'W');assert.equal(await get('shoot'),'X');
+ assert.equal(await get('up'),'W');assert.equal(await get('shoot'),'K');
  await key('Escape');assert.equal((await tick()).screen,'pause');
  await key('Escape');await key('KeyR');
  const before=await tick(2);
@@ -66,7 +73,8 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
  await page.reload();await tick(2);await click('help');assert.equal(await get('up'),'W');
  // Старый профиль с персональными назначениями получает свободную кнопку для щелчка.
  await page.evaluate(()=>{
-  const saved=JSON.parse(localStorage.getItem('led.input.v1'));
+  const saved=JSON.parse(localStorage.getItem('led.input.v2')).profiles.standard;
+  localStorage.removeItem('led.input.v2');
   Object.assign(saved.pad,{pass:[0,4],shoot:[2,5],trick:[1],cut:[10]});delete saved.pad.slap;
   localStorage.setItem('led.input.v1',JSON.stringify(saved))
  });

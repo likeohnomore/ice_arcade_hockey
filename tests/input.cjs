@@ -1,0 +1,87 @@
+// Проверка реальных обработчиков ввода без браузера. Подменяем события, устройство и DOM.
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const assert=require('node:assert/strict');
+const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8');
+const storage=new Map();
+function boot(){
+ const events={},nodes={};
+ const el=id=>nodes[id]??=( {
+  hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){}},
+  getContext:()=>({}),getAttribute:()=>'',setAttribute(){},addEventListener(){},setPointerCapture(){},
+  querySelectorAll:()=>[],lastChild:{append(){},remove(){}}
+ });
+ const pad={index:0,connected:true,mapping:'standard',id:'DualSense (Vendor: 054c)',axes:[0,0,0,0],
+   buttons:Array.from({length:17},()=>({pressed:false}))};
+ const ctx=vm.createContext({
+  localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
+  document:{getElementById:el,body:el('body'),addEventListener(){},hasFocus:()=>true,createElement:()=>el('temp')},
+  matchMedia:()=>({matches:false}),addEventListener:(e,fn)=>(events[e]??=[]).push(fn),
+  navigator:{getGamepads:()=>[pad]},innerHeight:720,innerWidth:1280,devicePixelRatio:1,
+  clearTimeout,setTimeout,console
+ });
+ for(const [,file]of read('index.html').matchAll(/<script src="([^"]+)"/g)){
+  if(['js/mesh.js','js/players.js','js/actors.js','js/install.js','js/main.js'].includes(file))continue;
+  vm.runInContext(read(file),ctx,{filename:file})
+ }
+ const game=vm.runInContext('Rink',ctx);
+ game.view.muted=true;game.camera.resize();
+ const key=(code,down=true)=>events[down?'keydown':'keyup'].forEach(f=>f({code,preventDefault(){}}));
+ function poll(x,y,...b){
+  pad.axes[0]=x;pad.axes[1]=y;pad.buttons.forEach((v,i)=>v.pressed=b.includes(i));game.pad.poll(0)
+ }
+ return {game,key,poll,el,pad}
+}
+const {game,key,poll,el,pad}=boot();
+const {ui,keys:k,view:v,state:s,bind,controls,actions,match}=game;
+const step=n=>{while(n-->0)match.tick()};
+const tap=code=>{key(code);key(code,false)};
+assert.equal(bind.scheme,'standard');assert.equal(bind.mobileDeke,'off');
+assert.equal(bind.hint('pass'),'J');
+ui.startGame('match');
+for(const [time,label]of [[.45,'РАНО'],[.44,'ПРИНЯТО'],[.43,'ПРИНЯТО']]){
+ game.clearKeys();s.stageTime=time;tap('KeyJ');ui.showHUD();
+ assert.ok(el('banner').innerHTML.startsWith(label));assert.equal(k.queue>0,time<=.44)
+}
+ui.startGame('pair');tap('KeyL');assert.equal(s.user.intent.power,1);
+ui.startGame('pair');key('KeyW');step(104);tap('KeyJ');key('KeyW',false);key('KeyD');step(18);
+assert.ok(s.p.target===s.user&&s.p.route.input.active);tap('KeyK');step(36);assert.equal(s.stats.one[0],1);
+ui.startGame('match');s.phase='live';actions.take(s.men[3]);tap('KeyJ');assert.notEqual(s.user.i,0);
+bind.select('casual');assert.equal(bind.hint('pass'),'Пробел');
+ui.startGame('match');s.phase='live';actions.take(s.men[3]);tap('Space');assert.ok(s.user.rush>0);
+tap('KeyX');assert.ok(s.user.i!==0&&!k.held);
+ui.startGame('pair');poll(0,-.87);assert.ok(k.run&&v.device==='pad');
+assert.equal(bind.hint('pass'),'✕');assert.equal(bind.hint('shoot'),'□');
+poll(0,-.8);assert.ok(k.run);poll(0,-.74);assert.ok(!k.run);
+poll(0,-.84);step(104);poll(0,-.84,0);poll(1,0);step(12);assert.ok(s.p.route.input.active);
+poll(1,0,2);poll(0,0);step(44);assert.equal(s.stats.one[0],1);
+bind.select('standard');ui.startGame('free');poll(0,-1);assert.ok(!k.run);poll(0,-1,7);assert.ok(k.run);
+bind.detect({id:'Xbox'});assert.equal(bind.hint('pass','pad'),'A');
+assert.equal(bind.lookupCode('pad',0),'pass');
+controls.device('touch');
+const ptr=(x=0,y=0,id=1,time=100)=>({pointerType:'touch',pointerId:id,clientX:x,clientY:y,timeStamp:time,preventDefault(){}});
+const stick=v.can,main=el('main'),pass=el('pass');
+ui.startGame('pair');stick.onpointerdown(ptr(100,300));stick.onpointermove(ptr(100,254));assert.ok(k.run);
+stick.onpointermove(ptr(100,257));assert.ok(k.run);stick.onpointermove(ptr(100,260));assert.ok(!k.run);
+step(104);pass.onpointerdown(ptr(0,0,2));pass.onpointerup(ptr(0,0,2));stick.onpointermove(ptr(145,300));
+step(8);assert.ok(s.p.route.input.active);stick.onpointercancel(ptr());assert.ok(!k.run&&!k.x&&!k.y);
+main.onpointerdown(ptr());main.onpointerup(ptr());assert.ok(k.queue);step(58);assert.equal(s.stats.one[0],1);
+for(const mode of ['off','button','swipe']){
+ bind.setMobileDeke(mode);ui.startGame('duel');ui.showHUD();
+ assert.equal(el('deke').hidden,mode!=='button');
+ if(mode==='button'){
+  el('deke').onpointerdown(ptr());assert.ok(s.user.deke>0);continue
+ }
+ main.onpointerdown(ptr());main.onpointermove(ptr(62,0,1,190));main.onpointerup(ptr());
+ assert.equal(s.user.deke>0,mode==='swipe');assert.equal(!!s.user.intent,mode==='off');
+ ui.startGame('duel');main.onpointerdown(ptr());main.onpointercancel(ptr());assert.ok(!k.held&&!s.user.intent)
+}
+bind.select('casual');bind.setMobileDeke('button');
+const saved=boot().game.bind;assert.equal(saved.scheme,'casual');assert.equal(saved.mobileDeke,'button');
+const old=JSON.parse(storage.get('led.input.v2')).profiles.standard;
+Object.assign(old.pad,{pass:[0,4],shoot:[2,5],trick:[1],cut:[10]});delete old.pad.slap;
+storage.clear();storage.set('led.input.v1',JSON.stringify(old));
+const migrated=boot().game.bind;assert.equal(migrated.scheme,'legacy');assert.equal(migrated.hint('slap','pad'),'Y');
+migrated.select('standard');migrated.select('legacy');assert.equal(migrated.hint('trick','pad'),'B');
+assert.equal(storage.get('led.input.v1'),JSON.stringify(old));
+console.log('OK. Клавиатура, виртуальный геймпад, касания, два профиля, финт, 450/440/430 мс и миграция.')

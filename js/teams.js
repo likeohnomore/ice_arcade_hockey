@@ -61,9 +61,15 @@ function ai(s){
    }
   }
  }else if(state.p.target===s&&state.p.flight>0){
-  // Адресат идёт к точке приёма до касания крюком, даже если стрелка пасующего ещё нажата.
+  // Направление пасующего само по себе не уводит партнёра с траектории шайбы.
   const goal=state.p.route;
-  if(goal){tx=goal.x;ty=goal.y}
+  if(goal){
+   tx=goal.x;ty=goal.y;
+   if(goal.input&&s===state.user&&steerReceiver(s,goal.input)){
+    // Сдвигаем только точку катания, максимум на два фута. Полёт шайбы независим.
+    tx+=12*Rink.keys.x;ty+=12*Rink.keys.y
+   }
+  }
   else {tx=s.x;ty=s.y}
   focus=state.p;
  }else if(state.p.frozen){
@@ -118,9 +124,25 @@ function ai(s){
  if(h!==s&&state.p.target!==s)[dx,dy]=Rink.tactics.yieldLane(s,line,dx,dy);
  const mag=hyp(dx,dy),receiving=state.p.target===s;
  const scale=mag<6?0:(fast?.96:.95)/Math.max(receiving?57:47,mag);
- skating.move(s,dx*scale,dy*scale,fast,focus,mag<12&&speed(s)>36&&s!==h)
+ skating.move(s,dx*scale,dy*scale,fast,focus,mag<12&&speed(s)>36&&s!==h);
+ if(receiving&&state.p.route?.input?.active&&state.events){
+  Rink.record('receiverPath',{number:s.number,x:s.x,y:s.y})
+ }
 }
 
+function steerReceiver(s,input){
+ // Сравниваем экранный ввод, чтобы поворот ТВ-камеры не считался командой.
+ const k=Rink.keys,x=k.screenX??k.x,y=k.screenY??k.y,m=hyp(x,y);
+ if(m<.13){input.released=true;return false}
+ if(m<.26)return false;
+ const old=hyp(input.x,input.y);
+ if(!input.active){
+  if(!input.released&&old>=.26&&x*input.x+y*input.y>=.9063*m*old)return false;
+  input.active=true;
+  Rink.record('receiverInput',{number:s.number,x,y})
+ }
+ return true
+}
 
 Object.assign(Rink.teams,{ai});
 })();

@@ -120,7 +120,10 @@ function sendPass(s,f,cut=false){
  p.attempt=null;Rink.record('pass',{from:s.number||1,to:f.number,team:s.t});
  p.route=route;p.target=f;p.flight=len/route.speed+.24;
  p.trail.length=0;keys.queuedAim=null;keys.queue=0;keys.returnPass=null;
- if(!state.aiOnly&&s.t===0){state.user=f;state.handOff=f;Rink.record("marker",{number:f.number});f.challenge=null;keys.held=false}
+ if(!state.aiOnly&&s.t===0){
+  state.user=f;state.handOff=f;Rink.record("marker",{number:f.number});f.challenge=null;keys.held=false;
+  if(!s.keeper)route.input={x:keys.screenX??keys.x,y:keys.screenY??keys.y,active:false}
+ }
  playSound('pass')
 }
 function passVector(){
@@ -128,7 +131,11 @@ function passVector(){
 }
 function passKey(cut=false){
  Rink.record("input",{action:cut?"cut":"pass",phase:state.phase});
- if(state.phase==='ready'){if(state.stageTime<.44){keys.queue=.45;keys.start=state.age}return}
+ if(state.phase==='ready'){
+  if(state.stageTime<=tune.faceoffWindow){keys.queue=tune.faceoffWindow+Rink.dt;keys.start=state.age}
+  else keys.earlyUntil=state.age+.38;
+  return
+ }
  if(state.phase!=='live'||state.p.frozen||state.user.down>0)return;
  if(state.p.holder===state.user){
   let to=bestMate(state.user,...passVector());
@@ -144,13 +151,13 @@ function passKey(cut=false){
  }else if(!state.p.target||state.p.target.t!==0)selectDefender()
 }
 
-function trick(){
+function trick(forcedSide=0){
  const s=state.user;
  if(state.phase!=='live'||s.down||s.stun||state.p.frozen||state.mode==='free')return;
  if(state.p.holder!==s){check(s);return}
  if(s.intent||s.deke||s.dekeWait>0||keys.held)return;
  const lateral=-sin(s.face)*keys.x+cos(s.face)*keys.y;
- s.cutSide=Math.abs(lateral)>.28?Math.sign(lateral):-s.side;
+ s.cutSide=forcedSide||(Math.abs(lateral)>.28?Math.sign(lateral):-s.side);
  s.deke=.36;s.dekeWait=.86;
  s.vx-=sin(s.face)*s.cutSide*82;s.vy+=cos(s.face)*s.cutSide*82;
  s.contact=null;playSound('swish')

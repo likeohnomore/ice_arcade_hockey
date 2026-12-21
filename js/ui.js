@@ -6,11 +6,12 @@ const { $ } = Rink.view;
 const {hint}=Rink.bind;
 
 const modeTitle={trio:'Трое против двоих',stop:'Точный стоп',free:'Катание',solo:'Ведение и бросок',duel:'Выход один на один',pair:'Двое против одного',match:'Матч 3 на 3'};
-const drillHelp={trio:'Зелёная линия — пас открыт. Красный пунктир — риск перехвата.',free:'Пройди змейкой между конусами. Отпусти направление, чтобы скользить.',solo:'Обведи конусы и брось по воротам. Повтори атаку кнопкой ↻.',duel:'Смести вратаря в сторону и брось в открытый угол.',pair:'Вытяни защитника. Отдай пас и нажми бросок до приёма шайбы.',match:'Ты за красных  •  Атака вверх ↑'};
+const drillHelp={trio:'Зелёный пунктир — пас открыт. Оранжевый — риск перехвата.',free:'Пройди змейкой между конусами. Отпусти направление, чтобы скользить.',solo:'Обведи конусы и брось по воротам. Повтори атаку кнопкой ↻.',duel:'Смести вратаря в сторону и брось в открытый угол.',pair:'Вытяни защитника. Отдай пас и нажми бросок до приёма шайбы.',match:'Ты за красных  •  Атака вверх ↑'};
 function clearInput(){
  view.mouse=null;view.mouseButton=null;
  view.heldKeys.clear();clearKeys();view.buttonID=view.stickID=view.passID=null;
- $('joy').style.cssText='';$('knob').style.transform=''
+ view.shotGesture=null;view.rawMove=null;view.boost=view.padBoost=false;
+ $('joy').classList.remove('boost');$('joy').style.cssText='';$('knob').style.transform=''
 }
 hooks.resetInput=clearInput;
 function trialMessage(t){
@@ -43,7 +44,7 @@ function showHUD(){
  write($('status'),trial?trialMessage(trial):hasResult?state.resultText:drillHelp[state.mode]);
  if(state.waiting){
   $('status').hidden=false;
-  write($('status'),(hasResult?state.resultText+' · ':'')+(view.touch?'Начни движение или отдай пас':hint('cut')+'  ·  Пас и выход. Дождись рывка и верни шайбу'))
+  write($('status'),(hasResult?state.resultText+' · ':'')+(view.touch||Rink.bind.casual?'Начни движение или отдай пас':hint('cut')+'  ·  Пас и выход. Дождись рывка и верни шайбу'))
  }
  if(state.mode==='match'&&state.phase==='live'&&state.age<state.eventUntil){
   $('status').hidden=false;write($('status'),state.eventText)
@@ -60,8 +61,10 @@ function showHUD(){
  let title='',note='';
  if(state.noticeT>0){title=state.notice.title;note=state.notice.note}
  else if(state.phase==='ready'){
-  title=state.stageTime>.44?'ВБРАСЫВАНИЕ':'ПАС!';
-  note=state.stageTime>.44?(view.touch?'Нажми «Пас» по сигналу':'Нажми '+hint('pass')+' по сигналу'):(Rink.profiles.side?'Выбери фланг ↑ ↓':'Выбери фланг ← →')
+  const open=state.stageTime<=tune.faceoffWindow;
+  title=keys.queue>0?'ПРИНЯТО':open?'ПАС!':keys.earlyUntil>state.age?'РАНО':'ВБРАСЫВАНИЕ';
+  note=open?(Rink.profiles.side?'Выбери фланг ↑ ↓':'Выбери фланг ← →'):
+   'Нажми '+(view.touch?'«Пас»':hint('pass'))+' по сигналу'
  }
  $('banner').hidden=!title;
  $('banner').classList.toggle('goal',state.phase==='goal');
@@ -78,6 +81,8 @@ function showHUD(){
  $('main').classList.toggle('charge',keys.held&&mine);
  if(keys.held&&mine)$('main').style.setProperty('--power',Math.min(1,(state.age-keys.start)/tune.releaseTime)*360+'deg');
  $('pass').hidden=state.mode==='duel';
+ $('deke').hidden=Rink.bind.mobileDeke!=='button'||!mine||state.phase!=='live';
+ $('deke').disabled=state.user.dekeWait>0||keys.held;
  $('keys').hidden=view.touch||view.w<620||view.demonstrating;
  if(state.p.frozen){$('status').hidden=false;write($('status'),state.mode==='match'?state.eventText:'Вратарь поймал шайбу')}
  if(view.demonstrating){
@@ -100,10 +105,16 @@ function showHUD(){
  const combo=['trio','pair','match'].includes(state.mode);
  const field=state.mode==='free';
  const shoot=hint('shoot');
- const context=field?'':incoming?shoot+' · с ходу':mine?shoot+' · бросок':shoot+' · отбор';
+ const context=field?'':incoming?shoot+' · с ходу':mine?shoot+' · бросок':
+  touchMode==='rebound'?shoot+' · добить':shoot+' · отбор';
  const ready=state.phase==='ready';
- const legend=[move,fast+' · рывок',brake+' · стоп',combo?pass+' · '+(mine||incoming||ready?'пас':'смена'):'',ready?'':context,
-  field||ready?'':trick+' · '+(mine?'финт':'силовой'),pad&&mine?hint('slap')+' · щелчок':'',combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
+ const casual=Rink.bind.casual,slap=hint('slap'),hit=hint('hit')||trick;
+ const primary=casual?passLabel.toLowerCase():mine||incoming||ready?'пас':'смена';
+ const legend=[move,(pad&&casual?'Край стика':fast)+' · рывок',brake+' · стоп',
+  (combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
+  ready||touchMode==='wait'||field?'':casual?shoot+' · '+shotLabel.toLowerCase():context,
+  field||ready?'':mine?trick+' · финт':!casual&&!incoming?hit+' · силовой':'',
+  slap&&mine?slap+' · щелчок':'',cut&&combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
  write($('keys'),legend.filter(Boolean).join('     '));
 }
 
@@ -132,7 +143,7 @@ function lobby(){
 
 function practices(){
  view.screen='drills';panels('Тренировка',view.touch?'Без ограничения времени. Кнопка ↻ начинает упражнение заново.':'Без ограничения времени. Нажми '+hint('repeat')+', чтобы начать заново.',[
-  ['Трое против двоих',()=>startGame('trio'),'hot',view.touch?'Открой фланг или верни шайбу назад':'Пас и выход под ответную передачу'],
+  ['Трое против двоих',()=>startGame('trio'),'hot',view.touch||Rink.bind.casual?'Открой фланг или верни шайбу назад':'Пас и выход под ответную передачу'],
   ['Посмотреть розыгрыш',()=>startGame('pair',true),'','Замедленный показ · затем твоя попытка'],
   ['Точный стоп',()=>startGame('stop'),'','5 попыток · разгонись и остановись в круге'],
   ['Катание',()=>startGame('free'),'','Один хоккеист, без шайбы'],
@@ -151,9 +162,20 @@ function toggleSound(){
 function help(fromPause=false){
  view.screen='help';
  if(!view.touch){Rink.bind.show(fromPause);return}
- const phone='<p>Веди пальцем слева. На краю стика включается рывок. В защите синяя кнопка «Пас» выполняет силовой приём одним касанием. Красная кнопка «Бросок» переключает игрока.</p><p>Зелёная линия означает открытый пас. Красный пунктир предупреждает о перехвате. После отскока нажми «Добить» до подбора.</p>';
- const tips='<p><b>Атакуй '+(Rink.profiles.side?'вправо':'вверх')+'.</b> Короткое нажатие даёт кистевой бросок, удержание — щелчок. Пока идёт пас, нажми бросок или пас для игры в одно касание.</p>';
- panels('Управление',phone+tips,[['Понятно',fromPause?pauseGame:lobby,'hot']])
+ const phone='<p><b>Казуал · атака '+(Rink.profiles.side?'вправо':'вверх')+'.</b> Веди пальцем слева. Золотой край стика означает рывок. Нажми «Бросок» для кистевого или удерживай для щелчка.</p>'+
+  '<p>'+drillHelp.trio+' Пока шайба в пути, смени направление для поправки или нажми бросок либо пас для игры в касание.</p>'+
+  '<p>В защите синяя кнопка выполняет силовой, красная переключает игрока. При отскоке нажми «Добить» до подбора.</p>';
+ const tips='<b>Финт с шайбой</b><div class="bindOptions"><div id="mobileDeke" role="group" aria-label="Финт с шайбой">'+
+  '<button data-mode="off">Выкл</button><button data-mode="button">Кнопка</button><button data-mode="swipe">Свайп</button></div></div><p id="dekeTip"></p>';
+ panels('Управление',phone+tips,[['Понятно',fromPause?pauseGame:lobby,'hot']]);
+ const buttons=$('mobileDeke').querySelectorAll('button');
+ function update(ok=true){
+  for(const el of buttons)el.setAttribute('aria-pressed',String(el.dataset.mode===Rink.bind.mobileDeke));
+  write($('dekeTip'),({off:'Две основные кнопки. Свайпы выключены.',button:'С шайбой появляется кнопка «Финт». Направление задаёт стик.',
+   swipe:'Быстро проведи от «Броска» поперёк движения хоккеиста. Для обычного броска просто нажми.'})[Rink.bind.mobileDeke]+(ok?'':' Настройка действует до закрытия страницы.'))
+ }
+ for(const el of buttons)el.onclick=()=>update(Rink.bind.setMobileDeke(el.dataset.mode));
+ update()
 }
 
 function pauseGame(){
