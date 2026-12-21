@@ -124,11 +124,13 @@ Rink.players=(()=>{
   const sideKick=recoil*((s.bump?.x||0)*r[0]+(s.bump?.y||0)*r[1]);
   const push=recoil*((s.bump?.x||0)*f[0]+(s.bump?.y||0)*f[1]);
   const ready=state.phase==='ready'&&!s.i?1:0;
-  const squat=slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*3.2+(s.stun?5:0)+s.balance*4;
-  const lean=s.lean*6+deke*4+sideKick*10+check*leadSide*2.7,shift=lean*.65-swing*2.7;
+  const pin=state.pin,press=pin&&(pin.h===s||pin.d===s)?clamp((state.age-pin.at)*12,0,1):0;
+  const guard=s.shelter;
+  const squat=press*4+s.shield*2.7+slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*3.2+(s.stun?5:0)+s.balance*4;
+  const lean=s.lean*6-guard*3.1+deke*4+sideKick*10+check*leadSide*2.7,shift=lean*.65-swing*2.7;
   const lift=sin(state.age*4.7+s.number)*.43+Math.cos(s.step*2)*run*.86;
   let hip=pos([0,5,32.45+lift],f,-4-rate*2,r,shift,-squat*.78-rate*1.9+raise*2);
-  const pitch=.48+rate*.24+ready*.29+check*.29+push*.43+wind*.18+follow*.18-raise*.4-Math.min(s.goalPose,0)*.26;
+  const pitch=.48+press*.2+rate*.24+ready*.29+check*.29+push*.43+wind*.18+follow*.18-raise*.4-Math.min(s.goalPose,0)*.26;
   let chest=pos(hip,f,19.5*sin(pitch),r,lean*.71-swing*1.21,19.5*cos(pitch));
   const axisAngle=pose?.angle??a;
   const prone=forward(axisAngle),across=right(axisAngle);
@@ -136,7 +138,7 @@ Rink.players=(()=>{
    hip=at(hip,add([0,0,5.6],prone,-3),fall);
    chest=at(chest,add([0,0,6.6],prone,15),fall)
   }
-  const yaw=axisAngle+(s.lean*.18+i*(wind*.68-follow*.55)-leadSide*check*.67+swing*.17+deke*.45+sideKick*.41)*(1-fall);
+  const yaw=axisAngle+(s.lean*.18+i*(wind*.68-follow*.55)-leadSide*check*.67+swing*.17+deke*.45+guard*.46+sideKick*.41)*(1-fall);
   const spine=unit(sub(chest,hip)),axis=right(yaw),front=forward(yaw);
   const head=pos(chest,prone,3.85+rate*1.05+fall*3,across,0,(6.32+raise*1.5)*(1-fall)+fall*.72);
   const k=kits[s.t];
@@ -148,7 +150,7 @@ Rink.players=(()=>{
   sweater(hip,chest,axis,k,s.number);
   rod(chest,head,3.68,k.dark);
   helmet(head,s.glance+Rink.diff(axisAngle,s.glance)*fall,k);
-  let grip=pos(chest,f,9.83+check*3.5,r,-i*4+deke*6,-10.65+wind*6+follow*7);
+  let grip=pos(chest,f,9.83+check*3.5,r,-i*4+deke*6+guard*5,-10.65+wind*6+follow*7);
   const h=1.83+follow*21;
   let tip=[(s.stick.x-s.x)/Rink.geo.modelUnit,(s.stick.y-s.y)/Rink.geo.modelUnit,h];
   const back=Rink.contacts.heel(s);

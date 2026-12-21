@@ -173,3 +173,35 @@ const migrated=boot().game.bind;assert.equal(migrated.scheme,'legacy');assert.eq
 migrated.select('standard');migrated.select('legacy');assert.equal(migrated.hint('trick','pad'),'B');
 assert.equal(storage.get('led.input.v1'),JSON.stringify(old));
 console.log('OK. Клавиатура, виртуальный геймпад, касания, два профиля, финт, 450/440/430 мс и миграция.')
+// Сенсорный прижим, пауза, выход, передача и подбор. Две камеры.
+for(const side of [false,true])for(const assist of [true,false]){
+ game.profiles.switchTo(side);bind.setMobileAssist(assist);
+ controls.device('touch');ui.startGame('boards');
+ const drag=(x,y)=>{stick.onpointerdown(ptr(110,220));stick.onpointermove(ptr(110+x,220+y))};
+ step(18);assert.equal(s.age,0);assert.equal(pass.dataset.label,'ПАС');
+ drag(side?52:0,side?0:-52);step(15);ui.showHUD();assert.ok(s.pin);
+ const held=s.pin;ui.pauseGame();assert.ok(held===s.pin&&v.stickID===null&&!k.x&&!k.y);
+ ui.resumeGame();drag(side?52:0,side?0:-52);step(90);stick.onpointerup(ptr());
+ ui.showHUD();assert.ok(s.boardDrill.finished&&s.boardDrill.exit==='escape');
+ assert.ok(pass.hidden&&main.hidden&&el('status').textContent.includes('Вышел'));
+ ui.redo();game.camera.updateCam(1);drag(side?52:0,side?0:-52);step(17);
+ assert.ok(s.pin);pass.onpointerdown(ptr(0,0,2));pass.onpointerup(ptr(0,0,2));
+ assert.ok(!s.pin&&s.p.target===s.boardDrill.mate);stick.onpointerup(ptr());step(90);
+ assert.equal(s.boardDrill.result,'Пас дошёл');
+ ui.redo();ui.showHUD();assert.equal(pass.dataset.label,'СИЛОВОЙ');
+ pass.onpointerdown(ptr());pass.onpointerup(ptr());step(22);assert.ok(s.pin);
+ ui.pauseGame();ui.resumeGame();step(155);ui.showHUD();
+ assert.ok(s.boardDrill.finished&&!s.pin&&s.user===s.boardDrill.mate);
+ assert.equal(s.boardDrill.result,'Партнёр подобрал');
+ ui.startGame('match');assert.ok(!s.pin&&!s.boardDrill&&!pass.hidden&&!main.hidden)
+}
+game.profiles.switchTo(false);
+for(const scheme of ['standard','casual']){
+ bind.select(scheme);controls.device('keyboard');ui.startGame('boards');
+ key('KeyW');step(50);key('KeyW',false);assert.equal(s.boardDrill.exit,'escape');
+ tap('KeyR');key('KeyW');step(18);tap(scheme==='casual'?'Space':'KeyJ');key('KeyW',false);
+ step(92);assert.equal(s.boardDrill.result,'Пас дошёл');
+ poll(0,0);poll(0,0,8);poll(0,0);poll(0,0,4);poll(0,0);step(25);
+ assert.ok(s.pin);poll(-1,0);step(28);assert.equal(s.boardDrill.exit,'withdraw')
+}
+console.log('OK · борта, сенсорные команды, повтор, пауза, смена камеры, клавиатура и геймпад')

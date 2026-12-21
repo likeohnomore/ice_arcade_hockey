@@ -24,6 +24,7 @@ const results=[];
 const surfaces={stick:0,skate:0,pad:0,body:0,poke:0,board:0,post:0};
 let longestLoose=0;
 const shoulder=Rink.shoulder?{brush:0,hold:0,knock:0,fall:0}:undefined;
+const boards=Rink.boards?{count:0,corners:0,longest:0,outcomes:{},third:0}:undefined;
 let ot=0;
 for(let i=start;i<start+count;i++){
  byLabel=[0,0];match.begin('match',true);s.age=i*3.711;
@@ -64,7 +65,24 @@ for(let i=start;i<start+count;i++){
    assert.equal(s.stats.falls[t],own.filter(e=>e.kind==='fall').length)
   }
  }
- results.push({i,dislodged:s.stats.dislodged,falls:s.stats.falls,touches,blocks:s.stats.blocks,saves:s.saves,pickups:s.stats.rebounds,initialAge:i*3.711,seconds:+(s.age-i*3.711).toFixed(3),ot:s.ot,score:s.score,shots:s.shots,
+ if(boards&&s.stats.pins){
+  const starts=s.events.filter(e=>e.type==='pin'),ends=s.events.filter(e=>e.type==='unpin');
+  assert.equal(starts.length,ends.length,'Прижим без выхода в матче '+i);
+  assert.equal(starts.length,s.stats.pins[0]+s.stats.pins[1]);
+  assert.equal(ends.filter(e=>e.kind==='loose').length,s.stats.scrums[0]+s.stats.scrums[1]);
+  for(const [j,e] of ends.entries()){
+   const p=starts[j];assert.ok(p.round===e.round&&p.time<=e.time&&p.team===e.team);
+   assert.ok(e.seconds<.67&&e.seconds>=0);
+   boards.count++;boards.longest=Math.max(boards.longest,e.seconds);
+   if(p.corner)boards.corners++;
+   boards.outcomes[e.kind]=(boards.outcomes[e.kind]||0)+1;
+   if(e.kind==='loose'){
+    const pickup=s.events.slice(s.events.indexOf(e)+1).find(r=>r.type==='control'||r.type==='receive');
+    if(pickup&&pickup.round===e.round&&![p.number,p.target].includes(pickup.number))boards.third++
+   }
+  }
+ }
+ results.push({i,pins:s.stats.pins,scrums:s.stats.scrums,dislodged:s.stats.dislodged,falls:s.stats.falls,touches,blocks:s.stats.blocks,saves:s.saves,pickups:s.stats.rebounds,initialAge:i*3.711,seconds:+(s.age-i*3.711).toFixed(3),ot:s.ot,score:s.score,shots:s.shots,
   passes:s.stats.pass,complete:s.stats.complete,hits:s.stats.hits,followShots:s.stats.followShots,followGoals:s.stats.followGoals});
  if(s.ot)ot++;
  if(s.stats.followGoals)assert.deepEqual(s.stats.followGoals,byLabel);
@@ -78,9 +96,9 @@ for(let i=start;i<start+count;i++){
 const longest=Math.max(...results.map(r=>r.seconds));
 const version=read('index.html').match(/name="version" content="([^"]+)"/)?.[1];
 longestLoose=+longestLoose.toFixed(3);
-console.log({version,count,ot,longest,longestLoose,total,shoulder,surfaces});
+console.log({version,count,ot,longest,longestLoose,total,boards,shoulder,surfaces});
 if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify({version,node:process.version,v8:process.versions.v8,
- count,ot,longest,longestLoose,total,shoulder,surfaces,results},null,2)+'\n');
+ count,ot,longest,longestLoose,total,boards,shoulder,surfaces,results},null,2)+'\n');
 if(path.resolve(root)===path.resolve(__dirname,'..')){
  match.begin('match');
  for(const g of s.keepers){

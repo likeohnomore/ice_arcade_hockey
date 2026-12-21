@@ -28,16 +28,25 @@ function challenge(s){
 }
 
 function ai(s){
- let t=s.t,d=dir(t),k=opp(t),h=state.p.holder,distGoal=(k-s.y)*d,tx=0,ty=0,focus=null,fast=false;
+ let t=s.t,d=dir(t),k=opp(t),h=state.p.holder,distGoal=(k-s.y)*d,tx=0,ty=0,focus=null,fast=false,alongBoards=false;
  const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
  const rookie=Rink.tactics.rookie(t);
- if(h===s){
+ const outlet=state.pin&&Rink.boards.support(s);
+ if(outlet){
+  tx=outlet.x;ty=outlet.y;fast=true;focus=dist(s,outlet)<70?state.p:null
+ }else if(h===s){
   let lane=Math.sign(s.x||s.side),g=state.keepers.find(g=>g.t!==s.t);
   let threat=others.sort((a,b)=>dist(a,s)-dist(b,s))[0],pressure=threat&&dist(threat,s)<105;
   tx=lane*clamp((distGoal-95)*.32,14,86);ty=k-d*89;
   if(pressure&&distGoal>222&&(!rookie||dist(s,threat)<64)){
    if(!s.escape||state.age>s.escape.until)s.escape={x:clamp(s.x+(threat.x+threat.vx*.12>s.x?-116:116),-178,178),until:state.age+.33};
    tx=s.escape.x
+  }
+  // Когда центр перекрыт, оставляем шайбу у внешнего плеча и продвигаемся
+  // по борту до следующего варианта для паса. Выезд из угла остаётся свободным.
+  if(state.mode==='match'&&pressure&&abs(s.x)>164&&distGoal>226&&
+     (s.x-threat.x)*lane>12&&abs(s.y-threat.y)<71&&!s.pinWait){
+   tx=lane*(B-9);ty=s.y+d*75;alongBoards=true
   }
   fast=distGoal>310&&!pressure&&(!rookie||distGoal>600);
   if(distGoal<75){tx=s.x*.45;ty=k-d*150}
@@ -141,6 +150,9 @@ function ai(s){
      // При смене владения сначала закрываем путь в середину.
      tx=h.x*.8;ty=state.p.y-d*84
     }
+    if(!regroup&&state.mode==='match'&&dist(s,h)<86&&Rink.boards.edge(h).gap<13&&!h.pinWait){
+     tx=h.x;ty=h.y+h.vy*.056;alongBoards=true
+    }
     if((!regroup||dist(s,h)<88)&&s.think<=0&&s.cool<=0&&s.poke<=0){
      s.think=(rookie ? .37 : .252)+s.i*.03;
      const facing=abs(diff(s.face,angle(s,state.p))),l=dist(s,state.p),lane=gap(s,state.p,h);
@@ -162,13 +174,14 @@ function ai(s){
    if(fast&&(s.y-ty)*d>62)focus=null
   }
  }
- tx=clamp(tx,-B+20,B-20);ty=clamp(ty,22,H-22);
+ const inset=alongBoards?8:20;
+ tx=clamp(tx,-B+inset,B-inset);ty=clamp(ty,22,H-22);
  // Обход сетки и свободное место между партнёрами
  for(const y of [G,H-G]){
   if((s.y-y)*(ty-y)<0&&abs(s.x)<42&&abs(tx)<50)tx=(s.x<0?-1:1)*52;
  }
  let dx=tx-s.x,dy=ty-s.y;
- if(h!==s&&state.p.target!==s)[dx,dy]=Rink.tactics.yieldLane(s,line,dx,dy);
+ if(!outlet&&h!==s&&state.p.target!==s)[dx,dy]=Rink.tactics.yieldLane(s,line,dx,dy);
  const mag=hyp(dx,dy),receiving=state.p.target===s;
  const gathering=s===h&&distGoal>190;
  const pace=gathering?(rookie?.78:.89):fast?.96:.95;

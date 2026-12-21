@@ -3,7 +3,7 @@
 Rink.defense=(()=>{
  const {state,keys,hooks,tune,geo,dt,physics,actions,dist,angle,gap,hyp,clamp,diff,cos,sin,abs}=Rink;
  const diameter=geo.bodyR*2;
- const enabled=()=>!!hooks.defenseAssist?.()&&!state.aiOnly&&(state.mode==='match'||state.mode==='shoulder');
+ const enabled=()=>!!hooks.defenseAssist?.()&&!state.aiOnly&&(state.mode==='match'||state.mode==='shoulder'||state.mode==='boards');
  function carrier(s){
   const h=state.p.holder;
   if(state.phase!=='live'||state.p.frozen||!h||h.keeper||h.t===s.t||h.down>0||
@@ -95,7 +95,7 @@ Rink.defense=(()=>{
  function press(){
   const s=state.user,h=carrier(s);
   keys.defense=null;
-  if(!enabled()||!h||reversing(s,h)||s.cool>.15)return;
+  if(state.pin?.d===s||!enabled()||!h||reversing(s,h)||s.cool>.15)return;
   if(!commit(s,h))keys.defense={s,h,start:state.age,held:true}
  }
  function release(cancel){

@@ -80,7 +80,7 @@ function battle(){
   state.p.x=mix(state.p.x,k.x,factor);state.p.y=mix(state.p.y,k.y,factor);state.p.vx=h.vx;state.p.vy=h.vy;
   wall(state.p,puckR,.17);
   for(const s of state.men){
-   if(s.t===h.t||s.down>0||s.stun>0||s.cool>.01&&s.poke<=0)continue;
+   if(s===state.pin?.d||s.t===h.t||s.down>0||s.stun>0||s.cool>.01&&s.poke<=0)continue;
    let reach=dist(s.stick,state.p),body=dist(s,state.p);
    if(s.poke>0&&reach<9&&abs(diff(s.face,angle(s,state.p)))<.9&&gap(s,state.p,h)>7){
     state.stats.steals[s.t]++;actions.release(h,cos(s.face)*181+h.vx*.32,sin(s.face)*181+h.vy*.32,.38);
@@ -107,6 +107,8 @@ function battle(){
 }
 
 function goalFor(t){
+ Rink.boards.finish('goal');
+ if(state.p.holder)state.p.holder.shield=state.p.holder.shelter=0;
  if(state.mode!=='match'&&t===1){match.resetRound();return}
  Rink.record('goal',{team:t,attempt:state.p.attempt,last:state.p.last?.number||null,x:state.p.x,y:state.p.y});
  state.score[t]++;state.phase='goal';state.stageTime=tune.goalPause;state.goalTeam=t;

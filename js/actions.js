@@ -5,6 +5,8 @@ const { B, H, N, abs, accent, angle, clamp, cos, diff, dir, dist, feedback, gap,
 
 const {aimLimit}=Rink.geo;
 function take(s){
+ if(state.pin)Rink.boards.finish('take');
+ if(state.p.holder&&state.p.holder!==s)state.p.holder.shield=state.p.holder.shelter=0;
  state.p.contacts.clear();state.p.deflected=false;state.p.bounce=null;state.p.putBack=false;
  keys.defense=null;
  const puck=state.p;
@@ -59,6 +61,8 @@ function take(s){
 }
 
 function release(s,vx,vy,delay=.2){
+ if(state.pin?.h===s)Rink.boards.finish(s.intent?.kind||'lost');
+ s.shield=s.shelter=0;
  state.p.contacts.clear();state.p.deflected=false;state.p.blockedAttempt=undefined;
  state.p.bounce=null;state.p.putBack=false;state.p.trail.length=0;
  keys.defense=null;
@@ -75,6 +79,7 @@ function selectDefender(){
   return Rink.tactics.nearPuck(m)+deep
  };
  if(list.length){
+  if(state.pin?.d===state.user)Rink.boards.finish('switch');
   state.user=list.sort((a,b)=>value(a)-value(b))[0];
   state.user.challenge=null;keys.held=false;keys.queue=0;keys.followUp=0
  }
@@ -141,6 +146,7 @@ function passVector(){
  return hyp(keys.aimX,keys.aimY)>.15?[keys.aimX,keys.aimY]:[keys.x,keys.y]
 }
 function passKey(cut=false){
+ if(state.boardDrill?.finished)return;
  Rink.record("input",{action:cut?"cut":"pass",phase:state.phase});
  if(state.phase==='ready'){
   if(state.stageTime<=tune.faceoffWindow){keys.queue=tune.faceoffWindow+Rink.dt;keys.start=state.age}
@@ -172,9 +178,9 @@ function passKey(cut=false){
 
 function trick(forcedSide=0){
  const s=state.user;
- if(state.phase!=='live'||s.down||s.stun||state.p.frozen||state.checkDrill?.kind||state.mode==='free'||state.bank&&state.bank.stage!=='finish')return;
+ if(state.boardDrill?.finished||state.phase!=='live'||s.down||s.stun||state.p.frozen||state.checkDrill?.kind||state.mode==='free'||state.bank&&state.bank.stage!=='finish')return;
  if(state.p.holder!==s){check(s);return}
- if(s.intent||s.deke||s.dekeWait>0||keys.held)return;
+ if(s.intent||s.deke||s.dekeWait>0||keys.held||state.pin)return;
  const lateral=-sin(s.face)*keys.x+cos(s.face)*keys.y;
  s.cutSide=forcedSide||(Math.abs(lateral)>.28?Math.sign(lateral):-s.side);
  s.deke=.36;s.dekeWait=.86;
@@ -184,7 +190,7 @@ function trick(forcedSide=0){
 
 function actionDown(){
  Rink.record("input",{action:"shoot"});
- if(state.phase!=='live'||state.p.frozen||keys.held||state.user.down>0||state.user.stun>0||state.checkDrill?.kind)return;
+ if(state.boardDrill?.finished||state.phase!=='live'||state.p.frozen||keys.held||state.user.down>0||state.user.stun>0||state.checkDrill?.kind)return;
  if(state.bank&&state.bank.stage!=='finish')return;
  if(state.p.target===state.user&&state.p.flight>0){
   if(state.p.last&&!state.p.last.keeper){
@@ -211,11 +217,13 @@ function actionUp(){
 }
 
 function jab(s){
+ if(state.boardDrill?.finished||state.pin?.d===s)return;
  if(s.cool>0||s.down>0||s.stun>0||state.p.holder===s)return;
  s.poke=.23;s.cool=.48;s.rush=0;state.stats.pokes[s.t]++;playSound('swish')
 }
 
 function check(s,committedAngle=null){
+ if(state.boardDrill?.finished||state.pin?.d===s)return;
  if(s.cool>0||s.down>0||s.stun>0||state.p.holder===s||state.p.frozen||state.p.target===s||state.checkDrill?.kind)return;
  let a=s===state.user&&!state.aiOnly&&hyp(keys.x,keys.y)>.25?Math.atan2(keys.y,keys.x):s.face;
  if(state.p.holder&&state.p.holder.t!==s.t&&dist(s,state.p.holder)<76&&abs(diff(a,angle(s,state.p.holder)))<.7)a=angle(s,state.p.holder);
@@ -230,7 +238,7 @@ function aimBias(s){
 }
 function arm(s,kind,power=0,to=null,one=false,aim=null){
  if(state.p.holder!==s||s.down>0||s.stun>0||s.intent&&kind!=='pass')return;
- if(state.checkDrill||state.bank&&state.bank.stage!=='finish')return;
+ if(state.boardDrill?.finished||state.checkDrill||state.bank&&state.bank.stage!=='finish')return;
  const isPass=kind==='pass',y=isPass?to.y:opp(s.t);
  const bias=aimBias(s);
  const x=isPass?to.x:clamp(aim??bias*aimLimit,-aimLimit,aimLimit);

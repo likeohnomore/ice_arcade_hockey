@@ -65,9 +65,10 @@ Rink.shoulder=(()=>{
    // Торможение на двух лезвиях и встреча лицом повышают устойчивость.
    const braced=clamp(-(cos(h.face)*dx+sin(h.face)*dy),0,1);
    const turn=clamp(abs(h.lean)+.65*Number(h.deke>0),0,1);
-   const support=1+.14*braced+.21*h.braking-.18*turn-.16*h.balance;
+   const support=1+.19*Rink.boards.resistance(h,hit)+.14*braced+.21*h.braking-.18*turn-.16*h.balance;
    force=closing*(.46+.54*square)*(.55+.45*alignment)*(.72+.28*hit.runIn)/support
   }
+  if(Rink.boards.engage(a,b,l,closing,force))return;
   // Импульс вдоль нормали равен и противоположен, касательная скорость сохраняется.
   const j=closing*(.54+.082*clamp(force/440,0,1));
   a.vx-=nx*j;a.vy-=ny*j;b.vx+=nx*j;b.vy+=ny*j;
@@ -129,7 +130,7 @@ Rink.shoulder=(()=>{
  function drill(){
   const cases=[
    ['Навстречу',0,78,207,0,208],
-   ['Сбоку',-22,78,170,121,0],
+   ['Сбоку',-29,72,170,121,0],
    ['Вдогонку',0,38,269,0,-200]
   ];
   const index=(state.serial-1)%cases.length;

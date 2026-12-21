@@ -1,0 +1,13848 @@
+{
+  "version": "Rev 03.08b",
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "count": 200,
+  "ot": 74,
+  "longest": 326.442,
+  "longestLoose": 3.225,
+  "total": [
+    {
+      "shots": 1552,
+      "goals": 201,
+      "followShots": 321,
+      "followGoals": 96
+    },
+    {
+      "shots": 1421,
+      "goals": 191,
+      "followShots": 320,
+      "followGoals": 111
+    }
+  ],
+  "boards": {
+    "count": 128,
+    "corners": 74,
+    "longest": 0.608,
+    "outcomes": {
+      "pass": 36,
+      "escape": 31,
+      "loose": 61
+    },
+    "third": 32
+  },
+  "shoulder": {
+    "brush": 52,
+    "hold": 100,
+    "knock": 526,
+    "fall": 201
+  },
+  "surfaces": {
+    "stick": 1330,
+    "skate": 1333,
+    "pad": 898,
+    "body": 741,
+    "poke": 0,
+    "board": 1208,
+    "post": 19
+  },
+  "results": [
+    {
+      "i": 0,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        2
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "body": 5,
+        "skate": 6,
+        "stick": 5,
+        "pad": 7,
+        "board": 6
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        4,
+        9
+      ],
+      "pickups": [
+        6,
+        2
+      ],
+      "initialAge": 0,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        3,
+        0
+      ],
+      "shots": [
+        13,
+        5
+      ],
+      "passes": [
+        33,
+        28
+      ],
+      "complete": [
+        27,
+        20
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        4,
+        0
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 1,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 11,
+        "skate": 13,
+        "pad": 3,
+        "board": 5,
+        "body": 1
+      },
+      "blocks": [
+        1,
+        5
+      ],
+      "saves": [
+        4,
+        0
+      ],
+      "pickups": [
+        0,
+        1
+      ],
+      "initialAge": 3.711,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        6
+      ],
+      "passes": [
+        27,
+        24
+      ],
+      "complete": [
+        16,
+        15
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 2,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "pad": 5,
+        "body": 2,
+        "stick": 4,
+        "board": 2
+      },
+      "blocks": [
+        2,
+        0
+      ],
+      "saves": [
+        6,
+        1
+      ],
+      "pickups": [
+        1,
+        4
+      ],
+      "initialAge": 7.422,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        2,
+        9
+      ],
+      "passes": [
+        11,
+        15
+      ],
+      "complete": [
+        6,
+        10
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        1,
+        4
+      ],
+      "followGoals": [
+        1,
+        2
+      ]
+    },
+    {
+      "i": 3,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "pad": 9,
+        "board": 9,
+        "stick": 5,
+        "skate": 9,
+        "body": 4
+      },
+      "blocks": [
+        0,
+        3
+      ],
+      "saves": [
+        1,
+        11
+      ],
+      "pickups": [
+        5,
+        1
+      ],
+      "initialAge": 11.133,
+      "seconds": 102.517,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        16,
+        2
+      ],
+      "passes": [
+        23,
+        28
+      ],
+      "complete": [
+        20,
+        17
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        4,
+        1
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 4,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 7,
+        "board": 10,
+        "body": 3,
+        "skate": 5,
+        "pad": 4
+      },
+      "blocks": [
+        0,
+        6
+      ],
+      "saves": [
+        4,
+        3
+      ],
+      "pickups": [
+        0,
+        3
+      ],
+      "initialAge": 14.844,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        9,
+        6
+      ],
+      "passes": [
+        20,
+        23
+      ],
+      "complete": [
+        14,
+        18
+      ],
+      "hits": [
+        0,
+        1
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 5,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "skate": 6,
+        "stick": 5,
+        "board": 3,
+        "body": 2,
+        "pad": 1
+      },
+      "blocks": [
+        0,
+        3
+      ],
+      "saves": [
+        4,
+        0
+      ],
+      "pickups": [
+        0,
+        1
+      ],
+      "initialAge": 18.555,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        4,
+        4
+      ],
+      "passes": [
+        12,
+        17
+      ],
+      "complete": [
+        8,
+        14
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 6,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 8,
+        "board": 6,
+        "skate": 4,
+        "body": 3
+      },
+      "blocks": [
+        0,
+        4
+      ],
+      "saves": [
+        1,
+        3
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 22.266,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        9,
+        2
+      ],
+      "passes": [
+        20,
+        24
+      ],
+      "complete": [
+        15,
+        15
+      ],
+      "hits": [
+        3,
+        0
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 7,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "body": 11,
+        "pad": 8,
+        "skate": 12,
+        "board": 8,
+        "stick": 9
+      },
+      "blocks": [
+        3,
+        1
+      ],
+      "saves": [
+        11,
+        10
+      ],
+      "pickups": [
+        6,
+        5
+      ],
+      "initialAge": 25.977,
+      "seconds": 163.408,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        11,
+        14
+      ],
+      "passes": [
+        42,
+        40
+      ],
+      "complete": [
+        28,
+        26
+      ],
+      "hits": [
+        3,
+        2
+      ],
+      "followShots": [
+        3,
+        5
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 8,
+      "pins": [
+        2,
+        1
+      ],
+      "scrums": [
+        1,
+        1
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 6,
+        "stick": 4,
+        "board": 9,
+        "body": 3,
+        "pad": 2
+      },
+      "blocks": [
+        4,
+        0
+      ],
+      "saves": [
+        1,
+        4
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 29.688,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        6,
+        6
+      ],
+      "passes": [
+        25,
+        22
+      ],
+      "complete": [
+        18,
+        17
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 9,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 12,
+        "skate": 6,
+        "board": 6,
+        "body": 6,
+        "pad": 1
+      },
+      "blocks": [
+        6,
+        1
+      ],
+      "saves": [
+        3,
+        4
+      ],
+      "pickups": [
+        4,
+        2
+      ],
+      "initialAge": 33.399,
+      "seconds": 97.325,
+      "ot": false,
+      "score": [
+        3,
+        1
+      ],
+      "shots": [
+        8,
+        9
+      ],
+      "passes": [
+        33,
+        25
+      ],
+      "complete": [
+        24,
+        20
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        4,
+        2
+      ],
+      "followGoals": [
+        3,
+        1
+      ]
+    },
+    {
+      "i": 10,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 5,
+        "pad": 8,
+        "board": 5,
+        "skate": 3,
+        "stick": 5
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        8,
+        8
+      ],
+      "pickups": [
+        3,
+        5
+      ],
+      "initialAge": 37.11,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        10,
+        12
+      ],
+      "passes": [
+        22,
+        23
+      ],
+      "complete": [
+        20,
+        20
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        2,
+        4
+      ],
+      "followGoals": [
+        1,
+        2
+      ]
+    },
+    {
+      "i": 11,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        3,
+        3
+      ],
+      "falls": [
+        2,
+        1
+      ],
+      "touches": {
+        "skate": 8,
+        "pad": 3,
+        "board": 8,
+        "stick": 11,
+        "body": 4
+      },
+      "blocks": [
+        1,
+        5
+      ],
+      "saves": [
+        3,
+        5
+      ],
+      "pickups": [
+        3,
+        1
+      ],
+      "initialAge": 40.821,
+      "seconds": 108.867,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        12,
+        5
+      ],
+      "passes": [
+        21,
+        25
+      ],
+      "complete": [
+        16,
+        20
+      ],
+      "hits": [
+        3,
+        3
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        2,
+        1
+      ]
+    },
+    {
+      "i": 12,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 3,
+        "stick": 3,
+        "body": 1,
+        "pad": 1
+      },
+      "blocks": [
+        1,
+        0
+      ],
+      "saves": [
+        1,
+        1
+      ],
+      "pickups": [
+        1,
+        0
+      ],
+      "initialAge": 44.532,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        2,
+        2
+      ],
+      "passes": [
+        22,
+        27
+      ],
+      "complete": [
+        15,
+        16
+      ],
+      "hits": [
+        0,
+        2
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 13,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 9,
+        "skate": 11,
+        "board": 7,
+        "pad": 7,
+        "body": 4
+      },
+      "blocks": [
+        4,
+        5
+      ],
+      "saves": [
+        8,
+        4
+      ],
+      "pickups": [
+        1,
+        3
+      ],
+      "initialAge": 48.242999999999995,
+      "seconds": 185.317,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        9,
+        13
+      ],
+      "passes": [
+        27,
+        37
+      ],
+      "complete": [
+        19,
+        32
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        1,
+        3
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 14,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        4,
+        2
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 5,
+        "board": 5,
+        "body": 6,
+        "pad": 6,
+        "skate": 6
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        5,
+        6
+      ],
+      "pickups": [
+        3,
+        3
+      ],
+      "initialAge": 51.954,
+      "seconds": 104.15,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        9,
+        6
+      ],
+      "passes": [
+        19,
+        22
+      ],
+      "complete": [
+        18,
+        19
+      ],
+      "hits": [
+        4,
+        2
+      ],
+      "followShots": [
+        3,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 15,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        3
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 6,
+        "board": 6,
+        "skate": 2,
+        "pad": 5,
+        "body": 2
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        4,
+        3
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 55.665,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        5,
+        7
+      ],
+      "passes": [
+        15,
+        12
+      ],
+      "complete": [
+        11,
+        10
+      ],
+      "hits": [
+        1,
+        3
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        1,
+        2
+      ]
+    },
+    {
+      "i": 16,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 9,
+        "skate": 9,
+        "board": 9,
+        "pad": 2,
+        "body": 4
+      },
+      "blocks": [
+        3,
+        3
+      ],
+      "saves": [
+        3,
+        3
+      ],
+      "pickups": [
+        3,
+        2
+      ],
+      "initialAge": 59.376,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        7,
+        8
+      ],
+      "passes": [
+        28,
+        22
+      ],
+      "complete": [
+        20,
+        15
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        2,
+        2
+      ],
+      "followGoals": [
+        1,
+        2
+      ]
+    },
+    {
+      "i": 17,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 4,
+        "board": 5,
+        "pad": 3,
+        "skate": 9,
+        "body": 2
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        3,
+        2
+      ],
+      "pickups": [
+        0,
+        2
+      ],
+      "initialAge": 63.086999999999996,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        4,
+        6
+      ],
+      "passes": [
+        13,
+        14
+      ],
+      "complete": [
+        11,
+        8
+      ],
+      "hits": [
+        3,
+        0
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        2
+      ]
+    },
+    {
+      "i": 18,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        4,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "pad": 7,
+        "board": 10,
+        "skate": 6,
+        "stick": 13,
+        "body": 7
+      },
+      "blocks": [
+        0,
+        7
+      ],
+      "saves": [
+        2,
+        12
+      ],
+      "pickups": [
+        9,
+        1
+      ],
+      "initialAge": 66.798,
+      "seconds": 127.658,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        21,
+        3
+      ],
+      "passes": [
+        29,
+        30
+      ],
+      "complete": [
+        23,
+        20
+      ],
+      "hits": [
+        4,
+        1
+      ],
+      "followShots": [
+        6,
+        0
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 19,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "body": 3,
+        "skate": 5,
+        "stick": 5,
+        "board": 7,
+        "pad": 3
+      },
+      "blocks": [
+        0,
+        3
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 70.509,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        8,
+        6
+      ],
+      "passes": [
+        20,
+        30
+      ],
+      "complete": [
+        14,
+        26
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 20,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 9,
+        "board": 6,
+        "skate": 7,
+        "pad": 2
+      },
+      "blocks": [
+        1,
+        4
+      ],
+      "saves": [
+        1,
+        1
+      ],
+      "pickups": [
+        0,
+        1
+      ],
+      "initialAge": 74.22,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        6,
+        2
+      ],
+      "passes": [
+        18,
+        19
+      ],
+      "complete": [
+        12,
+        12
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 21,
+      "pins": [
+        1,
+        2
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        3,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 4,
+        "board": 7,
+        "body": 3,
+        "pad": 4,
+        "stick": 7
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        6,
+        1
+      ],
+      "pickups": [
+        1,
+        5
+      ],
+      "initialAge": 77.931,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        4,
+        9
+      ],
+      "passes": [
+        24,
+        24
+      ],
+      "complete": [
+        18,
+        22
+      ],
+      "hits": [
+        3,
+        1
+      ],
+      "followShots": [
+        0,
+        3
+      ],
+      "followGoals": [
+        0,
+        2
+      ]
+    },
+    {
+      "i": 22,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 4,
+        "pad": 5,
+        "post": 1,
+        "stick": 6,
+        "board": 6,
+        "skate": 6
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        3,
+        5
+      ],
+      "pickups": [
+        4,
+        2
+      ],
+      "initialAge": 81.642,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        7,
+        7
+      ],
+      "passes": [
+        20,
+        29
+      ],
+      "complete": [
+        17,
+        23
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 23,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        3,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 14,
+        "pad": 5,
+        "board": 5,
+        "body": 5,
+        "stick": 7
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        4,
+        10
+      ],
+      "pickups": [
+        6,
+        3
+      ],
+      "initialAge": 85.353,
+      "seconds": 128.433,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        13,
+        6
+      ],
+      "passes": [
+        25,
+        20
+      ],
+      "complete": [
+        18,
+        14
+      ],
+      "hits": [
+        3,
+        3
+      ],
+      "followShots": [
+        3,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 24,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 1,
+        "stick": 2,
+        "board": 4,
+        "skate": 3,
+        "pad": 4,
+        "post": 1
+      },
+      "blocks": [
+        0,
+        0
+      ],
+      "saves": [
+        2,
+        4
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 89.064,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        3
+      ],
+      "passes": [
+        14,
+        16
+      ],
+      "complete": [
+        9,
+        10
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 25,
+      "pins": [
+        0,
+        2
+      ],
+      "scrums": [
+        0,
+        2
+      ],
+      "dislodged": [
+        4,
+        2
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "skate": 14,
+        "stick": 13,
+        "pad": 10,
+        "board": 12,
+        "body": 4
+      },
+      "blocks": [
+        7,
+        3
+      ],
+      "saves": [
+        7,
+        9
+      ],
+      "pickups": [
+        5,
+        5
+      ],
+      "initialAge": 92.77499999999999,
+      "seconds": 210.592,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        12,
+        15
+      ],
+      "passes": [
+        41,
+        49
+      ],
+      "complete": [
+        28,
+        38
+      ],
+      "hits": [
+        5,
+        2
+      ],
+      "followShots": [
+        2,
+        3
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 26,
+      "pins": [
+        2,
+        0
+      ],
+      "scrums": [
+        2,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 9,
+        "board": 7,
+        "skate": 6,
+        "body": 3,
+        "pad": 5
+      },
+      "blocks": [
+        2,
+        4
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 96.48599999999999,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        8,
+        7
+      ],
+      "passes": [
+        19,
+        14
+      ],
+      "complete": [
+        14,
+        9
+      ],
+      "hits": [
+        3,
+        1
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 27,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "body": 6,
+        "skate": 12,
+        "stick": 5,
+        "board": 2,
+        "pad": 2
+      },
+      "blocks": [
+        0,
+        2
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 100.197,
+      "seconds": 97.325,
+      "ot": false,
+      "score": [
+        3,
+        1
+      ],
+      "shots": [
+        9,
+        5
+      ],
+      "passes": [
+        26,
+        31
+      ],
+      "complete": [
+        20,
+        23
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        2,
+        2
+      ],
+      "followGoals": [
+        2,
+        1
+      ]
+    },
+    {
+      "i": 28,
+      "pins": [
+        2,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 1,
+        "board": 5,
+        "body": 2,
+        "pad": 2,
+        "skate": 2
+      },
+      "blocks": [
+        1,
+        0
+      ],
+      "saves": [
+        1,
+        3
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 103.908,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        5,
+        2
+      ],
+      "passes": [
+        19,
+        17
+      ],
+      "complete": [
+        16,
+        11
+      ],
+      "hits": [
+        0,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 29,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "pad": 2,
+        "board": 4,
+        "body": 5,
+        "skate": 7,
+        "stick": 4
+      },
+      "blocks": [
+        0,
+        1
+      ],
+      "saves": [
+        5,
+        3
+      ],
+      "pickups": [
+        0,
+        2
+      ],
+      "initialAge": 107.619,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        4,
+        6
+      ],
+      "passes": [
+        20,
+        25
+      ],
+      "complete": [
+        14,
+        20
+      ],
+      "hits": [
+        3,
+        1
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 30,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 4,
+        "pad": 7,
+        "board": 4,
+        "skate": 4,
+        "body": 3
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        5,
+        5
+      ],
+      "pickups": [
+        2,
+        4
+      ],
+      "initialAge": 111.33,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        9,
+        8
+      ],
+      "passes": [
+        29,
+        31
+      ],
+      "complete": [
+        21,
+        25
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        2,
+        3
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 31,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "skate": 7,
+        "pad": 5,
+        "stick": 8,
+        "board": 4,
+        "body": 5
+      },
+      "blocks": [
+        3,
+        1
+      ],
+      "saves": [
+        4,
+        10
+      ],
+      "pickups": [
+        5,
+        2
+      ],
+      "initialAge": 115.041,
+      "seconds": 125.942,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        13,
+        8
+      ],
+      "passes": [
+        26,
+        23
+      ],
+      "complete": [
+        20,
+        17
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        3,
+        2
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 32,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        5,
+        1
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "stick": 3,
+        "board": 5,
+        "body": 2,
+        "skate": 3
+      },
+      "blocks": [
+        2,
+        3
+      ],
+      "saves": [
+        0,
+        3
+      ],
+      "pickups": [
+        1,
+        0
+      ],
+      "initialAge": 118.752,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        7,
+        2
+      ],
+      "passes": [
+        17,
+        16
+      ],
+      "complete": [
+        13,
+        14
+      ],
+      "hits": [
+        5,
+        1
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 33,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "board": 7,
+        "body": 2,
+        "stick": 2,
+        "skate": 4,
+        "pad": 4
+      },
+      "blocks": [
+        1,
+        0
+      ],
+      "saves": [
+        5,
+        2
+      ],
+      "pickups": [
+        0,
+        2
+      ],
+      "initialAge": 122.463,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        2,
+        7
+      ],
+      "passes": [
+        14,
+        21
+      ],
+      "complete": [
+        9,
+        18
+      ],
+      "hits": [
+        3,
+        2
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 34,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 5,
+        "stick": 6,
+        "pad": 3,
+        "body": 1,
+        "board": 4
+      },
+      "blocks": [
+        0,
+        4
+      ],
+      "saves": [
+        0,
+        4
+      ],
+      "pickups": [
+        3,
+        0
+      ],
+      "initialAge": 126.17399999999999,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        8,
+        0
+      ],
+      "passes": [
+        23,
+        18
+      ],
+      "complete": [
+        18,
+        12
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        3,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 35,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        3,
+        2
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 3,
+        "board": 7,
+        "skate": 2,
+        "pad": 2,
+        "body": 1
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        2,
+        1
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 129.885,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        3
+      ],
+      "passes": [
+        11,
+        15
+      ],
+      "complete": [
+        7,
+        12
+      ],
+      "hits": [
+        3,
+        2
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 36,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "pad": 6,
+        "board": 7,
+        "stick": 8,
+        "skate": 6,
+        "body": 2
+      },
+      "blocks": [
+        5,
+        1
+      ],
+      "saves": [
+        7,
+        1
+      ],
+      "pickups": [
+        0,
+        4
+      ],
+      "initialAge": 133.596,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        12
+      ],
+      "passes": [
+        22,
+        20
+      ],
+      "complete": [
+        16,
+        15
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 37,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 10,
+        "board": 8,
+        "skate": 9,
+        "body": 3,
+        "pad": 2
+      },
+      "blocks": [
+        2,
+        3
+      ],
+      "saves": [
+        2,
+        3
+      ],
+      "pickups": [
+        2,
+        2
+      ],
+      "initialAge": 137.307,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        8,
+        4
+      ],
+      "passes": [
+        18,
+        20
+      ],
+      "complete": [
+        13,
+        11
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 38,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "body": 4,
+        "pad": 5,
+        "board": 7,
+        "stick": 11,
+        "skate": 7
+      },
+      "blocks": [
+        2,
+        4
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        4,
+        2
+      ],
+      "initialAge": 141.018,
+      "seconds": 134.417,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        9,
+        6
+      ],
+      "passes": [
+        26,
+        28
+      ],
+      "complete": [
+        22,
+        18
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 39,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        3,
+        6
+      ],
+      "falls": [
+        0,
+        2
+      ],
+      "touches": {
+        "stick": 17,
+        "board": 10,
+        "skate": 25,
+        "body": 11,
+        "pad": 4
+      },
+      "blocks": [
+        8,
+        1
+      ],
+      "saves": [
+        9,
+        6
+      ],
+      "pickups": [
+        2,
+        6
+      ],
+      "initialAge": 144.72899999999998,
+      "seconds": 197.65,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        9,
+        17
+      ],
+      "passes": [
+        45,
+        38
+      ],
+      "complete": [
+        36,
+        26
+      ],
+      "hits": [
+        3,
+        7
+      ],
+      "followShots": [
+        1,
+        4
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 40,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        1
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 8,
+        "board": 1,
+        "body": 3,
+        "skate": 5,
+        "pad": 2
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        2,
+        2
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 148.44,
+      "seconds": 97.325,
+      "ot": false,
+      "score": [
+        1,
+        3
+      ],
+      "shots": [
+        4,
+        6
+      ],
+      "passes": [
+        24,
+        33
+      ],
+      "complete": [
+        16,
+        29
+      ],
+      "hits": [
+        4,
+        1
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 41,
+      "pins": [
+        2,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        6,
+        1
+      ],
+      "falls": [
+        3,
+        0
+      ],
+      "touches": {
+        "skate": 14,
+        "body": 7,
+        "pad": 13,
+        "board": 14,
+        "stick": 10
+      },
+      "blocks": [
+        1,
+        5
+      ],
+      "saves": [
+        11,
+        11
+      ],
+      "pickups": [
+        4,
+        6
+      ],
+      "initialAge": 152.15099999999998,
+      "seconds": 226.908,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        16,
+        13
+      ],
+      "passes": [
+        48,
+        59
+      ],
+      "complete": [
+        30,
+        44
+      ],
+      "hits": [
+        9,
+        3
+      ],
+      "followShots": [
+        3,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 42,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        3
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "skate": 11,
+        "body": 7,
+        "stick": 8,
+        "board": 3,
+        "pad": 3
+      },
+      "blocks": [
+        1,
+        4
+      ],
+      "saves": [
+        5,
+        8
+      ],
+      "pickups": [
+        4,
+        3
+      ],
+      "initialAge": 155.862,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        11,
+        7
+      ],
+      "passes": [
+        10,
+        18
+      ],
+      "complete": [
+        10,
+        14
+      ],
+      "hits": [
+        0,
+        3
+      ],
+      "followShots": [
+        4,
+        3
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 43,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        1,
+        1
+      ],
+      "dislodged": [
+        1,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 7,
+        "skate": 4,
+        "pad": 4,
+        "board": 6,
+        "body": 2
+      },
+      "blocks": [
+        2,
+        4
+      ],
+      "saves": [
+        3,
+        4
+      ],
+      "pickups": [
+        2,
+        2
+      ],
+      "initialAge": 159.573,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        9,
+        4
+      ],
+      "passes": [
+        23,
+        26
+      ],
+      "complete": [
+        17,
+        18
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 44,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 5,
+        "board": 6,
+        "stick": 3,
+        "skate": 4,
+        "pad": 5
+      },
+      "blocks": [
+        1,
+        0
+      ],
+      "saves": [
+        5,
+        5
+      ],
+      "pickups": [
+        5,
+        2
+      ],
+      "initialAge": 163.284,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        7,
+        7
+      ],
+      "passes": [
+        26,
+        20
+      ],
+      "complete": [
+        22,
+        16
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 45,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "board": 15,
+        "pad": 11,
+        "skate": 7,
+        "stick": 6,
+        "body": 3
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        7,
+        7
+      ],
+      "pickups": [
+        5,
+        6
+      ],
+      "initialAge": 166.995,
+      "seconds": 162.042,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        10,
+        11
+      ],
+      "passes": [
+        31,
+        44
+      ],
+      "complete": [
+        24,
+        35
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 46,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        4
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 4,
+        "board": 4,
+        "body": 5,
+        "pad": 4,
+        "post": 1,
+        "skate": 4
+      },
+      "blocks": [
+        1,
+        0
+      ],
+      "saves": [
+        5,
+        7
+      ],
+      "pickups": [
+        5,
+        2
+      ],
+      "initialAge": 170.706,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        3,
+        0
+      ],
+      "shots": [
+        10,
+        6
+      ],
+      "passes": [
+        30,
+        24
+      ],
+      "complete": [
+        22,
+        19
+      ],
+      "hits": [
+        3,
+        6
+      ],
+      "followShots": [
+        4,
+        2
+      ],
+      "followGoals": [
+        3,
+        0
+      ]
+    },
+    {
+      "i": 47,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "body": 6,
+        "skate": 6,
+        "stick": 10,
+        "board": 8,
+        "pad": 3
+      },
+      "blocks": [
+        6,
+        0
+      ],
+      "saves": [
+        5,
+        4
+      ],
+      "pickups": [
+        2,
+        4
+      ],
+      "initialAge": 174.417,
+      "seconds": 108.283,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        6,
+        12
+      ],
+      "passes": [
+        31,
+        30
+      ],
+      "complete": [
+        23,
+        22
+      ],
+      "hits": [
+        2,
+        3
+      ],
+      "followShots": [
+        2,
+        3
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 48,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 7,
+        "board": 9,
+        "pad": 7,
+        "body": 4,
+        "skate": 3
+      },
+      "blocks": [
+        2,
+        3
+      ],
+      "saves": [
+        5,
+        7
+      ],
+      "pickups": [
+        4,
+        2
+      ],
+      "initialAge": 178.128,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        10,
+        7
+      ],
+      "passes": [
+        26,
+        23
+      ],
+      "complete": [
+        22,
+        19
+      ],
+      "hits": [
+        3,
+        0
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 49,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "body": 3,
+        "stick": 3,
+        "skate": 3,
+        "board": 3,
+        "pad": 2
+      },
+      "blocks": [
+        3,
+        1
+      ],
+      "saves": [
+        2,
+        4
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 181.839,
+      "seconds": 97.325,
+      "ot": false,
+      "score": [
+        1,
+        3
+      ],
+      "shots": [
+        5,
+        8
+      ],
+      "passes": [
+        19,
+        23
+      ],
+      "complete": [
+        13,
+        15
+      ],
+      "hits": [
+        0,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 50,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 12,
+        "stick": 10,
+        "pad": 3,
+        "board": 7,
+        "body": 3
+      },
+      "blocks": [
+        1,
+        5
+      ],
+      "saves": [
+        1,
+        5
+      ],
+      "pickups": [
+        4,
+        1
+      ],
+      "initialAge": 185.54999999999998,
+      "seconds": 138.058,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        12,
+        3
+      ],
+      "passes": [
+        28,
+        30
+      ],
+      "complete": [
+        18,
+        20
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        2,
+        1
+      ]
+    },
+    {
+      "i": 51,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "skate": 9,
+        "board": 5,
+        "pad": 6,
+        "body": 1,
+        "stick": 5,
+        "post": 1
+      },
+      "blocks": [
+        2,
+        4
+      ],
+      "saves": [
+        2,
+        5
+      ],
+      "pickups": [
+        3,
+        1
+      ],
+      "initialAge": 189.261,
+      "seconds": 127.55,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        9,
+        4
+      ],
+      "passes": [
+        16,
+        13
+      ],
+      "complete": [
+        13,
+        11
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 52,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 4,
+        "board": 4,
+        "pad": 1,
+        "skate": 10,
+        "body": 4
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        3,
+        3
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 192.97199999999998,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        6,
+        5
+      ],
+      "passes": [
+        12,
+        15
+      ],
+      "complete": [
+        10,
+        14
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 53,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 3,
+        "skate": 3,
+        "pad": 1,
+        "board": 3,
+        "stick": 1
+      },
+      "blocks": [
+        0,
+        2
+      ],
+      "saves": [
+        1,
+        3
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 196.683,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        2
+      ],
+      "passes": [
+        18,
+        25
+      ],
+      "complete": [
+        16,
+        17
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 54,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        0,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 1,
+        "board": 6,
+        "pad": 5,
+        "stick": 5,
+        "skate": 1
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        3,
+        4
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 200.394,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        7,
+        4
+      ],
+      "passes": [
+        12,
+        24
+      ],
+      "complete": [
+        11,
+        18
+      ],
+      "hits": [
+        0,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 55,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 9,
+        "pad": 4,
+        "board": 6,
+        "body": 1
+      },
+      "blocks": [
+        3,
+        2
+      ],
+      "saves": [
+        2,
+        4
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 204.105,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        7,
+        5
+      ],
+      "passes": [
+        17,
+        13
+      ],
+      "complete": [
+        13,
+        11
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 56,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "pad": 5,
+        "board": 5,
+        "stick": 4,
+        "skate": 2
+      },
+      "blocks": [
+        0,
+        3
+      ],
+      "saves": [
+        2,
+        3
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 207.816,
+      "seconds": 154.225,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        3
+      ],
+      "passes": [
+        20,
+        17
+      ],
+      "complete": [
+        15,
+        13
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 57,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        3,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 5,
+        "board": 6,
+        "skate": 5,
+        "pad": 7,
+        "body": 3
+      },
+      "blocks": [
+        2,
+        0
+      ],
+      "saves": [
+        5,
+        6
+      ],
+      "pickups": [
+        4,
+        2
+      ],
+      "initialAge": 211.527,
+      "seconds": 115.858,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        8,
+        6
+      ],
+      "passes": [
+        39,
+        29
+      ],
+      "complete": [
+        26,
+        23
+      ],
+      "hits": [
+        3,
+        1
+      ],
+      "followShots": [
+        2,
+        2
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 58,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        1,
+        1
+      ],
+      "dislodged": [
+        2,
+        3
+      ],
+      "falls": [
+        0,
+        2
+      ],
+      "touches": {
+        "pad": 8,
+        "board": 8,
+        "body": 3,
+        "skate": 13,
+        "stick": 4
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        9,
+        3
+      ],
+      "pickups": [
+        1,
+        4
+      ],
+      "initialAge": 215.238,
+      "seconds": 200.567,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        6,
+        12
+      ],
+      "passes": [
+        41,
+        39
+      ],
+      "complete": [
+        31,
+        35
+      ],
+      "hits": [
+        4,
+        3
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 59,
+      "pins": [
+        2,
+        1
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        0,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 6,
+        "board": 2,
+        "skate": 10,
+        "pad": 5,
+        "body": 4
+      },
+      "blocks": [
+        2,
+        0
+      ],
+      "saves": [
+        7,
+        3
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 218.94899999999998,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        9
+      ],
+      "passes": [
+        13,
+        10
+      ],
+      "complete": [
+        10,
+        7
+      ],
+      "hits": [
+        0,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 60,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        1,
+        4
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "pad": 4,
+        "board": 10,
+        "skate": 4,
+        "body": 2,
+        "stick": 3
+      },
+      "blocks": [
+        2,
+        3
+      ],
+      "saves": [
+        2,
+        5
+      ],
+      "pickups": [
+        3,
+        2
+      ],
+      "initialAge": 222.66,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        8,
+        5
+      ],
+      "passes": [
+        16,
+        20
+      ],
+      "complete": [
+        11,
+        16
+      ],
+      "hits": [
+        1,
+        4
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 61,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "pad": 3,
+        "board": 3,
+        "skate": 5,
+        "body": 6,
+        "stick": 2
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        7,
+        3
+      ],
+      "pickups": [
+        1,
+        5
+      ],
+      "initialAge": 226.37099999999998,
+      "seconds": 113.183,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        5,
+        10
+      ],
+      "passes": [
+        25,
+        23
+      ],
+      "complete": [
+        17,
+        17
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        1,
+        3
+      ],
+      "followGoals": [
+        0,
+        2
+      ]
+    },
+    {
+      "i": 62,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        4,
+        5
+      ],
+      "falls": [
+        2,
+        1
+      ],
+      "touches": {
+        "skate": 12,
+        "stick": 9,
+        "body": 9,
+        "pad": 12,
+        "board": 11
+      },
+      "blocks": [
+        4,
+        2
+      ],
+      "saves": [
+        13,
+        11
+      ],
+      "pickups": [
+        5,
+        8
+      ],
+      "initialAge": 230.082,
+      "seconds": 211.592,
+      "ot": true,
+      "score": [
+        2,
+        3
+      ],
+      "shots": [
+        15,
+        20
+      ],
+      "passes": [
+        40,
+        45
+      ],
+      "complete": [
+        31,
+        36
+      ],
+      "hits": [
+        4,
+        6
+      ],
+      "followShots": [
+        2,
+        6
+      ],
+      "followGoals": [
+        1,
+        2
+      ]
+    },
+    {
+      "i": 63,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        5
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 9,
+        "board": 12,
+        "body": 5,
+        "pad": 6,
+        "skate": 14
+      },
+      "blocks": [
+        2,
+        5
+      ],
+      "saves": [
+        8,
+        4
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 233.79299999999998,
+      "seconds": 201.117,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        10,
+        13
+      ],
+      "passes": [
+        44,
+        37
+      ],
+      "complete": [
+        33,
+        26
+      ],
+      "hits": [
+        2,
+        5
+      ],
+      "followShots": [
+        1,
+        3
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 64,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        3
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 5,
+        "board": 8,
+        "body": 6,
+        "pad": 6,
+        "skate": 8
+      },
+      "blocks": [
+        3,
+        0
+      ],
+      "saves": [
+        10,
+        4
+      ],
+      "pickups": [
+        2,
+        4
+      ],
+      "initialAge": 237.504,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        4,
+        15
+      ],
+      "passes": [
+        25,
+        27
+      ],
+      "complete": [
+        18,
+        21
+      ],
+      "hits": [
+        1,
+        4
+      ],
+      "followShots": [
+        1,
+        4
+      ],
+      "followGoals": [
+        0,
+        2
+      ]
+    },
+    {
+      "i": 65,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        3,
+        3
+      ],
+      "falls": [
+        1,
+        2
+      ],
+      "touches": {
+        "skate": 6,
+        "pad": 4,
+        "body": 1,
+        "board": 5,
+        "stick": 4
+      },
+      "blocks": [
+        0,
+        2
+      ],
+      "saves": [
+        2,
+        3
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 241.215,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        3
+      ],
+      "passes": [
+        21,
+        15
+      ],
+      "complete": [
+        14,
+        9
+      ],
+      "hits": [
+        4,
+        3
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 66,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        2
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 7,
+        "board": 4,
+        "skate": 5,
+        "pad": 5,
+        "body": 2
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        1,
+        6
+      ],
+      "pickups": [
+        4,
+        1
+      ],
+      "initialAge": 244.926,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        9,
+        2
+      ],
+      "passes": [
+        23,
+        19
+      ],
+      "complete": [
+        17,
+        14
+      ],
+      "hits": [
+        3,
+        2
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 67,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        4,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "pad": 1,
+        "board": 4,
+        "body": 2,
+        "stick": 3,
+        "skate": 3
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        1,
+        2
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 248.637,
+      "seconds": 140.792,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        4,
+        4
+      ],
+      "passes": [
+        24,
+        27
+      ],
+      "complete": [
+        17,
+        23
+      ],
+      "hits": [
+        4,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 68,
+      "pins": [
+        0,
+        2
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        2,
+        3
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 7,
+        "board": 9,
+        "pad": 13,
+        "skate": 6,
+        "body": 4
+      },
+      "blocks": [
+        3,
+        1
+      ],
+      "saves": [
+        12,
+        6
+      ],
+      "pickups": [
+        3,
+        5
+      ],
+      "initialAge": 252.34799999999998,
+      "seconds": 170.383,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        9,
+        15
+      ],
+      "passes": [
+        38,
+        32
+      ],
+      "complete": [
+        31,
+        24
+      ],
+      "hits": [
+        2,
+        3
+      ],
+      "followShots": [
+        2,
+        4
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 69,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        5,
+        5
+      ],
+      "falls": [
+        1,
+        3
+      ],
+      "touches": {
+        "body": 6,
+        "stick": 9,
+        "pad": 6,
+        "board": 12,
+        "skate": 10
+      },
+      "blocks": [
+        6,
+        2
+      ],
+      "saves": [
+        6,
+        9
+      ],
+      "pickups": [
+        7,
+        4
+      ],
+      "initialAge": 256.05899999999997,
+      "seconds": 168.85,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        12,
+        11
+      ],
+      "passes": [
+        23,
+        20
+      ],
+      "complete": [
+        19,
+        15
+      ],
+      "hits": [
+        6,
+        7
+      ],
+      "followShots": [
+        4,
+        2
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 70,
+      "pins": [
+        0,
+        2
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        5,
+        3
+      ],
+      "falls": [
+        2,
+        1
+      ],
+      "touches": {
+        "stick": 8,
+        "skate": 8,
+        "pad": 6,
+        "board": 6,
+        "body": 4
+      },
+      "blocks": [
+        3,
+        0
+      ],
+      "saves": [
+        6,
+        4
+      ],
+      "pickups": [
+        2,
+        4
+      ],
+      "initialAge": 259.77,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        4,
+        11
+      ],
+      "passes": [
+        37,
+        36
+      ],
+      "complete": [
+        26,
+        31
+      ],
+      "hits": [
+        6,
+        3
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 71,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 5,
+        "body": 3,
+        "pad": 5,
+        "board": 3,
+        "stick": 3
+      },
+      "blocks": [
+        1,
+        0
+      ],
+      "saves": [
+        3,
+        6
+      ],
+      "pickups": [
+        3,
+        2
+      ],
+      "initialAge": 263.481,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        7,
+        4
+      ],
+      "passes": [
+        25,
+        29
+      ],
+      "complete": [
+        20,
+        23
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 72,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        7,
+        3
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "pad": 16,
+        "post": 2,
+        "skate": 23,
+        "stick": 22,
+        "board": 22,
+        "body": 9
+      },
+      "blocks": [
+        8,
+        8
+      ],
+      "saves": [
+        13,
+        11
+      ],
+      "pickups": [
+        5,
+        7
+      ],
+      "initialAge": 267.192,
+      "seconds": 247.4,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        20,
+        22
+      ],
+      "passes": [
+        65,
+        44
+      ],
+      "complete": [
+        49,
+        29
+      ],
+      "hits": [
+        7,
+        3
+      ],
+      "followShots": [
+        4,
+        6
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 73,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        1,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "skate": 8,
+        "stick": 3,
+        "body": 5,
+        "pad": 5,
+        "post": 1,
+        "board": 2
+      },
+      "blocks": [
+        0,
+        0
+      ],
+      "saves": [
+        9,
+        1
+      ],
+      "pickups": [
+        0,
+        6
+      ],
+      "initialAge": 270.90299999999996,
+      "seconds": 97.325,
+      "ot": false,
+      "score": [
+        1,
+        3
+      ],
+      "shots": [
+        2,
+        12
+      ],
+      "passes": [
+        20,
+        35
+      ],
+      "complete": [
+        13,
+        28
+      ],
+      "hits": [
+        2,
+        3
+      ],
+      "followShots": [
+        0,
+        5
+      ],
+      "followGoals": [
+        0,
+        3
+      ]
+    },
+    {
+      "i": 74,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "stick": 2,
+        "board": 4,
+        "skate": 6,
+        "body": 4,
+        "pad": 1
+      },
+      "blocks": [
+        2,
+        0
+      ],
+      "saves": [
+        3,
+        2
+      ],
+      "pickups": [
+        2,
+        2
+      ],
+      "initialAge": 274.614,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        2,
+        6
+      ],
+      "passes": [
+        12,
+        14
+      ],
+      "complete": [
+        8,
+        14
+      ],
+      "hits": [
+        3,
+        1
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 75,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "body": 3,
+        "stick": 5,
+        "skate": 9,
+        "board": 2,
+        "pad": 1
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        2,
+        2
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 278.325,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        5,
+        4
+      ],
+      "passes": [
+        24,
+        16
+      ],
+      "complete": [
+        20,
+        12
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 76,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "body": 4,
+        "stick": 2,
+        "board": 4,
+        "skate": 7,
+        "pad": 2
+      },
+      "blocks": [
+        0,
+        2
+      ],
+      "saves": [
+        6,
+        1
+      ],
+      "pickups": [
+        0,
+        2
+      ],
+      "initialAge": 282.036,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        3,
+        7
+      ],
+      "passes": [
+        11,
+        14
+      ],
+      "complete": [
+        8,
+        9
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 77,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        1,
+        4
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 10,
+        "board": 9,
+        "skate": 6,
+        "pad": 3,
+        "body": 2
+      },
+      "blocks": [
+        4,
+        0
+      ],
+      "saves": [
+        5,
+        1
+      ],
+      "pickups": [
+        0,
+        2
+      ],
+      "initialAge": 285.747,
+      "seconds": 125.958,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        2,
+        9
+      ],
+      "passes": [
+        26,
+        29
+      ],
+      "complete": [
+        17,
+        22
+      ],
+      "hits": [
+        1,
+        4
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 78,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 5,
+        "board": 6,
+        "stick": 6,
+        "pad": 5,
+        "body": 1
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        5,
+        1
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 289.45799999999997,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        2,
+        8
+      ],
+      "passes": [
+        15,
+        32
+      ],
+      "complete": [
+        7,
+        28
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 79,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 9,
+        "board": 6,
+        "body": 1,
+        "skate": 8
+      },
+      "blocks": [
+        3,
+        2
+      ],
+      "saves": [
+        1,
+        0
+      ],
+      "pickups": [
+        0,
+        1
+      ],
+      "initialAge": 293.169,
+      "seconds": 101.058,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        4
+      ],
+      "passes": [
+        14,
+        14
+      ],
+      "complete": [
+        10,
+        8
+      ],
+      "hits": [
+        0,
+        2
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 80,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 2,
+        "skate": 5,
+        "stick": 4,
+        "board": 4,
+        "pad": 2
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        1,
+        3
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 296.88,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        6,
+        3
+      ],
+      "passes": [
+        18,
+        20
+      ],
+      "complete": [
+        15,
+        13
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 81,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        3
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 4,
+        "body": 3,
+        "board": 4,
+        "skate": 2,
+        "pad": 1
+      },
+      "blocks": [
+        0,
+        2
+      ],
+      "saves": [
+        1,
+        4
+      ],
+      "pickups": [
+        2,
+        0
+      ],
+      "initialAge": 300.591,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        7,
+        2
+      ],
+      "passes": [
+        17,
+        17
+      ],
+      "complete": [
+        12,
+        12
+      ],
+      "hits": [
+        3,
+        3
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 82,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        3,
+        1
+      ],
+      "falls": [
+        2,
+        1
+      ],
+      "touches": {
+        "body": 3,
+        "pad": 3,
+        "stick": 6,
+        "board": 5,
+        "skate": 5
+      },
+      "blocks": [
+        2,
+        4
+      ],
+      "saves": [
+        0,
+        7
+      ],
+      "pickups": [
+        5,
+        0
+      ],
+      "initialAge": 304.30199999999996,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        11,
+        3
+      ],
+      "passes": [
+        20,
+        16
+      ],
+      "complete": [
+        13,
+        9
+      ],
+      "hits": [
+        3,
+        1
+      ],
+      "followShots": [
+        4,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 83,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 10,
+        "board": 10,
+        "body": 2,
+        "pad": 10,
+        "skate": 4
+      },
+      "blocks": [
+        3,
+        4
+      ],
+      "saves": [
+        7,
+        7
+      ],
+      "pickups": [
+        4,
+        4
+      ],
+      "initialAge": 308.013,
+      "seconds": 149.217,
+      "ot": true,
+      "score": [
+        2,
+        3
+      ],
+      "shots": [
+        12,
+        13
+      ],
+      "passes": [
+        33,
+        47
+      ],
+      "complete": [
+        27,
+        37
+      ],
+      "hits": [
+        4,
+        1
+      ],
+      "followShots": [
+        2,
+        3
+      ],
+      "followGoals": [
+        1,
+        2
+      ]
+    },
+    {
+      "i": 84,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "skate": 5,
+        "body": 4,
+        "stick": 4,
+        "board": 5,
+        "pad": 4
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        3,
+        6
+      ],
+      "pickups": [
+        5,
+        3
+      ],
+      "initialAge": 311.724,
+      "seconds": 97.325,
+      "ot": false,
+      "score": [
+        3,
+        1
+      ],
+      "shots": [
+        12,
+        5
+      ],
+      "passes": [
+        26,
+        26
+      ],
+      "complete": [
+        22,
+        18
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        3,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 85,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "skate": 10,
+        "board": 3,
+        "stick": 4,
+        "body": 3,
+        "pad": 2
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        3,
+        2
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 315.435,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        6,
+        4
+      ],
+      "passes": [
+        24,
+        20
+      ],
+      "complete": [
+        19,
+        16
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 86,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "pad": 1,
+        "stick": 5,
+        "board": 3,
+        "skate": 7
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        0,
+        2
+      ],
+      "pickups": [
+        1,
+        0
+      ],
+      "initialAge": 319.146,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        6,
+        1
+      ],
+      "passes": [
+        15,
+        15
+      ],
+      "complete": [
+        12,
+        8
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 87,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 12,
+        "board": 6,
+        "skate": 5,
+        "body": 6,
+        "pad": 3
+      },
+      "blocks": [
+        4,
+        3
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 322.85699999999997,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        8,
+        8
+      ],
+      "passes": [
+        23,
+        27
+      ],
+      "complete": [
+        20,
+        21
+      ],
+      "hits": [
+        0,
+        2
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 88,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 8,
+        "board": 5,
+        "pad": 2,
+        "skate": 5,
+        "body": 2
+      },
+      "blocks": [
+        2,
+        4
+      ],
+      "saves": [
+        0,
+        4
+      ],
+      "pickups": [
+        2,
+        0
+      ],
+      "initialAge": 326.568,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        9,
+        2
+      ],
+      "passes": [
+        20,
+        19
+      ],
+      "complete": [
+        14,
+        12
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 89,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "body": 5,
+        "skate": 10,
+        "board": 5,
+        "pad": 4,
+        "stick": 8
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 330.279,
+      "seconds": 103.4,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        7,
+        6
+      ],
+      "passes": [
+        17,
+        19
+      ],
+      "complete": [
+        13,
+        14
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        1,
+        3
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 90,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        4,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 6,
+        "board": 7,
+        "skate": 10,
+        "pad": 6,
+        "body": 2
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        5,
+        5
+      ],
+      "pickups": [
+        3,
+        4
+      ],
+      "initialAge": 333.99,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        8,
+        7
+      ],
+      "passes": [
+        21,
+        27
+      ],
+      "complete": [
+        13,
+        20
+      ],
+      "hits": [
+        4,
+        2
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 91,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        3
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 12,
+        "board": 7,
+        "skate": 5,
+        "pad": 4,
+        "body": 3
+      },
+      "blocks": [
+        3,
+        4
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        2,
+        2
+      ],
+      "initialAge": 337.70099999999996,
+      "seconds": 134.267,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        9,
+        9
+      ],
+      "passes": [
+        34,
+        31
+      ],
+      "complete": [
+        25,
+        22
+      ],
+      "hits": [
+        2,
+        3
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 92,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        1,
+        1
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 11,
+        "stick": 9,
+        "body": 3,
+        "pad": 5,
+        "board": 4
+      },
+      "blocks": [
+        3,
+        3
+      ],
+      "saves": [
+        5,
+        3
+      ],
+      "pickups": [
+        2,
+        4
+      ],
+      "initialAge": 341.412,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        7,
+        8
+      ],
+      "passes": [
+        26,
+        18
+      ],
+      "complete": [
+        20,
+        14
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        2,
+        2
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 93,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 6,
+        "skate": 5,
+        "board": 5,
+        "pad": 2,
+        "body": 1
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        1,
+        2
+      ],
+      "pickups": [
+        0,
+        0
+      ],
+      "initialAge": 345.123,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        5,
+        2
+      ],
+      "passes": [
+        14,
+        19
+      ],
+      "complete": [
+        9,
+        15
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 94,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "stick": 6,
+        "skate": 10,
+        "body": 4,
+        "board": 8,
+        "pad": 1
+      },
+      "blocks": [
+        2,
+        4
+      ],
+      "saves": [
+        4,
+        3
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 348.834,
+      "seconds": 119.917,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        9,
+        7
+      ],
+      "passes": [
+        26,
+        24
+      ],
+      "complete": [
+        21,
+        21
+      ],
+      "hits": [
+        2,
+        4
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 95,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        4
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "body": 3,
+        "skate": 3,
+        "pad": 5,
+        "board": 1
+      },
+      "blocks": [
+        0,
+        0
+      ],
+      "saves": [
+        3,
+        5
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 352.54499999999996,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        4
+      ],
+      "passes": [
+        18,
+        26
+      ],
+      "complete": [
+        15,
+        18
+      ],
+      "hits": [
+        4,
+        4
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 96,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 8,
+        "stick": 6,
+        "board": 6,
+        "pad": 7,
+        "body": 2
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        7,
+        3
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 356.256,
+      "seconds": 103.208,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        7,
+        9
+      ],
+      "passes": [
+        19,
+        29
+      ],
+      "complete": [
+        16,
+        24
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 97,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 1,
+        "board": 7,
+        "stick": 2,
+        "pad": 3,
+        "skate": 1
+      },
+      "blocks": [
+        0,
+        0
+      ],
+      "saves": [
+        5,
+        2
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 359.967,
+      "seconds": 102.742,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        4,
+        6
+      ],
+      "passes": [
+        18,
+        15
+      ],
+      "complete": [
+        13,
+        14
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 98,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "body": 3,
+        "skate": 2,
+        "pad": 4,
+        "board": 4,
+        "stick": 3
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        6,
+        2
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 363.678,
+      "seconds": 116.517,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        4,
+        8
+      ],
+      "passes": [
+        17,
+        19
+      ],
+      "complete": [
+        14,
+        16
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 99,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        2,
+        3
+      ],
+      "falls": [
+        1,
+        2
+      ],
+      "touches": {
+        "stick": 11,
+        "board": 8,
+        "body": 1,
+        "pad": 4,
+        "skate": 8
+      },
+      "blocks": [
+        3,
+        3
+      ],
+      "saves": [
+        2,
+        3
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 367.389,
+      "seconds": 130.675,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        6,
+        6
+      ],
+      "passes": [
+        21,
+        25
+      ],
+      "complete": [
+        16,
+        16
+      ],
+      "hits": [
+        4,
+        4
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 100,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        5,
+        3
+      ],
+      "falls": [
+        3,
+        1
+      ],
+      "touches": {
+        "pad": 17,
+        "board": 13,
+        "body": 7,
+        "stick": 10,
+        "skate": 17,
+        "post": 1
+      },
+      "blocks": [
+        2,
+        7
+      ],
+      "saves": [
+        5,
+        19
+      ],
+      "pickups": [
+        8,
+        1
+      ],
+      "initialAge": 371.09999999999997,
+      "seconds": 254.117,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        27,
+        7
+      ],
+      "passes": [
+        36,
+        30
+      ],
+      "complete": [
+        28,
+        23
+      ],
+      "hits": [
+        5,
+        3
+      ],
+      "followShots": [
+        5,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 101,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        2
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 6,
+        "board": 4,
+        "skate": 7,
+        "pad": 8,
+        "body": 6
+      },
+      "blocks": [
+        3,
+        1
+      ],
+      "saves": [
+        2,
+        11
+      ],
+      "pickups": [
+        6,
+        1
+      ],
+      "initialAge": 374.811,
+      "seconds": 145.342,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        12,
+        5
+      ],
+      "passes": [
+        28,
+        32
+      ],
+      "complete": [
+        22,
+        22
+      ],
+      "hits": [
+        3,
+        2
+      ],
+      "followShots": [
+        5,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 102,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "pad": 3,
+        "board": 3,
+        "stick": 5,
+        "body": 8,
+        "skate": 2
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        7,
+        4
+      ],
+      "pickups": [
+        1,
+        4
+      ],
+      "initialAge": 378.522,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        9
+      ],
+      "passes": [
+        26,
+        30
+      ],
+      "complete": [
+        18,
+        20
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        1,
+        3
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 103,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        4
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "body": 2,
+        "skate": 6,
+        "pad": 2,
+        "stick": 3,
+        "board": 2
+      },
+      "blocks": [
+        3,
+        1
+      ],
+      "saves": [
+        7,
+        1
+      ],
+      "pickups": [
+        0,
+        3
+      ],
+      "initialAge": 382.233,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        10
+      ],
+      "passes": [
+        25,
+        19
+      ],
+      "complete": [
+        22,
+        17
+      ],
+      "hits": [
+        2,
+        4
+      ],
+      "followShots": [
+        0,
+        3
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 104,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "skate": 3,
+        "stick": 5,
+        "pad": 3,
+        "body": 1,
+        "board": 1
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        4,
+        1
+      ],
+      "pickups": [
+        0,
+        2
+      ],
+      "initialAge": 385.94399999999996,
+      "seconds": 101.525,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        4,
+        6
+      ],
+      "passes": [
+        14,
+        18
+      ],
+      "complete": [
+        11,
+        12
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 105,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 9,
+        "board": 6,
+        "pad": 2,
+        "body": 5,
+        "skate": 7
+      },
+      "blocks": [
+        4,
+        3
+      ],
+      "saves": [
+        5,
+        2
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 389.655,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        7,
+        8
+      ],
+      "passes": [
+        29,
+        26
+      ],
+      "complete": [
+        24,
+        20
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        2,
+        3
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 106,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 3,
+        "skate": 2,
+        "body": 1,
+        "pad": 2
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        1,
+        2
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 393.366,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        4,
+        3
+      ],
+      "passes": [
+        14,
+        19
+      ],
+      "complete": [
+        12,
+        15
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 107,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "skate": 11,
+        "pad": 8,
+        "stick": 7,
+        "body": 4,
+        "board": 6
+      },
+      "blocks": [
+        2,
+        4
+      ],
+      "saves": [
+        7,
+        6
+      ],
+      "pickups": [
+        2,
+        2
+      ],
+      "initialAge": 397.077,
+      "seconds": 164.058,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        10,
+        9
+      ],
+      "passes": [
+        24,
+        32
+      ],
+      "complete": [
+        16,
+        27
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 108,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        3
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 5,
+        "board": 8,
+        "skate": 9,
+        "pad": 2,
+        "body": 2
+      },
+      "blocks": [
+        1,
+        4
+      ],
+      "saves": [
+        2,
+        2
+      ],
+      "pickups": [
+        0,
+        1
+      ],
+      "initialAge": 400.788,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        6,
+        4
+      ],
+      "passes": [
+        24,
+        23
+      ],
+      "complete": [
+        19,
+        14
+      ],
+      "hits": [
+        1,
+        3
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 109,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "skate": 6,
+        "body": 3,
+        "pad": 2,
+        "board": 10,
+        "stick": 8
+      },
+      "blocks": [
+        4,
+        2
+      ],
+      "saves": [
+        1,
+        6
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 404.49899999999997,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        8,
+        6
+      ],
+      "passes": [
+        17,
+        22
+      ],
+      "complete": [
+        13,
+        16
+      ],
+      "hits": [
+        0,
+        2
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 110,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "stick": 6,
+        "board": 4,
+        "skate": 8,
+        "body": 2,
+        "pad": 1
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        1,
+        2
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 408.21,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        4,
+        3
+      ],
+      "passes": [
+        23,
+        25
+      ],
+      "complete": [
+        17,
+        16
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 111,
+      "pins": [
+        1,
+        3
+      ],
+      "scrums": [
+        1,
+        1
+      ],
+      "dislodged": [
+        6,
+        4
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 19,
+        "board": 21,
+        "pad": 5,
+        "skate": 7,
+        "body": 10
+      },
+      "blocks": [
+        6,
+        10
+      ],
+      "saves": [
+        5,
+        11
+      ],
+      "pickups": [
+        8,
+        3
+      ],
+      "initialAge": 411.921,
+      "seconds": 244.925,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        21,
+        13
+      ],
+      "passes": [
+        43,
+        38
+      ],
+      "complete": [
+        32,
+        30
+      ],
+      "hits": [
+        6,
+        4
+      ],
+      "followShots": [
+        6,
+        2
+      ],
+      "followGoals": [
+        1,
+        2
+      ]
+    },
+    {
+      "i": 112,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 3,
+        "board": 4,
+        "pad": 8,
+        "skate": 4
+      },
+      "blocks": [
+        0,
+        2
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        2,
+        2
+      ],
+      "initialAge": 415.632,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        7,
+        4
+      ],
+      "passes": [
+        8,
+        2
+      ],
+      "complete": [
+        6,
+        0
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        2,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 113,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "pad": 1,
+        "body": 5,
+        "stick": 7,
+        "board": 1,
+        "skate": 2
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        1,
+        6
+      ],
+      "pickups": [
+        4,
+        1
+      ],
+      "initialAge": 419.34299999999996,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        10,
+        3
+      ],
+      "passes": [
+        33,
+        20
+      ],
+      "complete": [
+        28,
+        13
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        3,
+        0
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 114,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 4,
+        "board": 4,
+        "body": 3,
+        "pad": 2,
+        "skate": 1
+      },
+      "blocks": [
+        0,
+        2
+      ],
+      "saves": [
+        2,
+        5
+      ],
+      "pickups": [
+        3,
+        1
+      ],
+      "initialAge": 423.054,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        9,
+        2
+      ],
+      "passes": [
+        22,
+        18
+      ],
+      "complete": [
+        18,
+        12
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 115,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 6,
+        "stick": 4,
+        "board": 9,
+        "pad": 4,
+        "body": 3
+      },
+      "blocks": [
+        4,
+        2
+      ],
+      "saves": [
+        5,
+        3
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 426.765,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        5,
+        11
+      ],
+      "passes": [
+        28,
+        30
+      ],
+      "complete": [
+        19,
+        24
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 116,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 8,
+        "pad": 2,
+        "board": 4,
+        "skate": 8,
+        "body": 2
+      },
+      "blocks": [
+        4,
+        0
+      ],
+      "saves": [
+        5,
+        1
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 430.476,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        2,
+        9
+      ],
+      "passes": [
+        19,
+        17
+      ],
+      "complete": [
+        11,
+        14
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 117,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        5,
+        4
+      ],
+      "falls": [
+        1,
+        2
+      ],
+      "touches": {
+        "body": 3,
+        "stick": 8,
+        "pad": 2,
+        "board": 4,
+        "skate": 3
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        2,
+        3
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 434.18699999999995,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        5
+      ],
+      "passes": [
+        19,
+        30
+      ],
+      "complete": [
+        13,
+        23
+      ],
+      "hits": [
+        5,
+        4
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 118,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        2
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "pad": 11,
+        "board": 14,
+        "skate": 7,
+        "body": 7,
+        "stick": 9,
+        "post": 1
+      },
+      "blocks": [
+        1,
+        5
+      ],
+      "saves": [
+        9,
+        11
+      ],
+      "pickups": [
+        5,
+        4
+      ],
+      "initialAge": 437.89799999999997,
+      "seconds": 153.858,
+      "ot": true,
+      "score": [
+        3,
+        2
+      ],
+      "shots": [
+        19,
+        11
+      ],
+      "passes": [
+        38,
+        34
+      ],
+      "complete": [
+        32,
+        26
+      ],
+      "hits": [
+        3,
+        3
+      ],
+      "followShots": [
+        3,
+        3
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 119,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 4,
+        "board": 8,
+        "skate": 5,
+        "pad": 6,
+        "body": 4
+      },
+      "blocks": [
+        2,
+        0
+      ],
+      "saves": [
+        9,
+        2
+      ],
+      "pickups": [
+        0,
+        4
+      ],
+      "initialAge": 441.609,
+      "seconds": 126.2,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        2,
+        11
+      ],
+      "passes": [
+        18,
+        25
+      ],
+      "complete": [
+        10,
+        19
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        0,
+        3
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 120,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "pad": 2,
+        "stick": 8,
+        "board": 7,
+        "body": 2,
+        "skate": 1
+      },
+      "blocks": [
+        3,
+        1
+      ],
+      "saves": [
+        7,
+        1
+      ],
+      "pickups": [
+        0,
+        2
+      ],
+      "initialAge": 445.32,
+      "seconds": 97.325,
+      "ot": false,
+      "score": [
+        1,
+        3
+      ],
+      "shots": [
+        3,
+        13
+      ],
+      "passes": [
+        24,
+        29
+      ],
+      "complete": [
+        14,
+        26
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 121,
+      "pins": [
+        1,
+        2
+      ],
+      "scrums": [
+        0,
+        2
+      ],
+      "dislodged": [
+        5,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 9,
+        "board": 8,
+        "post": 1,
+        "skate": 8,
+        "body": 2,
+        "pad": 3
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        3,
+        2
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 449.031,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        5
+      ],
+      "passes": [
+        22,
+        27
+      ],
+      "complete": [
+        18,
+        19
+      ],
+      "hits": [
+        5,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 122,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 6,
+        "pad": 1,
+        "skate": 6,
+        "board": 5,
+        "stick": 3
+      },
+      "blocks": [
+        0,
+        3
+      ],
+      "saves": [
+        2,
+        5
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 452.74199999999996,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        9,
+        2
+      ],
+      "passes": [
+        18,
+        19
+      ],
+      "complete": [
+        13,
+        12
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 123,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        1
+      ],
+      "falls": [
+        3,
+        1
+      ],
+      "touches": {
+        "skate": 4,
+        "pad": 4,
+        "board": 3,
+        "stick": 3,
+        "body": 3
+      },
+      "blocks": [
+        3,
+        0
+      ],
+      "saves": [
+        3,
+        4
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 456.453,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        0,
+        3
+      ],
+      "shots": [
+        4,
+        9
+      ],
+      "passes": [
+        19,
+        24
+      ],
+      "complete": [
+        13,
+        19
+      ],
+      "hits": [
+        4,
+        1
+      ],
+      "followShots": [
+        0,
+        3
+      ],
+      "followGoals": [
+        0,
+        2
+      ]
+    },
+    {
+      "i": 124,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 5,
+        "pad": 6,
+        "body": 2,
+        "skate": 4
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        4,
+        5
+      ],
+      "pickups": [
+        2,
+        2
+      ],
+      "initialAge": 460.164,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        7,
+        7
+      ],
+      "passes": [
+        14,
+        22
+      ],
+      "complete": [
+        9,
+        17
+      ],
+      "hits": [
+        3,
+        0
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 125,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        6,
+        2
+      ],
+      "falls": [
+        3,
+        1
+      ],
+      "touches": {
+        "body": 4,
+        "pad": 15,
+        "stick": 11,
+        "board": 13,
+        "skate": 6
+      },
+      "blocks": [
+        7,
+        2
+      ],
+      "saves": [
+        11,
+        10
+      ],
+      "pickups": [
+        7,
+        8
+      ],
+      "initialAge": 463.875,
+      "seconds": 192.8,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        12,
+        19
+      ],
+      "passes": [
+        41,
+        47
+      ],
+      "complete": [
+        24,
+        39
+      ],
+      "hits": [
+        7,
+        2
+      ],
+      "followShots": [
+        3,
+        3
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 126,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        0,
+        3
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "board": 6,
+        "skate": 10,
+        "stick": 7,
+        "pad": 3,
+        "body": 1
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        2,
+        2
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 467.58599999999996,
+      "seconds": 105.442,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        6,
+        5
+      ],
+      "passes": [
+        24,
+        24
+      ],
+      "complete": [
+        19,
+        18
+      ],
+      "hits": [
+        0,
+        4
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 127,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        0,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "board": 4,
+        "stick": 2,
+        "skate": 3,
+        "pad": 1
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        2,
+        0
+      ],
+      "pickups": [
+        0,
+        1
+      ],
+      "initialAge": 471.29699999999997,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        2,
+        3
+      ],
+      "passes": [
+        8,
+        8
+      ],
+      "complete": [
+        6,
+        6
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 128,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "pad": 6,
+        "stick": 7,
+        "skate": 5,
+        "board": 6,
+        "post": 3,
+        "body": 5
+      },
+      "blocks": [
+        1,
+        4
+      ],
+      "saves": [
+        2,
+        9
+      ],
+      "pickups": [
+        8,
+        0
+      ],
+      "initialAge": 475.008,
+      "seconds": 118.925,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        14,
+        3
+      ],
+      "passes": [
+        29,
+        24
+      ],
+      "complete": [
+        21,
+        17
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        6,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 129,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        4
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "body": 7,
+        "skate": 9,
+        "stick": 11,
+        "pad": 8,
+        "board": 5
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        8,
+        7
+      ],
+      "pickups": [
+        5,
+        3
+      ],
+      "initialAge": 478.719,
+      "seconds": 191.05,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        11,
+        9
+      ],
+      "passes": [
+        49,
+        60
+      ],
+      "complete": [
+        39,
+        44
+      ],
+      "hits": [
+        4,
+        4
+      ],
+      "followShots": [
+        3,
+        2
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 130,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        4
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 7,
+        "board": 5,
+        "skate": 6,
+        "pad": 5,
+        "body": 2
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        6,
+        1
+      ],
+      "pickups": [
+        0,
+        3
+      ],
+      "initialAge": 482.43,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        2,
+        8
+      ],
+      "passes": [
+        21,
+        16
+      ],
+      "complete": [
+        15,
+        14
+      ],
+      "hits": [
+        1,
+        4
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 131,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 8,
+        "pad": 2,
+        "board": 5,
+        "skate": 8
+      },
+      "blocks": [
+        4,
+        1
+      ],
+      "saves": [
+        2,
+        0
+      ],
+      "pickups": [
+        0,
+        1
+      ],
+      "initialAge": 486.14099999999996,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        1,
+        6
+      ],
+      "passes": [
+        11,
+        15
+      ],
+      "complete": [
+        5,
+        11
+      ],
+      "hits": [
+        0,
+        1
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 132,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 10,
+        "board": 9,
+        "skate": 10,
+        "body": 2,
+        "pad": 6
+      },
+      "blocks": [
+        1,
+        5
+      ],
+      "saves": [
+        1,
+        8
+      ],
+      "pickups": [
+        4,
+        0
+      ],
+      "initialAge": 489.852,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        14,
+        3
+      ],
+      "passes": [
+        33,
+        27
+      ],
+      "complete": [
+        26,
+        17
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        3,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 133,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        3
+      ],
+      "falls": [
+        0,
+        3
+      ],
+      "touches": {
+        "pad": 5,
+        "board": 3,
+        "stick": 6,
+        "skate": 3
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        4,
+        1
+      ],
+      "pickups": [
+        0,
+        1
+      ],
+      "initialAge": 493.563,
+      "seconds": 97.325,
+      "ot": false,
+      "score": [
+        3,
+        1
+      ],
+      "shots": [
+        5,
+        7
+      ],
+      "passes": [
+        36,
+        32
+      ],
+      "complete": [
+        27,
+        27
+      ],
+      "hits": [
+        1,
+        3
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 134,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "skate": 8,
+        "stick": 4,
+        "pad": 2,
+        "board": 6,
+        "body": 7
+      },
+      "blocks": [
+        1,
+        4
+      ],
+      "saves": [
+        6,
+        6
+      ],
+      "pickups": [
+        3,
+        1
+      ],
+      "initialAge": 497.274,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        12,
+        7
+      ],
+      "passes": [
+        31,
+        26
+      ],
+      "complete": [
+        26,
+        21
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 135,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        6,
+        1
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "stick": 11,
+        "board": 6,
+        "pad": 3,
+        "body": 7,
+        "skate": 9
+      },
+      "blocks": [
+        7,
+        1
+      ],
+      "saves": [
+        4,
+        7
+      ],
+      "pickups": [
+        3,
+        2
+      ],
+      "initialAge": 500.98499999999996,
+      "seconds": 162.567,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        8,
+        12
+      ],
+      "passes": [
+        34,
+        28
+      ],
+      "complete": [
+        26,
+        23
+      ],
+      "hits": [
+        6,
+        3
+      ],
+      "followShots": [
+        3,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 136,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "skate": 5,
+        "board": 5,
+        "pad": 4,
+        "stick": 10,
+        "body": 5
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        5,
+        3
+      ],
+      "pickups": [
+        2,
+        4
+      ],
+      "initialAge": 504.69599999999997,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        5,
+        9
+      ],
+      "passes": [
+        36,
+        36
+      ],
+      "complete": [
+        25,
+        27
+      ],
+      "hits": [
+        3,
+        2
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 137,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 3,
+        "post": 1,
+        "skate": 4,
+        "board": 3,
+        "pad": 1,
+        "body": 3
+      },
+      "blocks": [
+        3,
+        0
+      ],
+      "saves": [
+        2,
+        2
+      ],
+      "pickups": [
+        0,
+        1
+      ],
+      "initialAge": 508.407,
+      "seconds": 107.175,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        5
+      ],
+      "passes": [
+        22,
+        19
+      ],
+      "complete": [
+        17,
+        14
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 138,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "skate": 7,
+        "stick": 2,
+        "body": 3,
+        "pad": 1,
+        "board": 6
+      },
+      "blocks": [
+        0,
+        1
+      ],
+      "saves": [
+        2,
+        2
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 512.1179999999999,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        4,
+        4
+      ],
+      "passes": [
+        20,
+        16
+      ],
+      "complete": [
+        15,
+        12
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 139,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 3,
+        "board": 2,
+        "stick": 3,
+        "skate": 3,
+        "pad": 3
+      },
+      "blocks": [
+        0,
+        4
+      ],
+      "saves": [
+        2,
+        4
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 515.829,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        8,
+        3
+      ],
+      "passes": [
+        8,
+        12
+      ],
+      "complete": [
+        4,
+        10
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 140,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        4,
+        2
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "skate": 9,
+        "body": 12,
+        "stick": 10,
+        "board": 7,
+        "pad": 8,
+        "post": 1
+      },
+      "blocks": [
+        4,
+        4
+      ],
+      "saves": [
+        7,
+        12
+      ],
+      "pickups": [
+        4,
+        4
+      ],
+      "initialAge": 519.54,
+      "seconds": 174.742,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        16,
+        14
+      ],
+      "passes": [
+        34,
+        40
+      ],
+      "complete": [
+        27,
+        31
+      ],
+      "hits": [
+        4,
+        2
+      ],
+      "followShots": [
+        3,
+        3
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 141,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "stick": 13,
+        "board": 7,
+        "skate": 8,
+        "pad": 6,
+        "body": 6
+      },
+      "blocks": [
+        5,
+        2
+      ],
+      "saves": [
+        7,
+        7
+      ],
+      "pickups": [
+        4,
+        3
+      ],
+      "initialAge": 523.251,
+      "seconds": 156.658,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        9,
+        12
+      ],
+      "passes": [
+        25,
+        29
+      ],
+      "complete": [
+        19,
+        22
+      ],
+      "hits": [
+        3,
+        1
+      ],
+      "followShots": [
+        3,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 142,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 4,
+        "board": 8,
+        "body": 2,
+        "skate": 7,
+        "pad": 5
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        5,
+        2
+      ],
+      "pickups": [
+        1,
+        3
+      ],
+      "initialAge": 526.962,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        4,
+        8
+      ],
+      "passes": [
+        15,
+        21
+      ],
+      "complete": [
+        11,
+        17
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 143,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        4,
+        2
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 6,
+        "board": 4,
+        "pad": 3,
+        "skate": 12,
+        "body": 5
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        2,
+        6
+      ],
+      "pickups": [
+        3,
+        2
+      ],
+      "initialAge": 530.673,
+      "seconds": 106.583,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        8,
+        4
+      ],
+      "passes": [
+        24,
+        31
+      ],
+      "complete": [
+        17,
+        22
+      ],
+      "hits": [
+        5,
+        3
+      ],
+      "followShots": [
+        3,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 144,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        2
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "pad": 3,
+        "board": 5,
+        "body": 3,
+        "stick": 3,
+        "skate": 9
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        4,
+        3
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 534.384,
+      "seconds": 122.083,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        6,
+        6
+      ],
+      "passes": [
+        29,
+        25
+      ],
+      "complete": [
+        25,
+        19
+      ],
+      "hits": [
+        2,
+        3
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 145,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        4,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 5,
+        "skate": 4,
+        "board": 7,
+        "pad": 3,
+        "body": 4
+      },
+      "blocks": [
+        0,
+        4
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 538.095,
+      "seconds": 111.75,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        8,
+        6
+      ],
+      "passes": [
+        33,
+        28
+      ],
+      "complete": [
+        25,
+        23
+      ],
+      "hits": [
+        4,
+        2
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 146,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "skate": 7,
+        "stick": 4,
+        "board": 2,
+        "pad": 6,
+        "body": 6
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        1,
+        12
+      ],
+      "pickups": [
+        6,
+        0
+      ],
+      "initialAge": 541.8059999999999,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        15,
+        2
+      ],
+      "passes": [
+        18,
+        18
+      ],
+      "complete": [
+        15,
+        11
+      ],
+      "hits": [
+        4,
+        1
+      ],
+      "followShots": [
+        5,
+        0
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 147,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 4,
+        "board": 5,
+        "pad": 3,
+        "skate": 3,
+        "body": 4
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        5,
+        2
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 545.5169999999999,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        6
+      ],
+      "passes": [
+        17,
+        18
+      ],
+      "complete": [
+        12,
+        14
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 148,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "board": 3,
+        "skate": 6,
+        "pad": 2,
+        "stick": 3,
+        "body": 3
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        3,
+        3
+      ],
+      "pickups": [
+        2,
+        0
+      ],
+      "initialAge": 549.228,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        4,
+        5
+      ],
+      "passes": [
+        8,
+        12
+      ],
+      "complete": [
+        5,
+        9
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 149,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        3
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 7,
+        "stick": 12,
+        "pad": 5,
+        "board": 2,
+        "body": 2
+      },
+      "blocks": [
+        2,
+        4
+      ],
+      "saves": [
+        3,
+        5
+      ],
+      "pickups": [
+        3,
+        2
+      ],
+      "initialAge": 552.939,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        10,
+        5
+      ],
+      "passes": [
+        16,
+        13
+      ],
+      "complete": [
+        12,
+        11
+      ],
+      "hits": [
+        1,
+        3
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 150,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 5,
+        "board": 4,
+        "body": 8,
+        "skate": 5,
+        "pad": 6,
+        "post": 1
+      },
+      "blocks": [
+        0,
+        0
+      ],
+      "saves": [
+        4,
+        8
+      ],
+      "pickups": [
+        4,
+        1
+      ],
+      "initialAge": 556.65,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        9,
+        4
+      ],
+      "passes": [
+        25,
+        22
+      ],
+      "complete": [
+        17,
+        15
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 151,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        4,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "skate": 4,
+        "pad": 5,
+        "board": 3,
+        "stick": 4,
+        "body": 3
+      },
+      "blocks": [
+        0,
+        1
+      ],
+      "saves": [
+        5,
+        4
+      ],
+      "pickups": [
+        1,
+        5
+      ],
+      "initialAge": 560.361,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        7,
+        6
+      ],
+      "passes": [
+        25,
+        24
+      ],
+      "complete": [
+        20,
+        20
+      ],
+      "hits": [
+        4,
+        1
+      ],
+      "followShots": [
+        1,
+        4
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 152,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        4,
+        0
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "stick": 7,
+        "board": 8,
+        "body": 2,
+        "pad": 2,
+        "skate": 1
+      },
+      "blocks": [
+        3,
+        2
+      ],
+      "saves": [
+        4,
+        1
+      ],
+      "pickups": [
+        1,
+        3
+      ],
+      "initialAge": 564.072,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        3,
+        8
+      ],
+      "passes": [
+        22,
+        27
+      ],
+      "complete": [
+        14,
+        22
+      ],
+      "hits": [
+        6,
+        0
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 153,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 7,
+        "pad": 5,
+        "board": 1,
+        "skate": 5,
+        "stick": 2
+      },
+      "blocks": [
+        0,
+        0
+      ],
+      "saves": [
+        3,
+        7
+      ],
+      "pickups": [
+        3,
+        1
+      ],
+      "initialAge": 567.783,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        9,
+        3
+      ],
+      "passes": [
+        30,
+        14
+      ],
+      "complete": [
+        25,
+        8
+      ],
+      "hits": [
+        3,
+        4
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 154,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        0,
+        3
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 8,
+        "body": 4,
+        "pad": 4,
+        "board": 9,
+        "skate": 7
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        7,
+        1
+      ],
+      "pickups": [
+        1,
+        4
+      ],
+      "initialAge": 571.494,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        3,
+        11
+      ],
+      "passes": [
+        25,
+        27
+      ],
+      "complete": [
+        20,
+        23
+      ],
+      "hits": [
+        0,
+        3
+      ],
+      "followShots": [
+        0,
+        3
+      ],
+      "followGoals": [
+        0,
+        2
+      ]
+    },
+    {
+      "i": 155,
+      "pins": [
+        2,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 4,
+        "board": 8,
+        "pad": 4,
+        "skate": 5,
+        "body": 3
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        3,
+        4
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 575.2049999999999,
+      "seconds": 109.983,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        6,
+        6
+      ],
+      "passes": [
+        23,
+        24
+      ],
+      "complete": [
+        18,
+        19
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 156,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        7,
+        5
+      ],
+      "falls": [
+        1,
+        2
+      ],
+      "touches": {
+        "body": 7,
+        "pad": 10,
+        "board": 11,
+        "stick": 16,
+        "skate": 19
+      },
+      "blocks": [
+        7,
+        2
+      ],
+      "saves": [
+        11,
+        10
+      ],
+      "pickups": [
+        3,
+        6
+      ],
+      "initialAge": 578.9159999999999,
+      "seconds": 326.442,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        14,
+        18
+      ],
+      "passes": [
+        59,
+        64
+      ],
+      "complete": [
+        46,
+        52
+      ],
+      "hits": [
+        8,
+        6
+      ],
+      "followShots": [
+        2,
+        3
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 157,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        3
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 5,
+        "pad": 4,
+        "board": 4,
+        "post": 2,
+        "stick": 5,
+        "body": 6
+      },
+      "blocks": [
+        0,
+        3
+      ],
+      "saves": [
+        6,
+        5
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 582.627,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        8,
+        8
+      ],
+      "passes": [
+        23,
+        30
+      ],
+      "complete": [
+        18,
+        25
+      ],
+      "hits": [
+        3,
+        4
+      ],
+      "followShots": [
+        1,
+        3
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 158,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 12,
+        "skate": 14,
+        "board": 10,
+        "body": 5,
+        "pad": 7
+      },
+      "blocks": [
+        4,
+        7
+      ],
+      "saves": [
+        9,
+        6
+      ],
+      "pickups": [
+        2,
+        6
+      ],
+      "initialAge": 586.338,
+      "seconds": 194.325,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        14,
+        15
+      ],
+      "passes": [
+        40,
+        50
+      ],
+      "complete": [
+        26,
+        36
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        2,
+        6
+      ],
+      "followGoals": [
+        0,
+        2
+      ]
+    },
+    {
+      "i": 159,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "pad": 8,
+        "board": 5,
+        "skate": 6,
+        "stick": 6,
+        "body": 2
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        8,
+        2
+      ],
+      "pickups": [
+        1,
+        5
+      ],
+      "initialAge": 590.049,
+      "seconds": 145.958,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        5,
+        9
+      ],
+      "passes": [
+        26,
+        30
+      ],
+      "complete": [
+        19,
+        25
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 160,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "board": 7,
+        "pad": 12,
+        "skate": 10,
+        "body": 9,
+        "stick": 8
+      },
+      "blocks": [
+        3,
+        3
+      ],
+      "saves": [
+        10,
+        12
+      ],
+      "pickups": [
+        5,
+        8
+      ],
+      "initialAge": 593.76,
+      "seconds": 191.908,
+      "ot": true,
+      "score": [
+        2,
+        3
+      ],
+      "shots": [
+        16,
+        16
+      ],
+      "passes": [
+        38,
+        54
+      ],
+      "complete": [
+        31,
+        42
+      ],
+      "hits": [
+        3,
+        2
+      ],
+      "followShots": [
+        5,
+        5
+      ],
+      "followGoals": [
+        2,
+        3
+      ]
+    },
+    {
+      "i": 161,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        3
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 12,
+        "board": 10,
+        "pad": 7,
+        "skate": 11,
+        "body": 8
+      },
+      "blocks": [
+        4,
+        2
+      ],
+      "saves": [
+        9,
+        6
+      ],
+      "pickups": [
+        2,
+        7
+      ],
+      "initialAge": 597.471,
+      "seconds": 183.433,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        9,
+        15
+      ],
+      "passes": [
+        23,
+        32
+      ],
+      "complete": [
+        18,
+        23
+      ],
+      "hits": [
+        2,
+        3
+      ],
+      "followShots": [
+        1,
+        5
+      ],
+      "followGoals": [
+        0,
+        2
+      ]
+    },
+    {
+      "i": 162,
+      "pins": [
+        2,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        4,
+        2
+      ],
+      "falls": [
+        3,
+        0
+      ],
+      "touches": {
+        "body": 7,
+        "skate": 8,
+        "pad": 12,
+        "board": 9,
+        "stick": 4
+      },
+      "blocks": [
+        2,
+        0
+      ],
+      "saves": [
+        8,
+        10
+      ],
+      "pickups": [
+        6,
+        5
+      ],
+      "initialAge": 601.182,
+      "seconds": 158.3,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        13,
+        10
+      ],
+      "passes": [
+        33,
+        33
+      ],
+      "complete": [
+        30,
+        27
+      ],
+      "hits": [
+        4,
+        2
+      ],
+      "followShots": [
+        4,
+        2
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 163,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 3,
+        "board": 8,
+        "pad": 9,
+        "body": 2,
+        "skate": 2
+      },
+      "blocks": [
+        1,
+        0
+      ],
+      "saves": [
+        3,
+        8
+      ],
+      "pickups": [
+        4,
+        1
+      ],
+      "initialAge": 604.893,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        9,
+        5
+      ],
+      "passes": [
+        20,
+        19
+      ],
+      "complete": [
+        18,
+        15
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 164,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        4,
+        4
+      ],
+      "falls": [
+        0,
+        2
+      ],
+      "touches": {
+        "body": 10,
+        "pad": 3,
+        "stick": 24,
+        "board": 15,
+        "skate": 14
+      },
+      "blocks": [
+        3,
+        7
+      ],
+      "saves": [
+        2,
+        10
+      ],
+      "pickups": [
+        5,
+        0
+      ],
+      "initialAge": 608.6039999999999,
+      "seconds": 266.4,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        19,
+        7
+      ],
+      "passes": [
+        47,
+        52
+      ],
+      "complete": [
+        35,
+        35
+      ],
+      "hits": [
+        4,
+        5
+      ],
+      "followShots": [
+        3,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 165,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "skate": 5,
+        "stick": 5,
+        "pad": 5,
+        "board": 4,
+        "body": 2
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        5,
+        2
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 612.3149999999999,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        4,
+        7
+      ],
+      "passes": [
+        21,
+        19
+      ],
+      "complete": [
+        16,
+        16
+      ],
+      "hits": [
+        0,
+        2
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 166,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 2,
+        "stick": 3,
+        "body": 3,
+        "board": 2,
+        "pad": 3
+      },
+      "blocks": [
+        1,
+        0
+      ],
+      "saves": [
+        3,
+        3
+      ],
+      "pickups": [
+        1,
+        3
+      ],
+      "initialAge": 616.026,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        3,
+        6
+      ],
+      "passes": [
+        20,
+        29
+      ],
+      "complete": [
+        14,
+        22
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 167,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "pad": 3,
+        "stick": 5,
+        "skate": 3,
+        "body": 4,
+        "board": 4
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        6,
+        3
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 619.737,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        4,
+        10
+      ],
+      "passes": [
+        11,
+        14
+      ],
+      "complete": [
+        5,
+        11
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        1,
+        3
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 168,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        0,
+        4
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 8,
+        "pad": 2,
+        "body": 5,
+        "board": 4,
+        "skate": 5
+      },
+      "blocks": [
+        5,
+        0
+      ],
+      "saves": [
+        7,
+        1
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 623.448,
+      "seconds": 108.65,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        2,
+        11
+      ],
+      "passes": [
+        15,
+        25
+      ],
+      "complete": [
+        13,
+        16
+      ],
+      "hits": [
+        0,
+        4
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 169,
+      "pins": [
+        2,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        3,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 4,
+        "board": 6,
+        "body": 3,
+        "skate": 11,
+        "pad": 4
+      },
+      "blocks": [
+        1,
+        4
+      ],
+      "saves": [
+        2,
+        4
+      ],
+      "pickups": [
+        2,
+        2
+      ],
+      "initialAge": 627.159,
+      "seconds": 140.533,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        8,
+        4
+      ],
+      "passes": [
+        26,
+        25
+      ],
+      "complete": [
+        21,
+        18
+      ],
+      "hits": [
+        3,
+        2
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 170,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 8,
+        "skate": 5,
+        "board": 4,
+        "pad": 1,
+        "body": 4
+      },
+      "blocks": [
+        4,
+        2
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 630.87,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        7,
+        7
+      ],
+      "passes": [
+        18,
+        12
+      ],
+      "complete": [
+        15,
+        8
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 171,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 5,
+        "stick": 1,
+        "skate": 1,
+        "board": 3,
+        "pad": 3
+      },
+      "blocks": [
+        0,
+        2
+      ],
+      "saves": [
+        4,
+        6
+      ],
+      "pickups": [
+        4,
+        2
+      ],
+      "initialAge": 634.581,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        3,
+        0
+      ],
+      "shots": [
+        11,
+        4
+      ],
+      "passes": [
+        28,
+        28
+      ],
+      "complete": [
+        23,
+        20
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        4,
+        1
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 172,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 3,
+        "board": 4,
+        "pad": 4,
+        "body": 4,
+        "skate": 1
+      },
+      "blocks": [
+        2,
+        0
+      ],
+      "saves": [
+        2,
+        7
+      ],
+      "pickups": [
+        4,
+        1
+      ],
+      "initialAge": 638.292,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        9,
+        5
+      ],
+      "passes": [
+        24,
+        20
+      ],
+      "complete": [
+        18,
+        13
+      ],
+      "hits": [
+        0,
+        1
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 173,
+      "pins": [
+        1,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        4,
+        2
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "pad": 6,
+        "board": 9,
+        "body": 4,
+        "skate": 8,
+        "stick": 5
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        5,
+        7
+      ],
+      "pickups": [
+        3,
+        2
+      ],
+      "initialAge": 642.0029999999999,
+      "seconds": 129.017,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        10,
+        7
+      ],
+      "passes": [
+        40,
+        44
+      ],
+      "complete": [
+        27,
+        31
+      ],
+      "hits": [
+        4,
+        2
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 174,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        1,
+        0
+      ],
+      "dislodged": [
+        1,
+        3
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 7,
+        "board": 2,
+        "skate": 9,
+        "pad": 4,
+        "body": 4
+      },
+      "blocks": [
+        2,
+        1
+      ],
+      "saves": [
+        4,
+        5
+      ],
+      "pickups": [
+        1,
+        3
+      ],
+      "initialAge": 645.7139999999999,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        7,
+        8
+      ],
+      "passes": [
+        27,
+        27
+      ],
+      "complete": [
+        22,
+        20
+      ],
+      "hits": [
+        1,
+        3
+      ],
+      "followShots": [
+        0,
+        3
+      ],
+      "followGoals": [
+        0,
+        2
+      ]
+    },
+    {
+      "i": 175,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "pad": 9,
+        "board": 7,
+        "stick": 8,
+        "body": 7,
+        "skate": 5
+      },
+      "blocks": [
+        1,
+        4
+      ],
+      "saves": [
+        7,
+        10
+      ],
+      "pickups": [
+        4,
+        5
+      ],
+      "initialAge": 649.425,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        15,
+        9
+      ],
+      "passes": [
+        23,
+        32
+      ],
+      "complete": [
+        19,
+        21
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        3,
+        4
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 176,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        3
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "skate": 11,
+        "body": 2,
+        "stick": 5,
+        "board": 3,
+        "pad": 2
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        4,
+        2
+      ],
+      "pickups": [
+        0,
+        3
+      ],
+      "initialAge": 653.136,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        6,
+        5
+      ],
+      "passes": [
+        32,
+        27
+      ],
+      "complete": [
+        25,
+        16
+      ],
+      "hits": [
+        3,
+        4
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 177,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "skate": 6,
+        "body": 2,
+        "pad": 4,
+        "board": 6,
+        "stick": 4
+      },
+      "blocks": [
+        2,
+        0
+      ],
+      "saves": [
+        4,
+        4
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 656.847,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        4,
+        7
+      ],
+      "passes": [
+        17,
+        28
+      ],
+      "complete": [
+        12,
+        21
+      ],
+      "hits": [
+        4,
+        0
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 178,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 6,
+        "pad": 3,
+        "board": 8,
+        "stick": 11,
+        "body": 2
+      },
+      "blocks": [
+        6,
+        0
+      ],
+      "saves": [
+        2,
+        5
+      ],
+      "pickups": [
+        4,
+        1
+      ],
+      "initialAge": 660.558,
+      "seconds": 119.483,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        7,
+        9
+      ],
+      "passes": [
+        33,
+        37
+      ],
+      "complete": [
+        24,
+        24
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 179,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        3
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 3,
+        "skate": 5,
+        "stick": 8,
+        "pad": 4,
+        "board": 4
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        7,
+        1
+      ],
+      "pickups": [
+        0,
+        4
+      ],
+      "initialAge": 664.269,
+      "seconds": 114.475,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        5,
+        11
+      ],
+      "passes": [
+        20,
+        20
+      ],
+      "complete": [
+        13,
+        15
+      ],
+      "hits": [
+        1,
+        3
+      ],
+      "followShots": [
+        0,
+        3
+      ],
+      "followGoals": [
+        0,
+        2
+      ]
+    },
+    {
+      "i": 180,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        1
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "skate": 11,
+        "stick": 8,
+        "pad": 5,
+        "board": 10,
+        "body": 2
+      },
+      "blocks": [
+        3,
+        6
+      ],
+      "saves": [
+        2,
+        5
+      ],
+      "pickups": [
+        3,
+        1
+      ],
+      "initialAge": 667.98,
+      "seconds": 142.592,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        11,
+        4
+      ],
+      "passes": [
+        26,
+        33
+      ],
+      "complete": [
+        19,
+        23
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 181,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        3
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 13,
+        "body": 6,
+        "skate": 15,
+        "pad": 5,
+        "board": 12
+      },
+      "blocks": [
+        7,
+        2
+      ],
+      "saves": [
+        7,
+        8
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 671.6909999999999,
+      "seconds": 209.433,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        11,
+        14
+      ],
+      "passes": [
+        46,
+        40
+      ],
+      "complete": [
+        33,
+        27
+      ],
+      "hits": [
+        4,
+        3
+      ],
+      "followShots": [
+        1,
+        3
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 182,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        5,
+        3
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "skate": 13,
+        "stick": 15,
+        "pad": 8,
+        "board": 15,
+        "body": 8
+      },
+      "blocks": [
+        2,
+        6
+      ],
+      "saves": [
+        7,
+        8
+      ],
+      "pickups": [
+        4,
+        2
+      ],
+      "initialAge": 675.4019999999999,
+      "seconds": 152.95,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        14,
+        10
+      ],
+      "passes": [
+        38,
+        36
+      ],
+      "complete": [
+        28,
+        26
+      ],
+      "hits": [
+        5,
+        3
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 183,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 6,
+        "board": 5,
+        "skate": 5,
+        "pad": 4,
+        "body": 3
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        3,
+        4
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 679.1129999999999,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        5,
+        4
+      ],
+      "passes": [
+        17,
+        15
+      ],
+      "complete": [
+        15,
+        8
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 184,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        0
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "skate": 7,
+        "body": 3,
+        "board": 3,
+        "stick": 5,
+        "pad": 3,
+        "post": 1
+      },
+      "blocks": [
+        0,
+        4
+      ],
+      "saves": [
+        2,
+        4
+      ],
+      "pickups": [
+        3,
+        1
+      ],
+      "initialAge": 682.824,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        9,
+        2
+      ],
+      "passes": [
+        17,
+        24
+      ],
+      "complete": [
+        9,
+        16
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        3,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 185,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        4,
+        1
+      ],
+      "falls": [
+        1,
+        1
+      ],
+      "touches": {
+        "stick": 9,
+        "body": 6,
+        "pad": 4,
+        "board": 7,
+        "skate": 6
+      },
+      "blocks": [
+        1,
+        4
+      ],
+      "saves": [
+        2,
+        9
+      ],
+      "pickups": [
+        5,
+        2
+      ],
+      "initialAge": 686.535,
+      "seconds": 124.833,
+      "ot": true,
+      "score": [
+        3,
+        2
+      ],
+      "shots": [
+        16,
+        5
+      ],
+      "passes": [
+        23,
+        31
+      ],
+      "complete": [
+        19,
+        19
+      ],
+      "hits": [
+        4,
+        3
+      ],
+      "followShots": [
+        4,
+        2
+      ],
+      "followGoals": [
+        1,
+        2
+      ]
+    },
+    {
+      "i": 186,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "skate": 3,
+        "body": 5,
+        "pad": 5,
+        "stick": 3,
+        "board": 4
+      },
+      "blocks": [
+        1,
+        2
+      ],
+      "saves": [
+        6,
+        6
+      ],
+      "pickups": [
+        4,
+        3
+      ],
+      "initialAge": 690.246,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        8,
+        8
+      ],
+      "passes": [
+        21,
+        21
+      ],
+      "complete": [
+        16,
+        17
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        4,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 187,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        2,
+        3
+      ],
+      "falls": [
+        1,
+        2
+      ],
+      "touches": {
+        "stick": 6,
+        "board": 8,
+        "skate": 3,
+        "body": 3,
+        "pad": 3
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        3,
+        3
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 693.957,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        7,
+        4
+      ],
+      "passes": [
+        17,
+        15
+      ],
+      "complete": [
+        14,
+        9
+      ],
+      "hits": [
+        2,
+        3
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 188,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        3
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 7,
+        "body": 2,
+        "board": 4,
+        "stick": 4,
+        "pad": 1
+      },
+      "blocks": [
+        0,
+        1
+      ],
+      "saves": [
+        2,
+        1
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 697.668,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        4,
+        3
+      ],
+      "passes": [
+        17,
+        27
+      ],
+      "complete": [
+        14,
+        21
+      ],
+      "hits": [
+        1,
+        3
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 189,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 5,
+        "board": 4,
+        "skate": 4,
+        "body": 4,
+        "pad": 4
+      },
+      "blocks": [
+        2,
+        0
+      ],
+      "saves": [
+        3,
+        7
+      ],
+      "pickups": [
+        4,
+        2
+      ],
+      "initialAge": 701.379,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        9,
+        6
+      ],
+      "passes": [
+        23,
+        22
+      ],
+      "complete": [
+        20,
+        17
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 190,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        0
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "board": 4,
+        "stick": 9,
+        "skate": 11,
+        "pad": 1
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        0,
+        1
+      ],
+      "pickups": [
+        1,
+        0
+      ],
+      "initialAge": 705.0899999999999,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        3,
+        3
+      ],
+      "passes": [
+        17,
+        17
+      ],
+      "complete": [
+        15,
+        13
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 191,
+      "pins": [
+        1,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        2
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "skate": 5,
+        "body": 2,
+        "stick": 1,
+        "pad": 2,
+        "board": 2
+      },
+      "blocks": [
+        1,
+        0
+      ],
+      "saves": [
+        1,
+        3
+      ],
+      "pickups": [
+        2,
+        1
+      ],
+      "initialAge": 708.8009999999999,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        5,
+        3
+      ],
+      "passes": [
+        22,
+        19
+      ],
+      "complete": [
+        17,
+        12
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 192,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        1
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        1,
+        0
+      ],
+      "touches": {
+        "stick": 7,
+        "board": 6,
+        "skate": 6,
+        "pad": 3,
+        "body": 2
+      },
+      "blocks": [
+        3,
+        0
+      ],
+      "saves": [
+        3,
+        2
+      ],
+      "pickups": [
+        1,
+        2
+      ],
+      "initialAge": 712.512,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        3,
+        8
+      ],
+      "passes": [
+        27,
+        26
+      ],
+      "complete": [
+        18,
+        17
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 193,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        5,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "body": 6,
+        "stick": 4,
+        "board": 5,
+        "pad": 7,
+        "skate": 1
+      },
+      "blocks": [
+        0,
+        3
+      ],
+      "saves": [
+        6,
+        9
+      ],
+      "pickups": [
+        5,
+        2
+      ],
+      "initialAge": 716.223,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        13,
+        6
+      ],
+      "passes": [
+        25,
+        29
+      ],
+      "complete": [
+        20,
+        21
+      ],
+      "hits": [
+        5,
+        1
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 194,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 6,
+        "board": 4,
+        "body": 2,
+        "pad": 4,
+        "skate": 4
+      },
+      "blocks": [
+        1,
+        1
+      ],
+      "saves": [
+        3,
+        4
+      ],
+      "pickups": [
+        3,
+        0
+      ],
+      "initialAge": 719.934,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        5
+      ],
+      "passes": [
+        18,
+        22
+      ],
+      "complete": [
+        14,
+        15
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 195,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        1,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "body": 5,
+        "pad": 5,
+        "skate": 4,
+        "board": 8,
+        "stick": 6
+      },
+      "blocks": [
+        1,
+        3
+      ],
+      "saves": [
+        7,
+        4
+      ],
+      "pickups": [
+        2,
+        3
+      ],
+      "initialAge": 723.645,
+      "seconds": 102.675,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        8,
+        9
+      ],
+      "passes": [
+        30,
+        26
+      ],
+      "complete": [
+        23,
+        20
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        1,
+        3
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 196,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        0,
+        1
+      ],
+      "falls": [
+        0,
+        0
+      ],
+      "touches": {
+        "stick": 6,
+        "body": 2,
+        "pad": 2,
+        "skate": 5,
+        "board": 1
+      },
+      "blocks": [
+        2,
+        0
+      ],
+      "saves": [
+        3,
+        2
+      ],
+      "pickups": [
+        1,
+        0
+      ],
+      "initialAge": 727.356,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        4
+      ],
+      "passes": [
+        26,
+        18
+      ],
+      "complete": [
+        20,
+        10
+      ],
+      "hits": [
+        0,
+        2
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 197,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        6,
+        2
+      ],
+      "falls": [
+        2,
+        0
+      ],
+      "touches": {
+        "stick": 13,
+        "board": 8,
+        "body": 2,
+        "skate": 13,
+        "pad": 6
+      },
+      "blocks": [
+        7,
+        2
+      ],
+      "saves": [
+        5,
+        5
+      ],
+      "pickups": [
+        4,
+        2
+      ],
+      "initialAge": 731.067,
+      "seconds": 176.267,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        7,
+        13
+      ],
+      "passes": [
+        32,
+        34
+      ],
+      "complete": [
+        26,
+        29
+      ],
+      "hits": [
+        6,
+        2
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 198,
+      "pins": [
+        0,
+        0
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        3,
+        2
+      ],
+      "falls": [
+        0,
+        1
+      ],
+      "touches": {
+        "stick": 5,
+        "skate": 4,
+        "board": 3,
+        "pad": 4
+      },
+      "blocks": [
+        2,
+        2
+      ],
+      "saves": [
+        3,
+        2
+      ],
+      "pickups": [
+        1,
+        1
+      ],
+      "initialAge": 734.778,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        4,
+        5
+      ],
+      "passes": [
+        18,
+        22
+      ],
+      "complete": [
+        12,
+        16
+      ],
+      "hits": [
+        3,
+        2
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 199,
+      "pins": [
+        0,
+        1
+      ],
+      "scrums": [
+        0,
+        0
+      ],
+      "dislodged": [
+        8,
+        10
+      ],
+      "falls": [
+        2,
+        2
+      ],
+      "touches": {
+        "pad": 11,
+        "stick": 19,
+        "board": 13,
+        "body": 7,
+        "skate": 14
+      },
+      "blocks": [
+        6,
+        8
+      ],
+      "saves": [
+        9,
+        13
+      ],
+      "pickups": [
+        4,
+        5
+      ],
+      "initialAge": 738.4889999999999,
+      "seconds": 274.683,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        22,
+        16
+      ],
+      "passes": [
+        83,
+        70
+      ],
+      "complete": [
+        69,
+        50
+      ],
+      "hits": [
+        8,
+        11
+      ],
+      "followShots": [
+        3,
+        5
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    }
+  ]
+}

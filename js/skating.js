@@ -13,6 +13,7 @@ function stickPos(s){
  const reach=Rink.geo.modelUnit;
  let side=s.side*(carry?21+sin(state.age*7.7+s.i)*3.1+drawBack*4:19+sin(state.age*3+s.number));
  side-=carry?s.lean*5:stride*3;
+ if(carry&&s.shelter&&!s.deke)side=mix(side,Math.sign(s.shelter)*29,abs(s.shelter));
  if(carry&&s.deke>0)side=mix(side,s.cutSide*36,sin(PI*s.deke/.36));
  let fwd=(carry?29:27)+s.follow*20-14*drawBack+stride*2;
  if(s.reachForPass>.2&&!carry)fwd+=5*s.reachForPass;
@@ -103,7 +104,7 @@ function move(s,x,y,fast,focus,brake=false){
  let stop=m>.08&&abs(da)>2.02&&v>51;
  if(s.down>0||s.stun>0){const drag=s.down>0?.984:.976;s.vx*=drag;s.vy*=drag;s.skating=false;s.brake=false}
  else if(s.rush>0)Rink.shoulder.stride(s);
- else{
+ else if(!Rink.boards.glide(s)){
   const was=s.brake;s.brake=stop||brake;
   if(s.brake&&!was&&v>98){spray(s,16);if(s===state.user){playSound('brake');impact(.23)}}
   s.back=!!focus&&m>.08&&abs(diff(want,angle(s,focus)))>1.91&&!s.intent;
