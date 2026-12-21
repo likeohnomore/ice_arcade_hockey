@@ -128,6 +128,19 @@ function assignDefense(line,owner){
   if(shot)m.role=m===press?'rebound':m===p.last?'follow':'cover'
  }
 }
+// В пятёрке у трёх игроков может оказаться одинаковая цель из режима 3×3.
+// Сохраняем одну исходную точку и раздвигаем две запасные по ширине льда.
+function spreadFive(line){
+ const extra=[];
+ for(const m of line.all){
+  m.spacing=0;
+  if(m.role==='point'||m.role==='mark'||m.role==='cover')extra.push(m)
+ }
+ if(extra.length<3)return;
+ // Состав упорядочен по стартовым местам. Не заставляем пару пересекаться.
+ const [left,right]=extra.slice(-2).sort((a,b)=>a.x-b.x);
+ left.spacing=-1;right.spacing=1
+}
 function plan(){
  const p=state.p;
  // Считаем непрерывную остановку с шайбой. Пауза при развороте, прижим
@@ -164,7 +177,7 @@ function plan(){
    // Выбираем фланги по текущей позиции, чтобы при выходе из зоны не меняться местами.
    const wide=line.all.slice().sort((a,b)=>a.x-b.x);
    wide.forEach((s,i)=>{
-    s.outletSide=i===0?-1:i===wide.length-1?1:0;
+    s.outletSide=wide.length===5?(i-2)/2:i===0?-1:i===wide.length-1?1:0;
     s.role=s.outletSide?'outlet':'breakout'
    });
    line.owner=null;line.pressure=null
@@ -176,6 +189,7 @@ function plan(){
   }else{
    line.owner=null;assignDefense(line,owner);
   }
+  if(line.all.length===5)spreadFive(line)
  }
 }
 // Оцениваем линию паса в момент прибытия шайбы. Игрок держит выбранный коридор до следующей оценки.
@@ -186,7 +200,7 @@ function opening(s,line,x,y){
  if(s.nextOpen>state.age&&s.openOwner===owner&&s.openRole===s.role&&s.openZone===line.zone&&s.onRush===rush)return s.offset;
  const last=s.openOwner===owner&&s.openRole===s.role?s.offset:null;
  const rivals=line.rivals.filter(available);
- const peer=line.all.find(m=>m!==owner&&m!==s);
+ const peers=line.all.filter(m=>m!==owner&&m!==s);
  let best=-Infinity,choice;
  const choices=[[0,0],[0,62],[0,-58],[48,24],[-48,22],[55,-38],[-55,-35],[85,0],[-85,0]];
  if(state.mode==='match')choices.push([74,62],[-74,62],[72,-80],[-72,-80]);
@@ -201,7 +215,8 @@ function opening(s,line,x,y){
    lane=Math.min(lane,gap(p,pos,at),gap(p,pos,o)+6);
    space=Math.min(space,dist(pos,at));
   }
-  const traffic=peer?Math.max(0,104-dist(peer,pos)):0;
+  let traffic=0;
+  for(const peer of peers)traffic=Math.max(traffic,104-dist(peer,pos));
   const keeper=last?Math.hypot(last.x-across,last.y-up):0;
   let score=Math.min(41,lane)*1.58+Math.min(space,68)*.69-
    Math.hypot(across,up)*.29-dist(pos,s)*.113-keeper*.17-traffic*1.25-
@@ -223,6 +238,7 @@ function opening(s,line,x,y){
 function support(s,line){
  const {owner:h,side,zone}=line,t=s.t,d=dir(t),net=opp(t);
  const depth=(net-h.y)*d;
+ if(s.spacing)return {x:s.spacing*128+h.x*.13,y:net-d*clamp(depth+206,324,966),fast:false};
  let x,y;
  if(line.offer?.runner===s&&line.offer.cover&&line.wing===s&&!line.rush){
   const across=line.offer.side;
@@ -322,6 +338,7 @@ function support(s,line){
 function defend(s,line){
  const t=s.t,d=dir(t),net=own(t),p=state.p;
  const depth=(p.y-net)*d;
+ if(s.spacing)return {x:s.spacing*137+p.x*.1,y:s.role==='cover'?opp(t)-d*364:net+d*clamp(depth-66,146,682),fast:false};
  if(s.role==='cover')return {x:clamp(p.x*.2,-74,74),y:opp(t)-d*289,fast:false};
  if(s.role==='follow')return {x:clamp(s.x,-125,125),y:opp(t)-d*126,fast:false};
  if(rookie(t)&&depth>113&&(p.holder||p.target)){

@@ -2,6 +2,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));
+const skaters=Number(process.argv[5]||3);
+assert.ok([3,5].includes(skaters));
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 for(const [,file]of read('index.html').matchAll(/<script src="([^"]+)"/g)){
  if(file==='js/view.js')break;
@@ -9,10 +11,10 @@ for(const [,file]of read('index.html').matchAll(/<script src="([^"]+)"/g)){
 }
 const {state:s,keys:k,actions:a,match,hooks,dist,goal}=Rink;
 hooks.smartPass=()=>true;
-const result={version:read('index.html').match(/name="version" content="([^"]+)"/)[1],matches:Number(process.argv[4]||12)};
+const result={skaters,version:read('index.html').match(/name="version" content="([^"]+)"/)[1],matches:Number(process.argv[4]||12)};
 function play(level,i){
  s.difficulty=level;
- match.begin('match');s.age=i*3.711;
+ match.begin('match',false,skaters);s.age=i*3.711;
  let next=0,passAt=0,carries=0,free=0,faceoff=0;
  for(let tick=0;tick<16800&&!s.ot&&s.phase!=='end';tick++){
   if(s.phase==='ready'&&s.serial!==faceoff&&s.stageTime<.18){

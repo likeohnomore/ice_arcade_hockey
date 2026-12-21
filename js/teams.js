@@ -150,7 +150,9 @@ function ai(s){
  }else if(state.p.frozen){
   if(state.p.frozen.t===t){
    tx=s.outletSide*163;
-   ty=own(t)+d*(s.outletSide?166:333);fast=true
+   ty=own(t)+d*(Math.abs(s.outletSide)===.5?250:s.outletSide?166:333);fast=true
+  }else if(s.i>=3){
+   tx=s.i===3?108*d:-108*d;ty=k-d*400
   }else{
    tx=(s.i-1)*126*d;ty=k-d*(s.i===1?305:224)
   }

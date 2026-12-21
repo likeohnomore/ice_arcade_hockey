@@ -5,15 +5,16 @@ const { G, M, PI, actions, angle, approach, clamp, clearKeys, cos, dir, dist, dt
 
 function player(t,i,x,y){
  const a=dir(t)*PI/2;
- return {t,i,x,y,vx:0,vy:0,face:a,course:a,side:i===1?-1:1,step:i,lean:0,back:false,skating:false,
+ return {t,i,x,y,vx:0,vy:0,face:a,course:a,side:i%2?-1:1,step:i,lean:0,back:false,skating:false,
   block:0,blockAngle:0,box:0,boxSide:0,clearUntil:0,shield:0,shelter:0,pinWait:0,balance:0,bump:null,fall:null,runIn:0,leadSide:0,drive:0,braking:0,pushLeg:1,startBurst:0,sprint:0,transfer:0,glance:a,
   secondChance:0,goalPose:0,wind:0,reachForPass:0,impactTime:0,deke:0,dekeWait:0,cutSide:0,
   stick:{x,y},lock:0,poke:0,cool:0,down:0,stun:0,rush:0,follow:0,challenge:null,
-  intent:null,think:0,aiDelay:0,number:[[91,17,88],[97,29,13]][t][i],glide:0,brake:false}
+  intent:null,think:0,aiDelay:0,number:[[91,17,88,44,72],[97,29,13,55,76]][t][i],glide:0,brake:false}
 }
 
 function goalie(t){return Rink.goalies.create(t)}
-function begin(type='match',auto=false){
+function begin(type='match',auto=false,skaters=3){
+ state.skaterCount=type==='match'?(skaters===5?5:3):0;
  state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
  state.trial=type==='stop'?Rink.stops.create():null;
  if(state.trial)type='free';
@@ -45,7 +46,9 @@ function resetRound(){
   for(let t=0;t<2;t++){
    const d=dir(t);
    // Оба звена начинают в одной и той же стойке относительно своих ворот.
-   state.men.push(player(t,0,10*d,M-d*21),player(t,1,134*d,M-d*119),player(t,2,-134*d,M-d*119));
+   const five=state.skaterCount===5,wingY=M-d*(five?51:119);
+   state.men.push(player(t,0,10*d,M-d*21),player(t,1,134*d,wingY),player(t,2,-134*d,wingY));
+   if(five)state.men.push(player(t,3,91*d,M-d*136),player(t,4,-91*d,M-d*136));
    state.keepers.push(goalie(t))
   }
   state.user=state.men[0];state.phase='ready';state.stageTime=state.aiOnly?.06:1.55;

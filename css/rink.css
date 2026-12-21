@@ -258,3 +258,12 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
 #pad #pass[data-label="БЛОК"]{border-color:#a1e4ff;box-shadow:0 0 0 3px #8cd8ff65}
 #pad #pass[data-label="ВЫНОС"],#pad #main[data-mode="rebound"],#pad #main[data-mode="relief"]{border-color:#ffcf77}
 #pad #main.armed,#pad #pass.armed{border-color:#fff;box-shadow:0 0 0 4px #f7a820,inset 0 0 16px #f7a82085}
+
+/* Оба формата остаются в одном ряду и на узких экранах. */
+.formats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,2.4cqw,10px)}
+.actions .formats .btn{min-width:0;margin-bottom:3px;gap:4px;padding:0 8%;font-size:clamp(14px,4.7cqw,20px);white-space:nowrap}
+.formats .btn:not(.hot){box-shadow:0 4px #081e35}
+@container(max-width:290px){
+ .actions .formats .btn{justify-content:center;padding:0 2%;font-size:clamp(12px,5.25cqw,15px)}
+ .formats svg{display:none}
+}

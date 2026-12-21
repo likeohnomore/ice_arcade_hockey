@@ -269,3 +269,27 @@ for(const side of [true,false])for(const lane of [-1,1]){
  if(device==='touch')stick.onpointerup(ptr());
 }
 console.log('OK · проброс в матче, 24 сочетания камер, схем, устройств и флангов');
+
+// Формат выбираем до старта. При реванше и паузе он не меняется.
+{
+ const {game,el,poll}=boot(),{ui,view,state:s,controls}=game;
+ const list=[];
+ el('panel').lastChild.append=b=>list.push({label:b.innerHTML,click:b.onclick});
+ const menu=['playFive','play','practice'].map(id=>Object.assign(el(id),{
+  offsetHeight:50,focus(){},scrollIntoView(){},click(){this.onclick()}
+ }));
+ el('home').querySelectorAll=()=>menu;
+ const press=i=>{poll(0,0,i);poll(0,0)};
+ ui.lobby();press(15);press(0);assert.equal(view.screen,'play');assert.equal(s.men.length,6);
+ ui.lobby();press(14);press(0);assert.equal(view.screen,'play');assert.equal(s.men.length,10);
+ for(const [id,n] of [['playFive',5],['play',3]]){
+  ui.lobby();controls.device('touch');el(id).onclick();assert.equal(s.men.length,n*2);
+  assert.equal(el('pad').hidden,false);ui.pauseGame();
+  const format='Матч '+n+'×'+n;assert.ok(el('panel').innerHTML.includes(format));
+  ui.resumeGame();list.length=0;s.phase='live';s.time=.001;s.score=[1,0];game.match.tick();
+  assert.equal(view.screen,'end');assert.ok(el('panel').innerHTML.includes(format));
+  list.find(b=>b.label.includes('Реванш')).click();assert.equal(s.men.length,n*2);
+  assert.equal(s.phase,'ready');assert.equal(s.score[0],0);
+ }
+ console.log('OK · выбор 5×5 и 3×3 с геймпада и с экрана, пауза и реванш');
+}

@@ -38,6 +38,11 @@ const server=http.createServer((req,res)=>{
    assert.ok(box,name);
    await page.touchscreen.tap(box.x+box.width*.5,box.y+box.height*.5)
   };
+  await tap('playFive');
+  assert.deepEqual(await page.evaluate(()=>[Rink.state.men.length,Rink.state.keepers.length]),[10,2]);
+  await tap('pause');
+  assert.match(await page.locator('#panel').textContent(),/Матч 5×5/);
+  await page.locator('#panel button').filter({hasText:'В главное меню'}).tap();
   const labels=async (a,b)=>{
    const actual=await page.evaluate(()=>{
     Rink.ui.showHUD();Rink.camera.updateCam(1);Rink.camera.render();

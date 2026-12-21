@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true,args:['--disable-background-networking']});
  try{
- for(const file of ['index.html','Led_Rev_03.08d.html']){
+ for(const file of ['index.html','Led_Rev_03.09.html']){
  const errors=[];
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.on('pageerror',e=>errors.push(e.message));
@@ -30,6 +30,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  const hit=async i=>{await play(1,[i]);return play()};
  await play(3);
  assert.equal((await play(2,[],[.11,-.01,-.1,.09])).device,'keyboard');
+ assert.match((await hit(15)).active,/3×3/);assert.match((await hit(14)).active,/5×5/);
  const first=await hit(13);console.log(file,first.active);assert.match(first.active,/Тренировка/);
  await hit(0);assert.match((await hit(13)).active,/Трое против двоих/);assert.equal((await hit(0)).mode,'trio');
  assert.equal((await play(20)).age,0);

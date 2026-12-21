@@ -2,6 +2,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));
+const skaters=Number(process.argv[6]||3);
+assert.ok([3,5].includes(skaters));
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 for(const [,file]of read('index.html').matchAll(/<script src="([^"]+)"/g)){
  if(file==='js/view.js')break;
@@ -57,7 +59,7 @@ const shoulder=Rink.shoulder?{brush:0,hold:0,knock:0,fall:0}:undefined;
 const boards=Rink.boards?{count:0,corners:0,longest:0,outcomes:{},third:0}:undefined;
 let ot=0;
 for(let i=start;i<start+count;i++){
- chance=secondId=null;byLabel=[0,0];match.begin('match',true);s.age=i*3.711;
+ chance=secondId=null;byLabel=[0,0];match.begin('match',true,skaters);s.age=i*3.711;
  // Овертайм заканчивается только голом. После шести минут отличаем
  // продолжающуюся игру от зависания без бросков и смены владения.
  let unchanged=0,holder=null;
@@ -132,10 +134,10 @@ const longest=Math.max(...results.map(r=>r.seconds));
 const version=read('index.html').match(/name="version" content="([^"]+)"/)?.[1];
 longestLoose=+longestLoose.toFixed(3);
 console.log({version,count,ot,longest,longestLoose,total,crease,boards,shoulder,surfaces});
-if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify({version,node:process.version,v8:process.versions.v8,
+if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify({skaters,version,node:process.version,v8:process.versions.v8,
  count,ot,longest,longestLoose,total,crease,boards,shoulder,surfaces,results},null,2)+'\n');
 if(path.resolve(root)===path.resolve(__dirname,'..')){
- match.begin('match');
+ match.begin('match',false,skaters);
  for(const g of s.keepers){
   g.lastTouch=s.age-.05;
   const puck={x:g.x,y:g.y,frozen:null,shot:false};

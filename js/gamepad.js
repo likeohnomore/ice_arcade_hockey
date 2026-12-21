@@ -43,10 +43,16 @@ function menu(move,press,now,lr){
   selection=available.includes(document.activeElement)?document.activeElement:available[0];nav=0;
  }
  if(move&&(!nav||nav!==move||now>lastNav)){
-  selection=available[(available.indexOf(selection)+move+available.length)%available.length];
+  // По вертикали выбираем ряд, по горизонтали — формат матча.
+  const rows=view.screen==='home'?available.filter(b=>b!==$('play')):available;
+  const from=selection===$('play')?$('playFive'):selection;
+  selection=rows[(rows.indexOf(from)+move+rows.length)%rows.length];
   lastNav=now+(nav===move?165:360)
  }
  nav=move;
+ if(view.screen==='home'&&!move&&lr&&(selection===$('playFive')||selection===$('play'))){
+  selection=lr<0?$('playFive'):$('play')
+ }
  if(document.activeElement!==selection){
   selection.focus({preventScroll:true});
   selection.scrollIntoView({block:'nearest'})
