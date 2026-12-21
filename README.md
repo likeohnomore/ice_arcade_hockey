@@ -1,6 +1,6 @@
 # Лёд — Аркадный хоккей · Rev 03.09d
 
-[Матч](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.09d/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.09d/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.09d/lab.html) · [План до Кубка · ред. 19](Plan_Rev_03.09d-05_review_19.md) · [Матч 03.09c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.09c/)
+[Матч](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.09d/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.09d/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.09d/lab.html) · [План до Кубка · ред. 20](Plan_Rev_03.09d-05_review_20.md) · [Матч 03.09c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.09c/)
 
 ## Rev 03.09d · Командные тренировки
 
@@ -25,7 +25,7 @@
 
 **Дальше по плану** — вбрасывания в 03.10 и правила без замен и удалений в 03.11. Затем финты и проверка управления.
 
-**[Отложенные задачи по плавности и оформлению](Plan_Rev_03.09d-05_review_19.md#отложенные-задачи-по-плавности-и-оформлению)**. На ПК рывки заметны при 144 Гц и исчезают при 120 и 60 Гц. На Huawei P60 игра идёт плавно, на Honor 10 сильно тормозит. Это наблюдения игрока, причины предстоит проверить.
+**[Отложенные задачи по плавности и оформлению](Plan_Rev_03.09d-05_review_20.md#отложенные-задачи-по-плавности-и-оформлению)**. На ПК рывки заметны при 144 Гц и исчезают при 120 и 60 Гц. На Huawei P60 игра идёт плавно, на Honor 10 сильно тормозит. Это наблюдения игрока, причины предстоит проверить.
 
 ## Rev 03.09c · Как играет команда
 
