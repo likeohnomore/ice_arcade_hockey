@@ -26,9 +26,9 @@ function difficultyMenu(){
  const option=(level,info)=>[levels[level]+(level===state.difficulty?'  ✓':''),()=>{
   setLevel(level);pauseGame()
  },level===state.difficulty?'hot':'',info];
- panels('Сложность','Меняет прессинг синих. Счёт и время матча сохранятся.',[
-  option('rookie','Больше времени на первый пас. Соперник реже идёт в силовой.'),
-  option('normal','Синие сразу сближаются и активнее играют в корпус.'),
+ panels('Сложность','Меняется игра синих. Счёт и время матча сохранятся.',[
+  option('rookie','Больше места на флангах. Синие медленнее разгоняют контратаку.'),
+  option('normal','Плотная опека, быстрые передачи и броски с ходу.'),
   ['Назад',pauseGame,'muted']
  ])
 }

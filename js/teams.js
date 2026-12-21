@@ -6,7 +6,7 @@ const { B, G, H, N, abs, actions, angle, approach, clamp, diff, dir, dist, dt, g
 function ai(s){
  let t=s.t,d=dir(t),k=opp(t),h=state.p.holder,distGoal=(k-s.y)*d,tx=0,ty=0,focus=null,fast=false;
  const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
- const rookie=t===1&&!state.aiOnly&&state.difficulty==='rookie';
+ const rookie=Rink.tactics.rookie(t);
  // Перед силовым защитник опускает плечо. Пас или уход в сторону срывает замысел.
  if(s.challenge){
   const plan=s.challenge;
@@ -21,16 +21,17 @@ function ai(s){
   let lane=Math.sign(s.x||s.side),g=state.keepers.find(g=>g.t!==s.t);
   let threat=others.sort((a,b)=>dist(a,s)-dist(b,s))[0],pressure=threat&&dist(threat,s)<105;
   tx=lane*clamp((distGoal-95)*.32,14,86);ty=k-d*89;
-  if(pressure&&distGoal>222){
+  if(pressure&&distGoal>222&&(!rookie||dist(s,threat)<64)){
    if(!s.escape||state.age>s.escape.until)s.escape={x:clamp(s.x+(threat.x+threat.vx*.12>s.x?-116:116),-178,178),until:state.age+.33};
    tx=s.escape.x
   }
-  fast=distGoal>310&&!pressure;
+  fast=distGoal>310&&!pressure&&(!rookie||distGoal>600);
   if(distGoal<75){tx=s.x*.45;ty=k-d*150}
   if(distGoal<5||abs(s.x)>169&&distGoal<186){tx=119*lane;ty=k-d*201}
   if(s.think<=0&&s.aiDelay<=0&&!s.intent){
-   s.think=.118;
+   s.think=rookie?.245:.15;
    const laneOpen=!others.some(o=>gap(s,goal(t),o)<10);
+   const passGap=rookie ? .95 : distGoal<260 ? .32 : .63;
    let candidate=null,best=-1e9;
    for(const f of mates){
     if(f===s||f.down>0||f.stun>0||f.rush>0||dist(s,f)<65||dist(s,f)>345||dist(f,goal(t))<48)continue;
@@ -55,11 +56,11 @@ function ai(s){
     else actions.arm(s,'shot',.48-.14*turnCost,null,false,x)
    }
    // Не отказываемся от открытого броска с пятака ради очередной стенки.
-   else if(candidate&&best>30&&!(laneOpen&&distGoal>36&&distGoal<127&&abs(s.x)<71)&&
+   else if(candidate&&best>(rookie?70:30)&&!(laneOpen&&distGoal>36&&distGoal<127&&abs(s.x)<71)&&
     (pressure||!laneOpen||distGoal>245||abs(s.x)>99||best>93)&&
-    state.age-state.p.lastPass>((candidate===state.run?.runner) ? .32 : .47))actions.arm(s,'pass',0,candidate);
+    state.age-state.p.lastPass>(!rookie&&candidate===state.run?.runner?Math.min(passGap,.39):passGap))actions.arm(s,'pass',0,candidate);
    else if(g&&distGoal>36&&hyp(s.x,distGoal)<209&&(laneOpen||distGoal<145)&&abs(s.x)<143){
-    let target=(g.x>0?-1:1)*(13+2.4*Math.sin(s.number+state.age*7));
+    const target=(g.x>0?-1:1)*(13+2.4*Math.sin(s.number+state.age*7));
     actions.arm(s,'shot',clamp(distGoal/300,.22,.85),null,false,target)
    }
   }
@@ -84,13 +85,22 @@ function ai(s){
   }
   focus=state.p
  }else if(line.owner&&line.owner.t===t){
-  ({x:tx,y:ty,fast}=Rink.tactics.support(s,line));focus=state.p
+  ({x:tx,y:ty,fast}=Rink.tactics.support(s,line));focus=state.p;
+  if(line.rush&&(ty-s.y)*d>26){
+   // При разгоне идём лицом вперёд. Взгляд через плечо не включает задний ход.
+   focus=null;
+   if(rookie)fast=false
+  }
  }else{
   const open=!h,main=s===line.pressure;
   if(s.role==='rebound'&&open){
    tx=state.p.x>0?-49:49;ty=k-d*78;fast=true;focus=state.p
   }else if(main){
-   if(open){
+   const readDelay=rookie ? .23 : state.mode==='match' ? .105 : 0;
+   if(state.p.target&&line.release&&state.age-line.release.at<readDelay){
+    // Сначала завершает движение к пасующему, затем реагирует на поперечный пас.
+    tx=line.release.x;ty=line.release.y-d*34
+   }else if(open){
     const eta=clamp(dist(s,state.p)/450,.02,state.p.rebound>0?.19:.33);
     tx=state.p.x+state.p.vx*eta;ty=state.p.y+state.p.vy*eta;fast=state.p.rebound>0||dist(s,state.p)>75
    }else{
@@ -104,13 +114,20 @@ function ai(s){
     if(state.mode==='pair'&&deep>160){tx=mix(tx*.65,h.x*.72,clamp((338-deep)/108,0,1));ty=own(t)+d*clamp(deep*.62,62,186)}
     // У новичка защитник сначала отступает к воротам и держит дистанцию.
     // На пятаке, при свободной шайбе и у вратаря правила остаются общими.
-    const regroup=rookie&&deep>115&&state.age-(state.p.controlAt??-1)<.51;
+    const regroup=rookie&&deep>115&&state.age-(state.p.controlAt??-1)<.88;
     if(regroup){
      const position=(s.y-own(t))*d;
-     tx=state.p.x*.52;
-     ty=own(t)+d*clamp(deep-113,76,Math.max(76,position))
+     tx=state.p.x*.4;
+     ty=own(t)+d*clamp(deep-165,76,Math.max(76,position))
+    }else if(rookie&&deep>115){
+     tx=state.p.x*.84;
+     ty=state.p.y-d*18
     }
-    if(!regroup&&s.think<=0&&s.cool<=0&&s.poke<=0){
+    if(!rookie&&state.mode==='match'&&deep>220&&state.age-state.p.controlAt<.235){
+     // При смене владения сначала закрываем путь в середину.
+     tx=h.x*.8;ty=state.p.y-d*84
+    }
+    if((!regroup||dist(s,h)<88)&&s.think<=0&&s.cool<=0&&s.poke<=0){
      s.think=(rookie ? .37 : .252)+s.i*.03;
      const facing=abs(diff(s.face,angle(s,state.p))),l=dist(s,state.p),lane=gap(s,state.p,h);
      if(l<34&&l>12&&lane>10&&facing<1.16)actions.jab(s);
@@ -120,10 +137,15 @@ function ai(s){
      }
     }
    }
-   focus=state.p
+   focus=state.p;
+   if(t===0&&!state.aiOnly&&h&&(s.y-h.y)*d>26){
+    // Возврат после потери. Сначала догоняем, затем разворачиваемся к шайбе.
+    tx=mix(tx,0,.18);ty-=d*34;fast=true;focus=null
+   }
   }else{
    ({x:tx,y:ty,fast}=Rink.tactics.defend(s,line));
    focus=state.p
+   if(fast&&(s.y-ty)*d>62)focus=null
   }
  }
  tx=clamp(tx,-B+20,B-20);ty=clamp(ty,22,H-22);
@@ -134,7 +156,9 @@ function ai(s){
  let dx=tx-s.x,dy=ty-s.y;
  if(h!==s&&state.p.target!==s)[dx,dy]=Rink.tactics.yieldLane(s,line,dx,dy);
  const mag=hyp(dx,dy),receiving=state.p.target===s;
- const scale=mag<6?0:(fast?.96:.95)/Math.max(receiving?57:47,mag);
+ const gathering=s===h&&distGoal>190;
+ const pace=gathering?(rookie?.78:.89):fast?.96:.95;
+ const scale=mag<6?0:pace/Math.max(receiving?57:47,mag);
  skating.move(s,dx*scale,dy*scale,fast,focus,mag<12&&speed(s)>36&&s!==h);
  if(receiving&&state.p.route?.input?.active&&state.events){
   Rink.record('receiverPath',{number:s.number,x:s.x,y:s.y})

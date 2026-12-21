@@ -142,7 +142,8 @@ function move(s,x,y,fast,focus,brake=false){
  s.wind=approach(s.wind,load,dt*10);
  s.transfer=mix(s.transfer,s.drive*sin(s.step),dt*22);
  s.reachForPass=approach(s.reachForPass,state.p.target===s?1:0,dt*8);
- const lookAt=focus||state.p.holder===s&&goal(s.t);
+ const lookAt=focus||state.p.holder===s&&goal(s.t)||
+  (s.role==='cut'||s.role==='wing'||s.role==='point')&&state.p;
  const glanceAim=lookAt?s.face+clamp(diff(angle(s,lookAt),s.face),-.86,.86):s.face;
  s.glance=turn(s.glance,glanceAim,dt*13);
  s.x+=s.vx*dt;s.y+=s.vy*dt;

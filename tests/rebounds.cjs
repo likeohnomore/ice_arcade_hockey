@@ -21,7 +21,19 @@ const results=[];
 let ot=0;
 for(let i=0;i<count;i++){
  byLabel=[0,0];match.begin('match',true);s.age=i*3.711;
- for(let j=0;j<43200&&s.phase!=='end';j++)match.tick();
+ // Овертайм заканчивается только голом. После шести минут отличаем
+ // продолжающуюся игру от зависания без бросков и смены владения.
+ let unchanged=0,holder=null;
+ for(let j=0;j<72000&&s.phase!=='end';j++){
+  match.tick();
+  if(j>=43200&&s.phase!=='end'){
+   assert.ok(s.ot,'Матч '+i+' затянулся до овертайма');
+   assert.ok(s.p.loose<8,'Шайба недоступна в матче '+i);
+   unchanged=holder&&s.p.holder===holder?unchanged+1:0;holder=s.p.holder;
+   assert.ok(unchanged<8/Rink.dt,'Владение без движения в матче '+i);
+   if(j%7200===0)console.log('Долгий овертайм',i,j/120,'с, броски',s.shots)
+  }
+ }
  assert.equal(s.phase,'end','Матч '+i);
  results.push({i,initialAge:i*3.711,seconds:+(s.age-i*3.711).toFixed(3),ot:s.ot,score:s.score,shots:s.shots,
   passes:s.stats.pass,complete:s.stats.complete,hits:s.stats.hits,followShots:s.stats.followShots,followGoals:s.stats.followGoals});

@@ -24,7 +24,11 @@ function take(s){
  }
  const keeper=state.keepers.find(g=>g.t!==s.t);
  const controlled=!state.aiOnly&&s.t===0;
+ const rookie=Rink.tactics.rookie(s.t);
+ // На лёгком уровне бросаем с ходу только из ближней открытой позиции.
  const cpuShot=!controlled&&keeper&&prev&&!prev.keeper&&prev.t===s.t&&
+   abs(diff(angle(s,Rink.goal(s.t)),s.face))<2.32&&
+   (!rookie||dist(s,Rink.goal(s.t))<110&&abs(s.x)<74&&abs(keeper.x-s.x)>41)&&
    (opp(s.t)-s.y)*dir(s.t)>42&&dist(s,Rink.goal(s.t))<189&&abs(keeper.x-s.x)>.48*abs(s.x)+9;
  const instant=s===receiver&&prev&&prev.t===s.t&&!prev.keeper&&(controlled?keys.queue>0:cpuShot);
  const aim=controlled?keys.queuedAim??(instant?Math.sign(s.x||s.side)*aimLimit:null):keeper?(keeper.x>0?-14:14):null;
@@ -35,7 +39,10 @@ function take(s){
  for(const q of state.men)if(q.t!==s.t)q.think=Math.max(q.think,.23+q.i*.051);
  // Разворот после подбора требует времени. Ручную команду не задерживаем.
  const turnCost=second?abs(diff(angle(s,Rink.goal(s.t)),s.face))/Math.PI:0;
- s.aiDelay=second?.072+.06*turnCost:.13;s.think=.06;s.poke=0;s.rush=0;s.challenge=null;
+ const deep=(opp(s.t)-s.y)*dir(s.t);
+ const settle=rookie ? clamp((deep-85)*.0015+.18,.18,.48) : deep>250&&!controlled ? .265 : .13;
+ s.aiDelay=second ? .072+.06*turnCost : settle;
+ s.think=.06;s.poke=0;s.rush=0;s.challenge=null;
  if(s.t===0&&!state.aiOnly){state.user=s;keys.held=false}
  if(state.run?.runner===s)state.run=null;
  s.secondChance=second?state.age+.4:0;

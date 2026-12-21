@@ -1,0 +1,47 @@
+{
+  "version": "Rev 03.07a",
+  "normal": {
+    "red": {
+      "attempts": 48,
+      "advanced": 24,
+      "open": 26,
+      "seconds": 0.5,
+      "firstPressure": 0.772
+    },
+    "relay": {
+      "attempts": 48,
+      "opened": 24,
+      "selected": 24,
+      "received": 24
+    },
+    "blue": {
+      "attempts": 48,
+      "quickPass": 42,
+      "shots": 52,
+      "one": 22,
+      "goals": 8
+    }
+  },
+  "rookie": {
+    "red": {
+      "attempts": 48,
+      "advanced": 24,
+      "open": 26,
+      "seconds": 0.514,
+      "firstPressure": 0.807
+    },
+    "relay": {
+      "attempts": 48,
+      "opened": 24,
+      "selected": 24,
+      "received": 24
+    },
+    "blue": {
+      "attempts": 48,
+      "quickPass": 42,
+      "shots": 52,
+      "one": 22,
+      "goals": 8
+    }
+  }
+}
