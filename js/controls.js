@@ -136,7 +136,7 @@ can.onpointerdown=e=>{
   e.preventDefault();view.mouse={x:e.clientX,y:e.clientY};mouseAim();
   can.setPointerCapture(e.pointerId);press('Mouse'+e.button,true);return
  }
- can.setPointerCapture(e.pointerId);view.stickID=e.pointerId;
+ can.setPointerCapture(e.pointerId);view.stickID=e.pointerId;keys.clearGrace=null;keys.freeAim=false;
  view.boost=false;view.rawMove=[0,0];view.origin=[e.clientX,e.clientY];$('joy').style.cssText='left:'+(view.origin[0]-54)+'px;top:'+(view.origin[1]-54)+'px;bottom:auto'
 };
 can.onpointermove=e=>{
@@ -145,6 +145,9 @@ can.onpointermove=e=>{
  }
  if(view.stickID!==e.pointerId)return;let x=e.clientX-view.origin[0],y=e.clientY-view.origin[1],l=hyp(x,y);
  const radius=l/54,m=Rink.clamp((radius-.09)/.65,0,1);
+ keys.radius=radius;
+ if(radius<1.17){keys.freeAim=false;keys.clearEdge=1.55}
+ if(keys.held&&radius>=keys.clearEdge&&Rink.actions.clearVector())keys.freeAim=true;
  view.rawMove=l?[x/l*m,y/l*m]:[0,0];
  view.boost=boostAt(radius,view.boost);$('joy').classList.toggle('boost',view.boost);
  stickMove();
@@ -158,6 +161,15 @@ can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
   return
  }
  if(view.stickID!==e.pointerId)return;
+ // При одновременном отрыве пальцев порядок pointerup зависит от устройства.
+ const v=keys.freeAim&&keys.held&&Rink.actions.clearVector();
+ if(v&&e.type==='pointerup'){
+  keys.clearGrace={dx:v.dx,dy:v.dy,until:state.age+.12}
+ }else{
+  if(v)keys.held=false;
+  keys.freeAim=false;keys.clearGrace=null
+ }
+ keys.radius=0;keys.clearEdge=1.55;
  view.stickID=null;view.boost=false;dirKeys();$('joy').classList.remove('boost');$('joy').style.cssText='';$('knob').style.transform=''
 };
 // Один источник для подписей и действий сенсорных кнопок.
@@ -240,7 +252,7 @@ $('main').onpointerup=e=>{
  else releaseShot(false,true)
 };
 $('main').onpointercancel=$('main').onlostpointercapture=e=>{
- if(view.buttonID===e.pointerId){if(e.type==='pointercancel'&&keys.crease?.team===0)keys.crease=null;view.buttonID=null;view.shotGesture=null;keys.held=false;keys.run=!!view.boost}
+ if(view.buttonID===e.pointerId){if(e.type==='pointercancel'&&keys.crease?.team===0)keys.crease=null;view.buttonID=null;view.shotGesture=null;keys.held=keys.freeAim=false;keys.run=!!view.boost}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view.screen==='play')ui.pauseGame()});
 addEventListener('blur',()=>{if(view.screen==='play')ui.pauseGame()});

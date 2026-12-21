@@ -15,8 +15,9 @@ Rink.shoulder=(()=>{
   const v=launch(s,a),ramp=Math.min(t,(tune.checkSpeed-v)/thrust);
   return ramp*(v+.5*thrust*ramp)+(t-ramp)*tune.checkSpeed
  }
- function start(s,a){
-  const v=launch(s,a);
+ function start(s,a,near=null){
+  s.closeTarget=near;s.checkCarrier=state.p.holder;
+  const v=Math.min(tune.checkSpeed,launch(s,a)+(near?34:0));
   s.runIn=clamp((s.vx*cos(a)+s.vy*sin(a))/tune.sprint,0,1);
   const h=state.p.holder;
   const across=h?(h.y-s.y)*cos(a)-(h.x-s.x)*sin(a):0;
@@ -46,6 +47,33 @@ Rink.shoulder=(()=>{
   s.balance=Math.max(s.balance,weight);
   s.edges=null
  }
+ // События без шайбы не меняют её скорость, последний контакт и адрес передачи.
+ function away(a,b,nx,ny,closing){
+  if(state.mode!=='match'||state.p.frozen||state.phase!=='live')return false;
+  const striker=a.rush>0?a:b.rush>0?b:null;
+  if(!striker){
+   if(closing<195||a.bump?.at>state.age-.22||b.bump?.at>state.age-.22)return false;
+   Rink.record('bump',{team:a.t,number:a.number,target:b.number,closing:Math.round(closing),x:a.x,y:a.y});
+   // Встреча на скорости на короткое время мешает обоим резко менять курс.
+   const wobble=clamp((closing-125)/515,.21,.65);
+   recoil(a,-nx,-ny,wobble);recoil(b,nx,ny,wobble);
+   skating.spray(a,3);Rink.playSound('nudge');return true
+  }
+  const other=striker===a?b:a,sign=striker===a?1:-1;
+  const square=sign*(cos(striker.face)*nx+sin(striker.face)*ny);
+  if(closing<110||square<.42||striker.stun||other.stun)return false;
+  const kind=striker.checkCarrier===other?'late':'offPuck';
+  const power=clamp(closing*square/450,.26,.88);
+  recoil(other,sign*nx,sign*ny,power);
+  recoil(striker,-sign*nx,-sign*ny,power*.43);
+  state.stats.rough[striker.t]++;
+  Rink.record('rough',{kind,team:striker.t,number:striker.number,target:other.number,
+   targetTeam:other.t,x:other.x,y:other.y,closing:Math.round(closing),intentional:striker.closeTarget===other&&kind==='offPuck'});
+  skating.spray(other,5);Rink.playSound('shoulder');Rink.impact(power*.65);
+  if(!state.aiOnly&&(striker===state.user||other===state.user))
+   Rink.accent(kind==='late'?'ПОЗДНИЙ СИЛОВОЙ':'КОНТАКТ БЕЗ ШАЙБЫ',.59);
+  return true
+ }
  function resolve(a,b,l){
   const [nx,ny]=normal(a,b,l),vx=a.vx-b.vx,vy=a.vy-b.vy;
   const closing=vx*nx+vy*ny;
@@ -66,16 +94,21 @@ Rink.shoulder=(()=>{
    const braced=clamp(-(cos(h.face)*dx+sin(h.face)*dy),0,1);
    const turn=clamp(abs(h.lean)+.65*Number(h.deke>0),0,1);
    const support=1+.19*Rink.boards.resistance(h,hit)+.14*braced+.21*h.braking-.18*turn-.16*h.balance;
-   force=closing*(.46+.54*square)*(.55+.45*alignment)*(.72+.28*hit.runIn)/support
+   force=closing*(.46+.54*square)*(.55+.45*alignment)*(.72+.28*hit.runIn)/support;
+   // Короткое движение плечом при параллельном ходе. Усиление зависит от угла.
+   if(hit.closeTarget===h&&closing>46&&square>.53)
+    force=Math.max(force,Math.min(221,115+closing*.45)*(.68+.32*square)*alignment/support)
   }
   if(Rink.boards.engage(a,b,l,closing,force))return;
   // Импульс вдоль нормали равен и противоположен, касательная скорость сохраняется.
   const j=closing*(.54+.082*clamp(force/440,0,1));
   a.vx-=nx*j;a.vy-=ny*j;b.vx+=nx*j;b.vy+=ny*j;
   const charged=a.rush>0||b.rush>0;
+  const contact=h!==a&&h!==b&&!a.down&&!b.down&&away(a,b,nx,ny,closing);
   if(charged)a.rush=b.rush=0;
+  if(contact)return;
   if(a.down>0||b.down>0)return;
-  if(!eligible||closing<=tune.hitClosing||force<95){
+  if(!eligible||closing<=(hit.closeTarget===h?46:tune.hitClosing)||force<95){
    if(closing>175||charged&&closing>55){
     const w=clamp(closing/780,.15,.45);
     recoil(a,-nx,-ny,w);recoil(b,nx,ny,w);

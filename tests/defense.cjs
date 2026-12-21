@@ -46,6 +46,15 @@ assert.equal(old.cases,manual.cases);assert.equal(manual.committed,cross.length)
 assert.ok(assisted.hits>manual.hits+24);assert.ok(assisted.loss>manual.loss+24);
 assert.ok(assisted.loss<assisted.hits);
 assert.ok(assisted.hits<cross.length);
+const close=[];
+for(const d of [14,18,24,30])for(const error of [-1.4,-.7,0,.7,1.4])
+ for(const move of [{},{cross:180},{cross:-220},{along:165,run:155},{along:230,run:195},{along:-120,run:65}])close.push({d,error,...move});
+for(const assist of [true,false]){
+ const then=bench(baseline,assist,close),now=bench(g,assist,close);
+ console.log({assist,then,now});
+ assert.ok(now.hits>=110&&now.loss>0&&now.loss<now.hits);
+ assert.equal(now.pokes,0);
+}
 const {defense,actions}=g;
 // Без команды есть только подруливание. Направление ввода и амплитуда не изменяются.
 {

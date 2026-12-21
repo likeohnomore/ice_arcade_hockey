@@ -240,19 +240,21 @@ function showHUD(){
  $('banner').classList.toggle('goal',state.phase==='goal');
  if(title&&view.lastUi!==title+note){$('banner').innerHTML=title+(note?'<small>'+note+'</small>':'');view.lastUi=title+note}
  const mine=state.p.holder===state.user,incoming=state.p.target===state.user;
- const [baseLabel,shotLabel]=Rink.controls.layouts[touchMode];
+ const [baseLabel,normalShot]=Rink.controls.layouts[touchMode];
+ const aiming=keys.held&&!!Rink.actions.clearVector();
+ const freeAim=aiming&&keys.freeAim,shotLabel=freeAim?'ВЫНОС':normalShot;
  const helpDefense=touchMode==='defend'&&Rink.defense.enabled();
  const defense=helpDefense?Rink.defense.hint():'';
- const passLabel=helpDefense?(defense==='hit'?'СИЛОВОЙ':'ОТБОР'):baseLabel;
+ const passLabel=aiming?'ВЫНОС':defense==='rough'?'ПЛЕЧО':helpDefense?(defense==='hit'?'СИЛОВОЙ':'ОТБОР'):baseLabel;
  if($('pass').dataset.defense!==defense)$('pass').dataset.defense=defense;
  $('pass').classList.toggle('pursuit',!!keys.defense?.held);
  $('pad').classList.toggle('waiting',touchMode==='wait');
  $('pass').classList.toggle('armed',keys.crease?.team===1);
  $('main').classList.toggle('armed',keys.crease?.team===0);
  if($('pass').dataset.label!==passLabel){$('pass').dataset.label=passLabel;write($('pass'),passLabel)}
- if($('main').dataset.mode!==touchMode){
+ if($('main').dataset.mode!==touchMode||$('main').dataset.label!==shotLabel){
   $('main').dataset.mode=touchMode;$('main').dataset.label=shotLabel;
-  $('main').innerHTML=shotLabel+(mine&&touchMode!=='relief'?'<small>держи · сила</small>':'')
+  $('main').innerHTML=shotLabel+(freeAim?'<small>отпусти</small>':mine&&touchMode!=='relief'?'<small>держи · сила</small>':'')
  }
  $('main').classList.toggle('charge',keys.held&&mine);
  if(keys.held&&mine)$('main').style.setProperty('--power',Math.min(1,(state.age-keys.start)/tune.releaseTime)*360+'deg');
@@ -295,7 +297,7 @@ function showHUD(){
   touchMode==='bank'||touchMode==='bankAim'?pass+' · проброс':(combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
   ready||touchMode==='wait'||state.bank&&touchMode!=='attack'||field?'':casual?shoot+' · '+shotLabel.toLowerCase():context,
   field||ready||state.bank&&touchMode!=='attack'?'':mine?trick+' · финт':!casual&&!incoming&&touchMode!=='rebound'?hit+' · '+(touchMode==='block'?'блок':touchMode==='clear'?'вынос':'силовой'):'',
-  slap&&mine?slap+' · щелчок':'',cut&&combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
+  aiming?shoot+' + '+pass+' · вынос':slap&&mine?slap+' · щелчок':'',cut&&combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
  if(state.creaseDrill){
   const q=state.creaseDrill;
   const action=(q.index===2?shoot:casual?pass:hit)+' · '+q.title.toLowerCase();
@@ -367,6 +369,7 @@ function help(fromPause=false){
  view.screen='help';
  if(!view.touch){Rink.bind.show(fromPause);return}
  const phone='<p><b>Казуал · атака '+(Rink.profiles.side?'вправо':'вверх')+'.</b> Веди пальцем слева. Золотой край стика означает рывок. Нажми «Бросок» для кистевого или удерживай для щелчка.</p>'+
+  '<p><b>Вынос в матче.</b> Зажми «Бросок» и вытяни стик дальше круга до синей стрелки. Направь её и отпусти красную кнопку. Верни стик в круг до отпускания, чтобы бросить по воротам. Можно также нажать «Пас», удерживая «Бросок».</p>'+
   '<p><b>Вбрасывание.</b> По сигналу «Сейчас!» нажми «Пас» для оттяжки назад. Чтобы сыграть на фланг, отклони стик поперёк площадки и нажми «Пас». Красная кнопка «Борьба» связывает клюшку соперника. Шайбу подбирает партнёр.</p>'+
   '<p><b>Умный пас.</b> Направь стик на партнёра и нажми «Пас». Если впереди свободно, движущийся партнёр получит пас на ход. Отпусти стик для автоматического выбора адресата.</p>'+
   '<p>'+drillHelp.trio+' Пока шайба в пути, смени направление для поправки или нажми бросок либо пас для игры в касание.</p>'+
@@ -383,7 +386,7 @@ function help(fromPause=false){
  function showAssist(ok=true){
   const on=Rink.bind.mobileAssist;
   for(const el of assistButtons)el.setAttribute('aria-pressed',String((el.dataset.mode==='on')===on));
-  const tip=on?'Веди стик к сопернику с шайбой. Зажми «Отбор» для сближения и одной попытки. Если шайба открыта вблизи, игрок попробует выбить её клюшкой. Загорелся «Силовой» — нажми для удара с упреждением. Чтобы прервать сближение, отпусти кнопку или отведи стик назад.':'Сам выбирай курс. В защите синяя кнопка сразу запускает силовой.';
+  const tip=on?'Веди стик к сопернику с шайбой. Зажми «Отбор» для сближения и одной попытки. В упор приоритет у плеча. Чуть дальше можно выбить открытую шайбу клюшкой. Для контакта без шайбы веди стик прямо на соперника рядом. Загорелся «Силовой» — нажми для удара с упреждением. Чтобы прервать сближение, отпусти кнопку или отведи стик назад.':'Сам выбирай курс. В защите синяя кнопка сразу запускает силовой.';
   write($('assistTip'),tip+' Встречай с разгона. Вдогонку и по касательной соперник чаще сохраняет шайбу.'+(ok?'':' Настройка действует до закрытия страницы.'))
  }
  for(const el of assistButtons)el.onclick=()=>showAssist(Rink.bind.setMobileAssist(el.dataset.mode==='on'));
@@ -428,7 +431,7 @@ hooks.finish=()=>{
    ['К упражнениям',()=>{lobby();practices()}],['В главное меню',lobby,'muted']],'Точный стоп');
   return
  }
- const table=Rink.rulePanel.stats()+[['Выигранные вбрасывания',state.stats.draws],['Броски',state.shots],['Отражённые броски',state.saves],['Поймано шайб',state.stats.catches],['Точные пасы',state.stats.complete],['Броски с ходу',state.stats.one],['Добивания',state.stats.followShots],['Голы на добивании',state.stats.followGoals],['Отборы клюшкой',state.stats.steals],['Силовые',state.stats.hits],['Выбили шайбу корпусом',state.stats.dislodged],['Сбили с ног',state.stats.falls],['Прижимы у борта',state.stats.pins],['Шайба вышла из борьбы',state.stats.scrums],['Блоки',state.stats.blocks],['Из них активные',state.stats.activeBlocks],['Борьба на пятаке',state.stats.boxes],['Повторные сейвы',state.stats.secondSaves],['Выносы',state.stats.clears]].map(([k,v])=>'<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+k+'</span><b>'+v[0]+' — '+v[1]+'</b></div>').join('');
+ const table=Rink.rulePanel.stats()+[['Выигранные вбрасывания',state.stats.draws],['Броски',state.shots],['Отражённые броски',state.saves],['Поймано шайб',state.stats.catches],['Точные пасы',state.stats.complete],['Броски с ходу',state.stats.one],['Добивания',state.stats.followShots],['Голы на добивании',state.stats.followGoals],['Отборы клюшкой',state.stats.steals],['Силовые',state.stats.hits],['Силовые без шайбы',state.stats.rough],['Выбили шайбу корпусом',state.stats.dislodged],['Сбили с ног',state.stats.falls],['Прижимы у борта',state.stats.pins],['Шайба вышла из борьбы',state.stats.scrums],['Блоки',state.stats.blocks],['Из них активные',state.stats.activeBlocks],['Борьба на пятаке',state.stats.boxes],['Повторные сейвы',state.stats.secondSaves],['Выносы',state.stats.clears]].map(([k,v])=>'<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+k+'</span><b>'+v[0]+' — '+v[1]+'</b></div>').join('');
  const passes=state.stats.lead[0]+state.stats.stick[0];
  const smart=passes?'<p>Умные пасы красных · на ход '+state.stats.lead[0]+' · под крюк '+state.stats.stick[0]+'</p>':'';
  panels((state.score[0]>state.score[1]?'Победа! ':'Поражение ')+state.score.join(' : '),table+smart,[['Реванш',()=>startGame('match',false,state.skaterCount,null,state.rules),'hot'],['В главное меню',lobby]],modeTitle.match+' · '+(state.ot?'Гол в овертайме':'Финальная сирена')+' · '+levels[state.difficulty]+' · '+plans[state.profilesAI[0]][0])

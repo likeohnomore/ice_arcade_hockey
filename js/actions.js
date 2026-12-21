@@ -176,12 +176,37 @@ function sendPass(s,f,cut=false){
 function passVector(){
  return hyp(keys.aimX,keys.aimY)>.15?[keys.aimX,keys.aimY]:[keys.x,keys.y]
 }
+// Вынос летит по выбранному вектору без поиска ворот или принимающего.
+function clearVector(){
+ if(state.mode!=='match'||state.phase!=='live'||state.aiOnly||state.p.holder!==state.user)return null;
+ const s=state.user;
+ if(s.intent?.kind==='dump')return s.intent;
+ if(!keys.held||s.intent||s.down||s.stun||state.pin)return null;
+ if(keys.clearGrace){
+  if(keys.clearGrace.until>=state.age)return keys.clearGrace;
+  if(keys.freeAim)return null
+ }
+ let {x,y}=keys;
+ if(hyp(x,y)<.2)[x,y]=passVector();
+ const l=hyp(x,y);
+ return l>.19?{dx:x/l,dy:y/l}:{dx:cos(s.face),dy:sin(s.face)}
+}
+function manualClear(v){
+ const s=state.user,{dx,dy}=v;
+ const power=clamp((state.age-keys.start)/tune.releaseTime,0,1);
+ const wait=.046+.036*power+.043*abs(diff(Math.atan2(dy,dx),s.face));
+ s.intent={kind:'dump',dx,dy,x:s.x+dx*200,y:s.y+dy*200,left:wait,total:wait,power};
+ keys.held=keys.freeAim=false;keys.clearGrace=null;keys.returnPass=null;keys.queue=0;s.poke=0
+}
 function passKey(cut=false){
  if(state.boardDrill?.finished)return;
  Rink.record("input",{action:cut?"cut":"pass",phase:state.phase});
  if(Rink.faceoff.press())return;
  if(state.phase!=='live'||state.p.frozen)return;
  if(state.p.holder===state.user){
+  if(state.user.intent?.kind==='dump')return;
+  const v=!cut&&clearVector();
+  if(v){manualClear(v);return}
   const bank=!cut&&Rink.bank.plan();
   if(bank?.aimed){Rink.bank.send(bank);return}
   if(state.bank)return;
@@ -231,11 +256,15 @@ function actionDown(){
  if(!state.p.holder&&state.p.rebound>0&&state.p.attackSide===0){
   keys.followUp=tune.reboundWindow;return
  }
- keys.held=true;keys.start=state.age;
+ keys.held=true;keys.start=state.age;keys.freeAim=false;keys.clearGrace=null;
+ // Длинный шаг уже прижатого стика остаётся рывком до осознанного вытягивания.
+ keys.clearEdge=Math.max(1.55,keys.radius+.34);
 }
 
 function actionUp(){
  if(!keys.held)return;
+ const v=keys.freeAim&&clearVector();
+ if(v){manualClear(v);return}
  keys.held=false;
  if(state.phase!=='live'||state.user.down>0||state.user.stun>0)return;
  let h=state.age-keys.start;
@@ -250,7 +279,7 @@ function jab(s){
  s.poke=.23;s.cool=.48;s.rush=0;state.stats.pokes[s.t]++;playSound('swish')
 }
 
-function check(s,committedAngle=null){
+function check(s,committedAngle=null,closeTarget=null){
  if(state.creaseDrill?.done)return;
  if(s===state.user&&!state.aiOnly&&committedAngle===null){
   if(Rink.crease.start(s))return;
@@ -261,7 +290,13 @@ function check(s,committedAngle=null){
  let a=s===state.user&&!state.aiOnly&&hyp(keys.x,keys.y)>.25?Math.atan2(keys.y,keys.x):s.face;
  if(state.p.holder&&state.p.holder.t!==s.t&&dist(s,state.p.holder)<76&&abs(diff(a,angle(s,state.p.holder)))<.7)a=angle(s,state.p.holder);
  if(committedAngle!==null)a=committedAngle;
- Rink.shoulder.start(s,a)
+ const manual=s===state.user&&!state.aiOnly;
+ const target=committedAngle!==null?closeTarget:manual&&Rink.defense.marked(s)||state.p.holder;
+ const away=target&&hyp(keys.x,keys.y)>.48&&abs(diff(a,angle(s,target)))>1.94;
+ const close=manual&&!away?Rink.defense.closeAngle(s,target):null;
+ if(close!==null&&(committedAngle===null||abs(diff(close,a))<.01)){
+  Rink.shoulder.start(s,close,target)
+ }else Rink.shoulder.start(s,a)
 }
 
 function aimBias(s){
@@ -284,6 +319,15 @@ function arm(s,kind,power=0,to=null,one=false,aim=null){
 
 function fire(s){
  const a=s.intent;if(!a||state.p.holder!==s)return;
+ if(a.kind==='dump'){
+  const speed=mix(575,894,a.power);
+  release(s,a.dx*speed,a.dy*speed,.21);
+  Object.assign(state.p,{attempt:null,attackSide:-1,rebound:0,lastShot:''});
+  if(state.rules)Rink.official.directed(s,'clear');
+  state.stats.clears[s.t]++;s.follow=.16;s.wind=0;
+  Rink.record('clear',{team:s.t,number:s.number,manual:true,dx:a.dx,dy:a.dy,power:a.power});
+  accent('ВЫНОС',.56);playSound('slap');return
+ }
  if(a.kind==='clear'){Rink.crease.chip(s,a);return}
  if(a.kind==='pass'){
   if(Rink.systems.enabled()&&(!a.to||a.to.down||a.to.stun||a.to.rush||a.to.block||
@@ -312,5 +356,5 @@ function fire(s){
  s.follow=a.kind==='pass'?.13:.245;
 }
 
-Object.assign(Rink.actions, { feint, take, release, selectDefender, bestMate, routeTo, sendPass, laneClear, passVector, passKey, trick, actionDown, actionUp, jab, check, aimBias, arm, fire });
+Object.assign(Rink.actions, { clearVector, feint, take, release, selectDefender, bestMate, routeTo, sendPass, laneClear, passVector, passKey, trick, actionDown, actionUp, jab, check, aimBias, arm, fire });
 })();

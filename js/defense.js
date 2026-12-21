@@ -64,12 +64,49 @@ Rink.defense=(()=>{
   if(blocked(s,end,h,hi))return null;
   return a
  }
+ // На длине клюшки направляем плечо в корпус, компенсируя поперечный ход.
+ // После старта ни цель, ни курс больше не меняются.
+ function closeAngle(s,h){
+  if(!h||h.keeper||h.t===s.t||h.down||state.mode!=='match')return null;
+  const d=dist(s,h);
+  if(d>33)return null;
+  const base=angle(s,h),cross=h.vy*cos(base)-h.vx*sin(base);
+  let a=base;
+  for(let i=0;i<3;i++){
+   const v=Rink.shoulder.pace(s,a,0)+34;
+   a=base+Math.asin(clamp(cross/v,-.81,.81))
+  }
+  const along=h.vx*cos(base)+h.vy*sin(base);
+  const closing=(Rink.shoulder.pace(s,a,0)+34)*cos(a-base)-along;
+  const time=clamp((d-diameter)/Math.max(70,closing),dt,.16);
+  const travel=Rink.shoulder.travel(s,a,time)+34*time;
+  const end={x:s.x+cos(a)*travel,y:s.y+sin(a)*travel};
+  return blocked(s,end,h,time)?null:a
+ }
+ // Без шайбы разрешаем только явно направленный толчок в соседнего соперника.
+ function marked(s){
+  const h=state.p.holder;
+  if(state.mode!=='match'||state.phase!=='live'||state.aiOnly||state.p.frozen||state.pin||
+     s!==state.user||h?.t===s.t||h?.keeper||s.down||s.stun||s.cool||s.rush||
+     s.poke||keys.brake||hyp(keys.x,keys.y)<.65||h&&dist(s,h)<=33)return null;
+  const a=Math.atan2(keys.y,keys.x);
+  if(h&&abs(diff(a,angle(s,h)))<.85)return null;
+  let target=null,range=29;
+  for(const q of state.men){
+   if(q===h||q.t===s.t||q.down||q.stun||abs(diff(a,angle(s,q)))>.40)continue;
+   const d=dist(s,q);
+   if(d<range&&closeAngle(s,q)!==null){range=d;target=q}
+  }
+  return target
+ }
  function reversing(s,h){
   return hyp(keys.x,keys.y)>.48&&abs(diff(Math.atan2(keys.y,keys.x),angle(s,h)))>1.94
  }
  function choice(s,h){
   if(!h||s.cool>0||reversing(s,h))return 'wait';
   const d=dist(s,h),p=state.p;
+  const close=closeAngle(s,h);
+  if(close!==null)return close;
   const exposed=d<57&&dist(h,p)<34&&dist(s,p)<32&&gap(s,p,h)>7;
   // При встречном движении крюк не успеет выйти вперёд до столкновения.
   const approach=((h.x-s.x)*(s.vx-h.vx)+(h.y-s.y)*(s.vy-h.vy))/Math.max(1,d);
@@ -80,6 +117,7 @@ Rink.defense=(()=>{
  }
  function hint(){
   const s=state.user,h=carrier(s);
+  if(marked(s))return 'rough';
   if(keys.defense)return 'close';
   const move=choice(s,h);
   return typeof move==='number'?'hit':move
@@ -89,13 +127,15 @@ Rink.defense=(()=>{
   if(move==='wait'||move==='close')return false;
   keys.defense=null;
   if(move==='poke')actions.jab(s);
-  else actions.check(s,move);
+  else actions.check(s,move,dist(s,h)<=33?h:null);
   return true
  }
  function press(){
   const s=state.user,h=carrier(s);
   keys.defense=null;
-  if(state.pin?.d===s||!enabled()||!h||reversing(s,h)||s.cool>.15)return;
+  if(!enabled())return;
+  if(marked(s)){actions.check(s);return}
+  if(state.pin?.d===s||!h||reversing(s,h)||s.cool>.15)return;
   if(!commit(s,h))keys.defense={s,h,start:state.age,held:true}
  }
  function release(cancel){
@@ -136,5 +176,5 @@ Rink.defense=(()=>{
   const a=raw+clamp(err*.8,-.52,.52)*align;
   return {x:m*cos(a),y:m*sin(a)}
  }
- return {enabled,hint,press,release,steer,intercept}
+ return {enabled,hint,press,release,steer,intercept,closeAngle,marked}
 })();

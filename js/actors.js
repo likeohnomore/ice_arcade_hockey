@@ -69,7 +69,16 @@ function surface(){
    if(r.delay)for(const m of state.men)if(m.t===q.team&&q.numbers.includes(m.number))ring(m,2.7,'#ad5300',3)
   }
  }
- const bank=Rink.bank.plan(),chip=p.chip;
+ const dump=(keys.freeAim||state.user?.intent?.kind==='dump')&&actions.clearVector();
+ const bank=!dump&&Rink.bank.plan(),chip=p.chip;
+ if(dump){
+  const {dx,dy}=dump,x=p.x/FT,y=p.y/FT;
+  const arm=(l,w=0)=>[x+dx*l-dy*w,y+dy*l+dx*w,0];
+  for(const [color,width] of [['#fff',6],['#075baf',3]]){
+   for(const tip of [arm(1.5),arm(9,1.65),arm(9,-1.65)])
+    scene.strokeLine3D(...tip,...arm(12),color,width)
+  }
+ }
  if(bank){
   const {rail,target,aimed}=bank;
   c.setLineDash([8,5]);
@@ -114,7 +123,7 @@ function surface(){
    scene.fillPoly3D([[x-f.cosY*.7,y+f.sinY*.7,0],[x+f.cosY*.7,y-f.sinY*.7,0],[x,y,1.95]],'#ff761e','#8b4324',1.2)
   }
  }
- if(!state.aiOnly&&p.holder===state.user&&state.mode!=='free'&&state.phase!=='whistle'){
+ if(!dump&&!state.aiOnly&&p.holder===state.user&&state.mode!=='free'&&state.phase!=='whistle'){
   const target=!bank&&actions.bestMate(state.user,...actions.passVector());
   if(target){
    const safe=actions.laneClear(state.user,target);

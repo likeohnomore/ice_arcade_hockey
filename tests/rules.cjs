@@ -131,6 +131,45 @@ for(const length of o.minutes){
  s.time=.001;m.tick();assert.ok(s.ot&&s.skaterCount===5&&s.phase==='ready');
  s.phase='live';physics.goalFor(1);step(230);assert.equal(s.phase,'end');assert.deepEqual(s.score,[2,3])
 }
+// Синяя остаётся частью зоны, пока шайба не выйдет целиком.
+for(const t of [0,1]){
+ const d=dir(t),y=o.line(t),x=114;
+ const entered=crossed(t,1,true,1);
+ entered.w.y=y+d*24;
+ travel(x,y);travel(x,y+d*6);
+ assert.equal(s.phase,'live');assert.equal(s.events.filter(e=>e.type==='blueEntry').length,1);
+ travel(x,y-d*6);travel(x,y+d*6);assert.equal(s.phase,'whistle');
+ const {h,w,r}=crossed(t,1,false);
+ h.y=y-d*18;o.after();assert.equal(r.delay.number,w.number);
+ o.touch(h,'deflection');assert.equal(r.last.number,w.number);
+ // Игрок должен тормозить и при быстрой, но слишком далёкой передаче.
+ setup();const runner=s.lines[t].all[2],sender=s.lines[t].all[0];
+ Object.assign(runner,{y:y-19*d,vy:199*d});
+ Object.assign(s.p,{x,y:y-103*d,last:sender,vy:570*d});
+ o.directed(sender,'pass');assert.ok(o.support(runner)[4]);
+ s.p.y=y-6*d;assert.equal(o.support(runner),null);
+ s.p.y=M-42*d;o.directed(sender,'clear');runner.role='chase';travel(x,y+20*d);
+ assert.ok(s.rules.ice.visible);
+ assert.ok(o.support(runner)[2]&&o.support(runner)[1]*d>0);
+ // Последний шаг фиксации вратарём против сирены. В ОТ часов нет.
+ for(const mode of ['period','end','tie','ot','cover'])for(const left of [.367,.370,.375]){
+  const r=setup(5,{periods:3}),g=s.keepers[t];
+  if(mode!=='period')r.period=3;
+  if(mode==='tie'||mode==='ot')s.score=[1,1];
+  if(mode==='ot')s.ot=true;
+  const rival=s.lines[1-t].all[0];
+  Object.assign(s.p,{x:2,y:g.y+d*5,vx:0,vy:-180*d,attempt:7,last:rival,shot:true});
+  Object.assign(rival,{x:30,y:g.y+d*55,drawLock:.5});Rink.goalies.stop(g,'body');assert.equal(s.p.frozen,g);
+  s.time=mode==='cover'?.395:left;
+  for(let i=0;i<60&&s.phase==='live';i++)m.tick();
+  if(mode==='period'){assert.equal(r.last.reason,'period');assert.equal(r.last.index,0)}
+  if(mode==='end')assert.equal(s.phase,'end');
+  if(mode==='tie')assert.ok(s.ot&&s.draw.reason==='overtime');
+  if(mode==='ot'||mode==='cover'){
+   assert.equal(r.last.reason,'cover');near(s.time,mode==='ot'?left:.020)
+  }else assert.ok(!r.history.some(item=>item.reason==='cover'))
+ }
+}
 m.begin('match',false,3,7,{length:1});assert.equal(s.rules,null);
 m.begin('pair');assert.equal(s.rules,null);
 console.log('Часы, шесть длительностей, три периода, сирена, овертайм, тренировки OK');

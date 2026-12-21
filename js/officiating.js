@@ -11,7 +11,7 @@ Rink.official=(()=>{
   const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
   return {rulesetId,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'03.11',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover']}
+   season:'2026/27',revision:'03.11a',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover']}
  }
  function init(settings){
   s.rules=null;
@@ -22,7 +22,7 @@ Rink.official=(()=>{
  }
  function clear(){
   const r=s.rules;if(!r)return;
-  Object.assign(r,{delay:null,blocked:null,ice:null,source:null,fraction:0,control:null,side:-1,
+  Object.assign(r,{delay:null,blocked:null,zone:null,ice:null,source:null,fraction:0,control:null,side:-1,
    note:null,noticeUntil:0,coverSide:null});
  }
  const line=t=>M+dir(t)*25*FT;
@@ -138,7 +138,8 @@ Rink.official=(()=>{
  function refresh(r,f){
   const q=r.delay;if(!q)return;
   q.numbers=s.men.filter(m=>m.t===q.team&&early(q.team,m,f)).map(m=>m.number);
-  if(!q.numbers.length){
+  if(q.numbers.length)q.number=q.numbers[0];
+  else{
    tag(r,'onside',q.team,{reason:'clear'});r.delay=null;tell('Играем · все вышли из зоны')
   }
  }
@@ -174,11 +175,12 @@ Rink.official=(()=>{
   if(Math.abs(x)>B)x=Math.sign(x)*(2*B-Math.abs(x));
   x=clamp(x,-B+20,B-20);
   const y=opp(q.team)+d*4;
+  // Считаем по той же модели разгона, поворота и обхода сетки, что и при подборе.
+  // Действующие короткие ограничения только задерживают старт.
   const eta=m=>{
-   const dx=x-m.x,dy=y-m.y,l=Math.hypot(dx,dy)||1;
-   const closing=(dx*m.vx+dy*m.vy)/l;
-   const turn=Math.abs(Rink.diff(Math.atan2(dy,dx),m.course));
-   return Math.max(0,l-11)/Rink.tune.speed+turn*.038-clamp(closing/260,-1,1)*.14+Math.max(m.stun,m.down)
+   const lag=Math.max(m.drawLock||0,m.stun,m.down,m.rush,m.block);
+   const runner=lag?{...m,drawLock:0,stun:0,down:0,rush:0,block:0}:m;
+   return lag+Rink.systems.eta(runner,{x,y})
   };
   const time=t=>Math.min(...s.men.filter(m=>m.t===t).map(eta));
   const attack=time(q.team),defense=time(1-q.team);
@@ -218,10 +220,14 @@ Rink.official=(()=>{
   if(Math.abs(p.x)>.01)r.side=Math.sign(p.x);
   if(dy){
    const t=dy<0?0:1,d=dir(t),bound=FT/2+puckR;
-   if(depth(t,y)<=bound&&depth(t,p.y)>bound){
+   // Пока шайба лежит на краске, синяя принадлежит прежней зоне.
+   if(r.zone===null&&depth(1-t,y)>bound)r.zone=1-t;
+   if(r.zone!==null&&depth(r.zone,p.y)<-bound)r.zone=null;
+   if(r.zone!==t&&depth(t,y)<=bound&&depth(t,p.y)>bound){
     const a=(line(t)+bound*d-y)/dy;
     r.fraction=frac(a);
     if(!s.ot&&r.fraction*dt>=s.time-1e-10)return true;
+    r.zone=t;
     if(enter(r,t,r.fraction,x+dx*a))return true
    }
    const q=r.delay||r.blocked;
@@ -270,11 +276,25 @@ Rink.official=(()=>{
    return [dx,z>-12?-d:0,z>22,null,z<=-12||m.vy*d>38]
   }
   // При потере на синей за шайбой идёт ближайший, остальные не забегают вперёд.
+  // До решения судьи оба ближайших продолжают гонку, остальные сохраняют роли.
+  if(r.ice?.visible&&!p.holder&&!p.target&&!p.frozen&&m.role==='chase'){
+   const t=clamp(dist(m,p)/530,.04,.27);
+   let x=p.x+p.vx*t;
+   if(Math.abs(x)>B)x=Math.sign(x)*(2*B-Math.abs(x));
+   const y=clamp(p.y+p.vy*t,G,H-G);
+   if(Math.abs(x)<N+9&&Math.abs(m.x)>N&&Math.abs(y-m.y)<44)x=Math.sign(m.x)*(N+10);
+   const l=Math.max(15,Math.hypot(x-m.x,y-m.y));
+   return [(x-m.x)/l,(y-m.y)/l,true,null,false]
+  }
+  if(r.zone===m.t)return null;
   const loose=!p.holder&&!p.frozen&&p.last?.t===m.t&&!p.shot&&m.role!=='chase';
   if((p.holder?.t===m.t||!p.holder&&r.source?.team===m.t||loose)&&depth(m.t,p.y)<FT/2+puckR&&
      z>-75&&depth(m.t,p.y)>-380){
    const v=Math.max(0,m.vy*d);
-   if(z+v*v/1800>-14&&p.vy*d<370)return [0,z>-9?-d:0,false,p,z<=-9||v>38]
+   // При быстрой передаче отпускаем партнёра, если шайба точно пройдёт линию раньше него.
+   const eta=(FT/2+puckR-depth(m.t,p.y))/Math.max(1,p.vy*d);
+   const beatsPuck=p.vy*d<370||z+v*eta>-6;
+   if(beatsPuck&&z+v*v/1800>-14)return [0,z>-9?-d:0,false,p,z<=-9||v>38]
   }
   return null
  }
