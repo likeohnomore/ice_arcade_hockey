@@ -74,6 +74,13 @@ function surface(){
   ring(pickup,3.8,'#08775e',2.8,'#12b38824');
   ring(pickup,.65,null,1,'#08775e')
  }
+ if(state.lesson?.guided&&!state.lesson.over){
+  const t=Rink.school.target(state.lesson);
+  if(t){
+   ring(t,t.r/FT,'#fff',5);ring(t,t.r/FT,'#087a76',3,'#27c99f28');
+   ring(t,.7,null,1,'#0c8b7b')
+  }
+ }
  if(state.trial){
   const t=state.trial;
   ring(t.goal,t.radius/FT,'#1461af',4,'#3288e82c');ring(t.goal,.7,null,1,'#104d9d');

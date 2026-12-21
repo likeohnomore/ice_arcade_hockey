@@ -182,12 +182,12 @@ Rink.crease=(()=>{
  // проходят через ту же физику и вратаря, что и в матче.
  function drill(){
   const index=(state.serial-1)%3,attack=index===2?0:1,t=1-attack,d=dir(t),net=own(t);
-  const x=[0,11,-3][index],from=index===0?210:167;
-  const u=Rink.match.player(0,0,[0,56,20][index],net+d*[86,64,40][index]);
+  const x=[0,1,-11][index],from=index===0?210:167;
+  const u=Rink.match.player(0,0,[0,56,6][index],net+d*[86,64,40][index]);
   const shooter=Rink.match.player(attack,1,x+dir(attack)*10,net+d*(from+15));
   state.user=u;state.men.push(u,shooter);state.keepers.push(Rink.match.goalie(t));
   shooter.lock=.25;shooter.follow=.245;
-  Object.assign(state.p,{x,y:net+d*from,vx:0,vy:-d*824,shot:true,origin:{x,y:net+d*from},
+  Object.assign(state.p,{x,y:net+d*from,vx:0,vy:-d*[824,886,865][index],shot:true,origin:{x,y:net+d*from},
    attempt:++state.sequence,last:shooter,lock:.042,lastShot:'ЩЕЛЧОК'});
   state.shots[attack]++;
   Rink.record('shot',{id:state.sequence,team:attack,number:shooter.number,x,y:shooter.y,aim:x,power:.7,one:false});

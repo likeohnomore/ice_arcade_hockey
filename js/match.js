@@ -14,6 +14,7 @@ function player(t,i,x,y){
 
 function goalie(t){return Rink.goalies.create(t)}
 function begin(type='match',auto=false,skaters=3){
+ state.lesson=null;
  state.skaterCount=type==='match'?(skaters===5?5:3):0;
  state.tick=0;state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
  state.trial=type==='stop'?Rink.stops.create():null;
@@ -75,6 +76,7 @@ function resetRound(){
 
 function tick(){
  if(state.phase==='end')return;
+ if(state.lesson&&!Rink.school.advance(state.lesson))return;
  state.tick++;
  if(state.creaseDrill){
   const q=state.creaseDrill,u=state.user;
@@ -199,6 +201,7 @@ function tick(){
  if(state.creaseDrill)Rink.crease.evaluate(state.creaseDrill);
  if(state.boardDrill)Rink.boards.evaluate(state.boardDrill);
  if(state.checkDrill)Rink.shoulder.evaluate(state.checkDrill);
+ if(state.lesson)Rink.school.judge(state.lesson);
  if(state.trial)Rink.stops.evaluate();
  if(state.bank&&state.phase==='live'&&state.p.loose>2.65){
   hooks.resetInput();resetRound()

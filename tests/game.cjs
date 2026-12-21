@@ -67,7 +67,8 @@ for(let i=0;i<90&&!s.p.frozen;i++)match.tick();
 assert.equal(s.saves[1],1);assert.equal(s.stats.catches[1],1);
 assert.equal(s.p.frozen,s.keepers[0]);assert.equal(s.p.rebound,0);
 step(110);assert.equal(s.serial,2);assert.equal(s.p.holder,s.user);
-match.begin('duel');keys.y=-1;step(132);tap();
+// Матчевый вратарь гасит слабый бросок по центру. Заряжаем бросок в угол.
+match.begin('duel');keys.y=-1;step(62);keys.goalX=-1;actions.actionDown();step(39);actions.actionUp();keys.goalX=null;
 for(let i=0;i<90&&!s.p.rebound;i++)match.tick();
 assert.equal(s.saves[1],1);assert.ok(s.p.rebound>0);
 step(10);keys.x=keys.y=-Math.SQRT1_2;tap();step(70);
@@ -119,8 +120,9 @@ assert.ok(Math.abs(s.keepers[0].tx+s.keepers[1].tx)<1e-6);
 assert.ok(Math.abs(s.keepers[0].ty+s.keepers[1].ty-game.H)<1e-6);
 // Проверяем разные дистанции, а не только один удачный выход на ворота.
 let caught=0,deflected=0;
-for(let n=70;n<=160;n+=3){
- match.begin('duel');keys.y=-1;step(n);tap();keys.y=0;
+for(let n=70;n<=160;n+=3)for(const charge of [0,39]){
+ match.begin('duel');keys.y=-1;step(n-charge);keys.goalX=charge?-1:null;
+ actions.actionDown();step(charge);actions.actionUp();keys.goalX=null;keys.y=0;
  for(let i=0;i<85&&!s.p.frozen&&!s.p.rebound;i++)match.tick();
  caught+=s.stats.catches[1];deflected+=Number(s.p.rebound>0);
 }

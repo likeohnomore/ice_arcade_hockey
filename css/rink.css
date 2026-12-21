@@ -316,3 +316,38 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
  .planChoice b{font-size:16px}.planCopy>span,.planChoice small{font-size:12px}
 }
 @media (max-width:370px){.planChoice .scheme{display:none}}
+
+/* Курс с короткими повторами. На льду используются кнопки обычного матча. */
+.panel.school{width:min(456px,100%);background:linear-gradient(145deg,#133856,#091e36 62%);padding:24px}
+.school .note{margin:0 0 16px}
+.school .list{gap:8px}
+.school .list .btn{min-height:48px}
+.course .list .btn:not(.muted)>span{display:flex;align-items:center;gap:12px}
+.course .list .btn:not(.muted){padding:8px 12px}
+.course .list .btn.won{border-color:#449d9d;background:#123d4c}
+.course .stepNumber{font:800 14px/1.1 Consolas,monospace;letter-spacing:1px;color:#90bddd;border-right:1px solid #6796c272;padding:5px 11px 5px 0}
+.stepTitle small{display:block;color:#86f1d0;font-size:12px;margin-top:3px}
+.courseHead,.track{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.courseHead strong{color:#eaf6ff}
+.track{margin:8px 0 11px}
+.track i{height:5px;flex:1;background:#446685;border-radius:4px}
+.track i.passed{background:#5ad5c4}.track i.clean{background:#ffcf61}
+.school .mission{font-size:17px;font-weight:650;line-height:1.35;color:#e3f3ff}
+.school .command,.school .reportLine{margin:12px 0;color:#9beadf;font-size:14px}
+.school .command{background:#072437;border-radius:8px;padding:10px 12px;border-left:3px solid #55d5c2}
+.school .timing{display:block;font-size:13px;margin-top:10px;color:#b1cfe5}
+.school button:focus-visible{outline:2px solid #ffd56c;outline-offset:1px}
+@media (max-width:475px),(max-height:740px){
+ .panel.school{padding:18px}.school h2{font-size:26px;margin:6px 0 12px}
+ .school .list{gap:6px}.school .list .btn{padding:9px 12px;min-height:44px;font-size:15px}
+ .school .mission{font-size:15px}.course .note{font-size:13px;margin-bottom:12px}
+}
+@media (orientation:landscape) and (max-height:530px) and (min-width:650px){
+ .panel.school{width:min(720px,100%);padding:14px 18px}
+ .school .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .school .note{margin-bottom:10px}.school .list .btn{min-height:40px;padding:6px 11px;font-size:14px}
+ .school h2{font-size:22px;margin:6px 0}
+ .school .mission{font-size:14px}.school .command,.school .reportLine{padding:5px 8px;margin:6px 0}
+ .course .list .btn:not(.muted){padding:4px 10px}.course .stepTitle small{margin-top:0;font-size:10px}
+ .course .track{margin:5px 0}.courseHead{float:right;gap:12px;margin-left:12px}
+}

@@ -28,7 +28,8 @@ assert.ok(slide<150);
 console.log('От синей до синей на ходу, с',seconds(to-from),'Перекладка вратаря в стойке, с',seconds(slide));
 for(const side of [-1,1]){
  const results={flank:side,entries:0,passes:0,oneTimers:0,goals:0,saves:0};
- for(let i=0;i<10;i++){
+ // Сохраняем десять передач вблизи ворот, добавляем дальние броски.
+ for(let i=-12;i<10;i++){
   match.begin('pair');
   if(side>0){
    for(const a of s.men){

@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true,args:['--disable-background-networking']});
  try{
- for(const file of ['index.html','Led_Rev_03.09c.html']){
+ for(const file of ['index.html','Led_Rev_03.09d.html']){
  const errors=[];
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.on('pageerror',e=>errors.push(e.message));
@@ -32,7 +32,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.equal((await play(2,[],[.11,-.01,-.1,.09])).device,'keyboard');
  assert.match((await hit(15)).active,/3×3/);assert.match((await hit(14)).active,/5×5/);
  const first=await hit(13);console.log(file,first.active);assert.match(first.active,/Тренировка/);
- await hit(0);assert.match((await hit(13)).active,/Трое против двоих/);assert.equal((await hit(0)).mode,'trio');
+ assert.match((await hit(0)).active,/Командная игра/);
+ assert.equal((await hit(0)).screen,'school');
+ assert.match((await hit(13)).active,/Два в один/);
+ assert.equal((await hit(0)).screen,'lessonCard');
+ assert.equal((await hit(0)).screen,'play');
+ await hit(0);await hit(2);
+ await page.evaluate(()=>{for(let i=0;i<200;i++)Rink.match.tick();Rink.ui.showHUD()});
+ assert.equal((await play(2)).screen,'report');
+ assert.equal(await page.evaluate(()=>Rink.state.lesson.ok),true);
+ assert.equal((await hit(1)).screen,'school');
+ assert.equal((await hit(1)).screen,'drills');
+ assert.match((await hit(13)).active,/На пятаке/);assert.match((await hit(13)).active,/Трое против двоих/);assert.equal((await hit(0)).mode,'trio');
  assert.equal((await play(20)).age,0);
  const cut=await play(42,[3]);assert.equal(cut.pass,1);assert.equal(cut.t,88);
  await play(22);

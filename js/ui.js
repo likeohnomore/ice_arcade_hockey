@@ -114,7 +114,7 @@ function teamMenu(pause=false){
 $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
- if(!['strategy','difficulty'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!['strategy','difficulty','school','lessonCard','report','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
  const step=({ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,Tab:e.shiftKey?-1:1})[e.code];
  if(!step)return;
  const buttons=Array.from($('panel').querySelectorAll('button'));
@@ -184,8 +184,10 @@ function showHUD(){
  $('clock').classList.toggle('last',state.mode==='match'&&(state.time<=10||state.ot));
  drillHelp.match='Ты за красных  •  Атака '+(Rink.profiles.side?'вправо →':'вверх ↑');
  const touchMode=Rink.controls.touchMode();
- const drill=state.mode!=='match',trial=state.trial,pad=view.device==='pad';
- $('hud').classList.toggle('practiceHit',!!(state.checkDrill||state.boardDrill||state.creaseDrill));
+ const lesson=state.lesson;
+ if(lesson?.done){Rink.lessons.result(lesson);return}
+ const drill=!!lesson||state.mode!=='match',trial=state.trial,pad=view.device==='pad';
+ $('hud').classList.toggle('practiceHit',!!(lesson||state.checkDrill||state.boardDrill||state.creaseDrill));
  for(let id of ['scoreR','scoreB','red','blue'])$(id).hidden=state.mode==='free'&&!state.trial;
  $('again').hidden=!drill||view.demonstrating;
  write($('red'),trial?'ТОЧНО':drill?'ГОЛЫ':'МЕД');write($('blue'),trial?'ИЗ '+trial.total:drill?'БРОСКИ':'ВОЛ');
@@ -272,6 +274,7 @@ function showHUD(){
   const n=view.demoFrame;
   write($('status'),n<104?'1 / 3  ·  Идём по флангу, тянем защитника за собой':n<123?'2 / 3  ·  Пас на свободный фланг':n<174?'3 / 3  ·  Бросаем до приёма шайбы':state.score[0]?'Гол в одно касание!':'Бросок с ходу');
  }
+ if(lesson){Rink.lessons.hud(lesson);if(!lesson.guided)$('keys').hidden=true}
  // Свободный лёд под шайбой важнее временной подсказки у табло.
  if(!$('status').hidden&&!view.demonstrating){
   const {sx,sy}=lens.project(state.mode==='free'?state.user:state.p);
@@ -311,7 +314,7 @@ function showHUD(){
 
 function panels(title,blurb,options,tag=document.title){
  $('shade').hidden=false;
- const panel=$('panel');panel.classList.toggle('strategy',view.screen==='strategy');panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
+ const panel=$('panel');panel.classList.toggle('school',['school','lessonCard','report'].includes(view.screen));panel.classList.toggle('course',view.screen==='school');panel.classList.toggle('strategy',view.screen==='strategy');panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
  const list=panel.lastChild;
  options.forEach(([text,fn,style='',hint=''])=>{
   const b=document.createElement('button');b.className='btn '+style;
@@ -333,8 +336,9 @@ function lobby(){
 }
 
 function practices(){
- view.screen='drills';panels('Тренировка',view.touch?'Без ограничения времени. Кнопка ↻ начинает упражнение заново.':'Без ограничения времени. Нажми '+hint('repeat')+', чтобы начать заново.',[
-  ['На пятаке',()=>startGame('crease'),'hot','Блок, вынос и добивание. Нажми нужную кнопку до подбора.'],
+ $('home').hidden=true;view.screen='drills';panels('Тренировка','Начни с командной игры или выбери отдельный навык ниже.',[
+  ['Командная игра',()=>Rink.lessons.menu(),'hot','8 эпизодов · от первого паса до атаки 5×5'],
+  ['На пятаке',()=>startGame('crease'),'','Блок, вынос и добивание. Нажми нужную кнопку до подбора.'],
   ['Трое против двоих',()=>startGame('trio'),'',view.touch||Rink.bind.casual?'Открой фланг или верни шайбу назад':'Пас и выход под ответную передачу'],
   ['Борьба у борта',()=>startGame('boards'),'', 'Уйди вдоль борта, отдай пас и попробуй прижать соперника.'],
   ['Плечом в плечо',()=>startGame('shoulder'),'', 'Навстречу, сбоку и вдогонку. Сравни три силовых. Повтор меняет эпизод.'],
@@ -390,6 +394,7 @@ function help(fromPause=false){
 
 function pauseGame(){
  audio.quiet();if(!view.demonstrating)clearInput();view.screen='pause';$('pad').hidden=true;
+ if(state.lesson){Rink.lessons.pause(state.lesson);return}
  const info=state.trial?'Точный стоп · попытка '+(state.trial.index+1)+' из '+state.trial.total:
   state.creaseDrill?'На пятаке · '+state.creaseDrill.title:
   state.boardDrill?'Борьба у борта · '+state.boardDrill.title:
@@ -424,7 +429,9 @@ $('playFive').onclick=()=>startGame('match',false,5);
 $('play').onclick=()=>startGame('match');$('practice').onclick=practices;
 $('help').onclick=()=>help();$('sound').onclick=toggleSound;$('pause').onclick=pauseGame;
 function redo(){
- if(view.screen!=='play'||state.mode==='match')return;
+ if(view.screen!=='play')return;
+ if(state.lesson)return Rink.lessons.retry(state.lesson);
+ if(state.mode==='match')return;
  if(view.demonstrating)return startGame('pair');
  if(state.trial)return startGame('stop');
  state.resultUntil=0;view.showUntil=0;state.age=0;state.marks=[];clearInput();match.resetRound();lens.updateCam(1)
