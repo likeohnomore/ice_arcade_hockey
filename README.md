@@ -1,6 +1,6 @@
 # Лёд — Аркадный хоккей · Rev 03.10
 
-[Матч](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.10/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.10/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.10/lab.html) · [План до Кубка · ред. 20](Plan_Rev_03.10-05_review_20.md) · [Матч 03.09d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.09d/)
+[Матч](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.10/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.10/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.10/lab.html) · [План до Кубка · ред. 20](Plan_Rev_03.10-05_review_20.md) · [10 финтов и тренировки](Hockey_Dekes_Rev_03_12.md) · [Матч 03.09d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.09d/)
 
 ## Вбрасывания
 
