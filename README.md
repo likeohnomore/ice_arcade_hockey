@@ -1,6 +1,6 @@
 # Лёд — Аркадный хоккей · Rev 03.06a
 
-[Играть на GitHub Pages](https://likeohnomore.github.io/ice_arcade_hockey/)
+[Играть в Rev 03.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.06a/) · [Открыть V03.6 для сравнения](https://likeohnomore.github.io/ice_arcade_hockey/)
 
 ## На телефоне
 
@@ -27,6 +27,6 @@
 
 ## Разработка
 
-Для локальной игры распакуй проект и открой index.html. Вариант одним файлом создаётся командой `node tools/build.cjs`. Команда `node tools/build.cjs ../pages` дополнительно готовит отдельный каталог для публикации. В нём должны остаться index.html, manifest.webmanifest, sw.js и каталог icons. При публикации исходной модульной версии обновляй номер кэша в sw.js вместе с изменениями игры.
+Для локальной игры распакуй проект и открой index.html. Предыдущие файлы с пометкой V03_6 относятся к старой версии. Вариант одним файлом для Rev 03.06a создаётся командой `node tools/build.cjs`. Команда `node tools/build.cjs ../pages` дополнительно готовит отдельный каталог для публикации. В нём должны остаться index.html, manifest.webmanifest, sw.js и каталог icons. При публикации исходной модульной версии обновляй номер кэша в sw.js вместе с изменениями игры.
 
 Для проверки игровой логики выполни `node tests/game.cjs 20`, `node tests/rebounds.cjs . 50` и `node tests/tempo.cjs`. Скрипты mobile, controls, bindings и camera в папке tests требуют Playwright и Chrome. Переменная CHROMIUM_PATH позволяет указать путь к установленному Chromium. Для перерисовки готовых значков нужен пакет @napi-rs/canvas.
