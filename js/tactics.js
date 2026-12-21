@@ -130,6 +130,12 @@ function assignDefense(line,owner){
 }
 function plan(){
  const p=state.p;
+ // Считаем непрерывную остановку с шайбой. Пауза при развороте, прижим
+ // и смена владельца не должны давать защитнику готовый выход на отбор.
+ const h=p.holder;
+ if(state.mode==='match'&&h&&!state.pin&&!h.intent&&!h.deke&&speed(h)<(p.still?44:28)){
+  p.still=(p.still||0)+Rink.dt
+ }else p.still=0;
  if(state.offer&&(state.age>=state.offer.until||!available(state.offer.runner)||
    (p.holder||p.target)!==state.offer.receiver))state.offer=null;
  if(state.run&&(state.age>=state.run.until||!available(state.run.runner)||

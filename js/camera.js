@@ -94,6 +94,14 @@ function updateCam(elapsed){
   tx=clamp(a.sx,margin,W-margin)-a.sx;
   const ease=snap?1:1-Math.exp(-elapsed*16);
   sx=clamp(mix(sx,tx,ease),30-a.sx,W-30-a.sx);
+  // На узком экране показываем место отскока, пока шайба остаётся в кадре.
+  const bank=!side&&Rink.bank.plan();
+  if(bank){
+   const b=project(bank.rail);
+   const fit=clamp(b.sx,margin*.55,W-margin*.55)-b.sx;
+   if(!b.clipped&&Math.abs(fit)>Math.abs(sx))
+    sx=clamp(mix(sx,fit,snap?1:ease),margin-a.sx,W-margin-a.sx)
+  }
   const px=(a.sx+sx)*h/H;
   const joy=view.stickID!==null?view.origin:[73,h-(h<=570?72:81)];
   // Резервируем место под реальные кнопки и под перемещаемый большим пальцем стик.

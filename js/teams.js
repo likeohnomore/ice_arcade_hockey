@@ -27,12 +27,52 @@ function challenge(s){
  }
 }
 
+// Первый прессингующий видит остановку. Цель в открытой позиции — рабочая
+// дистанция клюшки. Если шайбу закрыли спиной, заходим с боковой стороны.
+function closeDown(s,h,rookie){
+ const p=state.p,r=dist(s,p)||1,a=angle(h,s),u=angle(h,p);
+ const lane=gap(s,p,h),edge=Rink.boards.edge(h);
+ const toWall=edge.gap<9&&!h.pinWait&&!s.pinWait;
+ if(toWall){
+  // Сначала заезжаем со льда. Погоня вдоль стенки толкает соперника
+  // по касательной и не даёт прижать его к борту.
+  const along=(s.y-h.y)*edge.x-(s.x-h.x)*edge.y;
+  if(abs(along)>11)return {x:h.x-edge.x*23,y:h.y-edge.y*23};
+  return {x:h.x+edge.x*7,y:h.y+edge.y*7}
+ }
+ for(const y of [G,H-G]){
+  const rear=y+(y===G?-1:1)*Rink.geo.netDepth;
+  const side=y===G?-1:1;
+  if(abs(p.x)<32&&(h.y-rear)*side>0&&r>21){
+   if((s.y-rear)*side<8)return {x:Math.sign(s.x||p.x||1)*40,y:rear+side*25};
+   if((s.y-rear)*side<12&&abs(s.x)>23)return {x:p.x,y:rear+side*18}
+  }
+ }
+ const delta=diff(u,a);
+ if(lane<8.2&&abs(delta)>1.25&&dist(h,s)<49){
+  const step=a+Math.sign(delta)*Math.min(abs(delta),1.04);
+  return {x:h.x+23*Math.cos(step),y:h.y+23*Math.sin(step)}
+ }
+ if(r<21&&lane>7.15&&s.think<=0&&s.cool<=0&&!s.poke&&abs(diff(s.face,angle(s,p)))<.7){
+  actions.jab(s);s.think=rookie?.73:.51
+ }
+ if(lane<8.2){
+  // Даже при дальнем заходе за спину сначала смещаемся на фланг.
+  const entry=a+Math.sign(delta||1)*.86;
+  return {x:h.x+35*Math.cos(entry),y:h.y+35*Math.sin(entry)}
+ }
+ const reach=15/r;
+ return {x:p.x+(s.x-p.x)*reach,y:p.y+(s.y-p.y)*reach}
+}
+
 function ai(s){
  let t=s.t,d=dir(t),k=opp(t),h=state.p.holder,distGoal=(k-s.y)*d,tx=0,ty=0,focus=null,fast=false,alongBoards=false;
  const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
  const rookie=Rink.tactics.rookie(t);
  const outlet=state.pin&&Rink.boards.support(s);
- const job=!outlet&&Rink.crease.play(s,line);
+ const pressing=h&&h.t!==t&&s===line.pressure&&state.p.still>=(rookie?1.12:.52);
+ const job=pressing?closeDown(s,h,rookie):!outlet&&Rink.crease.play(s,line);
+ if(pressing)alongBoards=true;
  if(job){
   tx=job.x;ty=job.y;fast=job.fast;focus=state.p
  }else if(outlet){
@@ -159,7 +199,10 @@ function ai(s){
      tx=h.x*.8;ty=state.p.y-d*84
     }
     if(!regroup&&state.mode==='match'&&dist(s,h)<86&&Rink.boards.edge(h).gap<13&&!h.pinWait){
-     tx=h.x;ty=h.y+h.vy*.056;alongBoards=true
+     const edge=Rink.boards.edge(h);
+     const along=(s.y-h.y)*edge.x-(s.x-h.x)*edge.y;
+     const inside=abs(along)>11&&(speed(h)<46||dist(s,h)<17&&speed(h)<120)?21:0;
+     tx=h.x-edge.x*inside;ty=h.y+h.vy*.056-edge.y*inside;alongBoards=true
     }
     if((!regroup||dist(s,h)<88)&&s.think<=0&&s.cool<=0&&s.poke<=0){
      s.think=(rookie ? .37 : .252)+s.i*.03;
@@ -193,7 +236,7 @@ function ai(s){
  const mag=hyp(dx,dy),receiving=state.p.target===s;
  const gathering=s===h&&distGoal>190;
  const pace=gathering?(rookie?.78:.89):fast?.96:.95;
- const scale=mag<6?0:pace/Math.max(receiving?57:47,mag);
+ const scale=mag<(pressing?2:6)?0:pace/Math.max(receiving?57:pressing?32:47,mag);
  skating.move(s,dx*scale,dy*scale,fast,focus,mag<12&&speed(s)>36&&s!==h);
  if(receiving&&state.p.route?.input?.active&&state.events){
   Rink.record('receiverPath',{number:s.number,x:s.x,y:s.y})

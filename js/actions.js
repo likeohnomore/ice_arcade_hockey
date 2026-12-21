@@ -10,6 +10,7 @@ function take(s){
  state.p.contacts.clear();state.p.deflected=false;state.p.bounce=null;state.p.putBack=false;
  keys.defense=null;
  const puck=state.p;
+ puck.chip=null;
  if(state.bank?.stage==='back')state.bank.stage='finish';
  Rink.record(puck.target===s?'receive':'control',{team:s.t,number:s.number,attempt:puck.attempt,x:s.x,y:s.y});
  const cmd=keys.crease;
@@ -41,7 +42,7 @@ function take(s){
    (opp(s.t)-s.y)*dir(s.t)>42&&dist(s,Rink.goal(s.t))<189&&abs(keeper.x-s.x)>.48*abs(s.x)+9;
  const instant=s===receiver&&prev&&prev.t===s.t&&!prev.keeper&&(controlled?keys.queue>0:cpuShot);
  const aim=controlled?keys.queuedAim??(instant?Math.sign(s.x||s.side)*aimLimit:null):keeper?(keeper.x>0?-14:14):null;
- state.p.route=null;state.p.controlAt=state.age;
+ state.p.route=null;state.p.controlAt=state.age;state.p.still=0;
  s.contact={x:state.p.x-s.x,y:state.p.y-s.y,at:state.age};
  if(!prev&&!receiver||hyp(s.contact.x,s.contact.y)>30)s.contact=null;
  state.p.holder=s;state.p.last=s;state.p.shot=false;state.p.target=null;state.p.flight=0;state.p.trail.length=0;state.p.origin=null;state.p.loose=0;
@@ -67,7 +68,7 @@ function take(s){
 
 function release(s,vx,vy,delay=.2){
  if(state.pin?.h===s)Rink.boards.finish(s.intent?.kind||'lost');
- keys.crease=null;s.clearUntil=0;
+ state.p.chip=null;keys.crease=null;s.clearUntil=0;
  s.shield=s.shelter=0;
  state.p.contacts.clear();state.p.deflected=false;state.p.blockedAttempt=undefined;
  state.p.bounce=null;state.p.putBack=false;state.p.trail.length=0;
@@ -88,6 +89,7 @@ function selectDefender(){
  };
  if(list.length){
   if(state.pin?.d===state.user)Rink.boards.finish('switch');
+  state.p.chip=null;
   state.user=list.sort((a,b)=>value(a)-value(b))[0];
   state.user.challenge=null;keys.held=false;keys.queue=0;keys.followUp=0
  }
@@ -163,14 +165,9 @@ function passKey(cut=false){
  }
  if(state.phase!=='live'||state.p.frozen)return;
  if(state.p.holder===state.user){
-  if(state.bank){
-   if(state.bank.stage==='start'){
-    // Задаём только начальную скорость. Отскок и приём обычные, без привязки к адресату.
-    state.bank.stage='out';keys.held=false;
-    release(state.user,476*state.bank.side,-189,.19);playSound('pass')
-   }
-   return
-  }
+  const bank=!cut&&Rink.bank.plan();
+  if(bank?.aimed){Rink.bank.send(bank);return}
+  if(state.bank)return;
   let to=bestMate(state.user,...passVector());
   if(!to&&state.mode==='solo'){release(state.user,cos(state.user.face)*442,sin(state.user.face)*442);playSound('pass');return}
   if(to&&!state.user.stun){

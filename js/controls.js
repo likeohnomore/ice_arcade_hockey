@@ -157,7 +157,7 @@ can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
 // Один источник для подписей и действий сенсорных кнопок.
 const layouts={
  block:['БЛОК','СМЕНА'],clear:['ВЫНОС','СМЕНА'],relief:['ПАС','ВЫНОС'],
- bank:['ПРОБРОС','БРОСОК'],ready:['ПАС','БРОСОК'],free:['СТОП','РЫВОК'],solo:['ПРОБРОС','БРОСОК'],
+ bankAim:['ПАС','БРОСОК'],bank:['ПРОБРОС','БРОСОК'],ready:['ПАС','БРОСОК'],free:['СТОП','РЫВОК'],solo:['ПРОБРОС','БРОСОК'],
  wait:['ПАС','ПРИЁМ'],attack:['ПАС','БРОСОК'],receive:['ПАС','С ХОДУ'],
  defend:['СИЛОВОЙ','СМЕНА'],rebound:['СМЕНА','ДОБИТЬ']
 };
@@ -168,7 +168,8 @@ function touchMode(){
  if(mode==='free')return 'free';
  if(phase!=='live'||p.frozen)return 'wait';
  if(state.bank&&!p.holder)return 'wait';
- if(state.bank?.stage==='start')return 'bank';
+ if(Rink.bank.plan()?.aimed)return 'bank';
+ if(state.bank?.stage==='start')return 'bankAim';
  if(Rink.crease.canClear(user))return 'relief';
  if(p.holder===user)return mode==='solo'?'solo':'attack';
  if(p.target===user)return !p.last||p.last.keeper?'wait':'receive';

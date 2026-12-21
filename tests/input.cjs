@@ -73,9 +73,9 @@ const stick=v.can,main=el('main'),pass=el('pass');
 for(const side of [false,true])for(const flip of [false,true])for(const axis of [39,52]){
  game.profiles.switchTo(side);ui.startGame('bank');if(flip)ui.redo();
  game.camera.updateCam(1);ui.showHUD();assert.ok(main.hidden&&!pass.hidden);
- assert.equal(pass.dataset.label,'ПРОБРОС');
- stick.onpointerdown(ptr(110,220));stick.onpointermove(ptr(side?110+axis:110,side?220:220-axis));
- step(14);assert.equal(s.age,0);
+ assert.equal(pass.dataset.label,'ПАС');
+ stick.onpointerdown(ptr(110,220));stick.onpointermove(ptr(side?110:110+s.bank.side*axis,side?220+s.bank.side*axis:220));
+ step(14);assert.equal(s.age,0);ui.showHUD();assert.equal(pass.dataset.label,'ПРОБРОС');
  pass.onpointerdown(ptr(0,0,2));pass.onpointerup(ptr(0,0,2));ui.showHUD();
  assert.ok(main.hidden&&pass.hidden);assert.ok(!s.p.target);
  for(let i=0;i<118&&!s.p.holder;i++){
@@ -233,3 +233,39 @@ pass.onpointerdown(ptr());assert.ok(k.crease);ui.pauseGame();assert.ok(!k.crease
 ui.resumeGame();step(18);assert.ok(!s.creaseDrill.started);
 ui.redo();ui.showHUD();main.onpointerdown(ptr());main.onpointercancel({...ptr(),type:'pointercancel'});assert.ok(!k.crease);
 console.log('OK · на пятаке, блок, вынос и добивание в двух камерах и обеих схемах')
+// Матч. Проверяем одну и ту же команду с клавиатуры, стика и сенсорного экрана.
+for(const scheme of ['standard','casual'])for(const device of ['keyboard','pad','touch'])
+for(const side of [true,false])for(const lane of [-1,1]){
+ bind.select(scheme);controls.device(device);
+ game.profiles.switchTo(side);ui.startGame('match');s.phase='live';
+ const h=s.user;Object.assign(h,{x:lane*155,y:649,side:lane});
+ for(const m of s.men)if(m!==h){m.x=m.i===1?-130:20;m.y=m.t===0?815:300}
+ actions.take(h);game.skating.stickPos(h);Object.assign(s.p,h.stick);
+ game.camera.updateCam(1);ui.showHUD();assert.equal(pass.dataset.label,'ПАС');
+ const x=side?0:lane,y=side?lane:0;
+ const code=side?lane>0?'KeyS':'KeyW':lane>0?'KeyD':'KeyA';
+ if(device==='keyboard')key(code);
+ if(device==='pad'){poll(0,0);poll(x,y)}
+ if(device==='touch'){stick.onpointerdown(ptr(110,220));stick.onpointermove(ptr(110+50*x,220+50*y))}
+ step(12);game.camera.updateCam(.1);ui.showHUD();
+ assert.equal(pass.dataset.label,'ПРОБРОС',scheme+'/'+device+'/'+side+'/'+lane);
+ assert.ok(!main.hidden&&!pass.hidden);
+ if(device==='keyboard')tap(scheme==='casual'?'Space':'KeyJ');
+ if(device==='pad')poll(x,y,0);
+ if(device==='touch'){pass.onpointerdown(ptr(0,0,2));pass.onpointerup(ptr(0,0,2))}
+ assert.ok(!s.p.holder&&s.p.chip&&!s.p.target);assert.equal(s.user,h);
+ for(let i=0;i<130&&!s.p.holder;i++){
+  if(i%2===0){game.camera.updateCam(1/60);
+   if(device==='touch')controls.stickMove();
+   else if(device==='pad')poll(x,y);
+   else controls.dirKeys()
+  }
+  step(1)
+ }
+ assert.equal(s.p.holder,h);assert.ok(!s.p.chip);
+ assert.equal(s.events.filter(e=>e.type==='contact'&&e.part==='board').length,1);
+ if(device==='keyboard')key(code,false);
+ if(device==='pad')poll(0,0);
+ if(device==='touch')stick.onpointerup(ptr());
+}
+console.log('OK · проброс в матче, 24 сочетания камер, схем, устройств и флангов');

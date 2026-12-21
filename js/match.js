@@ -40,7 +40,7 @@ function resetRound(){
   const side=state.serial%2?1:-1;
   state.phase='live';state.user=player(0,0,side*143,414);
   state.user.side=side;state.men.push(state.user);
-  state.bank={side,stage:'start',target:{x:143*side,y:304}};
+  state.bank={side,stage:'start'};
  }else if(state.mode==='match'){
   for(let t=0;t<2;t++){
    const d=dir(t);
@@ -156,8 +156,9 @@ function tick(){
   }else if(s===state.user&&!state.aiOnly&&state.p.target!==s){
    const focus=state.p.holder===s?null:state.p;
    if(state.handOff===s&&(keys.x||keys.y)){Rink.record('steer',{number:s.number});state.handOff=null}
-   const move=Rink.defense.enabled()?Rink.defense.steer(s):null;
-   skating.move(s,move?.x??keys.x,move?.y??keys.y,keys.run,state.mode==='free'?null:focus,keys.brake)
+   const bank=Rink.bank.skate(s);
+   const move=bank||(Rink.defense.enabled()?Rink.defense.steer(s):null);
+   skating.move(s,move?.x??keys.x,move?.y??keys.y,keys.run&&!bank,state.mode==='free'?null:focus,keys.brake||move?.brake)
   }else if(state.creaseDrill){
    skating.move(s,0,0,false,null)
   }else if(state.boardDrill&&Rink.boards.train(s)){

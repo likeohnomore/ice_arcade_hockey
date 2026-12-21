@@ -58,15 +58,21 @@ function surface(){
   scene.strokeLine3D(m.x/FT,m.y/FT,0,(m.x-m.vx)/FT,(m.y-m.vy)/FT,0,'#264667',m.cut?2:1)
  }
  c.globalAlpha=1;
- if(state.bank&&state.bank.stage!=='finish'&&state.phase==='live'){
-  const t=state.bank.target;
-  ring(t,5.4,'#147765',3,'#16b98925');ring(t,.67,null,1,'#08785e');
-  if(state.bank.stage==='start'){
-   const side=state.bank.side;
-   c.setLineDash([6,7]);
-   scene.strokeLine3D(p.x/FT,p.y/FT,0,side*42.35,359/FT,0,'#1c689b',2.4);
-   c.setLineDash([])
-  }
+ const bank=Rink.bank.plan(),chip=p.chip;
+ if(bank){
+  const {rail,target,aimed}=bank;
+  c.setLineDash([8,5]);
+  const line=(a,b,color)=>scene.strokeLine3D(a.x/FT,a.y/FT,0,b.x/FT,b.y/FT,0,color,3);
+  line(p,rail,aimed?'#005baf':'#497398');
+  line(rail,target,aimed?'#00755d':'#497398');
+  c.setLineDash([]);
+  ring(rail,1.55,'#693e02',2,'#ffb31e');
+ }
+ const pickup=bank?.target||chip?.target;
+ if(pickup&&state.phase==='live'){
+  ring(pickup,3.8,'#fff',5);
+  ring(pickup,3.8,'#08775e',2.8,'#12b38824');
+  ring(pickup,.65,null,1,'#08775e')
  }
  if(state.trial){
   const t=state.trial;
@@ -79,7 +85,7 @@ function surface(){
   }
  }
  if(!state.aiOnly&&p.holder===state.user&&state.mode!=='free'){
-  const target=actions.bestMate(state.user,...actions.passVector());
+  const target=!bank&&actions.bestMate(state.user,...actions.passVector());
   if(target){
    const safe=actions.laneClear(state.user,target);
    ring(target,1.95,'#fff',6);c.setLineDash([9,6]);
@@ -92,7 +98,7 @@ function surface(){
   }
   if(keys.held||keys.goalX!==null)ring({x:actions.aimBias(state.user)*aimLimit,y:Rink.G},.45,'#bc2d19',3,'#ff613599')
  }
- if(p.trail.length&&(p.shot||p.target||p.bounce)){
+ if(p.trail.length&&(p.shot||p.target||p.bounce||chip)){
   let prev=p.trail[0];
   for(let i=1;i<=p.trail.length;i++){
    const a=p.trail[i]||p;

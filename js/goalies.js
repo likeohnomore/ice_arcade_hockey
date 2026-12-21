@@ -126,7 +126,7 @@ function stop(g,part){
  const onGoal=shot||attempt!=null&&p.last?.t!==g.t&&p.savedAttempt!==attempt&&p.vy*d<0;
  if(onGoal&&(!attempt||p.savedAttempt!==attempt)){state.saves[g.t]++;p.savedAttempt=attempt;impact(.52)}
  g.secondReach=0;g.lastTouch=state.age;g.cover=0;g.lunge=0;
- p.shot=false;p.target=null;p.route=null;p.flight=0;p.trail.length=0;
+ p.chip=null;p.shot=false;p.target=null;p.route=null;p.flight=0;p.trail.length=0;
  p.rebound=0;keys.queue=0;keys.followUp=0;keys.queuedAim=null;
  g.glove=.25;g.dive=.32;g.slide=Math.sign(offset);g.tx=g.x;g.ty=g.y;
  playSound('save');

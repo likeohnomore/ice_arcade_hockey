@@ -99,7 +99,7 @@ Rink.contacts=(()=>{
    state.stats.blocks[s.t]++;p.blockedAttempt=p.attempt
   }
   Rink.record(blocked?'block':'touch',{active,part:kind,attempt:p.attempt,team:s.t,number:s.number});
-  loose(p);p.deflected=true;
+  p.chip=null;loose(p);p.deflected=true;
   // После скользящего касания опасный бросок может остаться в створе.
   if(shot&&(speed(p)<335||p.vy*Rink.dir(p.last?.t??1-s.t)<=0))p.shot=false;
   note(kind,before,s);

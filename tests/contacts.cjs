@@ -107,7 +107,7 @@ for(const team of [0,1]){
 for(const fast of [true,false]){
  match.begin('bank');
  for(const side of [1,-1]){
-  const age=s.age;assert.equal(s.bank.side,side);k.run=fast;k.y=-1;
+  const age=s.age;assert.equal(s.bank.side,side);k.run=fast;k.x=side;
   for(let n=0;n<10;n++)match.tick();assert.equal(s.age,age);A.passKey();
   for(let n=0;n<110&&!s.p.holder;n++)match.tick();
   assert.equal(s.bank.stage,'finish');assert.equal(s.user,s.p.holder);
@@ -116,6 +116,6 @@ for(const fast of [true,false]){
   assert.equal(s.phase,'goal');match.resetRound()
  }
 }
-match.begin('bank');A.passKey();for(let i=0;i<350;i++)match.tick();
+match.begin('bank');A.passKey();assert.equal(s.bank.stage,'start');k.x=1;A.passKey();k.x=0;for(let i=0;i<350;i++)match.tick();
 assert.equal(s.serial,2);assert.equal(s.bank.stage,'start');assert.equal(s.score[0],0);
 console.log('OK · поверхности, четыре стойки, касания, блоки, перехват, повторный сейв и пробросы');

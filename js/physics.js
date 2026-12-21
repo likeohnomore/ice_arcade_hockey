@@ -157,7 +157,7 @@ function puckStep(){
  p.lock-=dt;p.loose+=dt;p.flight-=dt;
  if(p.target&&(p.flight<=0||p.target.down>0||p.target.stun>0))contacts.loose(p);
  if(p.bounce&&state.age-p.bounce.at>.155){p.bounce=null;if(!p.shot&&!p.target)p.trail.length=0}
- if((p.shot||p.target||p.bounce)&&state.age-(p.trail.at(-1)?.time??-1)>.014){
+ if((p.shot||p.target||p.bounce||p.chip)&&state.age-(p.trail.at(-1)?.time??-1)>.014){
   p.trail.push({x:p.x,y:p.y,time:state.age});if(p.trail.length>8)p.trail.shift()
  }
  const near=contacts.nearby(p);
