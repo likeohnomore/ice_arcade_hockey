@@ -5,8 +5,10 @@ const { B, H, N, abs, accent, angle, clamp, cos, diff, dir, dist, feedback, gap,
 
 const {aimLimit}=Rink.geo;
 function take(s){
+ state.p.contacts.clear();state.p.deflected=false;state.p.bounce=null;state.p.putBack=false;
  keys.defense=null;
  const puck=state.p;
+ if(state.bank?.stage==='back')state.bank.stage='finish';
  Rink.record(puck.target===s?'receive':'control',{team:s.t,number:s.number,attempt:puck.attempt,x:s.x,y:s.y});
  puck.attempt=null;
  if(state.handOff&&s!==state.handOff)state.handOff=null;
@@ -57,6 +59,8 @@ function take(s){
 }
 
 function release(s,vx,vy,delay=.2){
+ state.p.contacts.clear();state.p.deflected=false;state.p.blockedAttempt=undefined;
+ state.p.bounce=null;state.p.putBack=false;state.p.trail.length=0;
  keys.defense=null;
  state.p.holder=null;state.p.target=null;state.p.last=s;state.p.shot=false;state.p.flight=0;state.p.vx=vx;state.p.vy=vy;state.p.lock=.042;state.p.loose=0;state.p.origin=null;
  s.lock=delay;s.intent=null;s.contact=null;state.p.route=null;
@@ -115,7 +119,7 @@ function sendPass(s,f,cut=false){
  const len=hyp(dx,dy)||1;
  const vx=dx/len*route.speed,vy=dy/len*route.speed;
  if(s.keeper){
-  Object.assign(p,{vx,vy,frozen:null,holder:null,last:s,shot:false,lock:.055,loose:0,hit:.16});
+  Object.assign(p,{vx,vy,frozen:null,holder:null,last:s,shot:false,lock:.055,loose:0});
   state.stats.outlets[s.t]++
  }else{
   release(s,vx,vy,.16);state.stats.pass[s.t]++
@@ -145,6 +149,14 @@ function passKey(cut=false){
  }
  if(state.phase!=='live'||state.p.frozen||state.user.down>0)return;
  if(state.p.holder===state.user){
+  if(state.bank){
+   if(state.bank.stage==='start'){
+    // Задаём только начальную скорость. Отскок и приём обычные, без привязки к адресату.
+    state.bank.stage='out';keys.held=false;
+    release(state.user,476*state.bank.side,-189,.19);playSound('pass')
+   }
+   return
+  }
   let to=bestMate(state.user,...passVector());
   if(!to&&state.mode==='solo'){release(state.user,cos(state.user.face)*442,sin(state.user.face)*442);playSound('pass');return}
   if(to&&!state.user.stun){
@@ -160,7 +172,7 @@ function passKey(cut=false){
 
 function trick(forcedSide=0){
  const s=state.user;
- if(state.phase!=='live'||s.down||s.stun||state.p.frozen||state.mode==='free')return;
+ if(state.phase!=='live'||s.down||s.stun||state.p.frozen||state.mode==='free'||state.bank&&state.bank.stage!=='finish')return;
  if(state.p.holder!==s){check(s);return}
  if(s.intent||s.deke||s.dekeWait>0||keys.held)return;
  const lateral=-sin(s.face)*keys.x+cos(s.face)*keys.y;
@@ -173,6 +185,7 @@ function trick(forcedSide=0){
 function actionDown(){
  Rink.record("input",{action:"shoot"});
  if(state.phase!=='live'||state.p.frozen||keys.held||state.user.down>0||state.user.stun>0)return;
+ if(state.bank&&state.bank.stage!=='finish')return;
  if(state.p.target===state.user&&state.p.flight>0){
   if(state.p.last&&!state.p.last.keeper){
    keys.queue=Math.min(1.08,state.p.flight+.02);
@@ -217,6 +230,7 @@ function aimBias(s){
 }
 function arm(s,kind,power=0,to=null,one=false,aim=null){
  if(state.p.holder!==s||s.down>0||s.stun>0||s.intent&&kind!=='pass')return;
+ if(state.bank&&state.bank.stage!=='finish')return;
  const isPass=kind==='pass',y=isPass?to.y:opp(s.t);
  const bias=aimBias(s);
  const x=isPass?to.x:clamp(aim??bias*aimLimit,-aimLimit,aimLimit);
@@ -237,7 +251,7 @@ function fire(s){
   const directed=s===state.user&&!state.aiOnly&&a.directed;
   let theta=a.one||directed?aim:turn(s.face,aim,.9);
   release(s,v*cos(theta),v*sin(theta),.25);state.p.shot=true;state.p.origin={x:state.p.x,y:state.p.y};state.shots[s.t]++;
-  state.p.attempt=++state.sequence;
+  state.p.attempt=++state.sequence;state.p.putBack=!!a.putBack;
   Rink.record('shot',{id:state.sequence,team:s.t,number:s.number,x:s.x,y:s.y,aim:a.x,power:a.power,one:a.one});
   if(a.one)state.stats.one[s.t]++;
   if(a.putBack)state.stats.followShots[s.t]++;

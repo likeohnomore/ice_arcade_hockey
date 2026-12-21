@@ -156,7 +156,7 @@ can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
 };
 // Один источник для подписей и действий сенсорных кнопок.
 const layouts={
- ready:['ПАС','БРОСОК'],free:['СТОП','РЫВОК'],solo:['ПРОБРОС','БРОСОК'],
+ bank:['ПРОБРОС','БРОСОК'],ready:['ПАС','БРОСОК'],free:['СТОП','РЫВОК'],solo:['ПРОБРОС','БРОСОК'],
  wait:['ПАС','ПРИЁМ'],attack:['ПАС','БРОСОК'],receive:['ПАС','С ХОДУ'],
  defend:['СИЛОВОЙ','СМЕНА'],rebound:['СМЕНА','ДОБИТЬ']
 };
@@ -165,6 +165,8 @@ function touchMode(){
  if(phase==='ready')return 'ready';
  if(mode==='free')return 'free';
  if(phase!=='live'||p.frozen)return 'wait';
+ if(state.bank&&!p.holder)return 'wait';
+ if(state.bank?.stage==='start')return 'bank';
  if(p.holder===user)return mode==='solo'?'solo':'attack';
  if(p.target===user)return !p.last||p.last.keeper?'wait':'receive';
  if(p.rebound>0&&p.attackSide===0)return 'rebound';

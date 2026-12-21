@@ -14,7 +14,7 @@ function player(t,i,x,y){
 
 function goalie(t){return Rink.goalies.create(t)}
 function begin(type='match',auto=false){
- state.events=[];state.sequence=0;state.possession=0;
+ state.events=[];state.sequence=0;state.bank=null;state.possession=0;
  state.trial=type==='stop'?Rink.stops.create():null;
  if(state.trial)type='free';
  state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
@@ -26,8 +26,13 @@ function begin(type='match',auto=false){
 function resetRound(){
  state.handOff=null;state.run=null;
  clearKeys();state.goalTeam=-1;state.scorer=null;state.goalLabel='';state.kick=state.flash=0;state.eventUntil=0;state.men=[];state.keepers=[];state.noticeT=0;state.serial++;state.dust=[];
- state.p={z:0,vz:0,attempt:null,frozen:null,route:null,rebound:0,attackSide:-1,deflected:false,lastPass:-10,passTeam:-1,lastShot:'',x:0,y:M,vx:0,vy:0,holder:null,last:null,shot:false,target:null,flight:0,lock:0,loose:0,trail:[],hit:0,origin:null};
- if(state.mode==='match'){
+ state.p={z:0,vz:0,attempt:null,frozen:null,route:null,rebound:0,attackSide:-1,deflected:false,contacts:new Map(),bounce:null,putBack:false,lastPass:-10,passTeam:-1,lastShot:'',x:0,y:M,vx:0,vy:0,holder:null,last:null,shot:false,target:null,flight:0,lock:0,loose:0,trail:[],origin:null};
+ if(state.mode==='bank'){
+  const side=state.serial%2?1:-1;
+  state.phase='live';state.user=player(0,0,side*143,414);
+  state.user.side=side;state.men.push(state.user);
+  state.bank={side,stage:'start',target:{x:143*side,y:304}};
+ }else if(state.mode==='match'){
   for(let t=0;t<2;t++){
    const d=dir(t);
    // Оба звена начинают в одной и той же стойке относительно своих ворот.
@@ -53,6 +58,7 @@ function resetRound(){
 
 function tick(){
  if(state.phase==='end')return;
+ if(state.bank?.stage==='start'&&state.phase==='live')return;
  if(state.waiting){
   if(!keys.x&&!keys.y&&!keys.held&&state.p.holder===state.user&&!state.user.intent&&!state.user.deke)return;
   state.waiting=false
@@ -117,6 +123,9 @@ function tick(){
   if(!state.p.target)state.p.route=null
  }
  if(state.trial)Rink.stops.evaluate();
+ if(state.bank&&state.phase==='live'&&state.p.loose>2.65){
+  hooks.resetInput();resetRound()
+ }
 }
 
 function updateParticles(){

@@ -9,7 +9,7 @@ function stickPos(s){
  const drag=s.intent?sin(PI*s.intent.left/s.intent.total):0;
  // На дуге шайба выходит на внешнюю сторону.
  const drawBack=Math.max(s.wind,drag);
- const stride=Math.sin(s.step)*s.drive;
+ const stride=carry||state.p.target===s?Math.sin(s.step)*s.drive:0;
  const reach=Rink.geo.modelUnit;
  let side=s.side*(carry?21+sin(state.age*7.7+s.i)*3.1+drawBack*4:19+sin(state.age*3+s.number));
  side-=carry?s.lean*5:stride*3;

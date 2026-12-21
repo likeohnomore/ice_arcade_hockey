@@ -18,6 +18,8 @@ Rink.record=(event,data)=>{
  log(event,data)
 };
 const results=[];
+const surfaces={stick:0,skate:0,pad:0,body:0,poke:0,board:0,post:0};
+let longestLoose=0;
 let ot=0;
 for(let i=0;i<count;i++){
  byLabel=[0,0];match.begin('match',true);s.age=i*3.711;
@@ -26,6 +28,11 @@ for(let i=0;i<count;i++){
  let unchanged=0,holder=null;
  for(let j=0;j<72000&&s.phase!=='end';j++){
   match.tick();
+  longestLoose=Math.max(longestLoose,s.p.loose);
+  if(j%12===0){
+   assert.ok(Number.isFinite(s.p.x+s.p.y+s.p.vx+s.p.vy));
+   assert.ok(s.p.loose<8,'Свободная шайба недоступна, матч '+i)
+  }
   if(j>=43200&&s.phase!=='end'){
    assert.ok(s.ot,'Матч '+i+' затянулся до овертайма');
    assert.ok(s.p.loose<8,'Шайба недоступна в матче '+i);
@@ -35,7 +42,12 @@ for(let i=0;i<count;i++){
   }
  }
  assert.equal(s.phase,'end','Матч '+i);
- results.push({i,initialAge:i*3.711,seconds:+(s.age-i*3.711).toFixed(3),ot:s.ot,score:s.score,shots:s.shots,
+ const touches={};
+ for(const e of s.events)if(e.type==='contact'){
+  assert.ok(Object.hasOwn(surfaces,e.part)&&Number.isFinite(e.before+e.after));
+  surfaces[e.part]++;touches[e.part]=(touches[e.part]||0)+1
+ }
+ results.push({i,touches,blocks:s.stats.blocks,saves:s.saves,pickups:s.stats.rebounds,initialAge:i*3.711,seconds:+(s.age-i*3.711).toFixed(3),ot:s.ot,score:s.score,shots:s.shots,
   passes:s.stats.pass,complete:s.stats.complete,hits:s.stats.hits,followShots:s.stats.followShots,followGoals:s.stats.followGoals});
  if(s.ot)ot++;
  if(s.stats.followGoals)assert.deepEqual(s.stats.followGoals,byLabel);
@@ -48,9 +60,10 @@ for(let i=0;i<count;i++){
 }
 const longest=Math.max(...results.map(r=>r.seconds));
 const version=read('index.html').match(/name="version" content="([^"]+)"/)?.[1];
-console.log({version,count,ot,longest,total});
+longestLoose=+longestLoose.toFixed(3);
+console.log({version,count,ot,longest,longestLoose,total,surfaces});
 if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify({version,node:process.version,v8:process.versions.v8,
- count,ot,longest,total,results},null,2)+'\n');
+ count,ot,longest,longestLoose,total,surfaces,results},null,2)+'\n');
 if(path.resolve(root)===path.resolve(__dirname,'..')){
  match.begin('match');
  for(const g of s.keepers){

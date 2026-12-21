@@ -138,7 +138,8 @@ Rink.players=(()=>{
   let grip=pos(chest,f,9.83+check*3.5,r,-i*4+deke*6,-10.65+wind*6+follow*7);
   const h=1.83+follow*21;
   let tip=[(s.stick.x-s.x)/Rink.geo.modelUnit,(s.stick.y-s.y)/Rink.geo.modelUnit,h];
-  let heel=pos(tip,f,-11.8,r,i*4.46,0);
+  const back=Rink.contacts.heel(s);
+  let heel=[(back.x-s.x)/Rink.geo.modelUnit,(back.y-s.y)/Rink.geo.modelUnit,h];
   if(raise){
    grip=at(grip,pos(chest,f,5,r,i*13,5),raise);
    heel=at(heel,pos(chest,f,8,r,i*22,48),raise);

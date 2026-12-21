@@ -5,6 +5,7 @@ const { B, G, H, M, N, R, abs, accent, actions, angle, clamp, clearKeys, cos, di
 
 const {bodyR,puckR,postR,netDepth}=Rink.geo;
 const open=N-postR-puckR;
+const contacts=Rink.contacts;
 function wall(s,r,e){
  const u=clamp(s.x,-B+R,B-R),v=clamp(s.y,R,H-R);
  let x=s.x-u,y=s.y-v,l=hyp(x,y);
@@ -12,7 +13,17 @@ function wall(s,r,e){
  x/=l;y/=l;s.x=u+x*(R-r);s.y=v+y*(R-r);
  if(!('vx'in s))return;
  const k=s.vx*x+s.vy*y;
- if(k>0){s.vx-=x*k*(1+e);s.vy-=y*k*(1+e);if(k>150&&s===state.p){playSound('wall');state.p.target=null;if(k>480)impact(.38)}
+ if(k>0&&s===state.p&&!s.holder){
+  const before=speed(s);
+  contacts.reflect(s,'board',-x,-y);
+  contacts.loose(s);s.deflected=true;s.shot=false;
+  if(state.bank?.stage==='out')state.bank.stage='back';
+  if(k>30)contacts.note('board',before);
+  if(k>115)playSound('wall');
+  if(k>480)impact(.38);
+  return
+ }
+ if(k>0){s.vx-=x*k*(1+e);s.vy-=y*k*(1+e);
   if(k>210&&s.stick){s.impactTime=.17;skating.spray(s,6);playSound('boards');if(s===state.user)impact(.85)}}
 }
 
@@ -33,7 +44,7 @@ function netSolid(s,r){
   if(m===r-y){s.y=line+r*sign;s.vy=sign*abs(s.vy)*.39}
   else if(m===netDepth+r+y){s.y=line-(netDepth+r)*sign;s.vy=-sign*abs(s.vy)*.4}
   else{s.x=(N+r)*Math.sign(s.x||1);s.vx*=-.48}
-  if(s===state.p)playSound('wall')
+  if(s===state.p){contacts.loose(s);s.deflected=true;s.shot=false;playSound('wall')}
  }
 }
 
@@ -103,8 +114,8 @@ function goalFor(t){
  Rink.record('goal',{team:t,attempt:state.p.attempt,last:state.p.last?.number||null,x:state.p.x,y:state.p.y});
  state.score[t]++;state.phase='goal';state.stageTime=tune.goalPause;state.goalTeam=t;
  state.scorer=state.p.last?.t===t?state.p.last:null;
- if(state.scorer&&!state.p.holder&&state.p.lastShot==='ДОБИВАНИЕ')state.stats.followGoals[t]++;
- state.goalLabel=state.scorer?.number?'№ '+state.scorer.number+'   ·   '+(state.p.holder?'ПРОХОД':state.p.lastShot||'ГОЛ'):
+ if(state.scorer&&!state.p.holder&&state.p.putBack)state.stats.followGoals[t]++;
+ state.goalLabel=state.scorer?.number?'№ '+state.scorer.number+'   ·   '+(state.p.holder?'ПРОХОД':state.p.putBack?'ДОБИВАНИЕ':state.p.deflected?'РИКОШЕТ':state.p.lastShot||'ГОЛ'):
   state.p.holder&&state.p.holder.t!==t?'АВТОГОЛ':'ШАЙБА В ВОРОТАХ';
  state.flash=.48;impact(1.4);
  state.p.vx=state.p.vy=0;state.p.holder=null;state.p.target=null;state.p.shot=false;state.p.trail.length=0;
@@ -114,53 +125,80 @@ function goalFor(t){
  clearKeys();playSound('goal')
 }
 
+// Для тонкой круглой стойки находим точное первое касание на отрезке.
+// Проекция изнутри круга давала разные рикошеты при разных скоростях.
+function frame(p,x0,y0,part){
+ const r=postR+puckR,dx=p.x-x0,dy=p.y-y0;
+ if(abs(abs(p.x)-N)>r+abs(dx)||Math.min(abs(p.y-G),abs(p.y-H+G))>r+abs(dy))return;
+ for(const pt of posts){
+  const x=x0-pt.x,y=y0-pt.y,d2=dx*dx+dy*dy;
+  const c=x*x+y*y-r*r,b=x*dx+y*dy,disc=b*b-d2*c;
+  if(b>=0||disc<0||!d2)continue;
+  const t=Math.max(0,(-b-Math.sqrt(disc))/d2);
+  if(t>1)continue;
+  const len=hyp(x+dx*t,y+dy*t);
+  if(!len)continue;
+  const before=speed(p),nx=(x+dx*t)/len,ny=(y+dy*t)/len;
+  if(!contacts.reflect(p,'post',nx,ny))continue;
+  p.x=pt.x+nx*(r+.001);p.y=pt.y+ny*(r+.001);
+  contacts.loose(p);p.deflected=true;
+  if(p.last&&p.vy*dir(p.last.t)<=0)p.shot=false;
+  contacts.note('post',before);
+  Rink.record('post',{attempt:p.attempt,x:pt.x,y:pt.y});
+  feedback('Штанга');impact(1.28);accent('ШТАНГА',.55);playSound('post');
+  p.x+=p.vx*part*(1-t);p.y+=p.vy*part*(1-t);return
+ }
+}
 function puckStep(){
- state.p.lock-=dt;state.p.hit-=dt;state.p.loose+=dt;state.p.flight-=dt;
- if(state.p.flight<=0||state.p.target?.down>0||state.p.target?.stun>0)state.p.target=null;
- if((state.p.shot||state.p.target)&&state.age-(state.p.trail.at(-1)?.time??-1)>.014){state.p.trail.push({x:state.p.x,y:state.p.y,time:state.age});if(state.p.trail.length>8)state.p.trail.shift()}
- // Не более радиуса шайбы за одно смещение шайбы.
- const steps=Math.max(1,Math.ceil(speed(state.p)*dt/puckR));
+ const p=state.p;
+ p.lock-=dt;p.loose+=dt;p.flight-=dt;
+ if(p.target&&(p.flight<=0||p.target.down>0||p.target.stun>0))contacts.loose(p);
+ if(p.bounce&&state.age-p.bounce.at>.155){p.bounce=null;if(!p.shot&&!p.target)p.trail.length=0}
+ if((p.shot||p.target||p.bounce)&&state.age-(p.trail.at(-1)?.time??-1)>.014){
+  p.trail.push({x:p.x,y:p.y,time:state.age});if(p.trail.length>8)p.trail.shift()
+ }
+ const near=contacts.nearby(p);
+ // Даже при встречном движении за подшаг проходим не больше радиуса шайбы.
+ const steps=Math.max(1,Math.ceil((speed(p)+(near.length?tune.checkSpeed:0))*dt/puckR));
+ const part=dt/steps;
  for(let step=0;step<steps;step++){
-  let old=state.p.y;state.p.x+=state.p.vx*dt/steps;state.p.y+=state.p.vy*dt/steps;
-  for(let pt of posts)if(separate(state.p,pt.x,pt.y,postR+puckR,.76)){
-   Rink.record('post',{attempt:state.p.attempt,x:pt.x,y:pt.y});
-   state.p.target=null;feedback('Штанга');impact(1.28);accent('ШТАНГА',.55);playSound('post')
-  }
+  const oldX=p.x,old=p.y;p.x+=p.vx*part;p.y+=p.vy*part;
+  frame(p,oldX,old,part);
   for(const g of state.keepers){
-   const part=Rink.goalies.touch(g,state.p);
-   if(part){Rink.goalies.stop(g,part);return}
+   const which=Rink.goalies.touch(g,p);
+   if(which){Rink.goalies.stop(g,which);return}
   }
-  if(abs(state.p.x)<open&&((old>=G&&state.p.y<G)||(old<=H-G&&state.p.y>H-G))){goalFor(state.p.y<M?0:1);return}
-  if(abs(state.p.x)>open||old<G||old>H-G)netSolid(state.p,puckR);
-  wall(state.p,puckR,.82);
-  if(state.p.lock>0)continue;
-  const v=speed(state.p);let closest=null,best=1e5;
-  for(const s of state.men){
-   if(s.down>0||s.stun>0||s.lock>0)continue;
-   let tip=dist(s.stick,state.p),body=dist(s,state.p);
-   if(state.p.shot&&v>335){
-    if(body<bodyR+puckR||tip<5){
-     const x=body<bodyR+puckR?s:s.stick;
-     separate(state.p,x.x,x.y,body<bodyR+puckR?bodyR+puckR+.2:5.2,.36);
-     state.p.vx*=.55;state.p.vy*=.55;state.p.shot=false;state.p.lock=.055;state.p.trail.length=0;Rink.record('block',{attempt:state.p.attempt,team:s.t,number:s.number});if(state.p.last?.t!==s.t)state.stats.blocks[s.t]++;feedback('Бросок заблокирован');playSound('nudge');return
-    }
-   }else{
-    const follow=state.p.rebound>0&&s.t===state.p.attackSide;
-    const reach=s===state.p.target?12:follow&&s===state.user&&keys.followUp>0?16:follow?13:11;
-    const fastInterception=state.p.target&&state.p.target.t!==s.t&&v>382&&s.poke<=0;
-    if(tip<(fastInterception?9:reach)||body<9&&v<153){
-     if(state.p.target&&s.t===state.p.target.t&&s!==state.p.target&&v>240)continue;
+  if(abs(p.x)<open&&((old>=G&&p.y<G)||(old<=H-G&&p.y>H-G))){goalFor(p.y<M?0:1);return}
+  // Переднюю кромку у проёма перекрывают только круглые штанги.
+  if(abs(p.x)>N||old<G||old>H-G)netSolid(p,puckR);
+  wall(p,puckR,.82);
+  if(!near.length)continue;
+  const v=speed(p),remaining=(steps-1-step)*part;
+  let closest=null,best=Infinity;
+  for(const {s,shapes} of near){
+   const tip=dist(s.stick,p),body=dist(s,p);
+   const mayTake=p.lock<=0&&s.down<=0&&s.stun<=0&&s.lock<=0&&!((p.shot||p.deflected&&p.attempt!=null)&&v>335);
+   if(mayTake){
+    const follow=p.rebound>0&&s.t===p.attackSide;
+    const reach=s===p.target?12:follow&&s===state.user&&keys.followUp>0?16:follow?13:11;
+    const fast=p.target&&p.target.t!==s.t&&v>382&&s.poke<=0;
+    const same=p.target&&s.t===p.target.t&&s!==p.target&&v>240;
+    // Подготовленный приём и чистый перехват. Встречный быстрый пас
+    // отскакивает от неподготовленного крюка, если шайбу не успели смягчить.
+    const facing=cos(s.face)*(p.vx-s.vx)+sin(s.face)*(p.vy-s.vy);
+    const ready=!fast||facing<-v*.45;
+    if(!same&&((tip<(fast?7:reach)&&ready)||body<9&&v<153)){
      const value=Math.min(tip,body+5);if(value<best){best=value;closest=s}
-    }else if(body<bodyR+puckR&&state.p.hit<=0&&state.p.target?.t!==s.t){
-     Rink.record('touch',{attempt:state.p.attempt,team:s.t,number:s.number});
-     separate(state.p,s.x,s.y,bodyR+puckR,.36);state.p.hit=.064;state.p.target=null;playSound('nudge')
+     continue
     }
    }
+   // Пауза приёма после выпуска не отключает блоки ближнего защитника.
+   if(contacts.equipment(p,s,shapes,remaining)){closest=null;break}
   }
   if(closest){actions.take(closest);return}
  }
- const v=speed(state.p),f=v?Math.max(0,1-(37+.28*v)*dt/v):0;
- state.p.vx*=f;state.p.vy*=f;if(speed(state.p)<335)state.p.shot=false;
+ const v=speed(p),f=v?Math.max(0,1-(37+.28*v)*dt/v):0;
+ p.vx*=f;p.vy*=f;if(speed(p)<335)p.shot=false;
 }
 
 Object.assign(Rink.physics, { wall, separate, netSolid, collide, battle, goalFor, puckStep });

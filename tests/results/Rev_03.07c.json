@@ -1,0 +1,1724 @@
+{
+  "version": "Rev 03.07c",
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "count": 50,
+  "ot": 23,
+  "longest": 444.625,
+  "total": [
+    {
+      "shots": 315,
+      "goals": 37,
+      "followShots": 31,
+      "followGoals": 10
+    },
+    {
+      "shots": 379,
+      "goals": 43,
+      "followShots": 52,
+      "followGoals": 13
+    }
+  ],
+  "results": [
+    {
+      "i": 0,
+      "initialAge": 0,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        5,
+        3
+      ],
+      "passes": [
+        31,
+        31
+      ],
+      "complete": [
+        25,
+        20
+      ],
+      "hits": [
+        0,
+        1
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 1,
+      "initialAge": 3.711,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        7,
+        4
+      ],
+      "passes": [
+        14,
+        16
+      ],
+      "complete": [
+        11,
+        11
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 2,
+      "initialAge": 7.422,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        6,
+        2
+      ],
+      "passes": [
+        15,
+        19
+      ],
+      "complete": [
+        9,
+        13
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 3,
+      "initialAge": 11.133,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        3,
+        7
+      ],
+      "passes": [
+        12,
+        12
+      ],
+      "complete": [
+        8,
+        9
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 4,
+      "initialAge": 14.844,
+      "seconds": 188.108,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        6,
+        15
+      ],
+      "passes": [
+        35,
+        33
+      ],
+      "complete": [
+        24,
+        25
+      ],
+      "hits": [
+        2,
+        4
+      ],
+      "followShots": [
+        0,
+        3
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 5,
+      "initialAge": 18.555,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        5,
+        5
+      ],
+      "passes": [
+        14,
+        11
+      ],
+      "complete": [
+        11,
+        4
+      ],
+      "hits": [
+        0,
+        1
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 6,
+      "initialAge": 22.266,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        5,
+        2
+      ],
+      "passes": [
+        6,
+        8
+      ],
+      "complete": [
+        5,
+        5
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 7,
+      "initialAge": 25.977,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        3,
+        4
+      ],
+      "passes": [
+        14,
+        15
+      ],
+      "complete": [
+        11,
+        11
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        2,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 8,
+      "initialAge": 29.688,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        5
+      ],
+      "passes": [
+        16,
+        8
+      ],
+      "complete": [
+        15,
+        5
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 9,
+      "initialAge": 33.399,
+      "seconds": 290.358,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        13,
+        14
+      ],
+      "passes": [
+        60,
+        49
+      ],
+      "complete": [
+        44,
+        35
+      ],
+      "hits": [
+        2,
+        5
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 10,
+      "initialAge": 37.11,
+      "seconds": 101.392,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        4,
+        2
+      ],
+      "passes": [
+        9,
+        6
+      ],
+      "complete": [
+        7,
+        3
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 11,
+      "initialAge": 40.821,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        3,
+        6
+      ],
+      "passes": [
+        14,
+        14
+      ],
+      "complete": [
+        11,
+        10
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 12,
+      "initialAge": 44.532,
+      "seconds": 162.117,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        9,
+        8
+      ],
+      "passes": [
+        26,
+        24
+      ],
+      "complete": [
+        17,
+        18
+      ],
+      "hits": [
+        2,
+        2
+      ],
+      "followShots": [
+        3,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 13,
+      "initialAge": 48.242999999999995,
+      "seconds": 187.442,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        7,
+        9
+      ],
+      "passes": [
+        31,
+        26
+      ],
+      "complete": [
+        25,
+        18
+      ],
+      "hits": [
+        4,
+        5
+      ],
+      "followShots": [
+        1,
+        0
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 14,
+      "initialAge": 51.954,
+      "seconds": 118.2,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        4,
+        17
+      ],
+      "passes": [
+        24,
+        24
+      ],
+      "complete": [
+        17,
+        20
+      ],
+      "hits": [
+        2,
+        3
+      ],
+      "followShots": [
+        0,
+        3
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 15,
+      "initialAge": 55.665,
+      "seconds": 271.325,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        14,
+        19
+      ],
+      "passes": [
+        41,
+        47
+      ],
+      "complete": [
+        32,
+        35
+      ],
+      "hits": [
+        3,
+        6
+      ],
+      "followShots": [
+        0,
+        5
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 16,
+      "initialAge": 59.376,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        6,
+        6
+      ],
+      "passes": [
+        9,
+        12
+      ],
+      "complete": [
+        5,
+        9
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 17,
+      "initialAge": 63.086999999999996,
+      "seconds": 130.733,
+      "ot": true,
+      "score": [
+        3,
+        2
+      ],
+      "shots": [
+        10,
+        8
+      ],
+      "passes": [
+        23,
+        17
+      ],
+      "complete": [
+        17,
+        13
+      ],
+      "hits": [
+        3,
+        2
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 18,
+      "initialAge": 66.798,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        2
+      ],
+      "passes": [
+        8,
+        1
+      ],
+      "complete": [
+        7,
+        1
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 19,
+      "initialAge": 70.509,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        10,
+        6
+      ],
+      "passes": [
+        22,
+        25
+      ],
+      "complete": [
+        15,
+        20
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 20,
+      "initialAge": 74.22,
+      "seconds": 196.742,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        11,
+        15
+      ],
+      "passes": [
+        32,
+        32
+      ],
+      "complete": [
+        25,
+        25
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 21,
+      "initialAge": 77.931,
+      "seconds": 100.767,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        4,
+        4
+      ],
+      "passes": [
+        19,
+        19
+      ],
+      "complete": [
+        13,
+        14
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 22,
+      "initialAge": 81.642,
+      "seconds": 113.775,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        7,
+        4
+      ],
+      "passes": [
+        29,
+        28
+      ],
+      "complete": [
+        20,
+        18
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        2,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 23,
+      "initialAge": 85.353,
+      "seconds": 105.408,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        2,
+        5
+      ],
+      "passes": [
+        13,
+        17
+      ],
+      "complete": [
+        9,
+        12
+      ],
+      "hits": [
+        0,
+        1
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 24,
+      "initialAge": 89.064,
+      "seconds": 159.008,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        7,
+        10
+      ],
+      "passes": [
+        23,
+        19
+      ],
+      "complete": [
+        16,
+        14
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 25,
+      "initialAge": 92.77499999999999,
+      "seconds": 444.625,
+      "ot": true,
+      "score": [
+        2,
+        1
+      ],
+      "shots": [
+        24,
+        24
+      ],
+      "passes": [
+        71,
+        66
+      ],
+      "complete": [
+        50,
+        45
+      ],
+      "hits": [
+        5,
+        10
+      ],
+      "followShots": [
+        4,
+        1
+      ],
+      "followGoals": [
+        2,
+        0
+      ]
+    },
+    {
+      "i": 26,
+      "initialAge": 96.48599999999999,
+      "seconds": 292.7,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        11,
+        19
+      ],
+      "passes": [
+        43,
+        49
+      ],
+      "complete": [
+        28,
+        34
+      ],
+      "hits": [
+        4,
+        7
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 27,
+      "initialAge": 100.197,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        3,
+        7
+      ],
+      "passes": [
+        15,
+        10
+      ],
+      "complete": [
+        9,
+        8
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 28,
+      "initialAge": 103.908,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        2,
+        3
+      ],
+      "passes": [
+        11,
+        10
+      ],
+      "complete": [
+        9,
+        7
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 29,
+      "initialAge": 107.619,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        7,
+        6
+      ],
+      "passes": [
+        21,
+        21
+      ],
+      "complete": [
+        16,
+        18
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 30,
+      "initialAge": 111.33,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        4,
+        3
+      ],
+      "passes": [
+        17,
+        18
+      ],
+      "complete": [
+        13,
+        11
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 31,
+      "initialAge": 115.041,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        2,
+        6
+      ],
+      "passes": [
+        13,
+        16
+      ],
+      "complete": [
+        9,
+        14
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 32,
+      "initialAge": 118.752,
+      "seconds": 107.258,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        8,
+        7
+      ],
+      "passes": [
+        13,
+        17
+      ],
+      "complete": [
+        12,
+        15
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 33,
+      "initialAge": 122.463,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        8,
+        6
+      ],
+      "passes": [
+        12,
+        14
+      ],
+      "complete": [
+        10,
+        6
+      ],
+      "hits": [
+        0,
+        2
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 34,
+      "initialAge": 126.17399999999999,
+      "seconds": 109.7,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        8,
+        4
+      ],
+      "passes": [
+        22,
+        23
+      ],
+      "complete": [
+        18,
+        18
+      ],
+      "hits": [
+        1,
+        1
+      ],
+      "followShots": [
+        1,
+        1
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 35,
+      "initialAge": 129.885,
+      "seconds": 138.933,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        6,
+        3
+      ],
+      "passes": [
+        8,
+        8
+      ],
+      "complete": [
+        5,
+        6
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 36,
+      "initialAge": 133.596,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        2,
+        0
+      ],
+      "shots": [
+        8,
+        5
+      ],
+      "passes": [
+        10,
+        12
+      ],
+      "complete": [
+        7,
+        10
+      ],
+      "hits": [
+        1,
+        0
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 37,
+      "initialAge": 137.307,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        6
+      ],
+      "passes": [
+        25,
+        16
+      ],
+      "complete": [
+        19,
+        11
+      ],
+      "hits": [
+        1,
+        4
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 38,
+      "initialAge": 141.018,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        5,
+        6
+      ],
+      "passes": [
+        17,
+        18
+      ],
+      "complete": [
+        14,
+        13
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        1,
+        0
+      ]
+    },
+    {
+      "i": 39,
+      "initialAge": 144.72899999999998,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        3,
+        6
+      ],
+      "passes": [
+        10,
+        15
+      ],
+      "complete": [
+        3,
+        11
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 40,
+      "initialAge": 148.44,
+      "seconds": 123.483,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        4,
+        10
+      ],
+      "passes": [
+        29,
+        32
+      ],
+      "complete": [
+        20,
+        26
+      ],
+      "hits": [
+        2,
+        1
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 41,
+      "initialAge": 152.15099999999998,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        3,
+        1
+      ],
+      "passes": [
+        7,
+        8
+      ],
+      "complete": [
+        5,
+        5
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        0,
+        0
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 42,
+      "initialAge": 155.862,
+      "seconds": 194.1,
+      "ot": true,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        12,
+        10
+      ],
+      "passes": [
+        44,
+        47
+      ],
+      "complete": [
+        32,
+        34
+      ],
+      "hits": [
+        1,
+        4
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 43,
+      "initialAge": 159.573,
+      "seconds": 95.508,
+      "ot": false,
+      "score": [
+        0,
+        3
+      ],
+      "shots": [
+        2,
+        8
+      ],
+      "passes": [
+        13,
+        24
+      ],
+      "complete": [
+        9,
+        23
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 44,
+      "initialAge": 163.284,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        1,
+        0
+      ],
+      "shots": [
+        5,
+        5
+      ],
+      "passes": [
+        18,
+        9
+      ],
+      "complete": [
+        14,
+        6
+      ],
+      "hits": [
+        2,
+        0
+      ],
+      "followShots": [
+        1,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 45,
+      "initialAge": 166.995,
+      "seconds": 125.442,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        10,
+        7
+      ],
+      "passes": [
+        24,
+        26
+      ],
+      "complete": [
+        19,
+        20
+      ],
+      "hits": [
+        1,
+        2
+      ],
+      "followShots": [
+        2,
+        1
+      ],
+      "followGoals": [
+        1,
+        1
+      ]
+    },
+    {
+      "i": 46,
+      "initialAge": 170.706,
+      "seconds": 93.692,
+      "ot": false,
+      "score": [
+        0,
+        2
+      ],
+      "shots": [
+        1,
+        8
+      ],
+      "passes": [
+        17,
+        25
+      ],
+      "complete": [
+        9,
+        17
+      ],
+      "hits": [
+        0,
+        0
+      ],
+      "followShots": [
+        0,
+        2
+      ],
+      "followGoals": [
+        0,
+        0
+      ]
+    },
+    {
+      "i": 47,
+      "initialAge": 174.417,
+      "seconds": 91.875,
+      "ot": false,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        3,
+        13
+      ],
+      "passes": [
+        11,
+        26
+      ],
+      "complete": [
+        6,
+        22
+      ],
+      "hits": [
+        0,
+        2
+      ],
+      "followShots": [
+        0,
+        4
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 48,
+      "initialAge": 178.128,
+      "seconds": 108.317,
+      "ot": true,
+      "score": [
+        1,
+        2
+      ],
+      "shots": [
+        5,
+        16
+      ],
+      "passes": [
+        11,
+        23
+      ],
+      "complete": [
+        6,
+        20
+      ],
+      "hits": [
+        0,
+        3
+      ],
+      "followShots": [
+        0,
+        3
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    },
+    {
+      "i": 49,
+      "initialAge": 181.839,
+      "seconds": 130.092,
+      "ot": true,
+      "score": [
+        0,
+        1
+      ],
+      "shots": [
+        11,
+        8
+      ],
+      "passes": [
+        17,
+        19
+      ],
+      "complete": [
+        13,
+        14
+      ],
+      "hits": [
+        0,
+        2
+      ],
+      "followShots": [
+        0,
+        1
+      ],
+      "followGoals": [
+        0,
+        1
+      ]
+    }
+  ]
+}

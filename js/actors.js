@@ -50,6 +50,16 @@ function surface(){
   scene.strokeLine3D(m.x/FT,m.y/FT,0,(m.x-m.vx)/FT,(m.y-m.vy)/FT,0,'#264667',m.cut?2:1)
  }
  c.globalAlpha=1;
+ if(state.bank&&state.bank.stage!=='finish'&&state.phase==='live'){
+  const t=state.bank.target;
+  ring(t,5.4,'#147765',3,'#16b98925');ring(t,.67,null,1,'#08785e');
+  if(state.bank.stage==='start'){
+   const side=state.bank.side;
+   c.setLineDash([6,7]);
+   scene.strokeLine3D(p.x/FT,p.y/FT,0,side*42.35,359/FT,0,'#1c689b',2.4);
+   c.setLineDash([])
+  }
+ }
  if(state.trial){
   const t=state.trial;
   ring(t.goal,t.radius/FT,'#1461af',4,'#3288e82c');ring(t.goal,.7,null,1,'#104d9d');
@@ -74,11 +84,13 @@ function surface(){
   }
   if(keys.held||keys.goalX!==null)ring({x:actions.aimBias(state.user)*aimLimit,y:Rink.G},.45,'#bc2d19',3,'#ff613599')
  }
- if(p.trail.length&&(p.shot||p.target)){
+ if(p.trail.length&&(p.shot||p.target||p.bounce)){
   let prev=p.trail[0];
   for(let i=1;i<=p.trail.length;i++){
-   const a=p.trail[i]||p;c.globalAlpha=i/p.trail.length*.44;
-   scene.strokeLine3D(prev.x/FT,prev.y/FT,0,a.x/FT,a.y/FT,0,'#14283c',2.4);prev=a
+   const a=p.trail[i]||p;
+   const opacity=p.bounce ? .72*clamp(1-(state.age-p.bounce.at)/.155,0,1) : .44;
+   c.globalAlpha=i/p.trail.length*opacity;
+   scene.strokeLine3D(prev.x/FT,prev.y/FT,0,a.x/FT,a.y/FT,0,p.bounce?'#bc510d':'#14283c',p.bounce?3.5:2.4);prev=a
   }c.globalAlpha=1
  }
 }

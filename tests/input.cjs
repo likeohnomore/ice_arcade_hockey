@@ -69,6 +69,25 @@ assert.equal(bind.lookupCode('pad',0),'pass');
 controls.device('touch');
 const ptr=(x=0,y=0,id=1,time=100)=>({pointerType:'touch',pointerId:id,clientX:x,clientY:y,timeStamp:time,preventDefault(){}});
 const stick=v.can,main=el('main'),pass=el('pass');
+// Новый проброс в обе стороны. Держим стик до старта, пробрасываем вторым пальцем.
+for(const side of [false,true])for(const flip of [false,true])for(const axis of [39,52]){
+ game.profiles.switchTo(side);ui.startGame('bank');if(flip)ui.redo();
+ game.camera.updateCam(1);ui.showHUD();assert.ok(main.hidden&&!pass.hidden);
+ assert.equal(pass.dataset.label,'ПРОБРОС');
+ stick.onpointerdown(ptr(110,220));stick.onpointermove(ptr(side?110+axis:110,side?220:220-axis));
+ step(14);assert.equal(s.age,0);
+ pass.onpointerdown(ptr(0,0,2));pass.onpointerup(ptr(0,0,2));ui.showHUD();
+ assert.ok(main.hidden&&pass.hidden);assert.ok(!s.p.target);
+ for(let i=0;i<118&&!s.p.holder;i++){
+  if(i%2===0){game.camera.updateCam(1/60);controls.stickMove()}
+  step(1)
+ }
+ ui.showHUD();assert.equal(s.bank.stage,'finish');assert.ok(!main.hidden&&pass.hidden);
+ main.onpointerdown(ptr(0,0,2));main.onpointerup(ptr(0,0,2));step(35);
+ assert.equal(s.shots[0],1);stick.onpointerup(ptr())
+}
+game.profiles.switchTo(false);
+ui.startGame('match');assert.ok(!main.hidden&&!pass.hidden);
 ui.startGame('pair');stick.onpointerdown(ptr(100,300));stick.onpointermove(ptr(100,254));assert.ok(k.run);
 stick.onpointermove(ptr(100,257));assert.ok(k.run);stick.onpointermove(ptr(100,260));assert.ok(!k.run);
 step(104);pass.onpointerdown(ptr(0,0,2));pass.onpointerup(ptr(0,0,2));stick.onpointermove(ptr(145,300));

@@ -33,7 +33,7 @@ function difficultyMenu(){
  ])
 }
 
-const modeTitle={trio:'Трое против двоих',stop:'Точный стоп',free:'Катание',solo:'Ведение и бросок',duel:'Выход один на один',pair:'Двое против одного',match:'Матч 3 на 3'};
+const modeTitle={bank:'Отскок от борта',trio:'Трое против двоих',stop:'Точный стоп',free:'Катание',solo:'Ведение и бросок',duel:'Выход один на один',pair:'Двое против одного',match:'Матч 3 на 3'};
 const drillHelp={trio:'Зелёный пунктир — пас открыт. Оранжевый — риск перехвата.',free:'Пройди змейкой между конусами. Отпусти направление, чтобы скользить.',solo:'Обведи конусы и брось по воротам. Повтори атаку кнопкой ↻.',duel:'Смести вратаря в сторону и брось в открытый угол.',pair:'Вытяни защитника. Отдай пас и нажми бросок до приёма шайбы.',match:'Ты за красных  •  Атака вверх ↑'};
 function clearInput(){
  view.mouse=null;view.mouseButton=null;
@@ -70,6 +70,12 @@ function showHUD(){
  const hasResult=drill&&state.age<state.resultUntil&&!!state.resultText;
  $('status').hidden=(!trial&&state.age>view.showUntil&&!hasResult)||state.phase!=='live'||(state.noticeT>0&&state.mode==='match');
  write($('status'),trial?trialMessage(trial):hasResult?state.resultText:drillHelp[state.mode]);
+ if(state.bank&&state.phase==='live'&&!hasResult&&(state.bank.stage!=='finish'||state.p.holder)){
+  const button=view.touch?'«Проброс»':hint('pass');
+  const course=Rink.profiles.side?'вправо →':'вверх ↑';
+  const hints={start:'Держи '+course+' и нажми '+button,out:'Перехвати отскок в круге',back:'Подбери шайбу на ходу',finish:'Теперь бросай по воротам!'};
+  $('status').hidden=false;write($('status'),hints[state.bank.stage])
+ }
  if(state.waiting){
   $('status').hidden=false;
   write($('status'),(hasResult?state.resultText+' · ':'')+(view.touch||Rink.bind.casual?'Начни движение или отдай пас':hint('cut')+'  ·  Пас и выход. Дождись рывка и верни шайбу'))
@@ -113,8 +119,10 @@ function showHUD(){
  }
  $('main').classList.toggle('charge',keys.held&&mine);
  if(keys.held&&mine)$('main').style.setProperty('--power',Math.min(1,(state.age-keys.start)/tune.releaseTime)*360+'deg');
- $('pass').hidden=state.mode==='duel';
- $('deke').hidden=Rink.bind.mobileDeke!=='button'||!mine||state.phase!=='live';
+ $('pass').hidden=state.mode==='duel'||!!state.bank&&touchMode!=='bank';
+ $('main').hidden=!!state.bank&&touchMode!=='attack';
+ $('pass').classList.toggle('bank',touchMode==='bank');
+ $('deke').hidden=!!state.bank&&touchMode!=='attack'||Rink.bind.mobileDeke!=='button'||!mine||state.phase!=='live';
  $('deke').disabled=state.user.dekeWait>0||keys.held;
  $('keys').hidden=view.touch||view.w<620||view.demonstrating;
  if(state.p.frozen){$('status').hidden=false;write($('status'),state.mode==='match'?state.eventText:'Вратарь поймал шайбу')}
@@ -144,9 +152,9 @@ function showHUD(){
  const casual=Rink.bind.casual,slap=hint('slap'),hit=hint('hit')||trick;
  const primary=casual?passLabel.toLowerCase():mine||incoming||ready?'пас':'смена';
  const legend=[move,(pad&&casual?'Край стика':fast)+' · рывок',brake+' · стоп',
-  (combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
-  ready||touchMode==='wait'||field?'':casual?shoot+' · '+shotLabel.toLowerCase():context,
-  field||ready?'':mine?trick+' · финт':!casual&&!incoming?hit+' · силовой':'',
+  touchMode==='bank'?pass+' · проброс':(combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
+  ready||touchMode==='wait'||touchMode==='bank'||field?'':casual?shoot+' · '+shotLabel.toLowerCase():context,
+  field||ready||state.bank&&touchMode!=='attack'?'':mine?trick+' · финт':!casual&&!incoming?hit+' · силовой':'',
   slap&&mine?slap+' · щелчок':'',cut&&combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
  write($('keys'),legend.filter(Boolean).join('     '));
 }
@@ -177,6 +185,7 @@ function lobby(){
 function practices(){
  view.screen='drills';panels('Тренировка',view.touch?'Без ограничения времени. Кнопка ↻ начинает упражнение заново.':'Без ограничения времени. Нажми '+hint('repeat')+', чтобы начать заново.',[
   ['Трое против двоих',()=>startGame('trio'),'hot',view.touch||Rink.bind.casual?'Открой фланг или верни шайбу назад':'Пас и выход под ответную передачу'],
+  ['Отскок от борта',()=>startGame('bank'),'', 'Пробрось себе на ход, подбери и брось. Повтор меняет фланг.'],
   ['Посмотреть розыгрыш',()=>startGame('pair',true),'','Замедленный показ · затем твоя попытка'],
   ['Точный стоп',()=>startGame('stop'),'','5 попыток · разгонись и остановись в круге'],
   ['Катание',()=>startGame('free'),'','Один хоккеист, без шайбы'],
