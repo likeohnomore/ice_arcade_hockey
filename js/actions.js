@@ -34,23 +34,24 @@ function take(s){
  }
  const keeper=state.keepers.find(g=>g.t!==s.t);
  const controlled=!state.aiOnly&&s.t===0;
- const rookie=Rink.tactics.rookie(s.t);
+ const rookie=Rink.tactics.rookie(s.t),pro=Rink.tactics.pro(s.t);
  // На лёгком уровне бросаем с ходу только из ближней открытой позиции.
  const cpuShot=!controlled&&keeper&&prev&&!prev.keeper&&prev.t===s.t&&
    abs(diff(angle(s,Rink.goal(s.t)),s.face))<2.32&&
    (!rookie||dist(s,Rink.goal(s.t))<110&&abs(s.x)<74&&abs(keeper.x-s.x)>41)&&
-   (opp(s.t)-s.y)*dir(s.t)>42&&dist(s,Rink.goal(s.t))<189&&abs(keeper.x-s.x)>.48*abs(s.x)+9;
+   (opp(s.t)-s.y)*dir(s.t)>42&&dist(s,Rink.goal(s.t))<(pro?210:189)&&
+   abs(keeper.x-s.x)>.48*abs(s.x)+(pro&&keeper.vx*s.x<0?4:9);
  const instant=s===receiver&&prev&&prev.t===s.t&&!prev.keeper&&(controlled?keys.queue>0:cpuShot);
  const aim=controlled?keys.queuedAim??(instant?Math.sign(s.x||s.side)*aimLimit:null):keeper?(keeper.x>0?-14:14):null;
  state.p.route=null;state.p.controlAt=state.age;state.p.still=0;
  s.contact={x:state.p.x-s.x,y:state.p.y-s.y,at:state.age};
  if(!prev&&!receiver||hyp(s.contact.x,s.contact.y)>30)s.contact=null;
  state.p.holder=s;state.p.last=s;state.p.shot=false;state.p.target=null;state.p.flight=0;state.p.trail.length=0;state.p.origin=null;state.p.loose=0;
- for(const q of state.men)if(q.t!==s.t)q.think=Math.max(q.think,Rink.systems.enabled()?.27:.23+q.i*.051);
+ for(const q of state.men)if(q.t!==s.t)q.think=Math.max(q.think,Rink.systems.enabled()?(Rink.tactics.pro(q.t)?.17:.27):.23+q.i*.051);
  // Разворот после подбора требует времени. Ручную команду не задерживаем.
  const turnCost=second?abs(diff(angle(s,Rink.goal(s.t)),s.face))/Math.PI:0;
  const deep=(opp(s.t)-s.y)*dir(s.t);
- const settle=rookie ? clamp((deep-85)*.0015+.18,.18,.48) : deep>250&&!controlled ? .265 : .13;
+ const settle=rookie ? clamp((deep-85)*.0015+.18,.18,.48) : pro ? (deep>250?.173:.105) : deep>250&&!controlled ? .265 : .13;
  s.aiDelay=second ? (rookie?.155:.072)+.06*turnCost : settle;
  s.think=.06;s.poke=0;s.rush=0;s.challenge=null;
  if(s.t===0&&!state.aiOnly){state.user=s;keys.held=false}

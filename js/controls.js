@@ -50,6 +50,7 @@ function press(code,mouse=false){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='difficulty')ui.pauseGame();
+  else if(view.screen==='strategy')ui.closePlan();
   else if(view.screen==='drills'||view.screen==='install')ui.lobby();
   else if(view.screen==='help')$('panel').querySelector('.list button').click();
   return

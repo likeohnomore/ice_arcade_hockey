@@ -1,4 +1,4 @@
-// Один и тот же сценарий на двух уровнях. Без команд после приёма шайбы.
+// Один и тот же сценарий на трёх уровнях. Без команд после приёма шайбы.
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const assert=require('node:assert/strict');
@@ -34,13 +34,13 @@ function trial(level,x,y,face,range,offset){
  return [first||0,0]
 }
 const results=[];
-for(const level of ['normal','rookie'])for(const [x,y] of [[108,991],[-108,991],[0,610],[90,293],[242,720],[0,1169]])for(let i=0;i<8;i++){
+for(const level of ['normal','rookie','pro'])for(const [x,y] of [[108,991],[-108,991],[0,610],[90,293],[242,720],[0,1169]])for(let i=0;i<8;i++){
  const [first,loss]=trial(level,x,y,i*Math.PI/4,y>1134?95:39,0);
  results.push({level,x,y,i,first,loss})
 }
 const version=read('index.html').match(/name="version" content="([^"]+)"/)[1];
 const byLevel={};
-for(const level of ['normal','rookie']){
+for(const level of ['normal','rookie','pro']){
  const list=results.filter(a=>a.level===level);
  const times=list.filter(a=>a.first).map(a=>a.first).sort((a,b)=>a-b);
  byLevel[level]={trials:list.length,idle:list.filter(a=>!a.first&&!a.loss).length,attempts:times.length,losses:list.filter(a=>a.loss).length,
@@ -51,6 +51,7 @@ if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify({version,step
 if(root===path.resolve(__dirname,'..')){
  assert.equal(results.filter(a=>!a.first&&!a.loss).length,0);
  assert.ok(byLevel.rookie.medianMs>byLevel.normal.medianMs+300);
+ assert.ok(byLevel.pro.medianMs<byLevel.normal.medianMs);
  // После паса и разгона время набирается заново.
  const {h}=setup('normal',108,991,0);
  for(let j=0;j<52;j++)match.tick();
@@ -64,10 +65,10 @@ if(root===path.resolve(__dirname,'..')){
 }
 if(root===path.resolve(__dirname,'..')){
  // Дополнительная сетка стартов, включая касательное столкновение у борта.
- for(const level of ['normal','rookie'])for(const x of [-220,-130,-65,0,65,130,220])
+ for(const level of ['normal','rookie','pro'])for(const x of [-220,-130,-65,0,65,130,220])
  for(const y of [145,415,600,875,990,1075])for(let i=0;i<8;i++){
   const [first,loss]=trial(level,x,y,i*Math.PI/4,41,0);
   assert.ok(first||loss,[level,x,y,i].join('/'))
  }
- console.log('Ещё 672 старта без пассивного ожидания')
+ console.log('Ещё 1008 стартов без пассивного ожидания')
 }

@@ -10,9 +10,9 @@ const enabled=()=>state.mode==='match'&&state.systems!==false;
 const ahead=(s,time)=>({x:s.x+s.vx*time,y:s.y+s.vy*time});
 const styles={
  balance:{meet:0,width:1,risk:0,join:true},
- press:{meet:28,width:1.04,risk:.06,join:true},
- control:{meet:-19,width:.92,risk:-.05,join:false},
- counter:{meet:-35,width:1.08,risk:.04,join:false}
+ press:{meet:57,width:1.04,risk:.06,join:true},
+ control:{meet:-24,width:.92,risk:-.05,join:false},
+ counter:{meet:-52,width:1.08,risk:.04,join:false}
 };
 function point(t,x,u){
  const a={x,y:Y(t,u)};
@@ -216,6 +216,40 @@ function openLane(line,m,spot,occupied){
  }
  Object.assign(spot,{x:choice.x,y:choice.y});m.lastSpot={id:spot.id,x:spot.x,y:spot.y}
 }
+// Позиции для поддержки человека. Точки в единицах атаки, независимо от цвета.
+// Переигрывать стенку, явный выход, вброс и поддержку при прижиме нельзя.
+function shape(line,q,u,side){
+ const {t,style,owner:h}=line;
+ if(style==='balance'||line.cut||line.offer||line.call.runner||state.pin||u<G||u>K-15)return;
+ const pos=(x,z)=>Object.assign(q,point(t,x,z));
+ const z=along(t,q);
+ if(q.id==='wing'){
+  if(style==='counter'&&u<824){
+   // Один открывается на ход, корпус остаётся на свободном фланге.
+   const flank=abs(q.x)>60?Math.sign(q.x):-side;
+   pos(flank*clamp(abs(q.x),116,177),Math.min(1049,Math.max(z,u+233)));
+   q.fast=true
+  }else if(style==='press'&&u>740&&line.call.card!=='O02'){
+   pos(-side*46,Math.min(K-48,Math.max(z,u+129)));q.fast=true
+  }else if(style==='control'&&u<802){
+   // На выходе сохраняем свободный коридор вдоль борта.
+   const x=line.call.card==='B01'&&u<450?q.x:clamp(h.x-side*124,-160,160);
+   pos(x,Math.max(Math.min(along(t,line.wing)+29,u+132),u+81))
+  }
+ }else if(q.id==='point'){
+  if(style==='control')pos(clamp(h.x-side*95,-108,108),clamp(u-63,115,896));
+  if(style==='counter')pos(clamp(h.x*.2,-58,58),clamp(u-202,125,772));
+  if(style==='press')pos(q.x,clamp(u-113,124,878))
+ }else if(q.id==='high'){
+  if(style==='control')pos(side*113,clamp(u-103,220,814));
+  if(style==='counter')pos(side*102,clamp(u-228,175,762));
+  if(style==='press')pos(side*120,clamp(u-55,215,927))
+ }else if(q.id==='late'||q.id==='inside'||q.id==='wide'){
+  if(style==='control'&&q.id!=='wide')pos(clamp(h.x*.34,-86,86),Math.min(1004,u+49));
+  if(style==='counter'&&q.id!=='wide')pos(-side*14,Math.min(1001,u+83));
+  if(style==='press'&&q.id!=='wide')pos(side*42,Math.min(1042,u+102))
+ }
+}
 function attack(line,h,receiver,pool,legacy){
  const t=line.t,d=dir(t),u=along(t,h),side=line.flank,five=state.skaterCount===5;
  const helper=state.pin?.h===h&&pool.find(m=>state.pin.chase.includes(m));
@@ -264,6 +298,7 @@ function attack(line,h,receiver,pool,legacy){
    if(call.card==='O07')target=point(t,-side*33,K-49)
   }
   give(wing,{...target,id:cut?'cut':'wing',fast:!!(cut||line.rush||dist(wing,target)>121)});
+  shape(line,wing.task,u,side);
   pool.splice(pool.indexOf(wing),1)
  }
  if(!five&&pool.length){
@@ -279,6 +314,13 @@ function attack(line,h,receiver,pool,legacy){
   if(call.card==='R03'&&call.choice==='late')q=point(t,side*13,u-43);
   if(call.card==='O02')q=point(t,0,K-182);
   give(high,{...q,id:'point',back:true});
+  shape(line,high.task,u,side);
+  if(line.style==='control'&&!cut&&!offer&&!call.runner&&!state.pin&&u>132&&u<1000){
+   // После сдвига тройки ещё раз проверяем короткий коридор.
+   const taken=[h];
+   if(wing){openLane(line,wing,wing.task,taken);taken.push(wing.task)}
+   openLane(line,high,high.task,taken)
+  }
   if(wing&&!cut&&!offer&&u>550&&u<1000&&abs(h.x)>60){
    // Если дальний под опекой, открыть поперечный пас из круга.
    const q=wing.task;
@@ -309,6 +351,7 @@ function attack(line,h,receiver,pool,legacy){
     local('high',128,819,{spacing:-side,back:true}))
   }
 
+  for(const q of slots)shape(line,q,u,side);
   assign(line,pool,slots);
   const taken=[h];
   for(const m of [wing,...pool]){
@@ -329,7 +372,7 @@ function threats(line,h){
  const list=[];
  for(const m of line.rivals){
   if(m===h||!fit(m))continue;
-  const q=ahead(m,.14),z=along(t,q)-G;
+  const q=ahead(m,Rink.tactics.skill(t).look),z=along(t,q)-G;
   const r=dist(q,net),time=dist(q,h)/660;
   const aperture=abs(diff(angle(q,{x:N,y:net.y}),angle(q,{x:-N,y:net.y})));
   const opening=z<=0?0:sat(aperture/.65);
@@ -357,7 +400,7 @@ function defense(line,h,pool,user){
  const back=pool.filter(m=>along(t,m)<u+13),targets=threats(line,h);
  const turning=state.control?.lost===t&&state.age-state.control.at<.51;
  const crossing=targets.slice(0,2).every(a=>a.m.x*a.m.vx< -700)&&targets.length>1;
- const high=u>750,neutral=u>450,stop=p.still>=(rookie?1.12:.52);
+ const high=u>750,neutral=u>450,stop=p.still>=Rink.tactics.skill(t).stop;
  const stretched=line.rivals.some(m=>fit(m)&&along(t,m)<u-158&&m.vy*d< -74);
  const double=five&&!rookie&&back.length>=3&&
    (speed(h)<62&&abs(h.x)>152||line.style==='press'&&abs(h.x)>118);
@@ -391,6 +434,8 @@ function defense(line,h,pool,user){
  const make=(id,x,z,opts={})=>job(t,id,x,z,{fast:!rookie,...opts});
  const slots=[];
  const mark=(a,id,blend,zMin=98)=>{
+  // Сместиться на линию доступного поперечного паса до выпуска.
+  if(Rink.tactics.pro(t)&&a.q.x*h.x<0&&a.time<.53&&a.risk>.35)blend=Math.min(blend,.12);
   const x=mix(a.q.x,h.x,blend),z=mix(along(t,a.q),u,blend);
   return make(id,x,clamp(z-14,zMin,921),{opponent:a.m.i,risk:a.risk,time:a.time})
  };
@@ -398,6 +443,9 @@ function defense(line,h,pool,user){
  if(high||neutral){
   const intercept=line.card==='N04'?101:line.card==='N03'||line.card==='F03'?55:0;
   const x=side*profile.width,move=intercept-profile.meet;
+  // Прессингующий встречает шайбу, следующий закрывает ближний выход.
+  // В тройке при этом один игрок остаётся в центре, если его не ведут вручную.
+  const forwardHelp=line.style==='press'&&back.length>=2&&!protect&&!stretched;
   const distBack=clamp(u-(high?283:228)-move,235,825);
   const former=line.safety;
   const counter=turning&&!state.pin&&former&&pool.includes(former)&&depth>535;
@@ -410,6 +458,8 @@ function defense(line,h,pool,user){
    const lane=mark(primary,'lane',.27,246);
    if(!five||abs(lane.x-rail.x)<58)Object.assign(rail,lane)
   }
+  if(forwardHelp&&high&&rail.id==='rail'&&!near)
+   Object.assign(rail,point(t,h.x*.72,u-58));
   if(!five&&retreat){rail.x*=.67;rail.y=Y(t,clamp(u*.61,240,535))}
   slots.push(rail);
   if(five){
@@ -462,6 +512,13 @@ function defense(line,h,pool,user){
   const last=(five||u<437)&&back.length===1&&back[0]===press&&u<630&&depth>128&&primary&&along(t,primary.m)<u+53;
   if(last&&!stop&&dist(press,h)>73&&!turning){
    press.task.contain=point(t,mix(h.x,primary.m.x,.37),clamp(u-91,138,566))
+  }else if(!stop&&u>479&&dist(press,h)>93&&!turning&&(line.style==='counter'||line.style==='control')){
+   // Не гонимся за шайбой до лицевого борта без поддержки.
+   const zone=line.style==='counter'?591:720;
+   press.task.contain=point(t,h.x*.72,clamp(u-66,248,zone))
+  }else if(!stop&&line.style==='press'&&u>445&&back.length>0){
+   press.task.contain=point(t,h.x+h.vx*.135,u-14+d*h.vy*.135);
+   press.task.close=true
   }else if(!stop&&!rookie&&u>540&&dist(press,h)>154&&abs(h.x)>80&&back.length>1){
    press.task.contain=point(t,h.x*.76,clamp(u-49+profile.meet,175,1024))
   }
@@ -502,7 +559,11 @@ function freeze(line,pool,ours){
  for(const [i,m] of wide.entries()){
   const x=wide.length<2?0:2*i/(wide.length-1)-1;
   m.outletSide=x;
-  const z=ours?(abs(x)===1?232:x?401:327):(abs(x)===1?932:x?787:871);
+  let z=ours?(abs(x)===1?232:x?401:327):(abs(x)===1?932:x?787:871);
+  if(!ours&&line.style==='press')z+=abs(x)===1?94:51;
+  if(!ours&&line.style==='counter')z-=139;
+  if(ours&&line.style==='control')z-=abs(x)===1?33:61;
+  if(ours&&line.style==='counter'&&x===dir(t))z+=163;
   give(m,job(t,'outlet'+i,x*(ours?163:139),z,{fast:ours,manual:manual(m)}))
  }
 }
@@ -535,11 +596,14 @@ function plan(legacy){
   for(const m of line.all)flags=flags*2+Number(fit(m));
   for(const m of line.rivals)flags=flags*2+Number(fit(m));
   const track=owner||to;
-  const stale=line.flags!==flags||line.user!==user||hand!==line.hand;
+  const requested=state.profilesAI?.[t];
+  const style=Object.hasOwn(styles,requested)?requested:'balance';
+  const skill=Rink.tactics.skill(t);
+  const stale=line.style!==style||line.skill!==skill||line.flags!==flags||line.user!==user||hand!==line.hand;
   const change=line.mode!==mode||line.track!==track||line.attempt!==p.attempt;
   if(mode==='loose'&&p.last?.t!==t&&p.last&&speed(p)>285&&!p.deflected&&
      (line.mode==='carry'||line.mode==='frozen')){
-   line.waitUntil=now+(Rink.tactics.rookie(t)?.225:.10);
+   line.waitUntil=now+Rink.tactics.skill(t).read;
    line.release={x:p.x,y:p.y,at:now};
   }
   if(mode!=='loose'||p.deflected||speed(p)<175)line.waitUntil=0;
@@ -551,12 +615,12 @@ function plan(legacy){
    line.recoverUntil=now+1.05
   }
   if(us||to||now>line.recoverUntil)line.safety=null;
-  line.style=state.profilesAI?.[t]||'balance';line.profile=styles[line.style]||styles.balance;
+  line.style=style;line.profile=styles[style];line.skill=skill;
   const ownP=to||h||p;
   if(abs(ownP.x)>24||!line.flank)line.flank=Math.sign(ownP.x||ownP.vx||dir(t));
   Object.assign(line,{mode,user,flags,track,hand,delayed,attempt:p.attempt,owner:null,cut:null,offer:null,
    call:null,danger:null,vacant:[],rush:false,wing:us||to?line.wing:null,
-   next:now+(mode==='loose'||mode==='shot'||mode==='rebound'?.085:Rink.tactics.rookie(t)&&!us?.245:.14)});
+   next:now+(mode==='loose'||mode==='shot'||mode==='rebound'?.085:us&&Rink.tactics.rookie(t)?.14:skill.plan)});
   const pool=[];
   for(const m of line.all){
    if(!fit(m)){give(m,{id:'busy',x:m.x,y:m.y});continue}
@@ -621,14 +685,15 @@ function carry(s,line,rookie){
   return drive
  }
  if(s.think>0||s.aiDelay>0)return drive;
- s.think=rookie?.245:.145;
+ const pro=Rink.tactics.pro(t);
+ s.think=Rink.tactics.skill(t).think;
  const corner=(g?.x>0?-1:1)*(13+2*Math.sin(s.number+state.age*7));
  const clean=direct&&depth>33&&abs(s.x)<119;
  const second=s.secondChance>state.age&&depth>13&&range<195;
  const fire=power=>Rink.actions.arm(s,'shot',power,null,false,corner);
  const forced=att>2.65;
  if((clean&&range<144&&(!rookie||att>.34||range<92)||second&&direct)&&g){fire(second?.41:clamp(depth/300,.23,.7));return drive}
- const gapTime=rookie?.95:card==='O05'?.35:u>860?.37:.64;
+ const gapTime=rookie?.95:pro?(card==='O05'||u>860?.244:.445):card==='O05'?.35:u>860?.37:.64;
  const pass=state.age-p.lastPass>gapTime;
  let best=null,top=-Infinity;
  for(const a of options){
@@ -638,7 +703,10 @@ function carry(s,line,rookie){
   if(!Rink.actions.laneClear(s,f))continue;
   const preferred=line.call.pass===f;
   const attractive=gain>36||u>829&&abs(f.x)<abs(s.x)-45||card==='O05'&&preferred;
-  const score=value+(preferred?.087:0)+(near?.073:0)+(attractive?.074:0)+
+  // Быстрый диагональный пас ценен, если крюк открыт и ловить его удобно.
+  const cross=pro&&f.x*s.x<0&&dist(f,net)<196&&space>49&&a.lane>9;
+  const bonus=pro?(cross?.139:preferred&&space>41&&gain>0?.05:0)-(a.lane<7?.12:0):0;
+  const score=value+bonus+(preferred?.087:0)+(near?.073:0)+(attractive?.074:0)+
    (preferred&&['B01','B02','R03','N05','O03'].includes(card)?.065:0)-
    (space<36?.135:0)-(gain< -75&&(!preferred||u<450)?.16:0);
   if(score>top){top=score;best=f}

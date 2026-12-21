@@ -87,15 +87,17 @@ function relay(level){
  return res
 }
 const result={version:read('index.html').match(/name="version" content="([^"]+)"/)[1]};
-for(const level of ['normal','rookie'])result[level]={red:attack(level),relay:relay(level),blue:counter(level)};
+for(const level of ['normal','rookie','pro'])result[level]={red:attack(level),relay:relay(level),blue:counter(level)};
 console.log(JSON.stringify(result,null,2));
 if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(result,null,2)+'\n');
 if(root===path.resolve(__dirname,'..')){
- const {normal,rookie}=result;
- for(const {red,relay}of [normal,rookie]){
+ const {normal,rookie,pro}=result;
+ for(const {red,relay}of [normal,rookie,pro]){
   assert.equal(red.advanced,red.attempts);
   assert.ok(red.open>=.8*red.attempts&&relay.received>=.8*relay.attempts)
  }
+ assert.ok(pro.red.firstPressure<normal.red.firstPressure);
+ assert.ok(pro.blue.one>normal.blue.one);
  assert.ok(rookie.red.seconds>normal.red.seconds+.25);
  assert.ok(rookie.red.firstPressure>normal.red.firstPressure+.2);
  assert.ok(rookie.blue.quickPass<normal.blue.quickPass&&rookie.blue.shots<normal.blue.shots);

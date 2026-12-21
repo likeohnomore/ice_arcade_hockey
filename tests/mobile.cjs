@@ -38,10 +38,21 @@ const server=http.createServer((req,res)=>{
    assert.ok(box,name);
    await page.touchscreen.tap(box.x+box.width*.5,box.y+box.height*.5)
   };
+  await tap('teamPlan');
+  assert.equal(await page.locator('.planChoice').count(),4);
+  await page.locator('[data-plan="control"]').tap();
+  await tap('pro');await page.reload();
+  assert.equal(await page.locator('#planName').textContent(),'Контроль');
+  assert.equal(await page.locator('#pro').getAttribute('aria-pressed'),'true');
   await tap('playFive');
   assert.deepEqual(await page.evaluate(()=>[Rink.state.men.length,Rink.state.keepers.length]),[10,2]);
   await tap('pause');
   assert.match(await page.locator('#panel').textContent(),/Матч 5×5/);
+  await page.locator('#panel .pausePlan').tap();
+  await page.locator('[data-plan="balance"]').tap();
+  await page.locator('#panel button').filter({hasText:'Сложность · Профи'}).tap();
+  await page.locator('#panel button').filter({hasText:'Обычный'}).tap();
+  assert.deepEqual(await page.evaluate(()=>[Rink.state.profilesAI[0],Rink.state.difficulty,Rink.view.screen,Rink.state.time]),['balance','normal','pause',90]);
   await page.locator('#panel button').filter({hasText:'В главное меню'}).tap();
   const labels=async (a,b)=>{
    const actual=await page.evaluate(()=>{

@@ -132,3 +132,26 @@ for(const n of [3,5]){
  }
 }
 console.log('OK · передача опеки, остановка, отскок, скрытые цели, ручная защита и профили');
+
+// Одинаковая ситуация. Схема влияет на партнёров, уровень только на соперника.
+for(const n of [3,5])for(const side of [-1,1]){
+ const shapes=new Set();
+ for(const style of ['balance','control','counter','press']){
+  s.profilesAI=[style,'balance'];
+  let initial;
+  for(const [level,delay]of [['normal',.10],['rookie',.225],['pro',.064]]){
+   s.difficulty=level;
+   const {h,f,line,back}=pose('B2',n,0,side,false);
+   const shape=jobs(line);
+   assert.equal(line.style,style);assert.equal(back.style,'balance');
+   assert.equal(line.skill.read,.10);assert.equal(back.skill.read,delay);
+   if(initial)assert.deepEqual(shape,initial);else initial=shape;
+   shapes.add(JSON.stringify(shape));
+   a.sendPass(h,f);tactics.plan();assert.equal(back.card,'READ');
+   s.age+=delay-.001;tactics.plan();assert.equal(back.card,'READ');
+   s.age+=.002;tactics.plan();assert.equal(back.card,'T01')
+  }
+ }
+ assert.equal(shapes.size,4,'B2 '+n+' '+side)
+}
+console.log('OK · 4 схемы × 3 уровня × 2 фланга × 2 формата и время чтения паса')

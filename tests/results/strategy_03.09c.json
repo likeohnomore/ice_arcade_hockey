@@ -1,0 +1,363 @@
+{
+  "version": "Rev 03.09c",
+  "script": "tests/possession.cjs",
+  "matchesPerCase": 32,
+  "regulationSeconds": 90,
+  "totalMatches": 384,
+  "3x3": {
+    "balance": {
+      "normal": {
+        "shots": [
+          336,
+          591
+        ],
+        "passes": [
+          943,
+          780
+        ],
+        "complete": [
+          745,
+          681
+        ],
+        "one": [
+          31,
+          102
+        ],
+        "goals": [
+          36,
+          89
+        ],
+        "openPercent": 38.7,
+        "shortPct": 36.6,
+        "pressureFt": 76.3,
+        "losses": 496,
+        "rushes": 231,
+        "rushPct": 46.6
+      },
+      "pro": {
+        "shots": [
+          237,
+          754
+        ],
+        "passes": [
+          1011,
+          1059
+        ],
+        "complete": [
+          782,
+          919
+        ],
+        "one": [
+          44,
+          193
+        ],
+        "goals": [
+          45,
+          100
+        ],
+        "openPercent": 41.8,
+        "shortPct": 39.1,
+        "pressureFt": 62.4,
+        "losses": 684,
+        "rushes": 328,
+        "rushPct": 48
+      },
+      "rookie": {
+        "shots": [
+          475,
+          309
+        ],
+        "passes": [
+          1027,
+          259
+        ],
+        "complete": [
+          815,
+          247
+        ],
+        "one": [
+          43,
+          5
+        ],
+        "goals": [
+          51,
+          30
+        ],
+        "openPercent": 43.4,
+        "shortPct": 43.4,
+        "pressureFt": 88.9,
+        "losses": 403,
+        "rushes": 130,
+        "rushPct": 32.3
+      }
+    },
+    "control": {
+      "normal": {
+        "shots": [
+          306,
+          576
+        ],
+        "passes": [
+          1023,
+          710
+        ],
+        "complete": [
+          864,
+          609
+        ],
+        "one": [
+          28,
+          68
+        ],
+        "goals": [
+          32,
+          78
+        ],
+        "openPercent": 45.1,
+        "shortPct": 55.3,
+        "pressureFt": 76.1,
+        "losses": 471,
+        "rushes": 208,
+        "rushPct": 44.2
+      }
+    },
+    "counter": {
+      "normal": {
+        "shots": [
+          244,
+          710
+        ],
+        "passes": [
+          944,
+          895
+        ],
+        "complete": [
+          706,
+          775
+        ],
+        "one": [
+          36,
+          105
+        ],
+        "goals": [
+          38,
+          120
+        ],
+        "openPercent": 40.3,
+        "shortPct": 34.7,
+        "pressureFt": 59.5,
+        "losses": 524,
+        "rushes": 264,
+        "rushPct": 50.4
+      }
+    },
+    "press": {
+      "normal": {
+        "shots": [
+          311,
+          569
+        ],
+        "passes": [
+          955,
+          770
+        ],
+        "complete": [
+          724,
+          684
+        ],
+        "one": [
+          42,
+          121
+        ],
+        "goals": [
+          36,
+          99
+        ],
+        "openPercent": 41.8,
+        "shortPct": 35.7,
+        "pressureFt": 78.9,
+        "losses": 508,
+        "rushes": 217,
+        "rushPct": 42.7
+      }
+    }
+  },
+  "5x5": {
+    "balance": {
+      "normal": {
+        "shots": [
+          210,
+          542
+        ],
+        "passes": [
+          1077,
+          859
+        ],
+        "complete": [
+          789,
+          724
+        ],
+        "one": [
+          14,
+          67
+        ],
+        "goals": [
+          19,
+          65
+        ],
+        "openPercent": 46.7,
+        "shortPct": 61.4,
+        "pressureFt": 76.3,
+        "losses": 699,
+        "rushes": 259,
+        "rushPct": 37.1
+      },
+      "pro": {
+        "shots": [
+          137,
+          680
+        ],
+        "passes": [
+          1010,
+          1203
+        ],
+        "complete": [
+          716,
+          1015
+        ],
+        "one": [
+          10,
+          111
+        ],
+        "goals": [
+          10,
+          67
+        ],
+        "openPercent": 47.4,
+        "shortPct": 60.3,
+        "pressureFt": 68.9,
+        "losses": 748,
+        "rushes": 319,
+        "rushPct": 42.6
+      },
+      "rookie": {
+        "shots": [
+          411,
+          263
+        ],
+        "passes": [
+          1137,
+          267
+        ],
+        "complete": [
+          835,
+          234
+        ],
+        "one": [
+          23,
+          1
+        ],
+        "goals": [
+          23,
+          23
+        ],
+        "openPercent": 45.4,
+        "shortPct": 69,
+        "pressureFt": 96.3,
+        "losses": 581,
+        "rushes": 117,
+        "rushPct": 20.1
+      }
+    },
+    "control": {
+      "normal": {
+        "shots": [
+          237,
+          518
+        ],
+        "passes": [
+          1028,
+          863
+        ],
+        "complete": [
+          785,
+          703
+        ],
+        "one": [
+          10,
+          61
+        ],
+        "goals": [
+          14,
+          56
+        ],
+        "openPercent": 45.8,
+        "shortPct": 66.1,
+        "pressureFt": 75,
+        "losses": 647,
+        "rushes": 226,
+        "rushPct": 34.9
+      }
+    },
+    "counter": {
+      "normal": {
+        "shots": [
+          196,
+          541
+        ],
+        "passes": [
+          1062,
+          919
+        ],
+        "complete": [
+          762,
+          747
+        ],
+        "one": [
+          20,
+          74
+        ],
+        "goals": [
+          17,
+          52
+        ],
+        "openPercent": 45.5,
+        "shortPct": 59.4,
+        "pressureFt": 71.5,
+        "losses": 698,
+        "rushes": 235,
+        "rushPct": 33.7
+      }
+    },
+    "press": {
+      "normal": {
+        "shots": [
+          314,
+          506
+        ],
+        "passes": [
+          1038,
+          753
+        ],
+        "complete": [
+          780,
+          642
+        ],
+        "one": [
+          22,
+          72
+        ],
+        "goals": [
+          20,
+          50
+        ],
+        "openPercent": 46,
+        "shortPct": 66.1,
+        "pressureFt": 83.5,
+        "losses": 689,
+        "rushes": 211,
+        "rushPct": 30.6
+      }
+    }
+  }
+}

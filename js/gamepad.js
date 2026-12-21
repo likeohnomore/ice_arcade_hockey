@@ -4,7 +4,7 @@
 const {state,keys,controls,ui,view,clamp}=Rink;
 const { $ }=view;
 const {held}=Rink.bind;
-let active=null,previous=[],lastNav=0,nav=0,screen='',selection=null,enabled=true;
+let active=null,previous=[],lastNav=0,nav=0,screen='',selection=null,enabled=true,horizontal=0;
 function axis(x=0,y=0){
  const len=Math.hypot(x,y);
  if(!Number.isFinite(len)||len<=.19)return [0,0];
@@ -42,17 +42,22 @@ function menu(move,press,now,lr){
   screen=view.screen;
   selection=available.includes(document.activeElement)?document.activeElement:available[0];nav=0;
  }
+ // Горизонтальные группы в главном меню. Подтверждение остаётся на A.
+ const home=view.screen==='home';
+ const groups=home?[[$('playFive'),$('play')],[$('practice'),$('teamPlan')],[$('rookie'),$('normal'),$('pro')]]:[];
+ const group=groups.find(row=>row.includes(selection));
  if(move&&(!nav||nav!==move||now>lastNav)){
-  // По вертикали выбираем ряд, по горизонтали — формат матча.
-  const rows=view.screen==='home'?available.filter(b=>b!==$('play')):available;
-  const from=selection===$('play')?$('playFive'):selection;
+  const rows=home?available.filter(b=>!groups.some(row=>row.slice(1).includes(b))):available;
+  const from=group?.[0]||selection;
   selection=rows[(rows.indexOf(from)+move+rows.length)%rows.length];
+  if(selection===$('rookie'))selection=$(state.difficulty);
   lastNav=now+(nav===move?165:360)
  }
  nav=move;
- if(view.screen==='home'&&!move&&lr&&(selection===$('playFive')||selection===$('play'))){
-  selection=lr<0?$('playFive'):$('play')
+ if(group&&!move&&lr&&lr!==horizontal){
+  selection=group[clamp(group.indexOf(selection)+lr,0,group.length-1)]
  }
+ horizontal=lr;
  if(document.activeElement!==selection){
   selection.focus({preventScroll:true});
   selection.scrollIntoView({block:'nearest'})
@@ -62,6 +67,7 @@ function menu(move,press,now,lr){
   if(lens)Rink.lensPanel.close();
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='difficulty')ui.pauseGame();
+  else if(view.screen==='strategy')ui.closePlan();
   else if(view.screen==='drills'||view.screen==='end'||view.screen==='install')ui.lobby();
   else if(view.screen==='bindings'){if(!Rink.bind.cancel())Rink.bind.close()}
   else if(view.screen==='help')available.at(-1).click();

@@ -1,0 +1,1181 @@
+{
+  "version": "Rev 03.09c",
+  "step": 0.008333333333333333,
+  "byLevel": {
+    "normal": {
+      "trials": 48,
+      "idle": 0,
+      "attempts": 45,
+      "losses": 48,
+      "medianMs": 742
+    },
+    "rookie": {
+      "trials": 48,
+      "idle": 0,
+      "attempts": 47,
+      "losses": 48,
+      "medianMs": 1700
+    },
+    "pro": {
+      "trials": 48,
+      "idle": 0,
+      "attempts": 46,
+      "losses": 48,
+      "medianMs": 575
+    }
+  },
+  "results": [
+    {
+      "level": "normal",
+      "x": 108,
+      "y": 991,
+      "i": 0,
+      "first": 89,
+      "loss": 91
+    },
+    {
+      "level": "normal",
+      "x": 108,
+      "y": 991,
+      "i": 1,
+      "first": 110,
+      "loss": 112
+    },
+    {
+      "level": "normal",
+      "x": 108,
+      "y": 991,
+      "i": 2,
+      "first": 103,
+      "loss": 105
+    },
+    {
+      "level": "normal",
+      "x": 108,
+      "y": 991,
+      "i": 3,
+      "first": 236,
+      "loss": 300
+    },
+    {
+      "level": "normal",
+      "x": 108,
+      "y": 991,
+      "i": 4,
+      "first": 67,
+      "loss": 67
+    },
+    {
+      "level": "normal",
+      "x": 108,
+      "y": 991,
+      "i": 5,
+      "first": 69,
+      "loss": 69
+    },
+    {
+      "level": "normal",
+      "x": 108,
+      "y": 991,
+      "i": 6,
+      "first": 69,
+      "loss": 69
+    },
+    {
+      "level": "normal",
+      "x": 108,
+      "y": 991,
+      "i": 7,
+      "first": 88,
+      "loss": 90
+    },
+    {
+      "level": "normal",
+      "x": -108,
+      "y": 991,
+      "i": 0,
+      "first": 93,
+      "loss": 95
+    },
+    {
+      "level": "normal",
+      "x": -108,
+      "y": 991,
+      "i": 1,
+      "first": 96,
+      "loss": 98
+    },
+    {
+      "level": "normal",
+      "x": -108,
+      "y": 991,
+      "i": 2,
+      "first": 102,
+      "loss": 104
+    },
+    {
+      "level": "normal",
+      "x": -108,
+      "y": 991,
+      "i": 3,
+      "first": 100,
+      "loss": 102
+    },
+    {
+      "level": "normal",
+      "x": -108,
+      "y": 991,
+      "i": 4,
+      "first": 67,
+      "loss": 67
+    },
+    {
+      "level": "normal",
+      "x": -108,
+      "y": 991,
+      "i": 5,
+      "first": 69,
+      "loss": 69
+    },
+    {
+      "level": "normal",
+      "x": -108,
+      "y": 991,
+      "i": 6,
+      "first": 68,
+      "loss": 68
+    },
+    {
+      "level": "normal",
+      "x": -108,
+      "y": 991,
+      "i": 7,
+      "first": 93,
+      "loss": 95
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 610,
+      "i": 0,
+      "first": 91,
+      "loss": 93
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 610,
+      "i": 1,
+      "first": 99,
+      "loss": 101
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 610,
+      "i": 2,
+      "first": 103,
+      "loss": 105
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 610,
+      "i": 3,
+      "first": 102,
+      "loss": 103
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 610,
+      "i": 4,
+      "first": 67,
+      "loss": 67
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 610,
+      "i": 5,
+      "first": 69,
+      "loss": 69
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 610,
+      "i": 6,
+      "first": 68,
+      "loss": 68
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 610,
+      "i": 7,
+      "first": 90,
+      "loss": 92
+    },
+    {
+      "level": "normal",
+      "x": 90,
+      "y": 293,
+      "i": 0,
+      "first": 58,
+      "loss": 58
+    },
+    {
+      "level": "normal",
+      "x": 90,
+      "y": 293,
+      "i": 1,
+      "first": 57,
+      "loss": 57
+    },
+    {
+      "level": "normal",
+      "x": 90,
+      "y": 293,
+      "i": 2,
+      "first": 100,
+      "loss": 102
+    },
+    {
+      "level": "normal",
+      "x": 90,
+      "y": 293,
+      "i": 3,
+      "first": 56,
+      "loss": 56
+    },
+    {
+      "level": "normal",
+      "x": 90,
+      "y": 293,
+      "i": 4,
+      "first": 33,
+      "loss": 38
+    },
+    {
+      "level": "normal",
+      "x": 90,
+      "y": 293,
+      "i": 5,
+      "first": 33,
+      "loss": 35
+    },
+    {
+      "level": "normal",
+      "x": 90,
+      "y": 293,
+      "i": 6,
+      "first": 33,
+      "loss": 37
+    },
+    {
+      "level": "normal",
+      "x": 90,
+      "y": 293,
+      "i": 7,
+      "first": 59,
+      "loss": 59
+    },
+    {
+      "level": "normal",
+      "x": 242,
+      "y": 720,
+      "i": 0,
+      "first": 57,
+      "loss": 122
+    },
+    {
+      "level": "normal",
+      "x": 242,
+      "y": 720,
+      "i": 1,
+      "first": 57,
+      "loss": 122
+    },
+    {
+      "level": "normal",
+      "x": 242,
+      "y": 720,
+      "i": 2,
+      "first": 57,
+      "loss": 122
+    },
+    {
+      "level": "normal",
+      "x": 242,
+      "y": 720,
+      "i": 3,
+      "first": 271,
+      "loss": 276
+    },
+    {
+      "level": "normal",
+      "x": 242,
+      "y": 720,
+      "i": 4,
+      "first": 0,
+      "loss": 33
+    },
+    {
+      "level": "normal",
+      "x": 242,
+      "y": 720,
+      "i": 5,
+      "first": 0,
+      "loss": 26
+    },
+    {
+      "level": "normal",
+      "x": 242,
+      "y": 720,
+      "i": 6,
+      "first": 33,
+      "loss": 38
+    },
+    {
+      "level": "normal",
+      "x": 242,
+      "y": 720,
+      "i": 7,
+      "first": 57,
+      "loss": 122
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 1169,
+      "i": 0,
+      "first": 281,
+      "loss": 282
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 1169,
+      "i": 1,
+      "first": 0,
+      "loss": 129
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 1169,
+      "i": 2,
+      "first": 104,
+      "loss": 106
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 1169,
+      "i": 3,
+      "first": 205,
+      "loss": 208
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 1169,
+      "i": 4,
+      "first": 157,
+      "loss": 159
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 1169,
+      "i": 5,
+      "first": 166,
+      "loss": 168
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 1169,
+      "i": 6,
+      "first": 161,
+      "loss": 161
+    },
+    {
+      "level": "normal",
+      "x": 0,
+      "y": 1169,
+      "i": 7,
+      "first": 102,
+      "loss": 104
+    },
+    {
+      "level": "rookie",
+      "x": 108,
+      "y": 991,
+      "i": 0,
+      "first": 449,
+      "loss": 451
+    },
+    {
+      "level": "rookie",
+      "x": 108,
+      "y": 991,
+      "i": 1,
+      "first": 211,
+      "loss": 212
+    },
+    {
+      "level": "rookie",
+      "x": 108,
+      "y": 991,
+      "i": 2,
+      "first": 204,
+      "loss": 205
+    },
+    {
+      "level": "rookie",
+      "x": 108,
+      "y": 991,
+      "i": 3,
+      "first": 196,
+      "loss": 197
+    },
+    {
+      "level": "rookie",
+      "x": 108,
+      "y": 991,
+      "i": 4,
+      "first": 196,
+      "loss": 198
+    },
+    {
+      "level": "rookie",
+      "x": 108,
+      "y": 991,
+      "i": 5,
+      "first": 196,
+      "loss": 197
+    },
+    {
+      "level": "rookie",
+      "x": 108,
+      "y": 991,
+      "i": 6,
+      "first": 197,
+      "loss": 198
+    },
+    {
+      "level": "rookie",
+      "x": 108,
+      "y": 991,
+      "i": 7,
+      "first": 197,
+      "loss": 198
+    },
+    {
+      "level": "rookie",
+      "x": -108,
+      "y": 991,
+      "i": 0,
+      "first": 192,
+      "loss": 193
+    },
+    {
+      "level": "rookie",
+      "x": -108,
+      "y": 991,
+      "i": 1,
+      "first": 287,
+      "loss": 294
+    },
+    {
+      "level": "rookie",
+      "x": -108,
+      "y": 991,
+      "i": 2,
+      "first": 211,
+      "loss": 212
+    },
+    {
+      "level": "rookie",
+      "x": -108,
+      "y": 991,
+      "i": 3,
+      "first": 207,
+      "loss": 208
+    },
+    {
+      "level": "rookie",
+      "x": -108,
+      "y": 991,
+      "i": 4,
+      "first": 202,
+      "loss": 203
+    },
+    {
+      "level": "rookie",
+      "x": -108,
+      "y": 991,
+      "i": 5,
+      "first": 197,
+      "loss": 199
+    },
+    {
+      "level": "rookie",
+      "x": -108,
+      "y": 991,
+      "i": 6,
+      "first": 196,
+      "loss": 197
+    },
+    {
+      "level": "rookie",
+      "x": -108,
+      "y": 991,
+      "i": 7,
+      "first": 194,
+      "loss": 195
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 610,
+      "i": 0,
+      "first": 191,
+      "loss": 192
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 610,
+      "i": 1,
+      "first": 194,
+      "loss": 196
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 610,
+      "i": 2,
+      "first": 203,
+      "loss": 204
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 610,
+      "i": 3,
+      "first": 247,
+      "loss": 250
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 610,
+      "i": 4,
+      "first": 187,
+      "loss": 189
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 610,
+      "i": 5,
+      "first": 190,
+      "loss": 191
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 610,
+      "i": 6,
+      "first": 189,
+      "loss": 190
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 610,
+      "i": 7,
+      "first": 187,
+      "loss": 189
+    },
+    {
+      "level": "rookie",
+      "x": 90,
+      "y": 293,
+      "i": 0,
+      "first": 236,
+      "loss": 244
+    },
+    {
+      "level": "rookie",
+      "x": 90,
+      "y": 293,
+      "i": 1,
+      "first": 209,
+      "loss": 210
+    },
+    {
+      "level": "rookie",
+      "x": 90,
+      "y": 293,
+      "i": 2,
+      "first": 202,
+      "loss": 203
+    },
+    {
+      "level": "rookie",
+      "x": 90,
+      "y": 293,
+      "i": 3,
+      "first": 189,
+      "loss": 190
+    },
+    {
+      "level": "rookie",
+      "x": 90,
+      "y": 293,
+      "i": 4,
+      "first": 177,
+      "loss": 179
+    },
+    {
+      "level": "rookie",
+      "x": 90,
+      "y": 293,
+      "i": 5,
+      "first": 176,
+      "loss": 177
+    },
+    {
+      "level": "rookie",
+      "x": 90,
+      "y": 293,
+      "i": 6,
+      "first": 179,
+      "loss": 180
+    },
+    {
+      "level": "rookie",
+      "x": 90,
+      "y": 293,
+      "i": 7,
+      "first": 185,
+      "loss": 187
+    },
+    {
+      "level": "rookie",
+      "x": 242,
+      "y": 720,
+      "i": 0,
+      "first": 225,
+      "loss": 294
+    },
+    {
+      "level": "rookie",
+      "x": 242,
+      "y": 720,
+      "i": 1,
+      "first": 222,
+      "loss": 291
+    },
+    {
+      "level": "rookie",
+      "x": 242,
+      "y": 720,
+      "i": 2,
+      "first": 223,
+      "loss": 293
+    },
+    {
+      "level": "rookie",
+      "x": 242,
+      "y": 720,
+      "i": 3,
+      "first": 0,
+      "loss": 219
+    },
+    {
+      "level": "rookie",
+      "x": 242,
+      "y": 720,
+      "i": 4,
+      "first": 226,
+      "loss": 295
+    },
+    {
+      "level": "rookie",
+      "x": 242,
+      "y": 720,
+      "i": 5,
+      "first": 227,
+      "loss": 295
+    },
+    {
+      "level": "rookie",
+      "x": 242,
+      "y": 720,
+      "i": 6,
+      "first": 227,
+      "loss": 295
+    },
+    {
+      "level": "rookie",
+      "x": 242,
+      "y": 720,
+      "i": 7,
+      "first": 226,
+      "loss": 295
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 1169,
+      "i": 0,
+      "first": 219,
+      "loss": 221
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 1169,
+      "i": 1,
+      "first": 222,
+      "loss": 224
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 1169,
+      "i": 2,
+      "first": 215,
+      "loss": 217
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 1169,
+      "i": 3,
+      "first": 209,
+      "loss": 212
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 1169,
+      "i": 4,
+      "first": 258,
+      "loss": 260
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 1169,
+      "i": 5,
+      "first": 257,
+      "loss": 259
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 1169,
+      "i": 6,
+      "first": 253,
+      "loss": 253
+    },
+    {
+      "level": "rookie",
+      "x": 0,
+      "y": 1169,
+      "i": 7,
+      "first": 232,
+      "loss": 234
+    },
+    {
+      "level": "pro",
+      "x": 108,
+      "y": 991,
+      "i": 0,
+      "first": 68,
+      "loss": 70
+    },
+    {
+      "level": "pro",
+      "x": 108,
+      "y": 991,
+      "i": 1,
+      "first": 81,
+      "loss": 83
+    },
+    {
+      "level": "pro",
+      "x": 108,
+      "y": 991,
+      "i": 2,
+      "first": 79,
+      "loss": 81
+    },
+    {
+      "level": "pro",
+      "x": 108,
+      "y": 991,
+      "i": 3,
+      "first": 77,
+      "loss": 78
+    },
+    {
+      "level": "pro",
+      "x": 108,
+      "y": 991,
+      "i": 4,
+      "first": 67,
+      "loss": 69
+    },
+    {
+      "level": "pro",
+      "x": 108,
+      "y": 991,
+      "i": 5,
+      "first": 21,
+      "loss": 29
+    },
+    {
+      "level": "pro",
+      "x": 108,
+      "y": 991,
+      "i": 6,
+      "first": 21,
+      "loss": 81
+    },
+    {
+      "level": "pro",
+      "x": 108,
+      "y": 991,
+      "i": 7,
+      "first": 68,
+      "loss": 70
+    },
+    {
+      "level": "pro",
+      "x": -108,
+      "y": 991,
+      "i": 0,
+      "first": 70,
+      "loss": 72
+    },
+    {
+      "level": "pro",
+      "x": -108,
+      "y": 991,
+      "i": 1,
+      "first": 81,
+      "loss": 83
+    },
+    {
+      "level": "pro",
+      "x": -108,
+      "y": 991,
+      "i": 2,
+      "first": 78,
+      "loss": 80
+    },
+    {
+      "level": "pro",
+      "x": -108,
+      "y": 991,
+      "i": 3,
+      "first": 73,
+      "loss": 136
+    },
+    {
+      "level": "pro",
+      "x": -108,
+      "y": 991,
+      "i": 4,
+      "first": 72,
+      "loss": 74
+    },
+    {
+      "level": "pro",
+      "x": -108,
+      "y": 991,
+      "i": 5,
+      "first": 21,
+      "loss": 29
+    },
+    {
+      "level": "pro",
+      "x": -108,
+      "y": 991,
+      "i": 6,
+      "first": 21,
+      "loss": 81
+    },
+    {
+      "level": "pro",
+      "x": -108,
+      "y": 991,
+      "i": 7,
+      "first": 70,
+      "loss": 72
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 610,
+      "i": 0,
+      "first": 69,
+      "loss": 71
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 610,
+      "i": 1,
+      "first": 81,
+      "loss": 83
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 610,
+      "i": 2,
+      "first": 79,
+      "loss": 81
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 610,
+      "i": 3,
+      "first": 74,
+      "loss": 138
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 610,
+      "i": 4,
+      "first": 69,
+      "loss": 71
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 610,
+      "i": 5,
+      "first": 21,
+      "loss": 29
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 610,
+      "i": 6,
+      "first": 21,
+      "loss": 81
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 610,
+      "i": 7,
+      "first": 69,
+      "loss": 71
+    },
+    {
+      "level": "pro",
+      "x": 90,
+      "y": 293,
+      "i": 0,
+      "first": 59,
+      "loss": 64
+    },
+    {
+      "level": "pro",
+      "x": 90,
+      "y": 293,
+      "i": 1,
+      "first": 254,
+      "loss": 256
+    },
+    {
+      "level": "pro",
+      "x": 90,
+      "y": 293,
+      "i": 2,
+      "first": 72,
+      "loss": 74
+    },
+    {
+      "level": "pro",
+      "x": 90,
+      "y": 293,
+      "i": 3,
+      "first": 66,
+      "loss": 68
+    },
+    {
+      "level": "pro",
+      "x": 90,
+      "y": 293,
+      "i": 4,
+      "first": 21,
+      "loss": 27
+    },
+    {
+      "level": "pro",
+      "x": 90,
+      "y": 293,
+      "i": 5,
+      "first": 21,
+      "loss": 24
+    },
+    {
+      "level": "pro",
+      "x": 90,
+      "y": 293,
+      "i": 6,
+      "first": 21,
+      "loss": 25
+    },
+    {
+      "level": "pro",
+      "x": 90,
+      "y": 293,
+      "i": 7,
+      "first": 0,
+      "loss": 52
+    },
+    {
+      "level": "pro",
+      "x": 242,
+      "y": 720,
+      "i": 0,
+      "first": 58,
+      "loss": 124
+    },
+    {
+      "level": "pro",
+      "x": 242,
+      "y": 720,
+      "i": 1,
+      "first": 58,
+      "loss": 124
+    },
+    {
+      "level": "pro",
+      "x": 242,
+      "y": 720,
+      "i": 2,
+      "first": 58,
+      "loss": 124
+    },
+    {
+      "level": "pro",
+      "x": 242,
+      "y": 720,
+      "i": 3,
+      "first": 0,
+      "loss": 51
+    },
+    {
+      "level": "pro",
+      "x": 242,
+      "y": 720,
+      "i": 4,
+      "first": 21,
+      "loss": 24
+    },
+    {
+      "level": "pro",
+      "x": 242,
+      "y": 720,
+      "i": 5,
+      "first": 21,
+      "loss": 38
+    },
+    {
+      "level": "pro",
+      "x": 242,
+      "y": 720,
+      "i": 6,
+      "first": 21,
+      "loss": 25
+    },
+    {
+      "level": "pro",
+      "x": 242,
+      "y": 720,
+      "i": 7,
+      "first": 21,
+      "loss": 29
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 1169,
+      "i": 0,
+      "first": 90,
+      "loss": 93
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 1169,
+      "i": 1,
+      "first": 101,
+      "loss": 104
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 1169,
+      "i": 2,
+      "first": 109,
+      "loss": 112
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 1169,
+      "i": 3,
+      "first": 276,
+      "loss": 278
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 1169,
+      "i": 4,
+      "first": 128,
+      "loss": 131
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 1169,
+      "i": 5,
+      "first": 142,
+      "loss": 144
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 1169,
+      "i": 6,
+      "first": 134,
+      "loss": 134
+    },
+    {
+      "level": "pro",
+      "x": 0,
+      "y": 1169,
+      "i": 7,
+      "first": 78,
+      "loss": 80
+    }
+  ]
+}

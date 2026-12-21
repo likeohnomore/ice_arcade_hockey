@@ -267,3 +267,52 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
  .actions .formats .btn{justify-content:center;padding:0 2%;font-size:clamp(12px,5.25cqw,15px)}
  .formats svg{display:none}
 }
+
+/* Тактика в главном меню и паузе. Высота игрового табло не меняется. */
+.actions .extras .btn{font-size:clamp(13px,4.35cqw,18px);padding:0 7%;gap:3px;line-height:1.08}
+.actions #teamPlan{background:linear-gradient(115deg,#15415c,#12344e);border-color:#5e9ca9}
+#teamPlan small{display:block;color:#89edda;font-size:.73em;line-height:1.18;margin-top:3px}
+#teamPlan svg{width:1.3em;height:1.3em;color:#9beadf}
+.difficulty{font-size:clamp(12px,3.55cqw,15px);gap:2px;margin-top:3.3%}
+.difficulty span{padding:0 3px;font-size:.93em}
+.difficulty button{white-space:nowrap;min-width:0}
+.difficulty button[aria-pressed=true]:before{margin-right:.17em}
+#levelTip{color:#b4d2ec;font-size:clamp(11px,3.4cqw,14px);line-height:1.35;min-height:2.7em;margin:2.2% 2% 0}
+#levelTip+.btm{margin-top:1%}
+.list .activeLevel,.list .planChoice.selected{background:linear-gradient(108deg,#14495a,#0d394d);border-color:#58cbba;color:#9dfbe5}
+.activeLevel .hint{color:#e2f8ff}
+.panel.strategy{width:min(535px,100%);padding:23px}
+.strategy .note{margin:0 0 14px}
+.strategy .list{gap:8px}
+.strategy .planChoice{padding:11px 14px}
+.planChoice>span{display:flex;align-items:center;gap:15px}
+.planChoice .scheme{width:84px;flex-shrink:0}
+.planChoice .planCopy{display:grid;gap:3px;line-height:1.25}
+.planChoice b{font-size:17px}
+.planCopy>span,.planChoice small{font-size:13px;font-weight:550;color:#d0e6f9}
+.planChoice small{color:#ffcb98}
+.strategy .muted{margin-top:3px;justify-content:center}
+.strategy .muted i{display:none}
+@container(max-width:350px){
+ .difficulty span{display:none}
+ .btm svg,.actions .extras svg{display:none}
+ .actions .extras .btn{justify-content:center;text-align:center;padding:0 2%}
+}
+@media (max-height:665px) and (orientation:landscape){
+ #levelTip{display:none}
+ .teams{margin:7% 0 3%}
+ .revision{display:none}
+ .name{width:min(74%,39vh)}
+}
+@media (max-height:440px) and (orientation:landscape){
+ .teams{display:none}.actions{margin-top:3vh}
+}
+@media (max-width:490px),(max-height:700px){
+ .panel.strategy{padding:16px}
+ .strategy h2{font-size:25px;margin-bottom:9px}
+ .strategy .note{font-size:13px;margin:0 0 10px}
+ .strategy .planChoice{padding:9px 10px;gap:6px}
+ .planChoice .scheme{width:58px}.planChoice>span{gap:10px}
+ .planChoice b{font-size:16px}.planCopy>span,.planChoice small{font-size:12px}
+}
+@media (max-width:370px){.planChoice .scheme{display:none}}

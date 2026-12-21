@@ -70,8 +70,9 @@ function ai(s){
  const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
  const rookie=Rink.tactics.rookie(t);
  const systems=Rink.systems.enabled(),task=systems&&s.task;
+ const skill=Rink.tactics.skill(t),pro=Rink.tactics.pro(t);
  const outlet=state.pin&&(!systems||task?.id==='relief')&&Rink.boards.support(s);
- const pressing=h&&h.t!==t&&s===line.pressure&&state.p.still>=(rookie?1.12:.52);
+ const pressing=h&&h.t!==t&&s===line.pressure&&state.p.still>=skill.stop;
  const job=pressing?closeDown(s,h,rookie):!outlet&&Rink.crease.play(s,line);
  if(pressing)alongBoards=true;
  if(job){
@@ -194,7 +195,8 @@ function ai(s){
     tx=state.p.x+state.p.vx*eta;ty=state.p.y+state.p.vy*eta;fast=state.p.rebound>0||dist(s,state.p)>75
    }else{
     const deep=(state.p.y-own(t))*d;
-    tx=state.p.x+state.p.vx*.094;ty=state.p.y+state.p.vy*.094-d*clamp(deep*.12,13,39);
+    const lead=pro?clamp(dist(s,h)/760,.075,.165):.094;
+    tx=state.p.x+state.p.vx*lead;ty=state.p.y+state.p.vy*lead-d*clamp(deep*.12,13,39);
     if(deep<0){
      const behind=(s.y-own(t))*d<0;
      tx=behind?state.p.x:Math.sign(state.p.x||s.x||1)*94;
@@ -203,7 +205,7 @@ function ai(s){
     if(state.mode==='pair'&&deep>160){tx=mix(tx*.65,h.x*.72,clamp((338-deep)/108,0,1));ty=own(t)+d*clamp(deep*.62,62,186)}
     // У новичка защитник сначала отступает к воротам и держит дистанцию.
     // На пятаке, при свободной шайбе и у вратаря правила остаются общими.
-    const regroup=rookie&&deep>115&&state.age-(state.p.controlAt??-1)<.88;
+    const regroup=rookie&&deep>115&&state.age-(state.p.controlAt??-1)<skill.regroup;
     if(regroup){
      const position=(s.y-own(t))*d;
      tx=state.p.x*.4;
@@ -212,28 +214,33 @@ function ai(s){
      tx=state.p.x*.84;
      ty=state.p.y-d*18
     }
-    if(!rookie&&state.mode==='match'&&deep>220&&state.age-state.p.controlAt<.235){
+    if(!rookie&&state.mode==='match'&&deep>220&&state.age-state.p.controlAt<skill.regroup){
      // При смене владения сначала закрываем путь в середину.
      tx=h.x*.8;ty=state.p.y-d*84
     }
-    if(!regroup&&task?.contain&&dist(s,h)>70){tx=task.contain.x;ty=task.contain.y}
+    // Защитник на повышенной сложности сокращает дистанцию только со страховкой.
+    if(pro&&deep>152&&line.anchor&&dist(s,h)>84){fast=true;ty+=d*16}
+    if(!regroup&&task?.contain&&dist(s,h)>70){
+     tx=task.contain.x;ty=task.contain.y;
+     if(task.close)fast=true
+    }
     if(!regroup&&state.mode==='match'&&dist(s,h)<86&&Rink.boards.edge(h).gap<13&&!h.pinWait){
      const edge=Rink.boards.edge(h);
      const along=(s.y-h.y)*edge.x-(s.x-h.x)*edge.y;
-     const inside=abs(along)>11&&(speed(h)<46||dist(s,h)<17&&speed(h)<120)?21:0;
+     const inside=abs(along)>(pro?7:11)&&(speed(h)<46||dist(s,h)<17&&speed(h)<120)?(pro?26:21):0;
      tx=h.x-edge.x*inside;ty=h.y+h.vy*.056-edge.y*inside;alongBoards=true
     }
     if((!regroup||dist(s,h)<88)&&s.think<=0&&s.cool<=0&&s.poke<=0){
-     s.think=(rookie ? .37 : .252)+(systems?.03:s.i*.03);
+     s.think=(rookie ? .37 : pro ? .189 : .252)+(systems?.03:s.i*.03);
      const facing=abs(diff(s.face,angle(s,state.p))),l=dist(s,state.p),lane=gap(s,state.p,h);
      if(l<34&&l>12&&lane>10&&facing<1.16)actions.jab(s);
      else if(state.mode==='match'&&speed(s)>(rookie?135:107)&&dist(s,h)>54&&dist(s,h)<(rookie?88:107)&&
        abs(diff(s.face,angle(s,h)))<(rookie ? .47 : .72)&&(lane<21||abs(h.x)>112)&&!(systems?Rink.visibleWind(h)>.15:h.intent)){
-      s.challenge={carrier:h,at:state.age+(rookie ? .19 : .125),angle:angle(s,h)}
+      s.challenge={carrier:h,at:state.age+skill.challenge,angle:angle(s,h)}
      }
     }
    }
-   focus=state.p;
+   focus=task?.close&&fast&&(ty-s.y)*d>0?null:state.p;
    if(t===0&&!state.aiOnly&&h&&(s.y-h.y)*d>26){
     // Возврат после потери. Сначала догоняем, затем разворачиваемся к шайбе.
     tx=mix(tx,0,.18);ty-=d*34;fast=true;focus=null

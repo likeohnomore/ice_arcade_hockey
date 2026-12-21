@@ -4,7 +4,17 @@
 const {state,keys,dir,own,opp,clamp,dist,speed,abs,gap,mix,goal}=Rink;
 const available=s=>s.down<=0&&s.stun<=0;
 const human=s=>s===state.user&&!state.aiOnly;
-const rookie=t=>t===1&&!state.aiOnly&&state.difficulty==='rookie';
+// Одна шкала для синих. Демонстрация в меню и оба состава в симметричных
+// опытах играют на обычном уровне. Доска может явно включить уровень синих.
+const levels={
+ rookie:{read:.225,plan:.245,stop:1.12,regroup:.88,look:.065,think:.245,challenge:.19},
+ normal:{read:.10,plan:.14,stop:.52,regroup:.235,look:.14,think:.145,challenge:.125},
+ pro:{read:.064,plan:.094,stop:.31,regroup:.115,look:.20,think:.105,challenge:.106}
+};
+const skill=t=>t===1&&(!state.aiOnly||state.boardLevels)&&Object.hasOwn(levels,state.difficulty)?
+ levels[state.difficulty]:levels.normal;
+const rookie=t=>skill(t)===levels.rookie;
+const pro=t=>skill(t)===levels.pro;
 function reset(){
  state.offer=null;
  state.control={id:0,team:null,holder:null,lost:null,at:-10};
@@ -420,5 +430,5 @@ function yieldLane(s,line,dx,dy){
  }
  return [dx,dy]
 }
-Object.assign(Rink.tactics,{reset,plan,support,defend,yieldLane,nearPuck,afterPass,rookie});
+Object.assign(Rink.tactics,{reset,plan,support,defend,yieldLane,nearPuck,afterPass,rookie,pro,skill});
 })();

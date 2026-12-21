@@ -293,3 +293,46 @@ console.log('OK · проброс в матче, 24 сочетания каме�
  }
  console.log('OK · выбор 5×5 и 3×3 с геймпада и с экрана, пауза и реванш');
 }
+
+// Состав, передача и часы матча сохраняются при смене обеих настроек.
+{
+ const levelKey='led.difficulty.v1',styleKey='led.team.red.v1';
+ storage.set(levelKey,'constructor');storage.set(styleKey,'broken');
+ const {game,el,poll,key}=boot(),{ui,state:s,view,match,tactics,actions}=game;
+ assert.equal(s.difficulty,'normal');assert.equal(s.profilesAI[0],'balance');
+ let menu=[];
+ const panel=el('panel');
+ panel.lastChild.append=b=>menu.push({label:b.innerHTML,click:b.onclick,offsetHeight:55,focus(){},scrollIntoView(){}});
+ panel.querySelectorAll=q=>q==='button'?menu:[];
+ const hit=label=>{
+  const item=menu.find(b=>b.label.includes(label));assert.ok(item,label);menu=[];item.click()
+ };
+ const home=['playFive','play','practice','teamPlan','rookie','normal','pro'].map(id=>Object.assign(el(id),{
+  offsetHeight:50,focus(){},scrollIntoView(){},click(){this.onclick()}
+ }));
+ el('home').querySelectorAll=()=>home;
+ const press=i=>{poll(0,0,i);poll(0,0)};
+ ui.lobby();press(13);press(15);press(0);assert.equal(view.screen,'strategy');
+ press(13);press(0);assert.equal(s.profilesAI[0],'press');assert.equal(view.screen,'home');
+ menu=[];el('teamPlan').click();press(1);assert.equal(view.screen,'home');assert.equal(el('home').inert,false);
+ menu=[];el('teamPlan').click();key('Escape');key('Escape',false);assert.equal(view.screen,'home');
+ el('pro').click();
+ const saved=boot().game.state;assert.equal(saved.difficulty,'pro');assert.equal(saved.profilesAI[0],'press');
+ for(const n of [3,5]){
+  menu=[];ui.startGame('match',false,n);s.phase='live';s.time=40;s.score=[2,1];
+  const h=s.user,f=s.lines[0].all.find(m=>m!==h);
+  actions.take(h);game.skating.stickPos(h);Object.assign(s.p,h.stick);tactics.plan();
+  actions.sendPass(h,f);tactics.plan();assert.equal(s.p.target,f);
+  const snapshot=()=>JSON.stringify([s.time,s.age,s.score,s.serial,s.phase,s.men.map(m=>[m.x,m.y,m.vx,m.vy]),s.p.x,s.p.y,s.p.vx,s.p.vy,s.p.flight]);
+  const before=snapshot();ui.pauseGame();hit('Тактика ·');hit('Контроль');
+  assert.equal(view.screen,'pause');hit('Сложность ·');hit('Новичок');hit('Продолжить');
+  assert.equal(view.screen,'play');assert.equal(snapshot(),before);assert.equal(s.p.target,f);
+  tactics.plan();assert.equal(s.lines[0].style,'control');assert.equal(s.lines[1].style,'balance');
+  assert.equal(s.difficulty,'rookie');assert.equal(s.lines[1].skill.read,.225);
+  match.resetRound();tactics.plan();assert.equal(s.profilesAI[0],'control');assert.equal(s.men.length,2*n);
+  ui.pauseGame();hit('Тактика ·');hit('Контратака');hit('Сложность ·');hit('Профи');hit('Продолжить');
+  assert.equal(s.profilesAI[0],'counter');assert.equal(s.difficulty,'pro');
+  ui.lobby();el('teamPlan').click();hit('Баланс');assert.equal(storage.get(styleKey),'balance')
+ }
+ console.log('OK · схема, уровень, пауза во время паса, кнопка назад, повторный вход и возврат к Балансу')
+}
