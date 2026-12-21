@@ -404,7 +404,7 @@ function defense(line,h,pool,user){
  const stretched=line.rivals.some(m=>fit(m)&&along(t,m)<u-158&&m.vy*d< -74);
  const double=five&&!rookie&&back.length>=3&&
    (speed(h)<62&&abs(h.x)>152||line.style==='press'&&abs(h.x)>118);
- const protect=state.time<19&&state.score[t]>state.score[1-t]&&!state.ot;
+ const protect=(!state.rules||state.rules.period===state.rules.periods)&&state.time<19&&state.score[t]>state.score[1-t]&&!state.ot;
  line.card=state.pin?'W02':stop?'W01':turning?'T02':high?
   (double?'F02':stretched||line.style==='counter'?'F03':'F01'):
   neutral?(protect?'N04':stretched||line.style==='control'?'N03':line.style==='counter'?'N02':'N01'):
@@ -724,10 +724,10 @@ function carry(s,line,rookie){
   if(b)state.afterPlan=()=>Rink.bank.send(b,s)
  }else if(!rookie&&card==='E04'&&att>.29){
   const q=line.call.corner,a=angle(p,q);
-  state.afterPlan=()=>{Rink.actions.release(s,Math.cos(a)*530,Math.sin(a)*530,.22);Rink.playSound('pass')}
+  state.afterPlan=()=>{Rink.actions.release(s,Math.cos(a)*530,Math.sin(a)*530,.22);if(Rink.state.rules)Rink.official.directed(s,'clear');Rink.playSound('pass')}
  }else if(forced&&best)Rink.actions.arm(s,'pass',0,best);
  else if((card==='B06'&&pressure<45&&att>.49||att>3.64)&&!s.intent){
-  state.afterPlan=()=>{Rink.actions.release(s,side*350,d*486,.21);Rink.playSound('slap')}
+  state.afterPlan=()=>{Rink.actions.release(s,side*350,d*486,.21);if(Rink.state.rules)Rink.official.directed(s,'clear');Rink.playSound('slap')}
  }else if(near&&!rookie&&pressure>43&&pressure<76&&att>.41&&u>455&&depth>143&&!s.dekeWait&&threat){
   Rink.actions.feint(s,Math.sign((s.x-threat.x)*-d)||s.side)
  }

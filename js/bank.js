@@ -46,7 +46,7 @@ Rink.bank=(()=>{
  function send(b,s=state.user){
   const {p,bank}=state;
   if(bank)bank.stage='out';
-  actions.release(s,b.vx,b.vy,.25);
+  actions.release(s,b.vx,b.vy,.25);if(Rink.state.rules)Rink.official.directed(s,'bank');
   p.chip={owner:s,side:b.side,target:b.target,until:state.age+b.time+.17};
   if(s===state.user&&!state.aiOnly){
    if(!bank)Rink.accent('НА ПОДБОР',.44);

@@ -102,9 +102,10 @@ Rink.drawPanel=(()=>{
    const r=f.readRival(q);
    const scout=!r?'':r.kind==='back'?'Синие мешают оттяжке':(r.kind==='tie'?'Синие идут на подбор ':'Синие закрывают фланг ')+arrow(r.side);
    const detail=q.accepted?show:early?'Отпусти и нажми снова':hint+'　'+tieHint+(scout?'<span class="drawRead">'+scout+'</span>':'');
-   const id=title+detail;
+   const label=Rink.rulePanel.heading();
+   const id=title+detail+label;
    if(view.lastUi!==id){
-    banner.innerHTML=title+'<small>'+detail+'</small><span class="drawRail"><i></i></span>';
+    banner.innerHTML=title+'<small>'+(label&&!signal&&!early&&!q.accepted?'<span class="ruleCause">'+label+'</span>':'')+detail+'</small><span class="drawRail"><i></i></span>';
     view.lastUi=id
    }
    const windowStart=100*(1-tune.faceoffWindow/q.duration);

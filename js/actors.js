@@ -58,6 +58,17 @@ function surface(){
   scene.strokeLine3D(m.x/FT,m.y/FT,0,(m.x-m.vx)/FT,(m.y-m.vy)/FT,0,'#264667',m.cut?2:1)
  }
  c.globalAlpha=1;
+ const r=state.rules;
+ if(r&&r.helpLevel===2){
+  const q=r.delay||r.ice?.visible&&r.ice;
+  if(state.phase==='whistle'&&r.last){
+   ring(Rink.faceoff.spots[r.last.index],2.2,'#ac5404',3,'#ffb31e70')
+  }else if(q&&state.phase==='live'){
+   const y=r.delay?Rink.official.line(q.team)/FT:100;
+   scene.strokeLine3D(-42,y,0,42,y,0,'#ff9912',4);
+   if(r.delay)for(const m of state.men)if(m.t===q.team&&q.numbers.includes(m.number))ring(m,2.7,'#ad5300',3)
+  }
+ }
  const bank=Rink.bank.plan(),chip=p.chip;
  if(bank){
   const {rail,target,aimed}=bank;
@@ -103,7 +114,7 @@ function surface(){
    scene.fillPoly3D([[x-f.cosY*.7,y+f.sinY*.7,0],[x+f.cosY*.7,y-f.sinY*.7,0],[x,y,1.95]],'#ff761e','#8b4324',1.2)
   }
  }
- if(!state.aiOnly&&p.holder===state.user&&state.mode!=='free'){
+ if(!state.aiOnly&&p.holder===state.user&&state.mode!=='free'&&state.phase!=='whistle'){
   const target=!bank&&actions.bestMate(state.user,...actions.passVector());
   if(target){
    const safe=actions.laneClear(state.user,target);

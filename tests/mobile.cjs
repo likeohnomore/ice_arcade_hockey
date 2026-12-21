@@ -52,7 +52,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('[data-plan="balance"]').tap();
   await page.locator('#panel button').filter({hasText:'Сложность · Профи'}).tap();
   await page.locator('#panel button').filter({hasText:'Обычный'}).tap();
-  assert.deepEqual(await page.evaluate(()=>[Rink.state.profilesAI[0],Rink.state.difficulty,Rink.view.screen,Rink.state.time]),['balance','normal','pause',90]);
+  assert.deepEqual(await page.evaluate(()=>[Rink.state.profilesAI[0],Rink.state.difficulty,Rink.view.screen,Rink.state.time]),['balance','normal','pause',120]);
   await page.locator('#panel button').filter({hasText:'В главное меню'}).tap();
   const labels=async (a,b)=>{
    const actual=await page.evaluate(()=>{
@@ -84,7 +84,7 @@ const server=http.createServer((req,res)=>{
   await tap('pause');
   await page.locator('#panel button').filter({hasText:'Сложность · Новичок'}).tap();
   await page.locator('#panel button').filter({hasText:'Обычный'}).tap();
-  assert.deepEqual(await page.evaluate(()=>[Rink.state.difficulty,Rink.view.screen,Rink.state.time]),['normal','pause',90]);
+  assert.deepEqual(await page.evaluate(()=>[Rink.state.difficulty,Rink.view.screen,Rink.state.time]),['normal','pause',120]);
   await page.locator('#panel button').filter({hasText:'Продолжить'}).tap();
   await page.evaluate(()=>{Rink.state.stageTime=.23});
   await labels('ПАС','БОРЬБА');await tap('pass');

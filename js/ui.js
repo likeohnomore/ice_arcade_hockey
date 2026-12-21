@@ -114,7 +114,7 @@ function teamMenu(pause=false){
 $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
- if(!['strategy','difficulty','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!['strategy','difficulty','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
  const step=({ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,Tab:e.shiftKey?-1:1})[e.code];
  if(!step)return;
  const buttons=Array.from($('panel').querySelectorAll('button'));
@@ -181,7 +181,7 @@ function shoulderHUD(d){
 function write(el,s){if(el.textContent!==s)el.textContent=s}
 function showHUD(){
  if(view.screen!=='play')return;
- $('clock').classList.toggle('last',state.mode==='match'&&(state.time<=10||state.ot));
+ $('clock').classList.toggle('last',state.mode==='match'&&((state.rules?Rink.rulePanel.clock():state.time)<=10||state.ot));
  drillHelp.match='Ты за красных  •  Атака '+(Rink.profiles.side?'вправо →':'вверх ↑');
  const touchMode=Rink.controls.touchMode();
  const lesson=state.lesson;
@@ -192,7 +192,9 @@ function showHUD(){
  $('again').hidden=!drill||view.demonstrating;
  write($('red'),trial?'ТОЧНО':drill?'ГОЛЫ':'МЕД');write($('blue'),trial?'ИЗ '+trial.total:drill?'БРОСКИ':'ВОЛ');
  write($('scoreR'),String(trial?trial.hits:state.score[0]));write($('scoreB'),String(trial?trial.index+1:drill?state.shots[0]:state.score[1]));
- let sec=drill?Math.floor(state.age):Math.ceil(state.time);
+ let sec=drill?Math.floor(state.age):state.rules?Rink.rulePanel.clock():Math.ceil(state.time);
+ const period=state.rules&&!state.ot&&state.rules.periods===3?state.rules.period+' / 3':'';
+ if($('clock').dataset.period!==period)$('clock').dataset.period=period;
  if(!state.creaseDrill&&!state.checkDrill&&!state.boardDrill)write($('clock'),state.ot?'ОТ':Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
  const hasResult=drill&&state.age<state.resultUntil&&!!state.resultText;
  $('status').hidden=(!trial&&state.age>view.showUntil&&!hasResult)||state.phase!=='live'||(state.noticeT>0&&state.mode==='match');
@@ -306,11 +308,12 @@ function showHUD(){
   write($('keys'),[move,shoulder+' · силовой',repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
  }else write($('keys'),legend.filter(Boolean).join('     '));
  if(state.draw)Rink.drawPanel.hud(state.draw);
+ if(state.rules)Rink.rulePanel.hud();
 }
 
 function panels(title,blurb,options,tag=document.title){
  $('shade').hidden=false;
- const panel=$('panel');panel.classList.toggle('school',['school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',view.screen==='school');panel.classList.toggle('strategy',view.screen==='strategy');panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
+ const panel=$('panel');panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',view.screen==='school');panel.classList.toggle('strategy',view.screen==='strategy');panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
  const list=panel.lastChild;
  options.forEach(([text,fn,style='',hint=''])=>{
   const b=document.createElement('button');b.className='btn '+style;
@@ -318,10 +321,14 @@ function panels(title,blurb,options,tag=document.title){
  });panel.scrollTop=0
 }
 
-function startGame(type,watch=false,skaters=3,practiceSpot=null){
+function startGame(type,watch=false,skaters=3,practiceSpot=null,settings=null){
+ if(type==='match'&&practiceSpot===null){
+  settings=settings||Rink.rulePanel.selected;
+  if(skaters===3&&settings.rulesetId!=='simple'){Rink.rulePanel.confirm();return}
+ }
  view.demonstrating=watch;view.demoFrame=0;
  $('again').setAttribute('aria-label',type==='shoulder'||type==='boards'||type==='crease'?'Следующий эпизод':type==='stop'?'Повторить серию':'Повторить упражнение');
- audio.unlock();view.currentType=type;view.screen='play';clearInput();match.begin(type,false,skaters,practiceSpot);view.showUntil=type==='match'?0:4.7;
+ audio.unlock();view.currentType=type;view.screen='play';clearInput();match.begin(type,false,skaters,practiceSpot,settings);view.showUntil=type==='match'?0:4.7;
  $('shade').hidden=$('home').hidden=true;$('hud').hidden=false;$('pad').hidden=!view.touch||view.demonstrating;view.lastUi='';lens.updateCam(1);showHUD()
 }
 
@@ -341,6 +348,7 @@ function practices(){
   ['Плечом в плечо',()=>startGame('shoulder'),'', 'Навстречу, сбоку и вдогонку. Сравни три силовых. Повтор меняет эпизод.'],
   ['Отскок от борта',()=>startGame('bank'),'', 'Направь движение к борту и нажми пас. Подбери отскок и брось. Повтор меняет фланг.'],
   ['Посмотреть розыгрыш',()=>startGame('pair',true),'','Замедленный показ · затем твоя попытка'],
+  ['Правила на льду',()=>Rink.rulePanel.help(true),'','Вне игры, проброс и фиксация'],
   ['Точный стоп',()=>startGame('stop'),'','5 попыток · разгонись и остановись в круге'],
   ['Катание',()=>startGame('free'),'','Один хоккеист, без шайбы'],
   ['Ведение и бросок',()=>startGame('solo'),'','Змейка и пустые ворота'],
@@ -404,6 +412,7 @@ function pauseGame(){
   ...(['match','trio','pair'].includes(state.mode)&&!view.demonstrating?[['Сложность · '+levels[state.difficulty],difficultyMenu]]:[]),
   ...(state.mode==='match'&&!view.demonstrating?[['Тактика · '+plans[state.profilesAI[0]][0],()=>teamMenu(true),'pausePlan']]:[]),
   ...(state.mode==='match'?[]:[['К упражнениям',()=>{lobby();practices()}],['Играть 5×5',()=>startGame('match',false,5)],['Играть 3×3',()=>startGame('match')]]),
+  ...(state.rules?[[ 'Правила · '+Rink.official.profiles[state.rules.rulesetId],()=>Rink.rulePanel.open(true),'pausedRules' ]]:[]),
   ['Управление',()=>help(true)],[$('soundLabel').textContent,()=>{toggleSound();pauseGame()}],['В главное меню',lobby,'muted']])
 }
 
@@ -419,10 +428,10 @@ hooks.finish=()=>{
    ['К упражнениям',()=>{lobby();practices()}],['В главное меню',lobby,'muted']],'Точный стоп');
   return
  }
- const table=[['Выигранные вбрасывания',state.stats.draws],['Броски',state.shots],['Отражённые броски',state.saves],['Поймано шайб',state.stats.catches],['Точные пасы',state.stats.complete],['Броски с ходу',state.stats.one],['Добивания',state.stats.followShots],['Голы на добивании',state.stats.followGoals],['Отборы клюшкой',state.stats.steals],['Силовые',state.stats.hits],['Выбили шайбу корпусом',state.stats.dislodged],['Сбили с ног',state.stats.falls],['Прижимы у борта',state.stats.pins],['Шайба вышла из борьбы',state.stats.scrums],['Блоки',state.stats.blocks],['Из них активные',state.stats.activeBlocks],['Борьба на пятаке',state.stats.boxes],['Повторные сейвы',state.stats.secondSaves],['Выносы',state.stats.clears]].map(([k,v])=>'<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+k+'</span><b>'+v[0]+' — '+v[1]+'</b></div>').join('');
+ const table=Rink.rulePanel.stats()+[['Выигранные вбрасывания',state.stats.draws],['Броски',state.shots],['Отражённые броски',state.saves],['Поймано шайб',state.stats.catches],['Точные пасы',state.stats.complete],['Броски с ходу',state.stats.one],['Добивания',state.stats.followShots],['Голы на добивании',state.stats.followGoals],['Отборы клюшкой',state.stats.steals],['Силовые',state.stats.hits],['Выбили шайбу корпусом',state.stats.dislodged],['Сбили с ног',state.stats.falls],['Прижимы у борта',state.stats.pins],['Шайба вышла из борьбы',state.stats.scrums],['Блоки',state.stats.blocks],['Из них активные',state.stats.activeBlocks],['Борьба на пятаке',state.stats.boxes],['Повторные сейвы',state.stats.secondSaves],['Выносы',state.stats.clears]].map(([k,v])=>'<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+k+'</span><b>'+v[0]+' — '+v[1]+'</b></div>').join('');
  const passes=state.stats.lead[0]+state.stats.stick[0];
  const smart=passes?'<p>Умные пасы красных · на ход '+state.stats.lead[0]+' · под крюк '+state.stats.stick[0]+'</p>':'';
- panels((state.score[0]>state.score[1]?'Победа! ':'Поражение ')+state.score.join(' : '),table+smart,[['Реванш',()=>startGame('match',false,state.skaterCount),'hot'],['В главное меню',lobby]],modeTitle.match+' · '+(state.ot?'Гол в овертайме':'Финальная сирена')+' · '+levels[state.difficulty]+' · '+plans[state.profilesAI[0]][0])
+ panels((state.score[0]>state.score[1]?'Победа! ':'Поражение ')+state.score.join(' : '),table+smart,[['Реванш',()=>startGame('match',false,state.skaterCount,null,state.rules),'hot'],['В главное меню',lobby]],modeTitle.match+' · '+(state.ot?'Гол в овертайме':'Финальная сирена')+' · '+levels[state.difficulty]+' · '+plans[state.profilesAI[0]][0])
 };
 $('playFive').onclick=()=>startGame('match',false,5);
 $('play').onclick=()=>startGame('match');$('practice').onclick=practices;

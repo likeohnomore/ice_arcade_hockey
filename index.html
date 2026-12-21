@@ -12,7 +12,7 @@
 <meta name="description" content="Аркадный хоккей 5 на 5 и 3 на 3. Сыграй за «Северных Медведей» против «Стальных Волков» или отработай бросок с ходу на тренировке.">
 <meta name="theme-color" content="#06162d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23071730'/%3E%3Cg transform='translate(12 4) skewX(-12)'%3E%3Cpath fill='%23ff4838' d='M3 0h7v6H3zM14 0h7v6h-7z'/%3E%3Cpath fill='%23effcff' d='M0 9h23v6H8v3h12v5H8v3h15v6H0z'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="version" content="Rev 03.10">
+<meta name="version" content="Rev 03.11">
 <link href="css/rink.css" rel="stylesheet">
 <link href="css/lens.css" rel="stylesheet">
 </head>
@@ -39,7 +39,7 @@
  </svg>
 </h1>
 <div class="genre">Аркадный хоккей</div>
-<span class="revision">Rev 03.10</span>
+<span class="revision">Rev 03.11</span>
 <div id="device" aria-live="polite" hidden></div>
 <div class="teams">Северные Медведи <span>×</span> Стальные Волки</div>
 <div class="actions">
@@ -58,6 +58,7 @@
  <button id="normal" aria-pressed="true" title="Плотная опека и быстрые контратаки">Обычный</button>
  <button id="pro" aria-pressed="false" title="Раннее давление, быстрые диагонали и броски в касание">Профи</button>
 </div>
+<button id="rules" aria-haspopup="dialog"><b>Правила и время</b><span id="ruleName"></span><i>›</i></button>
 <div id="levelTip" aria-live="polite"></div>
 <div class="btm">
  <button class="textbtn" id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8c3 0 4 2 5 6l1 5c.5 3-2.5 4-4.2 2L15 16H9l-2.8 3c-1.7 2-4.7 1-4.2-2l1-5q1-6 5-6Z"/><path d="M6 11h4m-2-2v4m7-1h.4m2.1-2h.4"/></svg>Управление</button>
@@ -69,7 +70,7 @@
 </section>
 <div id="hud" hidden>
 <button class="icon" id="again" aria-label="Повторить атаку" hidden>↻</button>
-<div class="scorebox"><div class="side"><span id="red">МЕД</span><strong id="scoreR">0</strong></div><div id="clock">1:30</div><div class="side b"><strong id="scoreB">0</strong><span id="blue">ВОЛ</span></div></div>
+<div class="scorebox"><div class="side"><span id="red">МЕД</span><strong id="scoreR">0</strong></div><div id="clock">20:00</div><div class="side b"><strong id="scoreB">0</strong><span id="blue">ВОЛ</span></div></div>
 <button class="icon" id="pause" aria-label="Пауза">Ⅱ</button>
 <div id="status" hidden></div><div id="banner" hidden></div><div id="keys"></div></div>
 <div id="pad" hidden><div class="joy" id="joy"><i id="knob"></i></div><button id="pass">ПАС</button><button id="main">БРОСОК</button><button id="deke" hidden>ФИНТ</button></div>
@@ -93,6 +94,7 @@
 <script src="js/physics.js"></script>
 <script src="js/defense.js"></script>
 <script src="js/faceoff.js"></script>
+<script src="js/officiating.js"></script>
 <script src="js/match.js"></script>
 <script src="js/school.js"></script>
 <script src="js/view.js"></script>
@@ -107,6 +109,7 @@
 <script src="js/ui.js"></script>
 <script src="js/lessons.js"></script>
 <script src="js/draw-panel.js"></script>
+<script src="js/rule-panel.js"></script>
 <script src="js/lens-panel.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/gamepad.js"></script>

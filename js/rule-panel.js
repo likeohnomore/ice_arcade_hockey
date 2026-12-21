@@ -1,0 +1,143 @@
+// Настройки до старта, подсказки на льду и протокол последнего решения.
+'use strict';
+Rink.rulePanel=(()=>{
+ const {official:o,state:s,view,ui}=Rink,{$}=view,key='led.match.rules.v1';
+ let draft,fromPause=false,course=false;
+ const read=()=>{try{return o.config(JSON.parse(localStorage.getItem(key))||{})}catch{return o.config()}};
+ let saved=read();
+ const fmt=r=>r.periods+' × '+r.length+' мин';
+ const clock=()=>Math.ceil(s.time*s.rules.clockScale-1e-8);
+ function update(){
+  ui.write($('ruleName'),o.profiles[saved.rulesetId]+'  ·  '+fmt(saved))
+ }
+ function persist(cfg){
+  saved=o.config(cfg);
+  try{localStorage.setItem(key,JSON.stringify(saved))}catch{$('ruleName').title='Сохранено только до перезагрузки'}
+  update()
+ }
+ const guide={
+  offside:['Вне игры','Пусть шайба пересечёт синюю раньше партнёров. При отложенном офсайде выйди за синюю и дождись остальных. Касание или помеха выходу соперника остановит игру.'],
+  icing:['Проброс','Сначала пройди с шайбой центр. Если вынос со своей половины уйдёт мимо ворот за лицевую линию без касаний, вбрасывание вернётся в зону защиты. Отскок от борта не спасает.'],
+  cover:['Фиксация','Когда вратарь ловит шайбу под давлением, вбрасывание остаётся в его зоне. Если рядом никого и есть открытый партнёр, он отдаст пас. После отскока можно добивать.']
+ };
+ function summary(r){
+  const n=r.length*r.periods;
+  return '<div class="ruleSummary"><b>20:00 на табло · '+r.length+' мин на льду</b><span>'+n+' мин за матч без остановок и ОТ · ×'+r.clockScale.toLocaleString('ru-RU',{maximumFractionDigits:2})+'</span></div>'
+ }
+ function point(i){
+  if(!i)return 'Центр';
+  return (i<=2?'Атака':i>=7?'Защита':'Средняя зона')+' '+(Rink.profiles.side?(i%2?'↑':'↓'):(i%2?'←':'→'))
+ }
+ function caption(q){
+  if(q.reason==='period')return q.period+'-й период завершён';
+  const team=q.team?'Синие':'Красные';
+  return o.reasons[q.reason]+(q.reason==='cover'?'':' · '+team+(q.number?' №'+q.number:''))
+ }
+ function last(r){
+  const q=r.last;
+  if(!q&&!r.lastNote)return '';
+  return '<div class="lastCall">'+(q?'<b>'+caption(q)+'</b> · '+point(q.index)+'<br>'+q.detail:'')+
+   (r.lastNote?(q?'<br>':'')+r.lastNote:'')+'</div>'
+ }
+ function focus(id){
+  const el=id?$(id):$('panel').querySelectorAll('button')[0];el?.focus?.({preventScroll:true})
+ }
+ function back(){
+  if(view.screen==='ruleGuide'){if(course){ui.practices();return}paint();focus('guideOpen');return}
+  if(view.screen==='ruleConfirm'&&fromPause){ui.pauseGame();return}
+  if(fromPause){ui.pauseGame();$('panel').querySelector?.('.pausedRules')?.focus?.()}else{ui.lobby();focus('rules')}
+ }
+ function help(training=false){
+  course=training;
+  if(training){fromPause=false;draft=saved}
+  view.screen='ruleGuide';
+  const hybrid=draft.hybrid;
+  const cards=Object.entries(guide).map(([id,[title,body]])=>
+   '<div class="ruleCard"><b>'+title+'</b>'+body+(id==='icing'?(hybrid?' В гонке к шайбе учитываем скорость и поворот. Если атакующий успевает раньше, игра продолжается.':' Здесь проброс определяется по линии, без гонки.'):'')+'</div>').join('');
+  ui.panels('Правила на льду',cards,[['Назад',back,'hot']],o.profiles[draft.rulesetId]+'  /  Без удалений и замен');
+  focus()
+ }
+ function paint(remember=''){
+  const r=draft;
+  view.screen='rules';$('home').hidden=true;
+  const row=(field,items,name,extra='')=>'<div class="ruleRow '+extra+'" role="group" aria-label="'+name+'">'+
+   items.map(([id,text])=>'<button type="button" id="opt-'+field+'-'+id+'" data-field="'+field+'" data-value="'+id+'" aria-pressed="'+(r[field]===id)+'">'+text+'</button>').join('')+'</div>';
+  const settings=fromPause?'<div class="ruleLine">'+o.profiles[r.rulesetId]+' · '+fmt(r)+'</div>'+last(s.rules):
+   row('rulesetId',Object.entries(o.profiles),'Профиль')+
+   '<div class="ruleLine">'+(r.hybrid?'5×5 · три периода · гибридный проброс':'3×3 или 5×5 · проброс по линии')+'</div>'+
+   (r.hybrid?'<div class="ruleSub">В этой версии у КХЛ и NHL общий набор свистков.</div>':
+    row('periods',[[1,'Один отрезок'],[3,'Три периода']],'Формат'))+
+   '<div class="ruleTitle lengthTitle">Минуты на период</div>'+
+   row('length',o.minutes.map(n=>[n,n===1?'Пуля · 1':n===20?'20 мин':n]),'Длительность','minutes');
+  const body=settings+summary(r)+
+   '<div class="ruleSub">Вне игры · Проброс · Фиксация<br>При ничьей — до гола, состав сохраняется.</div>'+
+   '<div class="ruleTitle helpTitle">Подсказки</div>'+row('helpLevel',o.hints.map((n,i)=>[i,n]),'Подсказки');
+  ui.panels('Правила и время',body,[
+    [fromPause?'Готово':'Сохранить',()=>{if(fromPause){s.rules.helpLevel=draft.helpLevel;persist({...saved,helpLevel:draft.helpLevel})}else persist(draft);back()},'hot'],
+    ['Справка',()=>help()],['Отмена',back,'muted']
+  ],'Матч  /  Без удалений и замен');
+  const options=$('panel').querySelectorAll('button[data-field]');
+  for(const b of options)b.onclick=()=>{
+   const {field,value}=b.dataset;
+   draft=o.config({...draft,[field]:field==='rulesetId'?value:Number(value)});
+   paint(b.id)
+  };
+  const nav=$('panel').querySelectorAll('.list button');if(nav[1])nav[1].id='guideOpen';
+  focus(remember)
+ }
+ function open(paused=false){
+  fromPause=paused;draft=o.config(paused?s.rules:saved);paint()
+ }
+ function confirm(){
+  fromPause=view.screen==='pause';view.screen='ruleConfirm';$('home').hidden=true;
+  ui.panels('Матч 3×3','Для '+o.profiles[saved.rulesetId]+' нужен состав 5×5. Можно сыграть один матч 3×3 по упрощённым правилам. Выбор в настройках сохранится.',[
+   ['3×3 · упрощённые',()=>ui.startGame('match',false,3,null,{...saved,rulesetId:'simple'}),'hot'],
+   ['Играть 5×5',()=>ui.startGame('match',false,5)],['Назад',back,'muted']
+  ],fmt(saved));focus()
+ }
+ function hud(){
+  const r=s.rules;if(!r)return;
+  const status=$('status'),q=r.last;
+  if(s.phase==='whistle'){
+   $('pad').hidden=true;status.hidden=true;
+   const title=caption(q);
+   const detail=q.reason==='period'?'Далее · '+(q.period+1)+'-й период':
+    (r.helpLevel===2?q.detail+'<br>':'')+'Вбрасывание · '+point(q.index);
+   const banner=$('banner');
+   if(view.lastUi!==title+detail){banner.innerHTML=title+'<small>'+detail+'</small>';view.lastUi=title+detail}
+   banner.hidden=false;return
+  }
+  if(s.phase==='ready'){$('pad').hidden=!view.touch;return}
+  if(s.phase!=='live'||r.helpLevel===0)return;
+  let text='';
+  if(r.delay){
+   const q=r.delay;
+   text=q.team?'У синих вне игры · выводи шайбу':'Выйдите за синюю · осталось '+q.numbers.length;
+   if(r.helpLevel===2)text+=' · №'+q.numbers.join(', ')
+  }else if(r.ice?.visible){
+   text='Возможен проброс'+(r.hybrid?' · гонка к шайбе':'')
+  }else if(s.age<r.noticeUntil)text=r.note;
+  if(text){status.hidden=false;ui.write(status,text)}
+ }
+ function heading(){
+  const r=s.rules,q=r?.last;
+  if(!r)return '';
+  if(s.draw.reason==='period')return r.period+'-й период';
+  if(q&&q.reason===s.draw.reason)return o.reasons[q.reason]+' · '+point(q.index);
+  return ''
+ }
+ function stats(){
+  const r=s.rules;
+  if(!r)return '';
+  const row=(label,text)=>'<div class="matchStat"><span>'+label+'</span><b>'+text+'</b></div>';
+  let prev=[0,0],out='';
+  r.goals.forEach((g,i)=>{out+=row((i+1)+'-й период',g.map((n,t)=>n-prev[t]).join(' — '));prev=g});
+  if(s.ot)out+=row('Овертайм',s.score.map((n,t)=>n-prev[t]).join(' — '));
+  for(const id of ['offside','icing','cover']){
+   out+=row(id==='cover'?'Фиксации':o.reasons[id],[0,1].map(t=>r.history.filter(q=>q.reason===id&&q.team===t).length).join(' — '))
+  }
+  return '<div class="ruleStats">'+out+'</div>'
+ }
+ $('rules').onclick=()=>open();update();
+ return {open,back,help,confirm,hud,heading,stats,clock,get selected(){return saved}}
+})();

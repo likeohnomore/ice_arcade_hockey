@@ -173,7 +173,7 @@ Rink.crease=(()=>{
   const d=dir(s.t),p=state.p;
   // Не проводим вынос поперёк открытого створа из-за линии ворот.
   const side=depth(p,s.t)<24&&abs(p.x)>8?Math.sign(p.x):a.side;
-  actions.release(s,side*427,d*489,.21);
+  actions.release(s,side*427,d*489,.21);if(Rink.state.rules)Rink.official.directed(s,'clear');
   s.follow=.16;state.stats.clears[s.t]++;
   Rink.record('clear',{team:s.t,number:s.number,side});
   Rink.playSound('slap');if(!state.aiOnly)Rink.accent(s.t?'ВЫНОС СОПЕРНИКА':'ВЫНОС',.56)

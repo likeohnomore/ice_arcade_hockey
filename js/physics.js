@@ -60,6 +60,11 @@ function collide(){
    const priority=m=>m===state.p.holder||m===state.p.target||m===state.user&&!state.aiOnly;
    let share=a.t!==b.t||priority(a)===priority(b)?1:priority(a)?.12:1.88;
    if(a.t!==b.t){
+    if(state.rules?.delay){
+     const challenger=state.p.holder===b?a:state.p.holder===a?b:null;
+     if(challenger&&(challenger.rush>0||challenger.poke>0)&&challenger.t===state.rules.delay.team&&
+      Rink.official.touch(challenger,'pressure'))return
+    }
     const inside=Rink.crease.box(a,b,l);
     if(inside)share=inside===a?.6:1.4;
     Rink.shoulder.resolve(a,b,l)
@@ -79,14 +84,16 @@ function collide(){
 
 function battle(){
  if(state.p.holder){
-  let h=state.p.holder,k=h.stick,oldY=state.p.y;
+  let h=state.p.holder,k=h.stick,oldX=state.p.x,oldY=state.p.y;
   const factor=1-Math.exp(-dt*62);
   state.p.x=mix(state.p.x,k.x,factor);state.p.y=mix(state.p.y,k.y,factor);state.p.vx=h.vx;state.p.vy=h.vy;
   wall(state.p,puckR,.17);
+  if(state.rules&&Rink.official.segment(oldX,oldY))return;
   for(const s of state.men){
    if(s===state.pin?.d||s.t===h.t||s.down>0||s.stun>0||s.cool>.01&&s.poke<=0)continue;
    let reach=dist(s.stick,state.p),body=dist(s,state.p);
    if(s.poke>0&&reach<9&&abs(diff(s.face,angle(s,state.p)))<.9&&gap(s,state.p,h)>7){
+    if(state.rules&&Rink.official.touch(s,'poke'))return;
     state.stats.steals[s.t]++;actions.release(h,cos(s.face)*181+h.vx*.32,sin(s.face)*181+h.vy*.32,.38);
     if(s===state.user&&!state.aiOnly){accent('ОТБОР',.5);impact(.34)}
     s.poke=0;s.cool=1.08;s.lock=.062;playSound('pass');return
@@ -99,11 +106,13 @@ function battle(){
    const part=Rink.goalies.touch(g,state.p);
    if(part){Rink.goalies.stop(g,part);return}
   }
-  if(abs(state.p.x)<open&&((oldY>=G&&state.p.y<G)||(oldY<=H-G&&state.p.y>H-G))){
+  if(!state.rules&&abs(state.p.x)<open&&((oldY>=G&&state.p.y<G)||(oldY<=H-G&&state.p.y>H-G))){
    feedback('Завёз шайбу за линию');goalFor(state.p.y<M?0:1);return
   }
-  if(h.intent&&(h.intent.left-=dt)<=0){state.p.x=k.x;state.p.y=k.y;
+  if(h.intent&&(h.intent.left-=dt)<=0){
+   const x=state.p.x,y=state.p.y;state.p.x=k.x;state.p.y=k.y;
    if(oldY>=G&&oldY<=H-G)state.p.y=clamp(state.p.y,G,H-G);
+   if(state.rules&&Rink.official.segment(x,y,1,1))return;
    actions.fire(h)}
   return
  }
@@ -111,6 +120,7 @@ function battle(){
 }
 
 function goalFor(t){
+ if(state.rules&&!Rink.official.allowGoal(t))return;
  Rink.boards.finish('goal');
  if(state.p.holder)state.p.holder.shield=state.p.holder.shelter=0;
  if(state.mode!=='match'&&!state.creaseDrill&&t===1){match.resetRound();return}
@@ -143,6 +153,7 @@ function frame(p,x0,y0,part){
   if(!len)continue;
   const before=speed(p),nx=(x+dx*t)/len,ny=(y+dy*t)/len;
   if(!contacts.reflect(p,'post',nx,ny))continue;
+  if(state.rules)Rink.official.cancelIce('штанга');
   p.x=pt.x+nx*(r+.001);p.y=pt.y+ny*(r+.001);
   contacts.loose(p);p.deflected=true;
   if(p.last&&p.vy*dir(p.last.t)<=0)p.shot=false;
@@ -167,11 +178,12 @@ function puckStep(){
  for(let step=0;step<steps;step++){
   const oldX=p.x,old=p.y;p.x+=p.vx*part;p.y+=p.vy*part;
   frame(p,oldX,old,part);
+  if(state.rules&&Rink.official.segment(oldX,old,step/steps,(step+1)/steps))return;
   for(const g of state.keepers){
    const which=Rink.goalies.touch(g,p);
    if(which){Rink.goalies.stop(g,which);return}
   }
-  if(abs(p.x)<open&&((old>=G&&p.y<G)||(old<=H-G&&p.y>H-G))){goalFor(p.y<M?0:1);return}
+  if(!state.rules&&abs(p.x)<open&&((old>=G&&p.y<G)||(old<=H-G&&p.y>H-G))){goalFor(p.y<M?0:1);return}
   // Переднюю кромку у проёма перекрывают только круглые штанги.
   if(abs(p.x)>N||old<G||old>H-G)netSolid(p,puckR);
   wall(p,puckR,.82);
@@ -197,6 +209,7 @@ function puckStep(){
    // Пауза приёма после выпуска не отключает блоки ближнего защитника.
    if(contacts.equipment(p,s,shapes,remaining)){closest=null;break}
   }
+  if(state.phase==='whistle')return;
   if(closest){actions.take(closest);return}
  }
  const v=speed(p),f=v?Math.max(0,1-(37+.28*v)*dt/v):0;

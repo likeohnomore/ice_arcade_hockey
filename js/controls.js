@@ -50,6 +50,7 @@ function press(code,mouse=false){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='difficulty')ui.pauseGame();
+  else if(['rules','ruleGuide','ruleConfirm'].includes(view.screen))Rink.rulePanel.back();
   else if(view.screen==='strategy')ui.closePlan();
   else if(['drawMenu','drawReport'].includes(view.screen))Rink.drawPanel.back();
   else if(['school','lessonCard','report'].includes(view.screen))Rink.lessons.back();
@@ -57,7 +58,7 @@ function press(code,mouse=false){
   else if(view.screen==='help')$('panel').querySelector('.list button').click();
   return
  }
- if(view.screen!=='play')return;
+ if(view.screen!=='play'||state.phase==='whistle')return;
  if(view.demonstrating){if(action==='repeat')ui.startGame('pair');return}
  if(!mouse&&['pass','cut','shoot','slap'].includes(action))view.mouse=null;
  const already=down(action);
@@ -67,6 +68,7 @@ function press(code,mouse=false){
  if(state.mode!=='free')playAction(action);
 }
 function playAction(action){
+ if(state.phase==='whistle')return;
  if(state.draw?.practice&&state.draw.done)return;
  if(Rink.bind.casual&&(action==='pass'||action==='shoot'))return casualAction(action);
  if((action==='pass'||action==='cut')&&state.mode!=='duel')actions.passKey(action==='cut');

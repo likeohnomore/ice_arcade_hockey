@@ -73,7 +73,7 @@ function updateCam(elapsed){
   if(state.phase==='goal'){y=state.goalTeam?200-edge:edge;x*=.35}
   // На учебной точке удерживаем в кадре крайних и адресата оттяжки.
   // Во время приёма камера остаётся на точке, даже когда шайба меняет курс.
-  if(state.draw?.practice&&!home&&view.screen!=='lens'){
+  if((state.draw?.practice||state.rules&&state.draw?.index&&(state.phase==='ready'||state.phase==='live'&&!state.draw.done))&&!home&&view.screen!=='lens'){
    const spot=state.draw.spot;
    x=spot.x/FT-Math.sign(spot.x)*3;y=spot.y/FT;
    f.k=Math.min(f.k,W/(side?66:58),room/(side?66:60)/Math.max(.5,Y));

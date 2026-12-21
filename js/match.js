@@ -13,13 +13,14 @@ function player(t,i,x,y){
 }
 
 function goalie(t){return Rink.goalies.create(t)}
-function begin(type='match',auto=false,skaters=3,practiceSpot=null){
+function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null){
  state.lesson=null;
  state.skaterCount=type==='match'?(skaters===5?5:3):0;
  state.tick=0;state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
  state.trial=type==='stop'?Rink.stops.create():null;
  if(state.trial)type='free';
  state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
+ Rink.official.init(type==='match'&&practiceSpot===null?settings:null);
  state.resultText=state.shotStyle='';state.resultUntil=0;
  state.stats={draws:[0,0],activeBlocks:[0,0],clears:[0,0],boxes:[0,0],secondSaves:[0,0],pins:[0,0],scrums:[0,0],lead:[0,0],stick:[0,0],catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],dislodged:[0,0],falls:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
  state.marks=[];state.dust=[];
@@ -28,7 +29,7 @@ function begin(type='match',auto=false,skaters=3,practiceSpot=null){
 }
 
 function resetRound(index=0,reason=state.serial?'goal':'start',practice=false){
- state.draw=null;
+ Rink.official.clear();state.draw=null;
  state.slot=null;state.creaseDrill=null;state.pin=null;state.boardDrill=null;state.handOff=null;state.run=null;
  clearKeys();state.goalTeam=-1;state.scorer=null;state.goalLabel='';state.kick=state.flash=0;state.eventUntil=0;state.men=[];state.keepers=[];state.noticeT=0;state.serial++;state.dust=[];
  state.p={z:0,vz:0,attempt:null,frozen:null,route:null,rebound:0,attackSide:-1,deflected:false,contacts:new Map(),bounce:null,putBack:false,lastPass:-10,passTeam:-1,lastShot:'',x:0,y:M,vx:0,vy:0,holder:null,last:null,shot:false,target:null,flight:0,lock:0,loose:0,trail:[],origin:null};
@@ -110,11 +111,16 @@ function tick(){
  keys.followUp=Math.max(0,keys.followUp-dt);
  updateParticles();
  if(state.trial?.wait>0){Rink.stops.next();return}
+ if(state.phase==='whistle'){
+  state.stageTime-=dt;
+  if(state.stageTime<=0)Rink.official.restart();
+  return
+ }
  if(state.phase==='goal'){
   state.stageTime-=dt;
   celebrate();
   if(state.stageTime<=0){
-   if(state.ot){state.phase='end';hooks.finish()}else resetRound()
+   if(state.ot){state.phase='end';hooks.finish()}else if(state.rules&&state.time<1e-8)Rink.official.horn();else resetRound()
   }return
  }
  if(state.phase==='ready'){
@@ -122,7 +128,8 @@ function tick(){
   if(state.stageTime>0)return;
   Rink.faceoff.drop()
  }
- if(state.mode==='match'&&!state.ot&&!state.draw?.practice){
+ if(state.rules){if(!Rink.official.before())return}
+ else if(state.mode==='match'&&!state.ot&&!state.draw?.practice){
   state.time=Math.max(0,state.time-dt);
   if(state.time<=0){
    Rink.boards.finish('end');
@@ -140,6 +147,7 @@ function tick(){
  if(keys.crease&&(keys.crease.id!==state.p.attempt||state.age>keys.crease.until))keys.crease=null;
  for(const s of state.men){
   for(const k of ['block','box','pinWait','lock','poke','stun','cool','down','rush','follow','glide','think','aiDelay','impactTime','startBurst','deke','dekeWait'])s[k]=Math.max(0,s[k]-dt);
+  if(state.rules?.delay?.team===s.t)s.challenge=null;
   if(s.challenge){
    if(s===state.user&&!state.aiOnly)s.challenge=null;
    else teams.challenge(s)
@@ -181,8 +189,13 @@ function tick(){
  for(const g of state.keepers)Rink.goalies.guard(g);
  const receiver=state.p.target;
  physics.collide();
+ if(state.phase==='whistle'){Rink.official.after();return}
  if(state.p.frozen)Rink.goalies.outlet(state.p.frozen);
  else if(state.mode!=='free')physics.battle();
+ if(state.rules){
+  Rink.official.after();
+  if(state.phase!=='live')return
+ }
  if(receiver?.t===0&&state.p.target!==receiver&&state.p.holder!==receiver){
   keys.queue=0;keys.queuedAim=null;keys.returnPass=null;
   if(state.handOff===receiver)state.handOff=null;

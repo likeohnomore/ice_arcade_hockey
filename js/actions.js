@@ -5,6 +5,7 @@ const { B, H, N, abs, accent, angle, clamp, cos, diff, dir, dist, feedback, gap,
 
 const {aimLimit}=Rink.geo;
 function take(s){
+ if(state.rules&&Rink.official.touch(s,'control'))return;
  if(state.pin)Rink.boards.finish('take');
  if(state.p.holder&&state.p.holder!==s)state.p.holder.shield=state.p.holder.shelter=0;
  state.p.contacts.clear();state.p.deflected=false;state.p.bounce=null;state.p.putBack=false;
@@ -158,6 +159,7 @@ function sendPass(s,f,cut=false){
  }else{
   release(s,vx,vy,.16);state.stats.pass[s.t]++
  }
+ if(state.rules)Rink.official.directed(s,'pass');
  p.attempt=null;Rink.record('pass',{from:s.number||1,to:f.number,team:s.t,kind:route.kind,x:route.x,y:route.y});
  if(!s.keeper&&route.kind!=='standard'){
   state.stats[route.kind][s.t]++;
@@ -292,7 +294,9 @@ function fire(s){
   const aim=Math.atan2(a.y-state.p.y,a.x-state.p.x);
   const directed=s===state.user&&!state.aiOnly&&a.directed;
   let theta=a.one||directed?aim:turn(s.face,aim,.9);
-  release(s,v*cos(theta),v*sin(theta),.25);state.p.shot=true;state.p.origin={x:state.p.x,y:state.p.y};state.shots[s.t]++;
+  release(s,v*cos(theta),v*sin(theta),.25);state.p.shot=true;
+  if(state.rules)Rink.official.directed(s,'shot');
+  state.p.origin={x:state.p.x,y:state.p.y};state.shots[s.t]++;
   state.p.attempt=++state.sequence;state.p.putBack=!!a.putBack;
   Rink.record('shot',{id:state.sequence,team:s.t,number:s.number,x:s.x,y:s.y,aim:a.x,power:a.power,one:a.one});
   if(a.one)state.stats.one[s.t]++;

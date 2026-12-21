@@ -13,7 +13,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
    window.pad={connected:true,mapping:'standard',index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};
    Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})
   });
-  const url=pathToFileURL(path.resolve(__dirname,'..',w===1280||w===390?'index.html':'Led_Rev_03.10.html')).href;
+  const url=pathToFileURL(path.resolve(__dirname,'..',w===1280||w===390?'index.html':'Led_Rev_03.11.html')).href;
   await page.goto(url);
   const check=await page.evaluate(touch=>{
    const {view:v,ui,scene,profiles:P,camera:C,actions:A,keys,state:s,match,geo,dt,physics}=Rink;
@@ -76,7 +76,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
      }
     }
     for(const t of [0,1]){
-     ui.startGame('match');field(0,Rink.opp(t));physics.goalFor(t);update();
+     ui.startGame('match');s.phase='live';field(0,Rink.opp(t));physics.goalFor(t);update();check(s.phase==='goal','отображение гола');
      safe(0,s.p.y,'гол '+[side,t]);const g=s.keepers[1-t];safe(g.x,g.y,'вратарь '+[side,t]);
     }
     ui.startGame('match');s.phase='live';s.age=10;A.take(s.user)

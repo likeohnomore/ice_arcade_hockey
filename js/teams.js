@@ -66,6 +66,10 @@ function closeDown(s,h,rookie){
 }
 
 function ai(s){
+ if(state.rules){
+  const motion=Rink.official.support(s);
+  if(motion){if(state.collecting)s.motion=motion;else skating.move(s,...motion);return}
+ }
  let t=s.t,d=dir(t),k=opp(t),h=state.p.holder,distGoal=(k-s.y)*d,tx=0,ty=0,focus=null,fast=false,alongBoards=false;
  const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
  const rookie=Rink.tactics.rookie(t);

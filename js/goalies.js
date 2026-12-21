@@ -47,6 +47,7 @@ function stop(g,part){
  const pocket=threshold+240*cushion-35*(1-square)-(g.vision==='screen'?44:0);
  const catchable=!carrier&&part!=='poke'&&(g.recover<=0||g.lunge>0&&relative<154)&&
   relative<=pocket&&(abs(offset)<.66||v<285);
+ if(state.rules&&Rink.official.touch(g,catchable?'cover':'save'))return;
  if(carrier)actions.release(carrier,0,0,.32);
  // Касание щитка вне створа само по себе не даёт зачёт за точность.
  const onTarget=state.lesson&&shot&&abs(forecast(g,p)?.x??Infinity)<N-Rink.geo.postR-Rink.geo.puckR;
@@ -69,7 +70,7 @@ function stop(g,part){
   p.contacts.clear();p.deflected=false;p.putBack=false;
   p.vx=p.vy=p.loose=0;p.last=null;p.attempt=null;p.bounce=null;p.lastShot='';p.origin=null;
   keys.held=false;g.vx*=.3;g.vy*=.3;
-  feedback('Вратарь поймал шайбу');accent(repeat?'ВТОРОЙ СЕЙВ':g.t?'ВРАТАРЬ ПОЙМАЛ':'НАШ ВРАТАРЬ · ПАС',g.hold);
+  feedback('Вратарь поймал шайбу');accent(repeat?'ВТОРОЙ СЕЙВ':g.t?'ВРАТАРЬ ПОЙМАЛ':state.rules?'ШАЙБА У ВРАТАРЯ':'НАШ ВРАТАРЬ · ПАС',g.hold);
   return
  }
  // Нормаль к щитку отклоняется к краю. Скользящий бросок сохраняет
@@ -150,6 +151,7 @@ function outlet(g){
   options.push({m,lane,space,score})
  }
  const best=options.sort((a,b)=>b.score-a.score||a.m.i-b.m.i)[0];
+ if(state.rules&&Rink.official.cover(g,best))return;
  // Быстро отдаём только при чистом приёме, иначе ждём до конца фиксации.
  if(g.hold>0&&(!best||best.space<52||best.lane<12||best.score<43))return;
  if(best){
@@ -159,6 +161,7 @@ function outlet(g){
   const room=sign=>Math.min(115,...rivals.filter(m=>!m.down).map(m=>Rink.gap(p,{x:p.x+sign*210,y:p.y+d*205},m)));
   const side=room(-d)>room(d)?-d:d;
   Object.assign(p,{frozen:null,vx:side*374,vy:d*358,lock:.09,last:g,loose:0});
+  if(state.rules)Rink.official.directed(g,'clear');
   Rink.record('outlet',{team:g.t,number:null,quick:false});
   playSound('pass')
  }

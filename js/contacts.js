@@ -90,6 +90,7 @@ Rink.contacts=(()=>{
   const {kind,nx,ny}=best,before=speed(p);
   const inward=reflect(p,kind,nx,ny,s.vx,s.vy);
   if(!inward)return false;
+  if(state.rules&&Rink.official.touch(s,'deflection'))return true;
   p.x+=nx*(depth+.015);p.y+=ny*(depth+.015);
   p.contacts.set(s,p.loose);p.lock=Math.max(p.lock,.038);
   const shot=p.shot,blocked=shot&&p.last?.t!==s.t;
