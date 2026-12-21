@@ -7,8 +7,10 @@ const human=s=>s===state.user&&!state.aiOnly;
 const rookie=t=>t===1&&!state.aiOnly&&state.difficulty==='rookie';
 function reset(){
  state.offer=null;
+ state.control={id:0,team:null,holder:null,lost:null,at:-10};
+ for(const m of state.men){m.task=null;m.lastSpot=null}
  state.lines=[0,1].map(t=>({
-  t,all:state.men.filter(m=>m.t===t),rivals:state.men.filter(m=>m.t!==t),
+  t,all:state.men.filter(m=>m.t===t).sort((a,b)=>a.i-b.i),rivals:state.men.filter(m=>m.t!==t).sort((a,b)=>a.i-b.i),
   owner:null,side:0,wing:null,pressure:null,anchor:null,next:0,until:0,zone:-1
  }));
 }
@@ -142,11 +144,13 @@ function spreadFive(line){
  left.spacing=-1;right.spacing=1
 }
 function plan(){
+ const active=Rink.systems.enabled();
+ if(active&&state.phase!=='live')return;
  const p=state.p;
  // Считаем непрерывную остановку с шайбой. Пауза при развороте, прижим
  // и смена владельца не должны давать защитнику готовый выход на отбор.
  const h=p.holder;
- if(state.mode==='match'&&h&&!state.pin&&!h.intent&&!h.deke&&speed(h)<(p.still?44:28)){
+ if(state.mode==='match'&&h&&!state.pin&&!(active?Rink.visibleWind(h)>.14:h.intent)&&!h.deke&&speed(h)<(p.still?44:28)){
   p.still=(p.still||0)+Rink.dt
  }else p.still=0;
  if(state.offer&&(state.age>=state.offer.until||!available(state.offer.runner)||
@@ -158,6 +162,7 @@ function plan(){
   state.offer={...state.run,cover:null};state.run=null
  }
  if(state.offer?.cover&&!available(state.offer.cover))state.offer={...state.offer,cover:null};
+ if(active)return Rink.systems.plan(legacySupport);
  for(const line of state.lines){
   const target=p.target&&p.flight>0?p.target:null;
   const owner=p.holder||target||p.frozen;
@@ -236,6 +241,10 @@ function opening(s,line,x,y){
  return s.offset=choice||{x:0,y:0}
 }
 function support(s,line){
+ if(Rink.systems.enabled()&&s.task)return s.task;
+ return legacySupport(s,line)
+}
+function legacySupport(s,line){
  const {owner:h,side,zone}=line,t=s.t,d=dir(t),net=opp(t);
  const depth=(net-h.y)*d;
  if(s.spacing)return {x:s.spacing*128+h.x*.13,y:net-d*clamp(depth+206,324,966),fast:false};
@@ -336,6 +345,7 @@ function support(s,line){
  return {x,y,fast:dist(s,{x,y})>137||s.role==='wing'&&speed(h)>214}
 }
 function defend(s,line){
+ if(Rink.systems.enabled()&&s.task)return s.task;
  const t=s.t,d=dir(t),net=own(t),p=state.p;
  const depth=(p.y-net)*d;
  if(s.spacing)return {x:s.spacing*137+p.x*.1,y:s.role==='cover'?opp(t)-d*364:net+d*clamp(depth-66,146,682),fast:false};

@@ -42,12 +42,26 @@ function validIce(x,y){
  if(hyp(x-cx,y-cy)>R-20)return false;
  return abs(x)>N+23||Math.min(abs(y-G),abs(y-H+G))>45
 }
+// Пересечение отрезка с реальным прямоугольником ворот и запасом на шайбу.
+function netBetween(a,b,pad=Rink.geo.puckR+Rink.geo.postR){
+ const w=N+pad,x=b.x-a.x,y=b.y-a.y;
+ if(Math.min(a.x,b.x)>w||Math.max(a.x,b.x)<-w)return false;
+ for(const z of [G,H-G]){
+  const rear=z+(z===G?-1:1)*Rink.geo.netDepth;
+  const lo=Math.min(z,rear)-pad,hi=Math.max(z,rear)+pad;
+  if(Math.max(a.y,b.y)<lo||Math.min(a.y,b.y)>hi)continue;
+  const start=y?Math.max(0,((y>0?lo:hi)-a.y)/y):0;
+  const end=y?Math.min(1,((y>0?hi:lo)-a.y)/y):1;
+  if(Math.min(a.x+x*start,a.x+x*end)<=w&&Math.max(a.x+x*start,a.x+x*end)>=-w)return true
+ }
+ return false
+}
 function evaluate(t,from,route){
  const at={x:route.tipX,y:route.tipY};
  const seconds=dist(from,at)/route.speed;
  const {lane,space}=corridor(t,from,at,seconds);
- const crowded=state.keepers.some(g=>Rink.gap(from,at,g)<15);
- const throughNet=[G,H-G].some(y=>Rink.gap(from,at,{x:0,y})<N+2);
+ const crowded=state.keepers.some(g=>g!==from&&Rink.gap(from,at,g)<15);
+ const throughNet=Rink.systems.enabled()?netBetween(from,at):[G,H-G].some(y=>Rink.gap(from,at,{x:0,y})<N+2);
  route.safe=lane>0&&space>17&&!crowded&&!throughNet;
  route.margin=Math.min(lane,space-17,crowded||throughNet?-30:80);
  return route
@@ -87,7 +101,9 @@ function assisted(s){
  return !state.aiOnly&&!s.keeper&&s===state.user&&s.t===0&&Rink.hooks.smartPass()
 }
 function route(s,f,from){
- return assisted(s)?smart(s.t,from,f):classic(from,f)
+ if(assisted(s))return smart(s.t,from,f);
+ const route=classic(from,f);
+ return Rink.systems.enabled()?evaluate(s.t,from,route):route
 }
-return {classic,route,corridor,assisted,validIce}
+return {netBetween,classic,route,corridor,assisted,validIce}
 })();

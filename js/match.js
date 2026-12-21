@@ -15,7 +15,7 @@ function player(t,i,x,y){
 function goalie(t){return Rink.goalies.create(t)}
 function begin(type='match',auto=false,skaters=3){
  state.skaterCount=type==='match'?(skaters===5?5:3):0;
- state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
+ state.tick=0;state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
  state.trial=type==='stop'?Rink.stops.create():null;
  if(state.trial)type='free';
  state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
@@ -75,6 +75,7 @@ function resetRound(){
 
 function tick(){
  if(state.phase==='end')return;
+ state.tick++;
  if(state.creaseDrill){
   const q=state.creaseDrill,u=state.user;
   if(q.done)return;
@@ -153,8 +154,22 @@ function tick(){
    else teams.challenge(s)
   }
  }
+ // В матче решения всех полевых готовятся до первого сдвига координат.
+ if(Rink.systems.enabled()){
+  state.collecting=true;state.afterPlan=null;
+  for(const s of state.men){
+   s.motion=null;
+   if(state.pin&&(s===state.pin.h||s===state.pin.d))continue;
+   if(s===state.user&&!state.aiOnly&&state.p.target!==s)continue;
+   teams.ai(s);if(!s.motion)s.motion=false
+  }
+  state.collecting=false;
+  state.afterPlan?.();state.afterPlan=null
+ }
  for(const s of state.men){
-  if(state.pin&&(s===state.pin.h||s===state.pin.d)){
+  if(s.motion===false){s.motion=null;continue}
+  if(s.motion){skating.move(s,...s.motion);s.motion=null}
+  else if(state.pin&&(s===state.pin.h||s===state.pin.d)){
    skating.move(s,0,0,false,null)
   }else if(s===state.user&&!state.aiOnly&&state.p.target!==s){
    const focus=state.p.holder===s?null:state.p;

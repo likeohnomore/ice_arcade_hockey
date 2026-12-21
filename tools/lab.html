@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лёд · Тактическая доска · 03.09a</title>
+<style>
+*{box-sizing:border-box}html{background:#071526;color:#f3f9ff;font:16px/1.45 system-ui,sans-serif;color-scheme:dark}body{max-width:1090px;margin:auto;padding:18px 24px 38px}a{color:#8bf4d9;text-decoration:none}header,nav,.row,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;font-size:14px}b{font-weight:750}header b{font-style:italic;letter-spacing:-.04em;font-size:23px}header span{color:#91aeca;margin-left:12px}h1{font-size:clamp(23px,3vw,34px);line-height:1.13;letter-spacing:-.04em;margin:19px 0 15px}
+button,select{background:#142c43;border:1px solid #33516b;border-radius:9px;color:inherit;padding:9px 13px;font:inherit;font-weight:650;font-size:14px;cursor:pointer;min-height:40px}button:hover,select:hover{border-color:#86cce3}button[aria-pressed=true],#run{color:#092739;background:#7af0d2;border-color:#7af0d2}button:disabled{opacity:.42;cursor:auto}button:focus-visible,select:focus-visible{outline:2px solid #ffd986;outline-offset:2px}
+nav{margin-bottom:13px}select#episode{flex:auto;min-width:220px}canvas{display:block;width:100%;height:auto}figure{padding:9px;margin:0;background:#102840;border-radius:16px}figcaption{display:flex;justify-content:space-between;font-size:13px;color:#bbd1e5;align-items:center;padding:7px 8px 0;gap:7px}output{color:white;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}progress{width:100%;height:4px;display:block;margin:11px 0;accent-color:#74e4c9}.tools{margin:0 0 16px;gap:7px}#run{min-width:106px}.tools label{font-size:14px;white-space:nowrap}.tools input{accent-color:#7af0d2;vertical-align:middle}.spacer{flex:1}
+article{border-top:1px solid #2a435d;padding-top:14px}p{margin:6px 0;color:#bcd3e6;font-size:15px}#why{font-size:16px;color:#f0f9ff}#readout{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}section{border-left:3px solid #f67177;padding:1px 10px;background:#0d2136;border-radius:3px 9px 9px 3px}section+section{border-color:#5cabff}h2{font-size:15px;margin:6px 0 2px}section p,small{font-size:13px;color:#b5cbe0}small{display:block;margin-top:8px}#event{color:#ffdc91}#state{min-width:0}#contrast{margin-left:auto}
+@media(max-width:640px){body{padding:12px}header span{font-size:12px;margin-left:6px}header b{font-size:20px}button,select{padding:8px;font-size:13px}nav{gap:5px}select#episode{flex-basis:100%}#team{flex:auto}#run{min-width:87px}.spacer{flex-basis:100%;height:0}.tools{gap:5px}#readout{gap:7px}section{padding:1px 6px}#why{font-size:14px}figcaption{padding:3px 3px 0;font-size:11px}figure{padding:4px;border-radius:10px}#readout section p{font-size:12px}}
+</style>
+<header><div><b>ЛЁД</b><span>REV 03.09a</span></div><a href="./">К матчу →</a></header>
+<h1>Тактическая доска</h1>
+<nav>
+<select id="episode" aria-label="Эпизод">
+<optgroup label="Выход из своей зоны">
+<option value="A1">A1 · Свободный борт</option><option value="A2">A2 · Открытый центр</option><option value="A3">A3 · Два выхода закрыты</option><option value="A4">A4 · Обход перекрыт</option><option value="A5">A5 · Смена фланга в тройке</option></optgroup>
+<optgroup label="Атака с хода">
+<option value="B1" selected>B1 · Дальний край закрыт</option><option value="B2">B2 · Защитник сместился</option><option value="B3">B3 · Третий успел</option><option value="B4">B4 · Перехват</option><option value="B5">B5 · Свободная шайба</option></optgroup>
+</select>
+<button id="five">5×5</button><button id="three">3×3</button>
+<select id="team" aria-label="Начинают с шайбой"><option value="0">Красные</option><option value="1">Синие</option></select>
+<button id="flip" aria-label="Сменить фланг">⇅ Фланг</button>
+</nav>
+<figure>
+<canvas id="board" width="2160" height="972" aria-label="Лёд сверху. Положение игроков и шайбы"></canvas>
+<figcaption><span id="state"></span><output id="elapsed">0,00 с</output></figcaption>
+</figure>
+<progress id="time" max="960" value="0"></progress>
+<div class="tools">
+<button id="run">▶ Пуск</button><button id="repeat" aria-label="Вернуться в начало">↺ Повтор</button>
+<button id="single" title="Один такт симуляции">1/120 с</button><button id="step">+0,1 с</button>
+<select id="speed" aria-label="Скорость"><option value=".25">¼×</option><option selected value=".5">½×</option><option value="1">1×</option></select>
+<span class="spacer"></span><label><input id="pass" type="checkbox" checked> Пас</label><label><input id="path" type="checkbox"> Задачи</label><label><input id="meet" type="checkbox"> До шайбы</label>
+</div>
+<article>
+<b id="headline"></b><p id="why"></p><p id="event"></p>
+<div id="readout"><section><h2 id="red"></h2><p id="redTasks"></p></section><section><h2 id="blue"></h2><p id="blueTasks"></p></section></div>
+<small>Оранжевый пунктир показывает вариант паса в момент решения. Стрелки указывают цели игроков, время до шайбы рассчитано для её текущей позиции. Фишки и шайба увеличены. Каждая попытка длится до 8 секунд или до гола.</small>
+</article>
+<!--ENGINE-->
+<script>
+'use strict';
+(()=>{
+const positions=/*POSITIONS*/;
+const $=id=>document.getElementById(id),ctx=$('board').getContext('2d');
+const {state:s,systems:ai,match,actions:a,tactics,dir}=Rink;
+const teams=['Красные','Синие'],colors=['#cf303b','#116bc4'],ink='#092d4a';
+const notes={A1:'Центр закрыт. Вдоль борта есть коридор для короткой передачи.',A2:'Второй соперник ушёл к борту. Теперь есть пас через центр.',A3:'Ближний и центральный варианты перекрыты. В пятёрке есть поддержка за воротами. Сравни с тройкой.',A4:'Первый соперник отрезал и путь за воротами. Нужно прикрыть шайбу и дождаться поддержки.',A5:'Один из двух партнёров уже на другой стороне. Обход за воротами снова возможен.',B1:'Второй защитник у дальнего края. Свободен партнёр, который входит в атаку вторым темпом.',B2:'Второй защитник сместился к шайбе. Открылась диагональ на дальний край.',B3:'Третий соперник успел к отстающему. Команда переходит к розыгрышу в зоне.',B4:'Защитник перехватил передачу и владеет шайбой. Партнёры перестраиваются для выхода из зоны.',B5:'После касания шайба свободна. По одному игроку от каждой стороны идут на подбор.'};
+const names={B01:'Выход вдоль борта',B02:'Выход через центр',B03:'Обход за воротами',B04:'Обратный ход',B05:'Выход с шайбой',B06:'Защита шайбы',B07:'Длинный пас',B08:'Выход от вратаря',F01:'Прессинг',F02:'Давление у борта',F03:'Перекрытие центра',R01:'Выход один на один',R02:'Два в одного',R03:'Три в два',R04:'Смена мест',N01:'Встреча в средней зоне',N02:'Заслон',N03:'Возврат в центр',N04:'Удержание счёта',N05:'Перегруппировка',E01:'Вход с шайбой',E02:'Вход через пас',E03:'Проброс через борт',E04:'Вброс в угол',O01:'Розыгрыш в зоне',O02:'Игра за воротами',O03:'Передача наверх',O04:'Второй темп',O05:'Стенка',O06:'Подключение защитника',O07:'Атака ворот',O08:'Поиск продолжения',D01:'Оборона пятака',D02:'Опека у ворот',D03:'Защита зоны',D04:'Передача опеки',S01:'Бросок',S02:'Ближний отскок',S03:'Дальний отскок',S04:'Вбрасывание',W01:'Остановка владельца',W02:'Борьба у борта',T01:'Подбор',T02:'Возврат после потери',PASS:'Приём передачи',READ:'Чтение полёта'};
+const roles={press:'давление',slot:'пятак / центр',carrier:'шайба',wing:'открывание',point:'страховка',inside:'центр',high:'верх',late:'второй темп',weak:'дальний край',rail:'борт',depth:'глубина',middle:'середина',lane:'линия паса',chase:'подбор',support:'помощь',receiver:'приём',rebound:'добивание',follow:'второй темп',cover:'страховка',wide:'фланг',cycle:'розыгрыш',join:'подключение',cut:'стенка',exit:'выход',pin:'прижим',relief:'помощь',busy:'занят'};
+let n=5,sign=1,tick=0,playing=false,then=0,part=0;
+function reset(){
+ playing=false;tick=part=0;
+ const id=$('episode').value,t=+$('team').value;
+ if(id==='A5')n=3;
+ $('five').disabled=id==='A5';
+ for(const [key,count]of [['five',5],['three',3]])$(key).setAttribute('aria-pressed',String(n===count));
+ match.begin('match',true,n);s.phase='live';s.age=4;
+ const line=s.lines[t],back=s.lines[1-t],y=u=>t?u:1200-u;
+ for(const [j,l]of [line,back].entries())for(const m of l.all){
+  const [x,u]=positions[id][j][m.i];
+  m.stick.x=m.x=x*sign;m.stick.y=m.y=y(u);m.side*=sign*dir(t)
+ }
+ const h=line.all[0];Object.assign(s.p,h.stick);a.take(h);tactics.plan();
+ if(id==='B4'){const q=back.all[1];a.take(q);Object.assign(s.p,q.stick);tactics.plan()}
+ if(id==='B5'){a.release(h,0,0);Object.assign(s.p,{x:17*sign,y:y(955)});tactics.plan()}
+ $('headline').textContent=id.startsWith('A')?'Выход из зоны против прессинга':'Контратака и смена владения';
+ $('why').textContent=notes[id];draw()
+}
+const pt=m=>[1215-m.y,270+m.x];
+function circle(x,y,r,fill,line,w=2){
+ ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
+ if(fill){ctx.fillStyle=fill;ctx.fill()}
+ if(line){ctx.strokeStyle=line;ctx.lineWidth=w;ctx.stroke()}
+}
+function arrow(from,to,c,dashed){
+ const [x,y]=pt(from),[u,v]=pt(to),a=Math.atan2(v-y,u-x),l=Math.hypot(u-x,v-y);
+ if(l<37)return;
+ ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=dashed?5:3;
+ if(dashed)ctx.setLineDash([11,6]);
+ ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(l-22,0);ctx.stroke();ctx.beginPath();
+ ctx.moveTo(l-13,0);ctx.lineTo(l-28,8);ctx.lineTo(l-28,-8);ctx.fill();ctx.restore()
+}
+function draw(){
+ const c=ctx,p=s.p;
+ c.setTransform(2160/1230,0,0,972/540,0,0);c.clearRect(0,0,1230,540);
+ c.beginPath();c.roundRect(15,15,1200,510,168);c.fillStyle='#eaf6ff';c.fill();c.strokeStyle='#a5c5dc';c.lineWidth=5;c.stroke();
+ c.save();c.clip();c.lineWidth=2;
+ for(const [x,color,w]of [[81,'#ea9195',2],[1149,'#ea9195',2],[615,'#ee8995',6],[465,'#87b6e4',7],[765,'#87b6e4',7]]){
+  c.fillStyle=color;c.fillRect(x-w/2,15,w,510)
+ }
+ circle(615,270,90,null,'#7faedf',3);circle(615,270,5,'#7faedf');
+ for(const side of [1,-1]){
+  const x=615-534*side;
+  circle(x,270,36,'#96d5fa','#e7848b');c.fillStyle='#eaf6ff';c.fillRect(x,230,-40*side,80);
+  c.fillStyle='#da5666';c.fillRect(x,250,-20*side,40);
+  for(const yy of [138,402]){
+   circle(615-414*side,yy,90,null,'#ed939b');circle(615-414*side,yy,5,'#da5666');circle(615-120*side,yy,5,'#da5666')
+  }
+ }
+ c.restore();
+ const h=p.holder,pass=h&&s.lines[h.t].call?.pass;
+ if($('path').checked)for(const m of s.men)if(m.task)arrow(m,m.task.contain||m.task,colors[m.t]+'a8',false);
+ if($('pass').checked&&h&&pass&&a.laneClear(h,pass))arrow(h,pass,'#de7a00',true);
+ for(const m of [...s.keepers,...s.men]){
+  const [x,y]=pt(m),r=m.keeper?13:15;
+  if(h===m)circle(x,y,21,'#ffd472',ink,2);
+  circle(x,y,r,colors[m.t],'white',2);
+  c.font='bold 17px system-ui';c.fillStyle='white';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(m.keeper?'В':m.number,x,y+1);
+  if(!m.keeper&&$('meet').checked){
+   const eta=ai.eta(m,p);if(!Number.isFinite(eta))continue;
+   c.font='700 16px system-ui';c.fillStyle=ink;c.fillText(eta.toFixed(2),x,y<40?y+31:y-26)
+  }
+ }
+ const [px,py]=pt(p);circle(px+(h?17:0),py+(h?11:0),8,'#041728','white',2.2);
+ for(const line of s.lines){
+  const el=line.t?'blue':'red',call=line.call;
+  $(el).textContent=teams[line.t]+' · '+(names[line.card]||line.card)+(call?.pass?' → №'+call.pass.number:'');
+  $(el+'Tasks').textContent=line.all.map(m=>'№'+m.number+' '+(roles[m.role]||(m.role.startsWith('hold')?'чтение':'выход'))).join(' · ')
+ }
+ const event=s.events.findLast(e=>e.type==='pass'||e.type==='shot'||e.type==='goal'||e.type==='receive');
+ $('event').textContent=event?teams[event.team]+' · '+(event.type==='pass'?'Пас №'+event.from+' → №'+event.to:event.type==='shot'?'Бросок №'+event.number:event.type==='goal'?'Гол':'Приём №'+event.number):'';
+ $('state').textContent=done()?(s.phase==='goal'?'Гол':'Конец эпизода'):h?teams[h.t]+' с шайбой · №'+h.number:p.frozen?'Шайба в ловушке':p.shot?'Бросок':p.target?'Пас в пути':'Шайба свободна';
+ $('time').value=tick;$('elapsed').textContent=(tick/120).toFixed(3).replace('.',',')+' с';
+ $('run').textContent=playing?'Ⅱ Пауза':done()?'↺ Снова':'▶ Пуск'
+}
+function done(){return tick>=960||s.phase!=='live'}
+function advance(count){while(count-->0&&!done()){match.tick();tick++}if(done())playing=false;draw()}
+function toggle(){
+ if(done())reset();
+ playing=!playing;then=performance.now();part=0;draw()
+}
+function frame(now){
+ if(playing){
+  part+=Math.max(0,Math.min(now-then,120))*.12*Number($('speed').value);
+  then=now;const delta=Math.floor(part);part-=delta;
+  if(delta)advance(delta)
+ }
+ requestAnimationFrame(frame)
+}
+$('episode').onchange=$('team').onchange=$('repeat').onclick=reset;
+$('three').onclick=()=>{n=3;reset()};$('five').onclick=()=>{n=5;reset()};
+$('flip').onclick=()=>{sign*=-1;reset()};
+$('run').onclick=toggle;
+$('step').onclick=()=>{playing=false;advance(12)};
+$('single').onclick=()=>{playing=false;advance(1)};
+for(const key of ['pass','path','meet'])$(key).onchange=draw;
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement===document.body){e.preventDefault();toggle()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){playing=false;draw()}});
+reset();requestAnimationFrame(frame)
+})();
+</script>
+</html>

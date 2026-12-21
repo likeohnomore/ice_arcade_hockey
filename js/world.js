@@ -57,6 +57,7 @@ const tune = Object.freeze({
 });
 return {
  state, keys, hooks, tune, clearKeys, feedback, say, accent, impact, playSound,
+ visibleWind:m=>Math.max(m.wind,m.intent?sin(PI*m.intent.left/m.intent.total):0),
  geo,record,PI,TAU,abs,cos,sin,hyp,B,H,M,G,N,R,dt,clamp,mix,approach,diff,turn,dist,angle,
  opp,own,dir,goal,speed,gap,posts,
  actions:{},skating:{},stops:{},tactics:{},goalies:{},teams:{},physics:{},match:{},arena:{},actors:{},camera:{},

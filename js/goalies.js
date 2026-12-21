@@ -53,7 +53,7 @@ function decide(g){
   g.vx*=.52;g.vy*=.48;
   return
  }
- const lead=p.target?.058:p.holder?.092:.046;
+ const lead=p.holder?.092:(Rink.systems.enabled()?!p.shot&&speed(p)>285:p.target)?.058:.046;
  const px=p.x+clamp(p.vx*lead,-37,37),py=Math.max(0,depth+p.vy*d*lead);
  const range=hyp(px,py)||1;
  const come=clamp((355-py)/236,0,1);

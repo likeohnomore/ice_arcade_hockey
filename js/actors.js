@@ -68,7 +68,7 @@ function surface(){
   c.setLineDash([]);
   ring(rail,1.55,'#693e02',2,'#ffb31e');
  }
- const pickup=bank?.target||chip?.target;
+ const pickup=bank?.target||(chip?.owner===state.user?chip.target:null);
  if(pickup&&state.phase==='live'){
   ring(pickup,3.8,'#fff',5);
   ring(pickup,3.8,'#08775e',2.8,'#12b38824');

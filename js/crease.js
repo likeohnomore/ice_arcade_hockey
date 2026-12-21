@@ -13,7 +13,7 @@ Rink.crease=(()=>{
   if(!live()||!who||who.t===s.t||!ready(s)||s.block||s.poke||s.cool||s.follow||state.pin)return false;
   const z=depth(s,s.t),from=depth(p,s.t);
   if(z<17||from<z+8||from>275||abs(p.x)>183||dist(s,p)>196)return false;
-  return (p.shot||dist(s,who)>45)&&abs(s.x-p.x*z/from)<(manual(s)&&!p.shot&&!who.intent?24:41)
+  return (p.shot||dist(s,who)>45)&&abs(s.x-p.x*z/from)<(manual(s)&&!p.shot&&!(Rink.systems.enabled()?Rink.visibleWind(who)>.18:who.intent)?24:41)
  }
  function start(s){
   if(!canBlock(s))return false;
@@ -60,7 +60,7 @@ Rink.crease=(()=>{
   const t=1-attack,d=dir(t),z=depth(p,t);
   if(z<0||z>279||abs(p.x)>211){state.slot=null;return}
   const old=state.slot;
-  if(old&&old.id===p.attempt&&old.flight===!!shot&&state.age<old.until)return;
+  if(!Rink.systems.enabled()&&old&&old.id===p.attempt&&old.flight===!!shot&&state.age<old.until)return;
   const side=-Math.sign(p.origin?.x||p.x||d);
   const post={x:side*32,y:own(t)+d*47};
   const line=state.lines[attack],back=state.lines[t];
@@ -73,6 +73,12 @@ Rink.crease=(()=>{
    const onWay=keys.x*(target.x-first.x)+keys.y*(target.y-first.y);
    return onWay>11?first:nearest(list,target,first)||first
   };
+  if(Rink.systems.enabled()){
+   const carrier=shot?null:line.pressure,chase=back.pressure;
+   const runner=shot?line.pressure:line.all.find(m=>m.role==='support');
+   const marker=back.anchor;
+   state.slot={t,attack,d,id:p.attempt,flight:!!shot,runner,marker,chase,carrier,post};return
+  }
   const carrier=shot?null:hunt(line.all);
   const chase=shot?back.pressure:hunt(back.all);
   const runner=shot?line.pressure:nearest(line.all,post,carrier);
@@ -85,13 +91,13 @@ Rink.crease=(()=>{
   const h=p.holder;
   if(h&&h.t!==s.t&&depth(h,s.t)<207&&depth(h,s.t)>37){
    // Один защитник занимает место между нападающим и дальней штангой.
-   if(s===line.anchor&&s!==line.pressure){
+   if(!Rink.systems.enabled()&&s===line.anchor&&s!==line.pressure){
     const threat=line.danger,side=-Math.sign(h.x||dir(s.t));
     const across=threat&&threat.x*side>0&&depth(threat,s.t)<140;
     const x=across?clamp(threat.x*.64,-39,39):side*15;
     return {x,y:own(s.t)+dir(s.t)*(across?clamp(depth(threat,s.t)-18,31,61):48),fast:true}
    }
-   if(s===line.pressure&&h.intent?.kind==='shot'&&canBlock(s)&&gap(p,goal(h.t),s)<22&&!Rink.tactics.rookie(s.t))start(s)
+   if(s===line.pressure&&(Rink.systems.enabled()?Rink.visibleWind(h)>.35:h.intent?.kind==='shot')&&canBlock(s)&&gap(p,goal(h.t),s)<22&&!Rink.tactics.rookie(s.t))start(s)
   }
   if(!c||p.holder||p.frozen)return null;
   if(c.flight&&s.t===c.t&&canBlock(s)&&!line.all.some(m=>m.block>0)){

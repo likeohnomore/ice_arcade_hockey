@@ -43,7 +43,14 @@ function audit(event,e){
  if(event==='box')crease.boxes++;
  if(event==='clear')crease.clearances++
 }
-const log=Rink.record;
+// Не обрезаем начало журнала при длинном овертайме. В игре остаётся кольцевой буфер.
+const cards=[{},{}];
+s.traceAI=e=>{
+ assert.ok(!e.conflict,'Конфликт ролей '+JSON.stringify(e));
+ assert.ok(e.roles.every(r=>Number.isFinite(r[3]+r[4])),'Некорректная цель');
+ const table=cards[e.t];table[e.card]=(table[e.card]||0)+1
+};
+const log=(type,data)=>s.events.push({time:+s.age.toFixed(4),round:s.serial,type,...data});
 let byLabel;
 Rink.record=(event,data)=>{
  if(event==='goal'&&!s.p.holder&&s.p.last?.t===data.team&&s.p.lastShot==='ДОБИВАНИЕ')byLabel[data.team]++;
@@ -63,7 +70,7 @@ for(let i=start;i<start+count;i++){
  // Овертайм заканчивается только голом. После шести минут отличаем
  // продолжающуюся игру от зависания без бросков и смены владения.
  let unchanged=0,holder=null;
- for(let j=0;j<72000&&s.phase!=='end';j++){
+ for(let j=0;j<144000&&s.phase!=='end';j++){
   match.tick();
   longestLoose=Math.max(longestLoose,s.p.loose);
   if(j%12===0){
@@ -135,7 +142,7 @@ const version=read('index.html').match(/name="version" content="([^"]+)"/)?.[1];
 longestLoose=+longestLoose.toFixed(3);
 console.log({version,count,ot,longest,longestLoose,total,crease,boards,shoulder,surfaces});
 if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify({skaters,version,node:process.version,v8:process.versions.v8,
- count,ot,longest,longestLoose,total,crease,boards,shoulder,surfaces,results},null,2)+'\n');
+ count,ot,longest,longestLoose,total,crease,boards,shoulder,surfaces,cards,results},null,2)+'\n');
 if(path.resolve(root)===path.resolve(__dirname,'..')){
  match.begin('match',false,skaters);
  for(const g of s.keepers){

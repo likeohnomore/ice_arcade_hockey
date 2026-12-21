@@ -69,7 +69,8 @@ function ai(s){
  let t=s.t,d=dir(t),k=opp(t),h=state.p.holder,distGoal=(k-s.y)*d,tx=0,ty=0,focus=null,fast=false,alongBoards=false;
  const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
  const rookie=Rink.tactics.rookie(t);
- const outlet=state.pin&&Rink.boards.support(s);
+ const systems=Rink.systems.enabled(),task=systems&&s.task;
+ const outlet=state.pin&&(!systems||task?.id==='relief')&&Rink.boards.support(s);
  const pressing=h&&h.t!==t&&s===line.pressure&&state.p.still>=(rookie?1.12:.52);
  const job=pressing?closeDown(s,h,rookie):!outlet&&Rink.crease.play(s,line);
  if(pressing)alongBoards=true;
@@ -77,6 +78,9 @@ function ai(s){
   tx=job.x;ty=job.y;fast=job.fast;focus=state.p
  }else if(outlet){
   tx=outlet.x;ty=outlet.y;fast=true;focus=dist(s,outlet)<70?state.p:null
+ }else if(h===s&&systems){
+  const drive=Rink.systems.carry(s,line,rookie);
+  tx=drive.x;ty=drive.y;fast=drive.fast;alongBoards=drive.rail
  }else if(h===s){
   let lane=Math.sign(s.x||s.side),g=state.keepers.find(g=>g.t!==s.t);
   let threat=others.sort((a,b)=>dist(a,s)-dist(b,s))[0],pressure=threat&&dist(threat,s)<105;
@@ -147,6 +151,18 @@ function ai(s){
   }
   else {tx=s.x;ty=s.y}
   focus=state.p;
+ }else if(task&&s.role!=='press'){
+  ({x:tx,y:ty,fast}=task);
+  focus=state.p;
+  if(fast&&((ty-s.y)*d< -62||line.rush&&(ty-s.y)*d>26))focus=null;
+  if(s.role==='chase'&&!state.p.holder){
+   const b=state.p.chip;
+   if(b?.owner===s&&state.age<b.until){tx=b.target.x;ty=b.target.y}
+   else{
+    const eta=clamp(dist(s,state.p)/450,.018,.29);
+    tx=state.p.x+state.p.vx*eta;ty=state.p.y+state.p.vy*eta
+   }
+  }
  }else if(state.p.frozen){
   if(state.p.frozen.t===t){
    tx=s.outletSide*163;
@@ -170,7 +186,7 @@ function ai(s){
    tx=state.p.x>0?-49:49;ty=k-d*78;fast=true;focus=state.p
   }else if(main){
    const readDelay=rookie ? .23 : state.mode==='match' ? .105 : 0;
-   if(state.p.target&&line.release&&state.age-line.release.at<readDelay){
+   if(!systems&&state.p.target&&line.release&&state.age-line.release.at<readDelay){
     // Сначала завершает движение к пасующему, затем реагирует на поперечный пас.
     tx=line.release.x;ty=line.release.y-d*34
    }else if(open){
@@ -200,6 +216,7 @@ function ai(s){
      // При смене владения сначала закрываем путь в середину.
      tx=h.x*.8;ty=state.p.y-d*84
     }
+    if(!regroup&&task?.contain&&dist(s,h)>70){tx=task.contain.x;ty=task.contain.y}
     if(!regroup&&state.mode==='match'&&dist(s,h)<86&&Rink.boards.edge(h).gap<13&&!h.pinWait){
      const edge=Rink.boards.edge(h);
      const along=(s.y-h.y)*edge.x-(s.x-h.x)*edge.y;
@@ -207,11 +224,11 @@ function ai(s){
      tx=h.x-edge.x*inside;ty=h.y+h.vy*.056-edge.y*inside;alongBoards=true
     }
     if((!regroup||dist(s,h)<88)&&s.think<=0&&s.cool<=0&&s.poke<=0){
-     s.think=(rookie ? .37 : .252)+s.i*.03;
+     s.think=(rookie ? .37 : .252)+(systems?.03:s.i*.03);
      const facing=abs(diff(s.face,angle(s,state.p))),l=dist(s,state.p),lane=gap(s,state.p,h);
      if(l<34&&l>12&&lane>10&&facing<1.16)actions.jab(s);
      else if(state.mode==='match'&&speed(s)>(rookie?135:107)&&dist(s,h)>54&&dist(s,h)<(rookie?88:107)&&
-       abs(diff(s.face,angle(s,h)))<(rookie ? .47 : .72)&&(lane<21||abs(h.x)>112)&&!h.intent){
+       abs(diff(s.face,angle(s,h)))<(rookie ? .47 : .72)&&(lane<21||abs(h.x)>112)&&!(systems?Rink.visibleWind(h)>.15:h.intent)){
       s.challenge={carrier:h,at:state.age+(rookie ? .19 : .125),angle:angle(s,h)}
      }
     }
@@ -239,7 +256,11 @@ function ai(s){
  const gathering=s===h&&distGoal>190;
  const pace=gathering?(rookie?.78:.89):fast?.96:.95;
  const scale=mag<(pressing?2:6)?0:pace/Math.max(receiving?57:pressing?32:47,mag);
- skating.move(s,dx*scale,dy*scale,fast,focus,mag<12&&speed(s)>36&&s!==h);
+ const brake=mag<12&&speed(s)>36&&s!==h;
+ if(receiving&&state.p.route?.input?.active&&state.events&&state.collecting)
+  Rink.record('receiverPath',{number:s.number,x:s.x,y:s.y});
+ if(state.collecting){s.motion=[dx*scale,dy*scale,fast,focus,brake];return}
+ skating.move(s,dx*scale,dy*scale,fast,focus,brake);
  if(receiving&&state.p.route?.input?.active&&state.events){
   Rink.record('receiverPath',{number:s.number,x:s.x,y:s.y})
  }

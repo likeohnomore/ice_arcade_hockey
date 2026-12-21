@@ -112,7 +112,7 @@ Rink.players=(()=>{
  }
  function skater(s){
   const a=s.face,f=forward(a),r=right(a),i=s.side;
-  const wind=Math.max(s.wind,s.intent?sin(PI*s.intent.left/s.intent.total):0);
+  const wind=Rink.visibleWind(s);
   const slide=s.braking,run=s.drive,rate=clamp(speed(s)/286,0,1.2),swing=s.transfer;
   const deke=sin(s.deke/.36*PI)*s.cutSide,raise=Math.max(0,s.goalPose);
   const follow=clamp(s.follow/.245,0,1),check=s.rush>0?1:s.challenge?.62:0;
