@@ -8,7 +8,7 @@ const html=read('index.html')
  .replace(/<link href="(css\/[^"]+)" rel="stylesheet">/g,(_,file)=>'<style>\n'+read(file)+'\n</style>')
  .replace(/<script src="(js\/[^"]+)"><\/script>/g,(_,file)=>'<script>\n'+read(file)+'\n</script>');
 if(/<script\s+src=|<link[^>]+stylesheet/i.test(html))throw Error('Остались внешние зависимости');
-const out=path.join(root,'Led_Rev_03.09a.html');
+const out=path.join(root,'Led_Rev_03.09b.html');
 fs.writeFileSync(out,html.replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]+>\s*/g,'')+'\n');
 console.log(out);
 if(process.argv[2]){
@@ -19,11 +19,23 @@ if(process.argv[2]){
   fs.cpSync(path.join(root,name),path.join(dir,name),{recursive:true});
  const hash=require('node:crypto').createHash('sha256').update(html).update(read('manifest.webmanifest')).update(read('sw.js'));
  for(const name of fs.readdirSync(path.join(root,'icons')).sort())hash.update(fs.readFileSync(path.join(root,'icons',name)));
- fs.writeFileSync(path.join(dir,'sw.js'),read('sw.js').replace('03.09a-1',hash.digest('hex').slice(0,16))+'\n');
+ fs.writeFileSync(path.join(dir,'sw.js'),read('sw.js').replace('03.09b-1',hash.digest('hex').slice(0,16))+'\n');
  fs.writeFileSync(path.join(dir,'index.html'),html+'\n');
  const engine=read('index.html').split('<script src="js/view.js">')[0];
  const scripts=Array.from(engine.matchAll(/<script src="(js\/[^"]+)"><\/script>/g),m=>'<script>\n'+read(m[1])+'\n</script>').join('\n');
  const lab=read('tools/lab.html').replace('<!--ENGINE-->',()=>scripts).replace('/*POSITIONS*/',()=>read('tests/positions.json'));
+ // Предыдущая версия уже включена в ветку как автономная игра.
+ // Для стенда оставляем только симуляцию, без рендера и ввода обеих игр.
+ const old=[];
+ for(const [,code]of read('Led_Rev_03.09a.html').matchAll(/<script>([\s\S]*?)<\/script>/g)){
+  old.push(code);
+  if(code.includes('Object.assign(Rink.match,'))break
+ }
+ if(!old.at(-1)?.includes('Object.assign(Rink.match,'))throw Error('Не найден движок 03.09a');
+ const current=Array.from(engine.matchAll(/<script src="(js\/[^"]+)"><\/script>/g),m=>read(m[1]));
+ const pair=[old,current].map(code=>'(()=>{\n'+code.join('\n;\n')+'\n;return Rink})()').join(',\n');
+ const compare=read('tools/goalies.html').replace('/*ENGINES*/',()=>pair).replace('/*SCENES*/',()=>read('tools/goalie-scenes.js'));
+ fs.writeFileSync(path.join(dir,'goalies.html'),compare+'\n');
  fs.writeFileSync(path.join(dir,'lab.html'),lab+'\n');
  console.log(dir)
 }

@@ -50,11 +50,12 @@ s.traceAI=e=>{
  assert.ok(e.roles.every(r=>Number.isFinite(r[3]+r[4])),'Некорректная цель');
  const table=cards[e.t];table[e.card]=(table[e.card]||0)+1
 };
+const auditGoal=require('./goalie-stats.cjs')(Rink);
 const log=(type,data)=>s.events.push({time:+s.age.toFixed(4),round:s.serial,type,...data});
 let byLabel;
 Rink.record=(event,data)=>{
  if(event==='goal'&&!s.p.holder&&s.p.last?.t===data.team&&s.p.lastShot==='ДОБИВАНИЕ')byLabel[data.team]++;
- audit(event,data);log(event,data)
+ auditGoal.event(event,data);audit(event,data);log(event,data)
 };
 // Можно продолжить серию с другого стартового номера, сохранив прежние условия.
 const start=Number(process.argv[5]||0);
@@ -85,7 +86,7 @@ for(let i=start;i<start+count;i++){
    if(j%7200===0)console.log('Долгий овертайм',i,j/120,'с, броски',s.shots)
   }
  }
- assert.equal(s.phase,'end','Матч '+i);
+ assert.equal(s.phase,'end','Матч '+i);auditGoal.finish();
  crease.blocks+=s.stats.blocks[0]+s.stats.blocks[1];
  const touches={};
  for(const e of s.events)if(e.type==='contact'){
@@ -142,7 +143,7 @@ const version=read('index.html').match(/name="version" content="([^"]+)"/)?.[1];
 longestLoose=+longestLoose.toFixed(3);
 console.log({version,count,ot,longest,longestLoose,total,crease,boards,shoulder,surfaces});
 if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify({skaters,version,node:process.version,v8:process.versions.v8,
- count,ot,longest,longestLoose,total,crease,boards,shoulder,surfaces,cards,results},null,2)+'\n');
+ count,ot,longest,longestLoose,total,crease,boards,shoulder,surfaces,goalie:auditGoal.data,cards,results},null,2)+'\n');
 if(path.resolve(root)===path.resolve(__dirname,'..')){
  match.begin('match',false,skaters);
  for(const g of s.keepers){

@@ -1,13 +1,14 @@
 // Решение вратаря, перемещение и контакт — три независимых этапа.
 'use strict';
 (() => {
-const {state,keys,dir,own,angle,turn,clamp,mix,approach,dt,N,PI,dist,abs,hyp,speed,
+const {state,keys,dir,own,angle,diff,turn,clamp,mix,approach,dt,N,PI,dist,abs,hyp,speed,
        playSound,accent,feedback,impact,actions,tune}=Rink;
 function create(t){
  const y=own(t)+dir(t)*14;
- return {keeper:true,t,x:0,y,vx:0,vy:0,tx:0,ty:y,read:0,dive:0,glove:0,slide:0,
+ const g={keeper:true,t,x:0,y,vx:0,vy:0,tx:0,ty:y,read:0,dive:0,glove:0,slide:0,
   drop:0,secondReach:0,reach:0,lean:0,glance:dir(t)*PI/2,mode:'set',poke:0,readyAt:0,
-  cover:0,shot:null,plant:0,lunge:0,recover:0,hold:0,lastTouch:-1}
+  cover:0,shot:null,plant:0,lunge:0,recover:0,hold:0,lastTouch:-1};
+ return state.mode==='match'?Rink.goaliePlay.init(g):g
 }
 function forecast(g,p){
  const d=dir(g.t),net=own(g.t),depth=(p.y-net)*d;
@@ -75,6 +76,7 @@ function decide(g){
  }
 }
 function guard(g){
+ if(state.mode==='match')return Rink.goaliePlay.guard(g);
  const p=state.p,d=dir(g.t),net=own(g.t);
  for(const key of ['dive','glove','poke','cover','lunge','recover','plant'])g[key]=Math.max(0,g[key]-dt);
  g.read-=dt;
@@ -116,15 +118,25 @@ function stop(g,part){
  const p=state.p,d=dir(g.t),shot=p.shot,carrier=p.holder;
  const offset=clamp((p.x-g.x)/12.5,-1,1),v=speed(p);
  const threshold=516+clamp(1-abs(g.vx)/150,0,1)*70-36*abs(offset);
- const catchable=!carrier&&part!=='poke'&&g.recover<=0&&
-  abs(p.vx)<=threshold&&abs(p.vy)<=threshold&&(abs(offset)<.66||v<285);
+ // Скорость относительно вратаря и положение контакта. Диагональ
+ // сама по себе больше не позволяет поймать сильный бросок.
+ const match=state.mode==='match',relative=hyp(p.vx-g.vx,p.vy-g.vy);
+ const square=clamp(1-abs(diff(g.body??d*PI/2,Math.atan2(g.vy-p.vy,g.vx-p.vx)))/1.57,0,1);
+ const cushion=g.drop*clamp(1-abs(offset)*.88,0,1)*clamp(1-abs(g.vx)/200,0,1);
+ const pocket=threshold+240*cushion-35*(1-square)-(g.vision==='screen'?44:0);
+ const catchable=!carrier&&part!=='poke'&&(g.recover<=0||match&&g.lunge>0&&relative<154)&&
+  (match?relative<=pocket:abs(p.vx)<=threshold&&abs(p.vy)<=threshold)&&(abs(offset)<.66||v<285);
  if(carrier)actions.release(carrier,0,0,.32);
- Rink.record('keeper',{team:g.t,part,attempt:p.attempt,shot,catchable});
+ Rink.record('keeper',{team:g.t,part,attempt:p.attempt,shot,catchable,vision:g.vision,move:g.move});
  const attempt=p.attempt;
  const repeat=shot&&p.putBack&&p.last?.t!==g.t&&p.savedAttempt!==attempt;
  if(repeat){state.stats.secondSaves[g.t]++;Rink.record('secondSave',{team:g.t,attempt})}
  const onGoal=shot||attempt!=null&&p.last?.t!==g.t&&p.savedAttempt!==attempt&&p.vy*d<0;
  if(onGoal&&(!attempt||p.savedAttempt!==attempt)){state.saves[g.t]++;p.savedAttempt=attempt;impact(.52)}
+ if(match){
+  g.sideLoad=Math.sign(g.vx*.025+offset);g.shooting=false;g.coolPush=0;g.plant=0;
+  g.outletAt=null;g.transfer=null;g.choice=catchable?'hold':'save'
+ }
  g.secondReach=0;g.lastTouch=state.age;g.cover=0;g.lunge=0;
  p.chip=null;p.shot=false;p.target=null;p.route=null;p.flight=0;p.trail.length=0;
  p.rebound=0;keys.queue=0;keys.followUp=0;keys.queuedAim=null;
@@ -141,7 +153,32 @@ function stop(g,part){
  }
  // Нормаль к щитку отклоняется к краю. Скользящий бросок сохраняет
  // часть поперечной скорости. Щиток при смещении вратаря толкает шайбу.
- const dx=part==='poke'?Math.cos(g.pokeAngle??d*PI/2):offset*(part==='body'?.42:.76);
+ // При подготовленном контакте направляем шайбу в менее опасную
+ // сторону за счёт разворота поверхности. Скорость по-прежнему даёт reflect.
+ let dx=part==='poke'?Math.cos(g.pokeAngle??d*PI/2):offset*(part==='body'?.42:.76);
+ if(match&&part!=='poke'&&!carrier&&p.vy*d<0){
+  const control=g.vision==='screen'||g.recover>0||!g.seen?0:clamp(g.drop+.12,0,1)*(.5+.5*square);
+  const rotate=(part==='body'?.33:.19)*control;
+  const rivals=state.lines[g.t].rivals.filter(m=>!m.down&&dist(m,p)<171);
+  let cost=Infinity,pick=dx;
+  // Пробуем три достижимых наклона. Выбираем нормаль до единственного
+  // физического отражения. Оцениваем только текущий ход и видимые крюки.
+  for(const delta of [0,d*rotate,-d*rotate]){
+   let x=clamp(dx+delta,-.49,.49);
+   const across=(p.vx-g.vx*.4)*Math.sign(x);
+   if(across>100)x*=clamp(1-(across-100)/Math.max(140,abs(p.vy))*.98,.24,1);
+   const trial={vx:p.vx,vy:p.vy},y=d*Math.sqrt(1-x*x);
+   Rink.contacts.reflect(trial,part,x,y,g.vx,g.vy);
+   const at={x:p.x+.21*trial.vx,y:p.y+.21*trial.vy};
+   const danger=Math.max(0,49-abs(at.x))*.75+Math.max(0,70-trial.vy*d)*1.6;
+   const near=Math.min(70,...rivals.map(m=>Math.min(
+    hyp(at.x-m.stick.x-.16*m.vx,at.y-m.stick.y-.16*m.vy),
+    Rink.gap(p,at,m.stick)+12)));
+   const score=danger+Math.max(0,58-near)*1.62+abs(delta)*15;
+   if(score<cost){cost=score;pick=x}
+  }
+  dx=pick
+ }
  const dy=part==='poke'?Math.sin(g.pokeAngle??d*PI/2):d*Math.sqrt(1-dx*dx);
  const front=(p.y-g.y)*d>=-1;
  const ny=front?dy:-dy;
@@ -173,23 +210,38 @@ function outlet(g){
  const p=state.p,d=dir(g.t);
  p.x=g.x+8*d;p.y=g.y+d*11;
  g.hold-=dt;
- if(g.hold>0)return;
  if(state.mode!=='match'){
+  if(g.hold>0)return;
   Rink.match.resetRound();feedback('Шайба в ловушке · новая атака');return
  }
- const mates=state.lines[g.t].all.filter(m=>m.down<=0&&m.stun<=0&&(m.y-g.y)*d>30&&dist(m,g)>50);
- const rating=m=>{
-  const nearest=Math.min(110,...state.lines[g.t].rivals.map(o=>dist(o,m)));
-  return (actions.laneClear(g,m)?200:0)+nearest+.36*abs(m.x)-.24*dist(m,g)
- };
- const best=mates.sort((a,b)=>rating(b)-rating(a))[0];
- if(best&&actions.laneClear(g,best))actions.sendPass(g,best);
- else{
-  // Под давлением безопаснее направить шайбу вдоль свободного борта.
-  const side=best?Math.sign(best.x||d):d;
+ // Проверяем коридор от точки фактического выпуска шайбы.
+ if(g.hold>.31)return;
+ const {all,rivals}=state.lines[g.t];
+ const options=[];
+ for(const m of all){
+  if(m.down||m.stun||m.rush||m.block||(m.y-g.y)*d<31||dist(m,p)<49||dist(m,p)>490)continue;
+  const route=Rink.passing.route(g,m,p);
+  const q={x:route.tipX,y:route.tipY};
+  if(Rink.passing.netBetween(p,q))continue;
+  const {lane,space}=Rink.passing.corridor(g.t,p,q,dist(p,q)/route.speed);
+  if(lane<=2||space<28)continue;
+  const score=Math.min(70,space)+Math.min(40,lane)+.21*abs(m.x)-.14*dist(m,p);
+  options.push({m,lane,space,score})
+ }
+ const best=options.sort((a,b)=>b.score-a.score||a.m.i-b.m.i)[0];
+ // Быстро отдаём только при чистом приёме, иначе ждём до конца фиксации.
+ if(g.hold>0&&(!best||best.space<52||best.lane<12||best.score<43))return;
+ if(best){
+  Rink.record('outlet',{team:g.t,number:best.m.number,quick:g.hold>0});
+  actions.sendPass(g,best.m)
+ }else{
+  const room=sign=>Math.min(115,...rivals.filter(m=>!m.down).map(m=>Rink.gap(p,{x:p.x+sign*210,y:p.y+d*205},m)));
+  const side=room(-d)>room(d)?-d:d;
   Object.assign(p,{frozen:null,vx:side*374,vy:d*358,lock:.09,last:g,loose:0});
+  Rink.record('outlet',{team:g.t,number:null,quick:false});
   playSound('pass')
  }
+ g.hold=0;g.outletAt=state.age;g.choice='outlet';
  // Пока шайба выходит из ловушки, она ещё пересекает границу щитка.
  g.lastTouch=state.age;g.recover=.11;g.mode='set';g.tx=0;g.ty=own(g.t)+d*15
 }

@@ -1,0 +1,266 @@
+{
+  "03.09a": {
+    "3": {
+      "games": 200,
+      "goals": 421,
+      "followGoals": 160,
+      "goalsByTeam": [
+        193,
+        228
+      ],
+      "rebounds": 2793,
+      "first": {
+        "shooter": 222,
+        "mate": 1483,
+        "defender": 1043,
+        "other": 45
+      },
+      "firstPass": {
+        "passes": 835,
+        "received": 701,
+        "intercepted": 132,
+        "unresolved": 2,
+        "dumps": 0
+      },
+      "attackFirstPct": 61.05,
+      "followGoalSharePct": 38.0,
+      "meanDelayMs": {
+        "pushes": null,
+        "followShots": 316.6
+      },
+      "delays": {
+        "pushes": 0,
+        "msToPush": 0,
+        "followShots": 1310,
+        "msToShot": 414754
+      },
+      "shots": {
+        "clean": {
+          "released": 2813,
+          "saves": 2246,
+          "goals": 124,
+          "blocked": 449,
+          "savePct": 94.77
+        },
+        "screen": {
+          "released": 269,
+          "saves": 38,
+          "goals": 12,
+          "blocked": 206,
+          "savePct": 76.0
+        },
+        "one": {
+          "released": 595,
+          "saves": 362,
+          "goals": 112,
+          "blocked": 120,
+          "savePct": 76.37
+        },
+        "second": {
+          "released": 1310,
+          "saves": 903,
+          "goals": 160,
+          "blocked": 253,
+          "savePct": 84.95
+        }
+      }
+    },
+    "5": {
+      "games": 200,
+      "goals": 353,
+      "followGoals": 130,
+      "goalsByTeam": [
+        187,
+        166
+      ],
+      "rebounds": 2098,
+      "first": {
+        "shooter": 150,
+        "mate": 1034,
+        "defender": 893,
+        "other": 21
+      },
+      "firstPass": {
+        "passes": 684,
+        "received": 663,
+        "intercepted": 20,
+        "unresolved": 1,
+        "dumps": 0
+      },
+      "attackFirstPct": 56.43,
+      "followGoalSharePct": 36.83,
+      "meanDelayMs": {
+        "pushes": null,
+        "followShots": 296.3
+      },
+      "delays": {
+        "pushes": 0,
+        "msToPush": 0,
+        "followShots": 863,
+        "msToShot": 255679
+      },
+      "shots": {
+        "clean": {
+          "released": 2525,
+          "saves": 1813,
+          "goals": 121,
+          "blocked": 594,
+          "savePct": 93.74
+        },
+        "screen": {
+          "released": 270,
+          "saves": 32,
+          "goals": 6,
+          "blocked": 224,
+          "savePct": 84.21
+        },
+        "one": {
+          "released": 502,
+          "saves": 305,
+          "goals": 85,
+          "blocked": 115,
+          "savePct": 78.21
+        },
+        "second": {
+          "released": 863,
+          "saves": 597,
+          "goals": 130,
+          "blocked": 137,
+          "savePct": 82.12
+        }
+      }
+    }
+  },
+  "03.09b": {
+    "3": {
+      "games": 200,
+      "goals": 406,
+      "followGoals": 159,
+      "goalsByTeam": [
+        192,
+        214
+      ],
+      "rebounds": 2273,
+      "first": {
+        "shooter": 235,
+        "mate": 1037,
+        "defender": 965,
+        "other": 36
+      },
+      "firstPass": {
+        "passes": 1495,
+        "received": 1488,
+        "intercepted": 5,
+        "unresolved": 2,
+        "dumps": 0
+      },
+      "attackFirstPct": 55.96,
+      "followGoalSharePct": 39.16,
+      "meanDelayMs": {
+        "pushes": 135.5,
+        "followShots": 335.8
+      },
+      "delays": {
+        "pushes": 2056,
+        "msToPush": 278667,
+        "followShots": 1027,
+        "msToShot": 344872
+      },
+      "shots": {
+        "clean": {
+          "released": 3173,
+          "saves": 2571,
+          "goals": 96,
+          "blocked": 510,
+          "savePct": 96.4
+        },
+        "screen": {
+          "released": 280,
+          "saves": 37,
+          "goals": 14,
+          "blocked": 224,
+          "savePct": 72.55
+        },
+        "one": {
+          "released": 653,
+          "saves": 395,
+          "goals": 129,
+          "blocked": 134,
+          "savePct": 75.38
+        },
+        "second": {
+          "released": 1027,
+          "saves": 690,
+          "goals": 159,
+          "blocked": 178,
+          "savePct": 81.27
+        }
+      }
+    },
+    "5": {
+      "games": 200,
+      "goals": 333,
+      "followGoals": 109,
+      "goalsByTeam": [
+        172,
+        161
+      ],
+      "rebounds": 1436,
+      "first": {
+        "shooter": 130,
+        "mate": 602,
+        "defender": 679,
+        "other": 25
+      },
+      "firstPass": {
+        "passes": 1163,
+        "received": 1160,
+        "intercepted": 0,
+        "unresolved": 3,
+        "dumps": 0
+      },
+      "attackFirstPct": 50.97,
+      "followGoalSharePct": 32.73,
+      "meanDelayMs": {
+        "pushes": 138.5,
+        "followShots": 314.9
+      },
+      "delays": {
+        "pushes": 1293,
+        "msToPush": 179024,
+        "followShots": 586,
+        "msToShot": 184542
+      },
+      "shots": {
+        "clean": {
+          "released": 2566,
+          "saves": 1925,
+          "goals": 82,
+          "blocked": 576,
+          "savePct": 95.91
+        },
+        "screen": {
+          "released": 251,
+          "saves": 31,
+          "goals": 9,
+          "blocked": 203,
+          "savePct": 77.5
+        },
+        "one": {
+          "released": 512,
+          "saves": 265,
+          "goals": 129,
+          "blocked": 121,
+          "savePct": 67.26
+        },
+        "second": {
+          "released": 586,
+          "saves": 353,
+          "goals": 109,
+          "blocked": 124,
+          "savePct": 76.41
+        }
+      }
+    }
+  }
+}

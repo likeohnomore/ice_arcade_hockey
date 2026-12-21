@@ -1,0 +1,110 @@
+{
+  "03.09a": {
+    "dt": 0.008333333333333333,
+    "comparisons": [
+      {
+        "skaters": 3,
+        "pairsPerComparison": 24,
+        "screenSameBefore": 24,
+        "screenSameFlight": 24,
+        "farSameBefore": 24
+      },
+      {
+        "skaters": 5,
+        "pairsPerComparison": 24,
+        "screenSameBefore": 24,
+        "screenSameFlight": 24,
+        "farSameBefore": 24
+      }
+    ],
+    "post": [
+      {
+        "x": -1,
+        "target": -13.5,
+        "actual": -0.101389,
+        "mode": "post"
+      },
+      {
+        "x": 0,
+        "target": 0,
+        "actual": 0,
+        "mode": "post"
+      },
+      {
+        "x": 1,
+        "target": 13.5,
+        "actual": 0.101389,
+        "mode": "post"
+      }
+    ],
+    "contact": [
+      {
+        "angle": 0,
+        "part": "body",
+        "caught": false,
+        "recoverySec": 0.255
+      },
+      {
+        "angle": 45,
+        "part": "body",
+        "caught": true,
+        "recoverySec": 0
+      }
+    ],
+    "note": "Проверка изолированного модуля. Результаты не являются статистикой матчей."
+  },
+  "03.09b": {
+    "dt": 0.008333333333333333,
+    "comparisons": [
+      {
+        "skaters": 3,
+        "pairsPerComparison": 24,
+        "screenSameBefore": 0,
+        "screenSameFlight": 0,
+        "farSameBefore": 0
+      },
+      {
+        "skaters": 5,
+        "pairsPerComparison": 24,
+        "screenSameBefore": 0,
+        "screenSameFlight": 0,
+        "farSameBefore": 0
+      }
+    ],
+    "post": [
+      {
+        "x": -1,
+        "target": 0,
+        "actual": 0,
+        "mode": "post"
+      },
+      {
+        "x": 0,
+        "target": 0,
+        "actual": 0,
+        "mode": "post"
+      },
+      {
+        "x": 1,
+        "target": 0,
+        "actual": 0,
+        "mode": "post"
+      }
+    ],
+    "contact": [
+      {
+        "angle": 0,
+        "part": "body",
+        "caught": false,
+        "recoverySec": 0.255
+      },
+      {
+        "angle": 45,
+        "part": "body",
+        "caught": false,
+        "recoverySec": 0.255
+      }
+    ],
+    "note": "Проверка изолированного модуля. Результаты не являются статистикой матчей."
+  }
+}

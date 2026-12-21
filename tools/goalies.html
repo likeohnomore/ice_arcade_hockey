@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лёд · Лаборатория вратарей · 03.09b</title>
+<style>
+*{box-sizing:border-box}html{background:#071526;color:#f1f8ff;font:15px/1.45 system-ui,sans-serif;color-scheme:dark}body{max-width:970px;margin:auto;padding:16px 24px 28px}
+header,nav,.row,figcaption,.stats,footer,.play,.choice{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid #26405a;padding-bottom:13px;gap:20px}header b{font-style:italic;letter-spacing:-.08em;font-size:23px}a{color:#8bf4d9;text-decoration:none;font-size:14px;font-weight:650}a:hover{text-decoration:underline}
+.muted,small,p,footer{color:#b4cde1}header small{letter-spacing:.1em;margin-right:auto;font-weight:bold}
+h1{font-size:clamp(23px,3.8vw,32px);line-height:1.13;letter-spacing:-.034em;margin:19px 0 15px}
+button,select{font:650 14px/1.15 system-ui,sans-serif;cursor:pointer;background:#142b44;border:1px solid #34516a;color:inherit;min-height:40px;border-radius:9px;padding:8px 11px}button:hover,select:hover{border-color:#86dad1}button[aria-pressed=true],#run{color:#05242b;background:#89f4d5;border-color:#89f4d5}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffbc50;outline-offset:3px}
+#episode{flex:auto;font-weight:bold}nav{margin-bottom:10px}.choice{gap:4px}.choice button{border-radius:8px}.row{justify-content:space-between;margin-bottom:12px}
+#help{margin:0 0 12px;color:#d0e3f3;min-height:2.9em}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}figure{border-radius:15px;margin:0;overflow:hidden;background:#102840;border:1px solid #29475f}figure+figure{border-color:#387d7d}canvas{width:100%;height:auto;display:block}
+figcaption,.stats{justify-content:space-between;padding:9px 13px}figcaption{font-weight:700}figcaption b{font-size:13px;letter-spacing:.035em;color:#bed3e5}figure+figure figcaption b{color:#89f4d5}.stats{font-size:13px;color:#c5d8e7;font-variant-numeric:tabular-nums}.stats strong{color:white}
+.play{margin:11px 0}#run{min-width:94px}output{font-variant-numeric:tabular-nums;color:#cef6f4;min-width:49px;text-align:right;font-size:14px}input{flex:auto;min-width:40px;accent-color:#83f0d7;cursor:pointer}
+footer{padding-top:12px;border-top:1px solid #29455e;font-size:13px;column-gap:20px}footer b{font-size:16px;margin-right:4px;color:#8ef4de}footer p{margin:0;max-width:86ch}
+@media(max-width:680px){
+body{padding:10px 12px 22px}header{gap:10px;padding-bottom:8px}header small{font-size:10px}header a{font-size:12px}h1{margin:14px 0 11px}nav,.play{gap:6px}#episode{flex-basis:100%}#team{flex:auto}button,select{font-size:13px;padding:7px}#help{font-size:14px;min-height:0}main{gap:6px}figure{border-radius:10px}figcaption,.stats{padding:6px 7px;display:grid;gap:2px;font-size:12px}figcaption b{font-size:11px}figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}figcaption span,.stats strong{font-size:12px}.row>.choice{display:grid;grid-template-columns:1fr 1fr;width:100%}.row{margin-bottom:9px}.play button,.play select{flex:auto}#run{min-width:62px}#time{flex-basis:75%;order:1}output{order:2}.stats{font-size:11.5px}footer{gap:6px 14px;font-size:12px}}
+</style>
+<header><b>ЛЁД</b><small>REV 03.09b</small><a href="lab.html">Тактическая доска</a><a href="./">К матчу →</a></header>
+<h1>Лаборатория вратарей</h1>
+<nav>
+<select id="episode" aria-label="Эпизод">
+<option value="1">G1 · Бросок с хода</option><option value="2">G2 · Заслон</option>
+<option value="3" selected>G3 · Два в одного</option><option value="4">G4 · Из-за ворот</option>
+<option value="5">G5 · Один на один</option><option value="6">G6 · Добивание</option><option value="7">G7 · Первый пас</option>
+</select>
+<select id="team" aria-label="Цвет вратаря"><option value="1">Вратарь синих</option><option value="0">Вратарь красных</option></select>
+<div class="choice"><button id="five">5×5</button><button id="three">3×3</button></div>
+<button id="flip" aria-label="Сменить фланг">⇄ Фланг</button>
+</nav>
+<div class="row"><div class="choice"><button id="a"></button><button id="b"></button></div><small>Один эпизод · Две ревизии</small></div>
+<p id="help"></p>
+<main>
+<figure><figcaption><b>REV 03.09a</b><span id="event0"></span></figcaption><canvas width="1176" height="906" id="ice0" aria-label="Предыдущий вратарь"></canvas><div class="stats"><strong id="action0"></strong><span id="depth0"></span></div></figure>
+<figure><figcaption><b>REV 03.09b</b><span id="event1"></span></figcaption><canvas width="1176" height="906" id="ice1" aria-label="Новый вратарь"></canvas><div class="stats"><strong id="action1"></strong><span id="depth1"></span></div></figure>
+</main>
+<div class="play">
+<button id="run">Пуск</button><button id="reset">Сначала</button><button id="single">+1 кадр</button><button id="step">+0,1 с</button>
+<select id="speed" aria-label="Скорость"><option value=".25">×0,25</option><option selected value=".5">×0,5</option><option value="1">×1</option></select>
+<input type="range" min="0" max="244" value="0" step="1" id="time" aria-label="Кадр эпизода"><output id="clock"></output>
+</div>
+<footer><span><b>⊕</b> Цель вратаря</span><span><b>┄</b> Линия взгляда</span><span><b style="color:#ffb741">┄</b> Заслон или сетка</span>
+<p>Глубина отсчитывается от линии ворот. Действия полевых заданы заранее, полёт шайбы и сейвы рассчитывает каждая ревизия. Если эпизод закончился раньше, его последний кадр остаётся на экране.</p></footer>
+<script>
+'use strict';
+const engines=[/*ENGINES*/];
+/*SCENES*/
+const $=id=>document.getElementById(id);
+const scenarios=[
+ null,
+ ['Сразу','После паузы','Следи за выходом из ворот. Во втором варианте нападающий останавливается и задерживает бросок почти на полсекунды.'],
+ ['Открытый обзор','Заслон','Перемести нападающего на линию взгляда. Сравни, когда вратарь замечает выпуск шайбы и успевает ли сомкнуть щитки.'],
+ ['Дальний открыт','Пас перекрыт','Останови кадр перед броском и переключи опеку. При открытом партнёре вратарь может остаться глубже, чтобы успеть к дальней штанге. В обоих случаях игрок бросит сам.'],
+ ['Объезд','Возврат','Нападающий медлит за сеткой. Сравни выбор штанги, когда шайба слегка смещается около оси ворот, а затем уходит в сторону.'],
+ ['На крюке','Потеря контроля','Игрок уводит шайбу вбок или отпускает вперёд. Посмотри, в какой момент вратарь решается на выпад.'],
+ ['Короткий отскок','Дальний отскок','Первый контакт и отскок заданы для обеих ревизий. Сравни повторный толчок у ворот с подъёмом после дальнего отскока.'],
+ ['Есть адресат','Под давлением','Шайба в ловушке. Убери свободный выход и сравни, сколько времени вратарь ждёт перед пасом или выносом к борту.']
+];
+const names={set:'В стойке',angle:'Закрывает угол',challenge:'Сокращает угол',retreat:'Отступает',screen:'Ищет шайбу',post:'У штанги',pass:'Учитывает пас',second:'Второй толчок',save:'Восстановление',recovery:'Восстановление',push:'Второй толчок',shot:'На броске',pad:'Щиток',slide:'Скольжение',block:'Блокирует',poke:'Игра клюшкой',lunge:'Накрывает',cover:'Накрывает',hold:'В ловушке',outlet:'Выход из зоны'};
+let sims,variant=0,n=5,side=1,playing=false,then=0,carryTime=0,tick=0;
+function draw(sim,i){
+ const {g,d,Z,p,visible,history,events}=sim;
+ const c=$('ice'+i).getContext('2d'),X=q=>196+q.x,Y=q=>249-Z(q),x=X(g),y=Y(g);
+ c.setTransform(3,0,0,3,0,0);
+ const line=(x1,y1,x2,y2,color,width=1)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
+ const disc=(a,b,r,fill,stroke,w=1)=>{c.beginPath();c.arc(a,b,r,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=w;c.strokeStyle=stroke;c.stroke()}};
+ const color=t=>t?'#1263c7':'#ce334a';
+ const ice=c.createLinearGradient(0,0,0,302);ice.addColorStop(0,'#e1eff8');ice.addColorStop(.7,'#f8fdff');ice.addColorStop(1,'#daebf6');
+ c.fillStyle=ice;c.fillRect(0,0,392,302);
+ const stripe='#d55a7159';
+ for(const f of [-1,1]){
+  const cx=196+f*132,cy=129;
+  disc(cx,cy,90,null,stripe,1.35);disc(cx,cy,5,stripe);
+  for(const a of [-1,1])for(const b of [-1,1]){
+   line(cx+a*6,cy+b*6,cx+a*25,cy+b*6,stripe,1.4);
+   line(cx+a*6,cy+b*6,cx+a*6,cy+b*20,stripe,1.4)
+  }
+  for(const k of [-1,1])line(cx-f*89,cy+k*13,cx-f*100,cy+k*13,stripe,1.5);
+  line(196+f*66,249,196+f*89,302,stripe)
+ }
+ c.beginPath();c.moveTo(172,249);c.lineTo(172,222);c.arc(196,249,36,Math.PI*1.268,Math.PI*1.732);c.lineTo(220,249);c.closePath();
+ c.fillStyle='#b9def5';c.fill();c.strokeStyle='#d96577';c.lineWidth=1.2;c.stroke();
+ line(0,249,392,249,'#e16173',1.5);
+ c.fillStyle='#f9fdff';c.fillRect(178,250,36,19);
+ for(let k=0;k<8;k++)line(179+5*k,250,179+5*k,268,'#b3c8d8',.8);
+ for(let k=0;k<5;k++)line(178,250+4*k,215,250+4*k,'#b3c8d8',.8);
+ c.beginPath();c.moveTo(177.5,249);c.lineTo(179,264);c.quadraticCurveTo(196,275,213,264);c.lineTo(214.5,249);
+ c.lineWidth=2.6;c.strokeStyle='#ba324b';c.stroke();
+ for(const a of [177.5,214.5])disc(a,249,2,'#aa2038');
+ const blocked=['screen','net'].includes(g.vision),eye=x+(g.eye||0);
+ c.setLineDash([4,3]);line(eye,y,X(p),Y(p),blocked?'#d18406':'#376788ae',1.6);c.setLineDash([]);
+ for(const m of visible()){
+  const a=X(m),b=Y(m);
+  line(a,b,X(m.stick),Y(m.stick),'#233953',2.2);line(X(m.stick),Y(m.stick),X(m.stick)+4*m.side,Y(m.stick),'#233953',2.8);
+  disc(a,b+1.6,10.5,'#29456536');disc(a,b,10,color(m.t),'white',1.6);
+  c.fillStyle='white';c.font='bold 10px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(m.number,a,b+.2)
+ }
+ const w=7+6*g.drop;
+ c.save();c.translate(x,y);c.rotate(Math.atan2(-d*Math.sin(g.body??g.glance),Math.cos(g.body??g.glance))+Math.PI/2);
+ c.lineCap='round';
+ for(const f of [-1,1]){
+  line(f*2,4,f*w,5-3*g.drop,'#173956',6.5);line(f*2,4,f*w,5-3*g.drop,'white',4.4);
+  line(f*3,0,f*8,-3,color(g.t),6)
+ }
+ disc(0,-1,7.3,color(g.t),'white',1.2);c.restore();
+ if(g.poke>0){const blade=engines[i].goalies.blade(g);line(x,y,X(blade),Y(blade),'#193651',2.5)}
+ const cap=eye*.62+x*.38;
+ disc(cap,y-3,4.6,'#fff','#1b334d',1);
+ line(cap,y-3,cap+4*Math.cos(g.glance),y-3-4*d*Math.sin(g.glance),'#1c3143',2);
+ const a=196+g.tx,b=Y({y:g.ty});
+ disc(a,b,6,null,'#067e71',1.4);line(a-3,b,a+3,b,'#067e71',1.3);line(a,b-3,a,b+3,'#067e71',1.3);
+ for(let j=1;j<history.length;j++){
+  const u=history[j-1],v=history[j];
+  if(Math.hypot(u.x-v.x,u.y-v.y)<20)line(X(u),Y(u),X(v),Y(v),'rgba(24,56,86,'+(.54*j/history.length)+')',2.5)
+ }
+ disc(X(p),Y(p),6,'#f6b62f99');disc(X(p),Y(p),3.7,'#04101f','#fff7cb',1);
+ $('event'+i).textContent=events.at(-1)?.label||'До броска';
+ $('action'+i).textContent=names[g.choice]||names[g.mode]||'В стойке';
+ $('depth'+i).textContent='Глубина '+(Z(g)/6).toFixed(1).replace('.',',')+' фт'
+}
+const end=()=>sims.every(s=>s.done);
+function paint(){
+ sims.forEach(draw);$('time').value=tick;
+ $('clock').textContent=(tick/120).toFixed(2).replace('.',',')+' с';
+ $('run').textContent=playing?'Пауза':end()?'Повтор':'Пуск';
+ for(const [key,value]of Object.entries({a:!variant,b:!!variant,three:n===3,five:n===5,flip:side<0}))$(key).setAttribute('aria-pressed',String(value))
+}
+function move(k){
+ for(let j=0;j<k&&!end();j++){for(const s of sims)s.advance();tick++}
+ if(end()){playing=false;$('time').max=tick}
+}
+function start(at=0){
+ const id=+$('episode').value;
+ [ $('a').textContent,$('b').textContent,$('help').textContent ]=scenarios[id];
+ sims=engines.map(game=>goalieScene(game,id,variant,n,+$('team').value,side));
+ tick=0;playing=false;carryTime=0;$('time').max=244;move(at);paint()
+}
+function step(n){playing=false;move(n);paint()}
+$('run').onclick=()=>{
+ if(end())start();
+ playing=!playing;then=performance.now();carryTime=0;paint()
+};
+$('a').onclick=()=>{variant=0;start(tick)};
+$('b').onclick=()=>{variant=1;start(tick)};
+$('five').onclick=()=>{n=5;start(tick)};
+$('three').onclick=()=>{n=3;start(tick)};
+$('flip').onclick=()=>{side=-side;start(tick)};
+$('team').onchange=()=>start(tick);
+$('episode').onchange=()=>{variant=0;start()};
+$('time').oninput=()=>{const to=+$('time').value;if(to<tick)start(to);else step(to-tick)};
+$('reset').onclick=()=>start();$('step').onclick=()=>step(12);$('single').onclick=()=>step(1);
+function render(now){
+ if(playing){
+  carryTime+=Math.min(.1,Math.max(0,(now-then)/1000))*120*Number($('speed').value);then=now;
+  const steps=Math.floor(carryTime);carryTime-=steps;
+  if(steps){move(steps);paint()}
+ }
+ requestAnimationFrame(render)
+}
+start(55);requestAnimationFrame(render)
+</script>
+</html>

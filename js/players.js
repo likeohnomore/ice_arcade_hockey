@@ -172,14 +172,15 @@ Rink.players=(()=>{
   }
  }
  function keeper(g){
-  const d=dir(g.t),k=kits[g.t],f=[0,d,0],r=[d,0,0],save=g.drop;
+  const d=dir(g.t),k=kits[g.t],a=g.body??d*PI/2;
+  const f=forward(a),r=[f[1],-f[0],0],save=g.drop;
   const shift=g.lean*7+g.slide*save*4;
-  const hip=[shift*.36,0,26.8-save*11.4],chest=[shift,9*d,43.32-save*13.4+sin(state.age*4)*.46];
+  const hip=[shift*.36,0,26.8-save*11.4],chest=[shift+9*f[0],9*f[1],43.32-save*13.4+sin(state.age*4)*.46];
   const holding=state.p.frozen===g;
   for(const j of [-1,1]){
    const toe=[j*d*(11.7+save*15.25+(g.slide===j*d?g.secondReach*4.6:0)),7*d,0],knee=[j*d*(7.4-save*3.26)+shift*.55,9*d,19.7-save*12.3];
    const ankle=add(toe,up,4.1);
-   boot(toe,d*PI/2-j*.88);
+   boot(toe,a-j*.88);
    rod(add(hip,r,j*5),knee,6.88,k.pants);
    const pad=add(knee,f,3.5),low=add(ankle,f,3.5);
    form(low,pad,f,[[-.14,4.24,4.92,shadow],[0,4.48,5.02,white],[.24,4.83,5.02,shadow],[.3,4.94,5.02,white],[.74,4.94,5.02,shadow],[.8,4.98,5.02,white],[1.27,4.96,4.9]],10);
@@ -190,7 +191,9 @@ Rink.players=(()=>{
    }
   }
   sweater(hip,chest,mul(r,-1),k,1,true);
-  helmet(add(add(chest,up,8),f,2),g.glance,k,true);
+  const head=add(add(chest,up,8),f,2);
+  head[0]+=(g.eye||0)*1.12;
+  helmet(head,g.glance,k,true);
   for(const j of [-1,1]){
    let hand=pos(chest,r,j*(18.5+g.reach*5.2),f,8.4,-9+(g.slide===j*d?g.reach*12:0));
    if(j===1&&holding)hand=pos(chest,r,11.5,f,10,-4);
