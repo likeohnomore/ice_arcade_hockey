@@ -1,6 +1,6 @@
 # Лёд — Аркадный хоккей · Rev 03.08d
 
-[Играть в 03.08d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.08d/) · [Сравнить с 03.08c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.08c/) · [План](Plan_Rev_03.08d-04_review_13.md)
+[Играть в 03.08d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.08d/) · [Сравнить с 03.08c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.08c/) · [План до V05 · редакция 14](Plan_Rev_03.09-05_review_14.md)
 
 ## Проброс себе через борт
 
