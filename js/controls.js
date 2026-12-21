@@ -48,7 +48,7 @@ function press(code,mouse=false){
  if(code==='Escape'||action==='pause'){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
-  else if(view.screen==='drills')ui.lobby();
+  else if(view.screen==='drills'||view.screen==='install')ui.lobby();
   else if(view.screen==='help')$('panel').querySelector('button').click();
   return
  }
@@ -126,9 +126,29 @@ can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
  }
  if(view.stickID!==e.pointerId)return;view.stickID=null;dirKeys();$('joy').style.cssText='';$('knob').style.transform=''
 };
+// Один источник для подписей и действий сенсорных кнопок.
+const layouts={
+ ready:['ПАС','БРОСОК'],free:['СТОП','РЫВОК'],solo:['ПРОБРОС','БРОСОК'],
+ wait:['ПАС','ПРИЁМ'],attack:['ПАС','БРОСОК'],receive:['ПАС','С ХОДУ'],
+ defend:['СИЛОВОЙ','СМЕНА'],rebound:['СМЕНА','ДОБИТЬ']
+};
+function touchMode(){
+ const {mode,phase,p,user}=state;
+ if(phase==='ready')return 'ready';
+ if(mode==='free')return 'free';
+ if(phase!=='live'||p.frozen)return 'wait';
+ if(p.holder===user)return mode==='solo'?'solo':'attack';
+ if(p.target===user)return !p.last||p.last.keeper?'wait':'receive';
+ if(p.rebound>0&&p.attackSide===0)return 'rebound';
+ if(mode==='solo'||mode==='duel')return 'wait';
+ return 'defend'
+}
 $('pass').onpointerdown=e=>{
  if(view.screen!=='play'||view.passID!==null)return;e.preventDefault();view.passID=e.pointerId;$('pass').setPointerCapture(e.pointerId);
- if(state.mode==='free')keys.brake=true;else actions.passKey()
+ const mode=touchMode();
+ if(mode==='free')keys.brake=true;
+ else if(mode==='defend')actions.check(state.user);
+ else if(mode!=='wait')actions.passKey()
 };
 $('pass').onpointerup=$('pass').onpointercancel=$('pass').onlostpointercapture=e=>{
  if(view.passID!==e.pointerId)return;
@@ -136,10 +156,16 @@ $('pass').onpointerup=$('pass').onpointercancel=$('pass').onlostpointercapture=e
 };
 $('main').onpointerdown=e=>{
  if(view.screen!=='play'||view.buttonID!==null)return;e.preventDefault();view.buttonID=e.pointerId;$('main').setPointerCapture(view.buttonID);
- if(state.mode==='free')keys.run=true;else actions.actionDown()
+ const mode=touchMode();
+ if(mode==='free')keys.run=true;
+ else if(mode==='defend')actions.selectDefender();
+ else if(mode!=='ready'&&mode!=='wait')actions.actionDown()
 };
 $('main').onpointerup=e=>{
- if(e.pointerId!==view.buttonID)return;view.buttonID=null;if(state.mode==='free')keys.run=false;else actions.actionUp()
+ if(e.pointerId!==view.buttonID)return;view.buttonID=null;
+ if(state.mode==='free')keys.run=false;
+ else if(state.p.holder===state.user)actions.actionUp();
+ else keys.held=false
 };
 $('main').onpointercancel=$('main').onlostpointercapture=e=>{
  if(view.buttonID===e.pointerId){view.buttonID=null;keys.held=false;keys.run=false}
@@ -149,5 +175,5 @@ addEventListener('blur',()=>{if(view.screen==='play')ui.pauseGame()});
 addEventListener('resize',lens.resize);
 addEventListener('contextmenu',e=>e.preventDefault());
 
-Object.assign(Rink.controls, { stickMove,dirKeys, initPad, device, setAim, setMotion });
+Object.assign(Rink.controls, { stickMove,dirKeys, initPad, device, setAim, setMotion, touchMode, layouts });
 })();

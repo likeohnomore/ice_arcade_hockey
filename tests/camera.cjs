@@ -3,7 +3,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
- const b=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']});
+ const b=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true,args:['--disable-background-networking']});
  try{
  for(const [w,h,touch] of [[1280,720,false],[1920,1080,false],[844,390,true],[390,844,true]]){
   const page=await b.newPage({offline:true,viewport:{width:w,height:h},hasTouch:touch,isMobile:touch});
@@ -13,7 +13,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
    window.pad={connected:true,mapping:'standard',index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};
    Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})
   });
-  const url=pathToFileURL(path.resolve(__dirname,'..',w===1280||w===390?'index.html':'Led_V03_6.html')).href;
+  const url=pathToFileURL(path.resolve(__dirname,'..',w===1280||w===390?'index.html':'Led_Rev_03.06a.html')).href;
   await page.goto(url);
   const check=await page.evaluate(touch=>{
    const {view:v,ui,scene,profiles:P,camera:C,actions:A,keys,state:s,match,geo,dt,physics}=Rink;

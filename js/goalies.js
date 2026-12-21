@@ -21,7 +21,14 @@ function decide(g){
  const p=state.p,d=dir(g.t),net=own(g.t),depth=(p.y-net)*d;
  const crossing=forecast(g,p);
  const heldByRival=p.holder&&p.holder.t!==g.t;
- if(g.recover>0||g.poke>0||g.lunge>0||p.frozen===g)return;
+ // Внизу вратарь может подвинуть щитки, но пока не может броситься в сторону.
+ if(g.recover>0){
+  if(g.mode==='recovery'&&state.age-g.lastTouch>=.11&&depth>0){
+   g.tx=clamp(p.x*Math.min(1,abs(net-g.y)/depth),-N+4,N-4)
+  }
+  return
+ }
+ if(g.poke>0||g.lunge>0||p.frozen===g)return;
  if(g.cover>0&&(!p.shot||g.shot===p.origin))return;
  if(crossing&&crossing.time<.31&&(!p.shot||g.shot!==p.origin)){
   // Один выбор направления на бросок. Вторая попытка требует восстановления стойки.
@@ -81,7 +88,8 @@ function blade(g){
  return {x:g.x+Math.cos(a)*(12+13*extension),y:g.y+Math.sin(a)*(12+13*extension)}
 }
 function touch(g,p){
- if(p.frozen||state.age-g.lastTouch<.14)return null;
+ // Не блокируем новый бросок во время защиты от двойного касания.
+ if(p.frozen||!p.shot&&state.age-g.lastTouch<.14)return null;
  const dx=p.x-g.x,dy=(p.y-g.y)*dir(g.t);
  if(dy<-14||abs(dx)>51||dy>53)return null;
  if(g.poke>0&&dist(blade(g),p)<5)return 'poke';

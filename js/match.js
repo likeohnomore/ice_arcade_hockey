@@ -19,7 +19,7 @@ function begin(type='match',auto=false){
  if(state.trial)type='free';
  state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
  state.resultText=state.shotStyle='';state.resultUntil=0;
- state.stats={catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
+ state.stats={catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
  state.marks=[];state.dust=[];resetRound();
 }
 

@@ -32,7 +32,9 @@ function take(s){
  if(!prev&&!receiver||hyp(s.contact.x,s.contact.y)>30)s.contact=null;
  state.p.holder=s;state.p.last=s;state.p.shot=false;state.p.target=null;state.p.flight=0;state.p.trail.length=0;state.p.origin=null;state.p.loose=0;
  for(const q of state.men)if(q.t!==s.t)q.think=Math.max(q.think,.23+q.i*.051);
- s.aiDelay=second?.048:.13;s.think=.06;s.poke=0;s.rush=0;s.challenge=null;
+ // Разворот после подбора требует времени. Ручную команду не задерживаем.
+ const turnCost=second?abs(diff(angle(s,Rink.goal(s.t)),s.face))/Math.PI:0;
+ s.aiDelay=second?.072+.06*turnCost:.13;s.think=.06;s.poke=0;s.rush=0;s.challenge=null;
  if(s.t===0&&!state.aiOnly){state.user=s;keys.held=false}
  if(state.run?.runner===s)state.run=null;
  s.secondChance=second?state.age+.4:0;

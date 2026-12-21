@@ -1,9 +1,9 @@
 // Проверка в Chrome. Для запуска нужен Playwright. Виртуальный контроллер существует только на тестовой странице.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('url');
 (async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']});
+ const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true,args:['--disable-background-networking']});
  try{
- for(const file of ['index.html','Led_V03_6.html']){
+ for(const file of ['index.html','Led_Rev_03.06a.html']){
  const errors=[];
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.on('pageerror',e=>errors.push(e.message));

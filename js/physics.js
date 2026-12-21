@@ -103,6 +103,7 @@ function goalFor(t){
  Rink.record('goal',{team:t,attempt:state.p.attempt,last:state.p.last?.number||null,x:state.p.x,y:state.p.y});
  state.score[t]++;state.phase='goal';state.stageTime=tune.goalPause;state.goalTeam=t;
  state.scorer=state.p.last?.t===t?state.p.last:null;
+ if(state.scorer&&!state.p.holder&&state.p.lastShot==='ДОБИВАНИЕ')state.stats.followGoals[t]++;
  state.goalLabel=state.scorer?.number?'№ '+state.scorer.number+'   ·   '+(state.p.holder?'ПРОХОД':state.p.lastShot||'ГОЛ'):
   state.p.holder&&state.p.holder.t!==t?'АВТОГОЛ':'ШАЙБА В ВОРОТАХ';
  state.flash=.48;impact(1.4);

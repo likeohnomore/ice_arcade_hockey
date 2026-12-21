@@ -44,7 +44,14 @@ function ai(s){
     if(val>best){best=val;candidate=f}
    }
    if(s.secondChance>state.age&&distGoal>15&&hyp(s.x,distGoal)<193&&g){
-    actions.arm(s,'shot',.58,null,false,g.x>0?-14:14)
+    // Из-под защитника и в развороте сложнее попасть под штангу.
+    const turnCost=clamp(abs(diff(angle(s,goal(t)),s.face))/1.6,0,1);
+    const crowded=threat?clamp((58-dist(threat,s))/36,0,1):0;
+    const corner=14-1.6*turnCost-3.2*crowded;
+    const x=(g.x>0?-1:1)*corner;
+    const covered=others.some(o=>gap(state.p,{x,y:k},o)<Rink.geo.bodyR);
+    if(covered&&candidate&&best>30)actions.arm(s,'pass',0,candidate);
+    else actions.arm(s,'shot',.48-.14*turnCost,null,false,x)
    }
    else if(candidate&&best>30&&(pressure||!laneOpen||distGoal>245||abs(s.x)>99||best>93)&&
     state.age-state.p.lastPass>((candidate===state.run?.runner) ? .32 : .47))actions.arm(s,'pass',0,candidate);
