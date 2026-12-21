@@ -3,20 +3,34 @@
 (() => {
 const { B, G, H, N, abs, actions, angle, approach, clamp, diff, dir, dist, dt, gap, goal, hyp, mix, opp, own, skating, speed, state, turn } = Rink;
 
-function ai(s){
- let t=s.t,d=dir(t),k=opp(t),h=state.p.holder,distGoal=(k-s.y)*d,tx=0,ty=0,focus=null,fast=false;
- const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
- const rookie=Rink.tactics.rookie(t);
+// Для обеих команд рассчитываем точку встречи до шага катания первого игрока.
+// Иначе синие получают уже сдвинутые координаты красных.
+function challenge(s){
  // Перед силовым защитник опускает плечо. Пас или уход в сторону срывает замысел.
  if(s.challenge){
+  const h=state.p.holder,rookie=Rink.tactics.rookie(s.t);
   const plan=s.challenge;
   if(plan.carrier!==h||s.stun>0||s.down>0||s.cool>0)s.challenge=null;
   else if(state.age>=plan.at){
    s.challenge=null;
-   if(dist(s,h)<79&&abs(diff(plan.angle,angle(s,h)))<.52)actions.check(s,plan.angle);
+   // Оставляем видимый замах. Защитник может немного уточнить точку встречи
+   // до толчка, но не развернуться за финтом и не броситься через партнёра.
+   const d=dist(s,h);
+   const intercept=d<79&&abs(diff(plan.angle,angle(s,h)))<.52?
+    Rink.defense.intercept(s,h,d):null;
+   if(intercept!==null){
+    const limit=rookie?.12:.29;
+    actions.check(s,plan.angle+clamp(diff(intercept,plan.angle),-limit,limit))
+   }
    else s.cool=.24;
   }
  }
+}
+
+function ai(s){
+ let t=s.t,d=dir(t),k=opp(t),h=state.p.holder,distGoal=(k-s.y)*d,tx=0,ty=0,focus=null,fast=false;
+ const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
+ const rookie=Rink.tactics.rookie(t);
  if(h===s){
   let lane=Math.sign(s.x||s.side),g=state.keepers.find(g=>g.t!==s.t);
   let threat=others.sort((a,b)=>dist(a,s)-dist(b,s))[0],pressure=threat&&dist(threat,s)<105;
@@ -179,5 +193,5 @@ function steerReceiver(s,input){
  return true
 }
 
-Object.assign(Rink.teams,{ai});
+Object.assign(Rink.teams,{ai,challenge});
 })();

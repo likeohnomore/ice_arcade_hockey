@@ -47,8 +47,9 @@ Rink.contacts=(()=>{
    arr.push({kind:'stick',x:b.x,y:b.y,dx:s.stick.x-b.x,dy:s.stick.y-b.y,r:puckR+.83})
   }
   for(const side of [-1,1]){
-   const b=a+side*(.21+.24*s.braking);
-   const cx=s.x-y*side*out,cy=s.y+x*side*out;
+   const fallen=s.down>0?Rink.skating.blade(s,side):null;
+   const b=fallen?fallen.angle:a+side*(.21+.24*s.braking);
+   const cx=fallen?fallen.x:s.x-y*side*out,cy=fallen?fallen.y:s.y+x*side*out;
    arr.push({kind:'skate',x:cx-3.1*u*cos(b),y:cy-3.1*u*sin(b),
     dx:8.1*u*cos(b),dy:8.1*u*sin(b),r:puckR+2.85*u})
   }

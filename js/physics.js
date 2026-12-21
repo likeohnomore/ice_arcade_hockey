@@ -23,7 +23,8 @@ function wall(s,r,e){
   if(k>480)impact(.38);
   return
  }
- if(k>0){s.vx-=x*k*(1+e);s.vy-=y*k*(1+e);
+ if(k>0){if(s.rush>0)s.rush=0;
+  s.vx-=x*k*(1+e);s.vy-=y*k*(1+e);
   if(k>210&&s.stick){s.impactTime=.17;skating.spray(s,6);playSound('boards');if(s===state.user)impact(.85)}}
 }
 
@@ -40,6 +41,7 @@ function netSolid(s,r){
  for(const sign of [1,-1]){
   const line=sign===1?G:H-G, y=(s.y-line)*sign;
   if(abs(s.x)>N+r||y>r||y< -netDepth-r)continue;
+  if(s.rush>0)s.rush=0;
   const m=Math.min(N+r-abs(s.x),r-y,netDepth+r+y);
   if(m===r-y){s.y=line+r*sign;s.vy=sign*abs(s.vy)*.39}
   else if(m===netDepth+r+y){s.y=line-(netDepth+r)*sign;s.vy=-sign*abs(s.vy)*.4}
@@ -57,21 +59,16 @@ function collide(){
    // Свои уступают траекторию игроку с шайбой и управляемому хоккеисту.
    const priority=m=>m===state.p.holder||m===state.p.target||m===state.user&&!state.aiOnly;
    const share=a.t!==b.t||priority(a)===priority(b)?1:priority(a)?.12:1.88;
+   if(a.t!==b.t)Rink.shoulder.resolve(a,b,l);
    a.x-=nx*delta*share;a.y-=ny*delta*share;b.x+=nx*delta*(2-share);b.y+=ny*delta*(2-share);
+   if(a.t!==b.t)continue;
    const closing=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
    if(closing<=0)continue;
-   let jolt=closing*.54;
+   if(closing>tune.hitClosing)a.rush=b.rush=0;
+   const jolt=closing*.54;
    a.vx-=nx*jolt*share;a.vy-=ny*jolt*share;b.vx+=nx*jolt*(2-share);b.vy+=ny*jolt*(2-share);
-   if(a.t===b.t||a.down>0||b.down>0)continue;
-   const hit=a.rush>0?a:b.rush>0?b:null;
-   if(hit&&closing>tune.hitClosing){
-    const v=hit===a?b:a;v.down=closing>240?.72:0;v.stun=closing>240?.72:.26;
-    hit.rush=0;v.impactTime=.3;impact(1.65);v.intent=null;v.poke=0;v.challenge=null;state.stats.hits[hit.t]++;skating.spray(v,11);playSound('hit');
-    if(hit===state.user&&!state.aiOnly)accent('СИЛОВОЙ',.56);
-    if(state.p.holder===v)actions.release(v,v.vx*1.1,v.vy*1.1,.42)
-   }else if(closing>180){skating.spray(a,4);playSound('nudge')}
   }
-  for(const g of state.keepers)separate(a,g.x,g.y,bodyR+8);
+  for(const g of state.keepers)if(separate(a,g.x,g.y,bodyR+8))a.rush=0;
   wall(a,bodyR,.07);netSolid(a,bodyR);skating.stickPos(a)
  }
 }

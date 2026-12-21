@@ -147,7 +147,7 @@ function passKey(cut=false){
   else keys.earlyUntil=state.age+.38;
   return
  }
- if(state.phase!=='live'||state.p.frozen||state.user.down>0)return;
+ if(state.phase!=='live'||state.p.frozen)return;
  if(state.p.holder===state.user){
   if(state.bank){
    if(state.bank.stage==='start'){
@@ -172,7 +172,7 @@ function passKey(cut=false){
 
 function trick(forcedSide=0){
  const s=state.user;
- if(state.phase!=='live'||s.down||s.stun||state.p.frozen||state.mode==='free'||state.bank&&state.bank.stage!=='finish')return;
+ if(state.phase!=='live'||s.down||s.stun||state.p.frozen||state.checkDrill?.kind||state.mode==='free'||state.bank&&state.bank.stage!=='finish')return;
  if(state.p.holder!==s){check(s);return}
  if(s.intent||s.deke||s.dekeWait>0||keys.held)return;
  const lateral=-sin(s.face)*keys.x+cos(s.face)*keys.y;
@@ -184,7 +184,7 @@ function trick(forcedSide=0){
 
 function actionDown(){
  Rink.record("input",{action:"shoot"});
- if(state.phase!=='live'||state.p.frozen||keys.held||state.user.down>0||state.user.stun>0)return;
+ if(state.phase!=='live'||state.p.frozen||keys.held||state.user.down>0||state.user.stun>0||state.checkDrill?.kind)return;
  if(state.bank&&state.bank.stage!=='finish')return;
  if(state.p.target===state.user&&state.p.flight>0){
   if(state.p.last&&!state.p.last.keeper){
@@ -216,11 +216,11 @@ function jab(s){
 }
 
 function check(s,committedAngle=null){
- if(s.cool>0||s.down>0||s.stun>0||state.p.holder===s||state.p.frozen||state.p.target===s)return;
+ if(s.cool>0||s.down>0||s.stun>0||state.p.holder===s||state.p.frozen||state.p.target===s||state.checkDrill?.kind)return;
  let a=s===state.user&&!state.aiOnly&&hyp(keys.x,keys.y)>.25?Math.atan2(keys.y,keys.x):s.face;
  if(state.p.holder&&state.p.holder.t!==s.t&&dist(s,state.p.holder)<76&&abs(diff(a,angle(s,state.p.holder)))<.7)a=angle(s,state.p.holder);
  if(committedAngle!==null)a=committedAngle;
- s.challenge=null;s.rush=tune.checkTime;s.cool=.92;s.vx=cos(a)*tune.checkSpeed;s.vy=sin(a)*tune.checkSpeed;s.face=s.course=a;playSound('swish')
+ Rink.shoulder.start(s,a)
 }
 
 function aimBias(s){
@@ -230,7 +230,7 @@ function aimBias(s){
 }
 function arm(s,kind,power=0,to=null,one=false,aim=null){
  if(state.p.holder!==s||s.down>0||s.stun>0||s.intent&&kind!=='pass')return;
- if(state.bank&&state.bank.stage!=='finish')return;
+ if(state.checkDrill||state.bank&&state.bank.stage!=='finish')return;
  const isPass=kind==='pass',y=isPass?to.y:opp(s.t);
  const bias=aimBias(s);
  const x=isPass?to.x:clamp(aim??bias*aimLimit,-aimLimit,aimLimit);

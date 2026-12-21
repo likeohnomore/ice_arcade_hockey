@@ -138,6 +138,32 @@ bind.setMobileAssist(false);assert.equal(boot().game.bind.mobileAssist,false);
 defend();assert.equal(pass.dataset.label,'СИЛОВОЙ');pass.onpointerdown(ptr());
 assert.ok(s.user.rush>0&&!k.defense);pass.onpointerup(ptr());
 bind.setMobileAssist(true);assert.ok(boot().game.bind.mobileAssist);
+// Упражнение не меняет назначения и не расходует попытку до команды игрока.
+for(const side of [false,true])for(const assist of [true,false]){
+ game.profiles.switchTo(side);bind.setMobileAssist(assist);
+ controls.device('touch');ui.startGame('shoulder');
+ for(const [index,kind] of ['fall','knock','hold'].entries()){
+  if(index)ui.redo();
+  step(15);ui.showHUD();assert.equal(s.age,0);
+  assert.equal(pass.dataset.label,'СИЛОВОЙ');assert.ok(main.hidden&&!pass.hidden);
+  pass.onpointerdown(ptr());pass.onpointerup(ptr());step(6);
+  assert.ok(s.user.rush>0);ui.pauseGame();ui.resumeGame();step(170);ui.showHUD();
+  assert.ok(s.checkDrill.finished&&pass.hidden&&main.hidden);
+  assert.equal(s.checkDrill.kind,kind);
+  assert.equal(s.stats.dislodged[0],Math.min(index+1,2))
+ }
+ ui.startGame('match');assert.ok(!pass.hidden&&!main.hidden&&!s.checkDrill)
+}
+game.profiles.switchTo(false);bind.setMobileAssist(true);
+for(const scheme of ['standard','casual']){
+ bind.select(scheme);controls.device('keyboard');ui.startGame('shoulder');
+ tap(scheme==='casual'?'Space':'KeyC');step(50);assert.equal(s.checkDrill.kind,'fall');
+ tap('KeyR');assert.equal(s.checkDrill.index,1);
+ poll(0,0);poll(0,0,scheme==='casual'?0:4);poll(0,0);step(65);
+ assert.equal(s.checkDrill.kind,'knock');
+ poll(0,0,8);poll(0,0);assert.equal(s.checkDrill.index,2);
+ poll(0,0,4);poll(0,0);step(65);assert.equal(s.checkDrill.kind,'hold')
+}
 bind.select('casual');bind.setMobileDeke('button');
 const saved=boot().game.bind;assert.equal(saved.scheme,'casual');assert.equal(saved.mobileDeke,'button');
 const old=JSON.parse(storage.get('led.input.v2')).profiles.standard;

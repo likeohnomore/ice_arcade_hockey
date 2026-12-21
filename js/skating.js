@@ -64,7 +64,14 @@ function blade(s,i){
  const bearing=s.course+(s.back?PI:0);
  const x=s.x+(cos(bearing)*forward-sin(bearing)*lateral)*Rink.geo.modelUnit;
  const y=s.y+(sin(bearing)*forward+cos(bearing)*lateral)*Rink.geo.modelUnit;
- return {x,y,lift,angle:bearing+i*(.21+push*.44)+s.side*stop*1.24}
+ const angle=bearing+i*(.21+push*.44)+s.side*stop*1.24;
+ const pose=Rink.shoulder.fallPose(s);
+ if(!pose)return {x,y,lift,angle};
+ const {tilt:t,angle:a}=pose,u=Rink.geo.modelUnit;
+ return {x:mix(x,s.x-u*(27*cos(a)+10*i*sin(a)),t),
+         y:mix(y,s.y+u*(10*i*cos(a)-27*sin(a)),t),lift:lift*(1-t),
+         angle:angle+diff(a+i*.51,angle)*t}
+
 }
 
 function cutIce(s){
@@ -88,13 +95,15 @@ function cutIce(s){
 }
 
 function move(s,x,y,fast,focus,brake=false){
+ s.balance=Math.max(0,s.balance-3.1*dt);
  const v=speed(s),m=clamp(hyp(x,y),0,1),charging=s.intent||s===state.user&&keys.held&&state.p.holder===s;
  let want=m>.08?Math.atan2(y,x):s.course;
  if(v>6)s.course=Math.atan2(s.vy,s.vx);
  let da=diff(want,s.course);
  let stop=m>.08&&abs(da)>2.02&&v>51;
  if(s.down>0||s.stun>0){const drag=s.down>0?.984:.976;s.vx*=drag;s.vy*=drag;s.skating=false;s.brake=false}
- else if(s.rush<=0){
+ else if(s.rush>0)Rink.shoulder.stride(s);
+ else{
   const was=s.brake;s.brake=stop||brake;
   if(s.brake&&!was&&v>98){spray(s,16);if(s===state.user){playSound('brake');impact(.23)}}
   s.back=!!focus&&m>.08&&abs(diff(want,angle(s,focus)))>1.91&&!s.intent;
@@ -109,12 +118,12 @@ function move(s,x,y,fast,focus,brake=false){
   if(brake||stop)u=Math.max(0,v-(brake?tune.brake:985)*dt);
   else if(m<=.08)u=Math.max(0,v-(tune.drag+v*.31)*dt);
   else{
-  const manual=s===state.user&&!state.aiOnly&&state.p.target!==s;
-  const turnRate=14.2-10.75*clamp(v/310,0,1)+(manual?2.45:0);
+   const manual=s===state.user&&!state.aiOnly&&state.p.target!==s;
+   const turnRate=(14.2-10.75*clamp(v/310,0,1)+(manual?2.45:0))*(1-s.balance*.63);
    s.course=v<54?want:turn(s.course,want,turnRate*dt);
    // Усилие сильнее в середине толчка. На прямой скорости выравниваются.
    const thrust=.89+.23*abs(sin(s.step))+(s.startBurst>0?.36:0);
-   u=approach(v,speedCap*m*(1-.26*Math.min(1,abs(da))),dt*(v>speedCap*m?487:tune.push*thrust))
+   u=approach(v,speedCap*m*(1-.26*Math.min(1,abs(da))),dt*(v>speedCap*m?487:tune.push*thrust*(1-.74*s.balance)))
   }
   s.vx=u*cos(s.course);s.vy=u*sin(s.course);
   let look=m>.08?s.course:s.face;

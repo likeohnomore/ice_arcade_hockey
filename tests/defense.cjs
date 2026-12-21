@@ -41,7 +41,10 @@ for(const d of [38,50,62,74,86])for(const v of [-218,-160,-100,100,160,218])
  for(const error of [-.35,0,.35])cross.push({d,cross:v,error,run:140});
 const old=bench(baseline,false,cross),manual=bench(g,false,cross),assisted=bench(g,true,cross);
 console.log({old,manual,assisted});
-assert.deepEqual(old,manual);assert.ok(assisted.hits>old.hits+24);
+// Передаём старую физику только для сравнения. Контакт больше не гарантирует отбор.
+assert.equal(old.cases,manual.cases);assert.equal(manual.committed,cross.length);
+assert.ok(assisted.hits>manual.hits+24);assert.ok(assisted.loss>manual.loss+24);
+assert.ok(assisted.loss<assisted.hits);
 assert.ok(assisted.hits<cross.length);
 const {defense,actions}=g;
 // Без команды есть только подруливание. Направление ввода и амплитуда не изменяются.

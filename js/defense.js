@@ -3,7 +3,7 @@
 Rink.defense=(()=>{
  const {state,keys,hooks,tune,geo,dt,physics,actions,dist,angle,gap,hyp,clamp,diff,cos,sin,abs}=Rink;
  const diameter=geo.bodyR*2;
- const enabled=()=>!!hooks.defenseAssist?.()&&!state.aiOnly&&state.mode==='match';
+ const enabled=()=>!!hooks.defenseAssist?.()&&!state.aiOnly&&(state.mode==='match'||state.mode==='shoulder');
  function carrier(s){
   const h=state.p.holder;
   if(state.phase!=='live'||state.p.frozen||!h||h.keeper||h.t===s.t||h.down>0||
@@ -38,10 +38,14 @@ Rink.defense=(()=>{
   const v=tune.checkSpeed,limit=tune.checkTime-dt;
   if(d>(v+Rink.speed(h))*limit+diameter)return null;
   let lo=0,hi=limit;
-  if(dist(s,future(h,hi))>v*hi+diameter-2)return null;
+  const reachable=t=>{
+   const point=future(h,t),a=angle(s,point);
+   return dist(s,point)<=Rink.shoulder.travel(s,a,t)+diameter-2
+  };
+  if(!reachable(hi))return null;
   for(let i=0;i<7;i++){
    const t=(lo+hi)*.5;
-   if(dist(s,future(h,t))>v*t+diameter-2)lo=t;else hi=t
+   if(reachable(t))hi=t;else lo=t
   }
   // За длинный разгон соперник успевает повернуть к воротам. Ограничиваем
   // дальнее упреждение, не заглядывая в его решение, маршрут или будущие кадры.
@@ -53,9 +57,10 @@ Rink.defense=(()=>{
   point.y+=reach*(h.y+sin(bearing)*pace*hi-point.y);
   physics.wall(point,geo.bodyR,0);
   const a=angle(s,point),dx=cos(a),dy=sin(a);
-  const closing=v-(h.vx*dx+h.vy*dy);
+  const travel=Rink.shoulder.travel(s,a,hi);
+  const closing=Rink.shoulder.pace(s,a,hi)-(h.vx*dx+h.vy*dy);
   if(closing<=tune.hitClosing+6||abs(diff(a,angle(s,h)))>1.08)return null;
-  const end={x:s.x+v*hi*dx,y:s.y+v*hi*dy};
+  const end={x:s.x+travel*dx,y:s.y+travel*dy};
   if(blocked(s,end,h,hi))return null;
   return a
  }
@@ -131,5 +136,5 @@ Rink.defense=(()=>{
   const a=raw+clamp(err*.8,-.52,.52)*align;
   return {x:m*cos(a),y:m*sin(a)}
  }
- return {enabled,hint,press,release,steer}
+ return {enabled,hint,press,release,steer,intercept}
 })();

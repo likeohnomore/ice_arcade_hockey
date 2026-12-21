@@ -162,6 +162,7 @@ const layouts={
 };
 function touchMode(){
  const {mode,phase,p,user}=state;
+ if(state.checkDrill?.kind)return 'wait';
  if(phase==='ready')return 'ready';
  if(mode==='free')return 'free';
  if(phase!=='live'||p.frozen)return 'wait';

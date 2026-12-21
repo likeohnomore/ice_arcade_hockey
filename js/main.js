@@ -11,7 +11,8 @@ function loop(now){
  if(view.screen==='play'||view.screen==='home'){
   if(view.screen==='play'&&view.stickID===null&&!view.demonstrating&&view.device!=='pad'&&state.phase!=='goal')controls.dirKeys();
   if(view.stickID!==null)controls.stickMove();
-  acc+=elapsed*(view.screen==='home'?.7:view.demonstrating?.275:1);
+  const slowContact=state.checkDrill?.kind&&!view.reduce;
+  acc+=elapsed*(view.screen==='home' ? .7 : view.demonstrating ? .275 : slowContact ? .48 : 1);
   while(acc>=dt){
    if(view.demonstrating){ui.teachPass();if(view.screen==='example'){acc=0;break}}
    match.tick();acc-=dt;if(view.screen==='end')break

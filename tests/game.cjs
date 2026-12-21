@@ -159,7 +159,7 @@ for(let n=0;n<count;n++){
  match.begin('match',true);s.age=n*3.711;
  // Овертайм идёт до гола, поэтому отдельно проверяем непрерывность игры и общее время.
  let lastOwner=null,unchanged=0;
- for(let i=0;i<360/dt&&s.phase!=='end';i++){
+ for(let i=0;i<600/dt&&s.phase!=='end';i++){
   match.tick();
   if(i%12===0){
    for(const a of [s.p,...s.men,...s.keepers])assert.ok([a.x,a.y,a.vx,a.vy].every(Number.isFinite));

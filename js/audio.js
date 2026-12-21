@@ -45,7 +45,7 @@ function noise(frequency,span,level,attack=.003,delay=0,resonance=.7){
  s.start(t,Math.random()*.15);s.stop(t+span+.01)
 }
 const wood={stick:[920,230,.055,.092],skate:[364,94,.086,.092],pickup:[440,136,.064,.057],pass:[548,142,.099,.098],shot:[429,70,.136,.154],
- slap:[312,55,.21,.23],nudge:[90,56,.082,.061],hit:[166,34,.24,.21],wall:[132,42,.14,.12],
+ slap:[312,55,.21,.23],nudge:[90,56,.082,.061],shoulder:[130,48,.162,.148],hit:[166,34,.24,.21],wall:[132,42,.14,.12],
  boards:[114,39,.235,.22],post:[1670,1460,.32,.115],save:[238,50,.17,.126]};
 hooks.sound=name=>{
  if(state.aiOnly||view.muted||!ctx||ctx.state!=='running')return;
@@ -58,6 +58,7 @@ hooks.sound=name=>{
   if(name==='slap'||name==='shot')noise(3100,.175,.1,.02);
   if(name==='post')tone(2790,2740,.4,.031);
   if(name==='boards'||name==='hit')noise(316,.32,.27);
+  if(name==='shoulder')noise(470,.18,.19);
   if(name==='save')noise(760,.64,.082,.094)
  }
  switch(name){

@@ -116,31 +116,48 @@ Rink.players=(()=>{
   const slide=s.braking,run=s.drive,rate=clamp(speed(s)/286,0,1.2),swing=s.transfer;
   const deke=sin(s.deke/.36*PI)*s.cutSide,raise=Math.max(0,s.goalPose);
   const follow=clamp(s.follow/.245,0,1),check=s.rush>0?1:s.challenge?.62:0;
+  const leadSide=s.rush>0?s.leadSide:-i;
+  const pose=Rink.shoulder.fallPose(s);
+  const fall=pose?.tilt||0;
+  const pulse=s.bump?clamp((state.age-s.bump.at)/.32,0,1):1;
+  const recoil=pulse<1?sin(PI*Math.sqrt(pulse))*(1-fall):0;
+  const sideKick=recoil*((s.bump?.x||0)*r[0]+(s.bump?.y||0)*r[1]);
+  const push=recoil*((s.bump?.x||0)*f[0]+(s.bump?.y||0)*f[1]);
   const ready=state.phase==='ready'&&!s.i?1:0;
-  const squat=slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*3.2+(s.stun?5:0);
-  const lean=s.lean*6+deke*4,shift=lean*.65-swing*2.7;
+  const squat=slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*3.2+(s.stun?5:0)+s.balance*4;
+  const lean=s.lean*6+deke*4+sideKick*10+check*leadSide*2.7,shift=lean*.65-swing*2.7;
   const lift=sin(state.age*4.7+s.number)*.43+Math.cos(s.step*2)*run*.86;
-  const hip=pos([0,5,32.45+lift],f,-4-rate*2,r,shift,-squat*.78-rate*1.9+raise*2);
-  const pitch=.48+rate*.24+ready*.29+check*.29+wind*.18+follow*.18-raise*.4-Math.min(s.goalPose,0)*.26;
-  const chest=pos(hip,f,19.5*sin(pitch),r,lean*.71-swing*1.21,19.5*cos(pitch));
-  const yaw=a+s.lean*.18+i*(wind*.68-follow*.55+check*.64)+swing*.17+deke*.45;
+  let hip=pos([0,5,32.45+lift],f,-4-rate*2,r,shift,-squat*.78-rate*1.9+raise*2);
+  const pitch=.48+rate*.24+ready*.29+check*.29+push*.43+wind*.18+follow*.18-raise*.4-Math.min(s.goalPose,0)*.26;
+  let chest=pos(hip,f,19.5*sin(pitch),r,lean*.71-swing*1.21,19.5*cos(pitch));
+  const axisAngle=pose?.angle??a;
+  const prone=forward(axisAngle),across=right(axisAngle);
+  if(fall){
+   hip=at(hip,add([0,0,5.6],prone,-3),fall);
+   chest=at(chest,add([0,0,6.6],prone,15),fall)
+  }
+  const yaw=axisAngle+(s.lean*.18+i*(wind*.68-follow*.55)-leadSide*check*.67+swing*.17+deke*.45+sideKick*.41)*(1-fall);
   const spine=unit(sub(chest,hip)),axis=right(yaw),front=forward(yaw);
-  const head=pos(chest,f,3.85+rate*1.05,r,0,6.32+raise*1.5);
+  const head=pos(chest,prone,3.85+rate*1.05+fall*3,across,0,(6.32+raise*1.5)*(1-fall)+fall*.72);
   const k=kits[s.t];
   for(const j of [-1,1]){
    const blade=Rink.skating.blade(s,j);
    const foot=[(blade.x-s.x)/Rink.geo.modelUnit,(blade.y-s.y)/Rink.geo.modelUnit,blade.lift*4.24];
-   leg(add(hip,r,j*4.36),foot,blade.angle,j,f,k)
+   leg(add(hip,across,j*4.36),foot,blade.angle,j,prone,k)
   }
   sweater(hip,chest,axis,k,s.number);
   rod(chest,head,3.68,k.dark);
-  helmet(head,s.glance,k);
+  helmet(head,s.glance+Rink.diff(axisAngle,s.glance)*fall,k);
   let grip=pos(chest,f,9.83+check*3.5,r,-i*4+deke*6,-10.65+wind*6+follow*7);
   const h=1.83+follow*21;
   let tip=[(s.stick.x-s.x)/Rink.geo.modelUnit,(s.stick.y-s.y)/Rink.geo.modelUnit,h];
   const back=Rink.contacts.heel(s);
   let heel=[(back.x-s.x)/Rink.geo.modelUnit,(back.y-s.y)/Rink.geo.modelUnit,h];
-  if(raise){
+  if(fall){
+   grip=at(grip,pos(chest,prone,6,across,-i*16,-1),fall);
+   heel=at(heel,pos(chest,prone,-28,across,i*20,-4.8),fall);
+   tip=at(tip,pos(chest,prone,-34,across,i*16,-4.8),fall)
+  }else if(raise){
    grip=at(grip,pos(chest,f,5,r,i*13,5),raise);
    heel=at(heel,pos(chest,f,8,r,i*22,48),raise);
    tip=at(tip,pos(chest,f,11,r,i*10,50),raise)
@@ -151,20 +168,6 @@ Rink.players=(()=>{
    const shoulder=add(add(chest,axis,j*9.18),spine,-1.68);
    arm(shoulder,j===i?lower:grip,j,front,axis,k)
   }
- }
- function fallen(s){
-  const f=forward(s.course),r=right(s.course),k=kits[s.t],o=[0,0,5.3];
-  const hip=add(o,f,-3),chest=add(o,f,15);
-  for(const j of [-1,1]){
-   const toe=pos(o,f,-27,r,10*j,-3);
-   rod(add(hip,r,j*4),at(hip,toe,.54),5,k.pants);
-   rod(at(hip,toe,.52),toe,3.85,k.main,3.1);
-   boot(toe,s.course+j*.54);
-   arm(add(chest,r,j*8),pos(chest,f,8,r,j*18,-1),j,f,r,k)
-  }
-  sweater(hip,chest,r,k,s.number);
-  helmet(add(chest,f,7),s.face,k);
-  stick(pos(o,f,12,r,18,0),pos(o,f,-25,r,25,-3),pos(o,f,-24,r,14,-3),k)
  }
  function keeper(g){
   const d=dir(g.t),k=kits[g.t],f=[0,d,0],r=[d,0,0],save=g.drop;
@@ -211,7 +214,7 @@ Rink.players=(()=>{
  function draw(s){
   ({Y,Z,sinY,cosY}=Rink.view.optics); const zoom=c.getTransform().a;
   begin(zoom);
-  if(s.keeper)keeper(s);else if(s.down>0)fallen(s);else skater(s);
+  if(s.keeper)keeper(s);else skater(s);
   finish(c,0,0)
  }
  return {draw}

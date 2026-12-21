@@ -17,11 +17,15 @@ Rink.record=(event,data)=>{
  if(event==='goal'&&!s.p.holder&&s.p.last?.t===data.team&&s.p.lastShot==='ДОБИВАНИЕ')byLabel[data.team]++;
  log(event,data)
 };
+// Можно продолжить серию с другого стартового номера, сохранив прежние условия.
+const start=Number(process.argv[5]||0);
+assert.ok(Number.isInteger(start)&&start>=0);
 const results=[];
 const surfaces={stick:0,skate:0,pad:0,body:0,poke:0,board:0,post:0};
 let longestLoose=0;
+const shoulder=Rink.shoulder?{brush:0,hold:0,knock:0,fall:0}:undefined;
 let ot=0;
-for(let i=0;i<count;i++){
+for(let i=start;i<start+count;i++){
  byLabel=[0,0];match.begin('match',true);s.age=i*3.711;
  // Овертайм заканчивается только голом. После шести минут отличаем
  // продолжающуюся игру от зависания без бросков и смены владения.
@@ -47,7 +51,20 @@ for(let i=0;i<count;i++){
   assert.ok(Object.hasOwn(surfaces,e.part)&&Number.isFinite(e.before+e.after));
   surfaces[e.part]++;touches[e.part]=(touches[e.part]||0)+1
  }
- results.push({i,touches,blocks:s.stats.blocks,saves:s.saves,pickups:s.stats.rebounds,initialAge:i*3.711,seconds:+(s.age-i*3.711).toFixed(3),ot:s.ot,score:s.score,shots:s.shots,
+ if(s.stats.dislodged){
+  const checks=s.events.filter(e=>e.type==='shoulder');
+  for(const e of checks){
+   assert.ok(Object.hasOwn(shoulder,e.kind)&&Number.isFinite(e.force+e.closing));
+   shoulder[e.kind]++
+  }
+  for(const t of [0,1]){
+   const own=checks.filter(e=>e.team===t);
+   assert.equal(s.stats.hits[t],own.filter(e=>e.kind!=='brush').length);
+   assert.equal(s.stats.dislodged[t],own.filter(e=>e.kind==='knock'||e.kind==='fall').length);
+   assert.equal(s.stats.falls[t],own.filter(e=>e.kind==='fall').length)
+  }
+ }
+ results.push({i,dislodged:s.stats.dislodged,falls:s.stats.falls,touches,blocks:s.stats.blocks,saves:s.saves,pickups:s.stats.rebounds,initialAge:i*3.711,seconds:+(s.age-i*3.711).toFixed(3),ot:s.ot,score:s.score,shots:s.shots,
   passes:s.stats.pass,complete:s.stats.complete,hits:s.stats.hits,followShots:s.stats.followShots,followGoals:s.stats.followGoals});
  if(s.ot)ot++;
  if(s.stats.followGoals)assert.deepEqual(s.stats.followGoals,byLabel);
@@ -61,9 +78,9 @@ for(let i=0;i<count;i++){
 const longest=Math.max(...results.map(r=>r.seconds));
 const version=read('index.html').match(/name="version" content="([^"]+)"/)?.[1];
 longestLoose=+longestLoose.toFixed(3);
-console.log({version,count,ot,longest,longestLoose,total,surfaces});
+console.log({version,count,ot,longest,longestLoose,total,shoulder,surfaces});
 if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify({version,node:process.version,v8:process.versions.v8,
- count,ot,longest,longestLoose,total,surfaces,results},null,2)+'\n');
+ count,ot,longest,longestLoose,total,shoulder,surfaces,results},null,2)+'\n');
 if(path.resolve(root)===path.resolve(__dirname,'..')){
  match.begin('match');
  for(const g of s.keepers){
