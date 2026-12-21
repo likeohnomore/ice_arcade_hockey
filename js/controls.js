@@ -156,20 +156,25 @@ can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
 };
 // Один источник для подписей и действий сенсорных кнопок.
 const layouts={
+ block:['БЛОК','СМЕНА'],clear:['ВЫНОС','СМЕНА'],relief:['ПАС','ВЫНОС'],
  bank:['ПРОБРОС','БРОСОК'],ready:['ПАС','БРОСОК'],free:['СТОП','РЫВОК'],solo:['ПРОБРОС','БРОСОК'],
  wait:['ПАС','ПРИЁМ'],attack:['ПАС','БРОСОК'],receive:['ПАС','С ХОДУ'],
  defend:['СИЛОВОЙ','СМЕНА'],rebound:['СМЕНА','ДОБИТЬ']
 };
 function touchMode(){
  const {mode,phase,p,user}=state;
- if(state.checkDrill?.kind||state.boardDrill?.finished)return 'wait';
+ if(state.creaseDrill?.done||state.checkDrill?.kind||state.boardDrill?.finished)return 'wait';
  if(phase==='ready')return 'ready';
  if(mode==='free')return 'free';
  if(phase!=='live'||p.frozen)return 'wait';
  if(state.bank&&!p.holder)return 'wait';
  if(state.bank?.stage==='start')return 'bank';
+ if(Rink.crease.canClear(user))return 'relief';
  if(p.holder===user)return mode==='solo'?'solo':'attack';
  if(p.target===user)return !p.last||p.last.keeper?'wait':'receive';
+ if(Rink.crease.window()===0)return 'rebound';
+ if(Rink.crease.canBlock(user))return 'block';
+ if(Rink.crease.window()===1)return 'clear';
  if(p.rebound>0&&p.attackSide===0)return 'rebound';
  if(mode==='solo'||mode==='duel')return 'wait';
  return 'defend'
@@ -178,13 +183,15 @@ function casualAction(action){
  const mode=touchMode();
  if(action==='pass'){
   if(mode==='free')keys.brake=true;
+  else if(mode==='block')Rink.crease.start(state.user);
+  else if(mode==='clear')Rink.crease.queue();
   else if(mode==='defend'){
    if(Rink.defense.enabled())Rink.defense.press();
    else actions.check(state.user)
   }
   else if(mode!=='wait'&&state.mode!=='duel')actions.passKey()
  }else if(mode==='free')keys.run=true;
- else if(mode==='defend')actions.selectDefender();
+ else if(['block','clear','defend'].includes(mode))actions.selectDefender();
  else if(mode!=='ready'&&mode!=='wait')actions.actionDown()
 }
 $('pass').onpointerdown=e=>{
@@ -193,6 +200,7 @@ $('pass').onpointerdown=e=>{
 };
 $('pass').onpointerup=$('pass').onpointercancel=$('pass').onlostpointercapture=e=>{
  if(view.passID!==e.pointerId)return;
+ if(e.type==='pointercancel'&&keys.crease?.team===1)keys.crease=null;
  Rink.defense.release(e.type==='pointercancel'||e.type==='lostpointercapture');
  view.passID=null;keys.brake=false;dirKeys()
 };
@@ -222,7 +230,7 @@ $('main').onpointerup=e=>{
  else releaseShot(false,true)
 };
 $('main').onpointercancel=$('main').onlostpointercapture=e=>{
- if(view.buttonID===e.pointerId){view.buttonID=null;view.shotGesture=null;keys.held=false;keys.run=!!view.boost}
+ if(view.buttonID===e.pointerId){if(e.type==='pointercancel'&&keys.crease?.team===0)keys.crease=null;view.buttonID=null;view.shotGesture=null;keys.held=false;keys.run=!!view.boost}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view.screen==='play')ui.pauseGame()});
 addEventListener('blur',()=>{if(view.screen==='play')ui.pauseGame()});

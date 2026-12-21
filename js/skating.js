@@ -34,6 +34,7 @@ function stickPos(s){
   k.x=mix(s.x+s.contact.x,k.x,t);k.y=mix(s.y+s.contact.y,k.y,t);
   if(t===1)s.contact=null
  }
+ if(s.block>0&&!carry)Rink.crease.blade(s,Rink.crease.stance(s));
  const {netDepth,puckR,postR}=Rink.geo;
  physics.wall(k,puckR,0);
  for(const d of [1,-1]){
@@ -66,6 +67,10 @@ function blade(s,i){
  const x=s.x+(cos(bearing)*forward-sin(bearing)*lateral)*Rink.geo.modelUnit;
  const y=s.y+(sin(bearing)*forward+cos(bearing)*lateral)*Rink.geo.modelUnit;
  const angle=bearing+i*(.21+push*.44)+s.side*stop*1.24;
+ if(s.block>0&&!s.down&&!s.stun){
+  const w=Rink.crease.wing(s,i),t=w.k;
+  return {x:mix(x,w.x,t),y:mix(y,w.y,t),lift:lift*(1-t),angle:angle+diff(w.angle,angle)*t}
+ }
  const pose=Rink.shoulder.fallPose(s);
  if(!pose)return {x,y,lift,angle};
  const {tilt:t,angle:a}=pose,u=Rink.geo.modelUnit;
@@ -104,7 +109,7 @@ function move(s,x,y,fast,focus,brake=false){
  let stop=m>.08&&abs(da)>2.02&&v>51;
  if(s.down>0||s.stun>0){const drag=s.down>0?.984:.976;s.vx*=drag;s.vy*=drag;s.skating=false;s.brake=false}
  else if(s.rush>0)Rink.shoulder.stride(s);
- else if(!Rink.boards.glide(s)){
+ else if(!Rink.crease.glide(s)&&!Rink.boards.glide(s)){
   const was=s.brake;s.brake=stop||brake;
   if(s.brake&&!was&&v>98){spray(s,16);if(s===state.user){playSound('brake');impact(.23)}}
   s.back=!!focus&&m>.08&&abs(diff(want,angle(s,focus)))>1.91&&!s.intent;

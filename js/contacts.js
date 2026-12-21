@@ -37,7 +37,9 @@ Rink.contacts=(()=>{
  // а не от кадра шага. Крюк и модель используют одну точку носка и пятку.
  function heel(s){
   const a=s.face,x=cos(a),y=sin(a);
-  return {x:s.stick.x-u*(11.8*x+4.46*s.side*y),y:s.stick.y+u*(4.46*s.side*x-11.8*y)}
+  const k=Rink.crease.stance(s);
+  return {x:s.stick.x-u*((11.8*x+4.46*s.side*y)*(1-k)-k*34*y*s.side),
+          y:s.stick.y+u*((4.46*s.side*x-11.8*y)*(1-k)-k*34*x*s.side)}
  }
  function parts(s){
   const a=s.course+(s.back?Math.PI:0),x=cos(a),y=sin(a),out=(8.9+5*s.braking)*u;
@@ -47,11 +49,16 @@ Rink.contacts=(()=>{
    arr.push({kind:'stick',x:b.x,y:b.y,dx:s.stick.x-b.x,dy:s.stick.y-b.y,r:puckR+.83})
   }
   for(const side of [-1,1]){
-   const fallen=s.down>0?Rink.skating.blade(s,side):null;
+   const fallen=s.down>0||s.block>0?Rink.skating.blade(s,side):null;
    const b=fallen?fallen.angle:a+side*(.21+.24*s.braking);
    const cx=fallen?fallen.x:s.x-y*side*out,cy=fallen?fallen.y:s.y+x*side*out;
    arr.push({kind:'skate',x:cx-3.1*u*cos(b),y:cy-3.1*u*sin(b),
     dx:8.1*u*cos(b),dy:8.1*u*sin(b),r:puckR+2.85*u})
+  }
+  const k=Rink.crease.stance(s);
+  if(k>.52){
+   const l=Rink.skating.blade(s,-1),r=Rink.skating.blade(s,1);
+   arr.push({kind:'skate',x:l.x,y:l.y,dx:r.x-l.x,dy:r.y-l.y,r:puckR+2.6*k})
   }
   return arr
  }
@@ -86,10 +93,12 @@ Rink.contacts=(()=>{
   p.x+=nx*(depth+.015);p.y+=ny*(depth+.015);
   p.contacts.set(s,p.loose);p.lock=Math.max(p.lock,.038);
   const shot=p.shot,blocked=shot&&p.last?.t!==s.t;
+  const active=blocked&&p.blockedAttempt!==p.attempt&&Rink.crease.stance(s)>.35;
+  if(active)Rink.crease.blockHit(s);
   if(blocked&&p.blockedAttempt!==p.attempt){
    state.stats.blocks[s.t]++;p.blockedAttempt=p.attempt
   }
-  Rink.record(blocked?'block':'touch',{part:kind,attempt:p.attempt,team:s.t,number:s.number});
+  Rink.record(blocked?'block':'touch',{active,part:kind,attempt:p.attempt,team:s.t,number:s.number});
   loose(p);p.deflected=true;
   // После скользящего касания опасный бросок может остаться в створе.
   if(shot&&(speed(p)<335||p.vy*Rink.dir(p.last?.t??1-s.t)<=0))p.shot=false;

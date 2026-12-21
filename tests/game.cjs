@@ -72,7 +72,9 @@ for(let i=0;i<90&&!s.p.rebound;i++)match.tick();
 assert.equal(s.saves[1],1);assert.ok(s.p.rebound>0);
 step(10);keys.x=keys.y=-Math.SQRT1_2;tap();step(70);
 assert.ok(s.stats.rebounds[0]>=1);assert.equal(s.stats.followShots[0],1);
-assert.equal(s.shots[0],2);assert.equal(s.score[0],1);
+// Вратарь успевает сместить щиток. Открытая штанга проверена в crease.cjs.
+assert.equal(s.shots[0],2);assert.equal(s.saves[1],2);
+assert.equal(s.stats.secondSaves[1],1);assert.equal(s.score[0],0);
 match.begin('pair');actions.actionDown();step(50);actions.passKey();actions.actionUp();step(32);
 assert.equal(s.stats.pass[0],1);assert.equal(s.shots[0],0);
 match.begin('solo');actions.actionDown();step(55);actions.actionUp();step(20);

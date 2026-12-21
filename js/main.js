@@ -12,7 +12,7 @@ function loop(now){
   if(view.screen==='play'&&view.stickID===null&&!view.demonstrating&&view.device!=='pad'&&state.phase!=='goal')controls.dirKeys();
   if(view.stickID!==null)controls.stickMove();
   const slowContact=(state.checkDrill?.kind||state.boardDrill&&state.pin)&&!view.reduce;
-  acc+=elapsed*(view.screen==='home' ? .7 : view.demonstrating ? .275 : slowContact ? .48 : 1);
+  acc+=elapsed*(view.screen==='home' ? .7 : view.demonstrating ? .275 : state.creaseDrill&&!view.reduce ? .29 : slowContact ? .48 : 1);
   while(acc>=dt){
    if(view.demonstrating){ui.teachPass();if(view.screen==='example'){acc=0;break}}
    match.tick();acc-=dt;if(view.screen==='end')break

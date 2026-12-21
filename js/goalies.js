@@ -6,7 +6,7 @@ const {state,keys,dir,own,angle,turn,clamp,mix,approach,dt,N,PI,dist,abs,hyp,spe
 function create(t){
  const y=own(t)+dir(t)*14;
  return {keeper:true,t,x:0,y,vx:0,vy:0,tx:0,ty:y,read:0,dive:0,glove:0,slide:0,
-  drop:0,reach:0,lean:0,glance:dir(t)*PI/2,mode:'set',poke:0,readyAt:0,
+  drop:0,secondReach:0,reach:0,lean:0,glance:dir(t)*PI/2,mode:'set',poke:0,readyAt:0,
   cover:0,shot:null,plant:0,lunge:0,recover:0,hold:0,lastTouch:-1}
 }
 function forecast(g,p){
@@ -21,7 +21,20 @@ function decide(g){
  const p=state.p,d=dir(g.t),net=own(g.t),depth=(p.y-net)*d;
  const crossing=forecast(g,p);
  const heldByRival=p.holder&&p.holder.t!==g.t;
- // Внизу вратарь может подвинуть щитки, но пока не может броситься в сторону.
+ // После сейва опора появляется не сразу. Толчок к дальней штанге
+ // ориентирован на видимую шайбу, направление нового броска известно с выпуска.
+ const follow=state.age-g.lastTouch<.61&&g.lastTouch>=0&&depth>0&&depth<156&&
+  (p.rebound>0&&p.attackSide===1-g.t||heldByRival&&p.holder.secondChance>state.age||p.shot&&p.putBack&&p.last?.t!==g.t);
+ if(follow&&state.age-g.lastTouch>=.061&&g.poke<=0&&!p.frozen){
+  const px=p.x+clamp(p.vx*.052,-11,11);
+  const x=crossing?crossing.block:px*Math.min(1,(abs(net-g.y)+3)/depth);
+  g.tx=clamp(x,-N+4,N-4);g.ty=g.y;
+  if(abs(g.tx-g.x)>1.8)g.slide=Math.sign(g.tx-g.x);
+  g.mode='push';g.plant=0;g.dive=Math.max(g.dive,.14);
+  if(crossing){g.shot=p.origin;g.cover=.12}
+  return
+ }
+ if(g.mode==='push'&&g.recover<=0&&g.cover<=0)g.mode='set';
  if(g.recover>0){
   if(g.mode==='recovery'&&state.age-g.lastTouch>=.11&&depth>0){
    g.tx=clamp(p.x*Math.min(1,abs(net-g.y)/depth),-N+4,N-4)
@@ -70,12 +83,13 @@ function guard(g){
   decide(g)
  }
  const fixed=p.frozen===g;
- const cap=fixed?34:g.recover>0?44:g.mode==='slide'?180:156;
+ const cap=fixed?34:g.mode==='push'?97:g.recover>0?44:g.mode==='slide'?180:156;
  const dx=g.plant>0?0:g.tx-g.x,dy=g.ty-g.y;
  g.vx=approach(g.vx,clamp(dx*(g.cover>0?14:10),-cap,cap),dt*(g.recover>0?790:1460));
  g.vy=approach(g.vy,clamp(dy*10,-103,103),dt*975);
  g.x=clamp(g.x+g.vx*dt,-N+4,N-4);
  g.y=net+d*clamp((g.y+g.vy*dt-net)*d,7,30);
+ g.secondReach=approach(g.secondReach,g.mode==='push'&&g.dive>0?1:0,dt*9);
  g.drop=mix(g.drop,g.dive>0||g.glove>0||fixed?1:0,dt*(g.dive>0?25:10));
  g.lean=mix(g.lean,clamp(g.vx/170,-1,1),dt*14);
  g.reach=approach(g.reach,fixed||g.glove>0||g.mode==='slide'&&g.cover>0?1:0,dt*11);
@@ -93,7 +107,7 @@ function touch(g,p){
  const dx=p.x-g.x,dy=(p.y-g.y)*dir(g.t);
  if(dy<-14||abs(dx)>51||dy>53)return null;
  if(g.poke>0&&dist(blade(g),p)<5)return 'poke';
- const side=Math.sign(dx),stretch=side===g.slide?g.reach*1.3:0;
+ const side=Math.sign(dx),stretch=side===g.slide?g.reach*1.3+g.secondReach*2.35:0;
  const width=7.3+g.drop*5+stretch;
  if(hyp(dx/width,dy/(g.lunge>0?14:8))>1)return null;
  return abs(dx)<5?'body':'pad'
@@ -107,20 +121,22 @@ function stop(g,part){
  if(carrier)actions.release(carrier,0,0,.32);
  Rink.record('keeper',{team:g.t,part,attempt:p.attempt,shot,catchable});
  const attempt=p.attempt;
+ const repeat=shot&&p.putBack&&p.last?.t!==g.t&&p.savedAttempt!==attempt;
+ if(repeat){state.stats.secondSaves[g.t]++;Rink.record('secondSave',{team:g.t,attempt})}
  const onGoal=shot||attempt!=null&&p.last?.t!==g.t&&p.savedAttempt!==attempt&&p.vy*d<0;
  if(onGoal&&(!attempt||p.savedAttempt!==attempt)){state.saves[g.t]++;p.savedAttempt=attempt;impact(.52)}
- g.lastTouch=state.age;g.cover=0;g.lunge=0;
+ g.secondReach=0;g.lastTouch=state.age;g.cover=0;g.lunge=0;
  p.shot=false;p.target=null;p.route=null;p.flight=0;p.trail.length=0;
  p.rebound=0;keys.queue=0;keys.followUp=0;keys.queuedAim=null;
  g.glove=.25;g.dive=.32;g.slide=Math.sign(offset);g.tx=g.x;g.ty=g.y;
  playSound('save');
  if(catchable){
-  g.mode='hold';g.poke=0;g.hold=state.mode==='match'?.68:.85;
+  keys.crease=null;g.mode='hold';g.poke=0;g.hold=state.mode==='match'?.68:.85;
   state.stats.catches[g.t]++;p.frozen=g;
   p.contacts.clear();p.deflected=false;p.putBack=false;
   p.vx=p.vy=p.loose=0;p.last=null;p.attempt=null;p.bounce=null;p.lastShot='';p.origin=null;
   keys.held=false;g.vx*=.3;g.vy*=.3;
-  feedback('Вратарь поймал шайбу');accent(g.t?'ВРАТАРЬ ПОЙМАЛ':'НАШ ВРАТАРЬ · ПАС',g.hold);
+  feedback('Вратарь поймал шайбу');accent(repeat?'ВТОРОЙ СЕЙВ':g.t?'ВРАТАРЬ ПОЙМАЛ':'НАШ ВРАТАРЬ · ПАС',g.hold);
   return
  }
  // Нормаль к щитку отклоняется к краю. Скользящий бросок сохраняет
@@ -145,9 +161,13 @@ function stop(g,part){
  g.recover=part==='poke'?.15:.255;g.mode=part==='poke'?'poke':'recovery';
  if(!onGoal)return;
  p.rebound=tune.reboundTime;p.attackSide=1-g.t;
+ if(keys.crease?.id===attempt)keys.crease.until=state.age+.52;
  if(p.last)p.last.lock=Math.min(.058,p.last.lock);
  feedback('Отскок от щитка');
- if(!state.aiOnly&&p.attackSide===0&&dist(state.user,p)<180)accent('ДОБИВАЙ!',.55)
+ if(!state.aiOnly&&dist(state.user,p)<220){
+  if(repeat)accent('ВТОРОЙ СЕЙВ',.56);
+  else if(!keys.crease)accent(p.attackSide?'ВЫНЕСИ ШАЙБУ':'ДОБИВАЙ!',.5)
+ }
 }
 function outlet(g){
  const p=state.p,d=dir(g.t);

@@ -32,11 +32,19 @@ function ai(s){
  const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
  const rookie=Rink.tactics.rookie(t);
  const outlet=state.pin&&Rink.boards.support(s);
- if(outlet){
+ const job=!outlet&&Rink.crease.play(s,line);
+ if(job){
+  tx=job.x;ty=job.y;fast=job.fast;focus=state.p
+ }else if(outlet){
   tx=outlet.x;ty=outlet.y;fast=true;focus=dist(s,outlet)<70?state.p:null
  }else if(h===s){
   let lane=Math.sign(s.x||s.side),g=state.keepers.find(g=>g.t!==s.t);
   let threat=others.sort((a,b)=>dist(a,s)-dist(b,s))[0],pressure=threat&&dist(threat,s)<105;
+  if(pressure&&Rink.crease.canClear(s)&&state.age-state.p.controlAt>.08){
+   const f=actions.bestMate(s);
+   if(dist(threat,s)>48&&f&&(f.y-s.y)*d>64&&actions.laneClear(s,f))actions.arm(s,'pass',0,f);
+   else Rink.crease.clear(s)
+  }
   tx=lane*clamp((distGoal-95)*.32,14,86);ty=k-d*89;
   if(pressure&&distGoal>222&&(!rookie||dist(s,threat)<64)){
    if(!s.escape||state.age>s.escape.until)s.escape={x:clamp(s.x+(threat.x+threat.vx*.12>s.x?-116:116),-178,178),until:state.age+.33};
@@ -181,7 +189,7 @@ function ai(s){
   if((s.y-y)*(ty-y)<0&&abs(s.x)<42&&abs(tx)<50)tx=(s.x<0?-1:1)*52;
  }
  let dx=tx-s.x,dy=ty-s.y;
- if(!outlet&&h!==s&&state.p.target!==s)[dx,dy]=Rink.tactics.yieldLane(s,line,dx,dy);
+ if(!job&&!outlet&&h!==s&&state.p.target!==s)[dx,dy]=Rink.tactics.yieldLane(s,line,dx,dy);
  const mag=hyp(dx,dy),receiving=state.p.target===s;
  const gathering=s===h&&distGoal>190;
  const pace=gathering?(rookie?.78:.89):fast?.96:.95;

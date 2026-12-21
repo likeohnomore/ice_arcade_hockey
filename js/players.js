@@ -125,12 +125,12 @@ Rink.players=(()=>{
   const push=recoil*((s.bump?.x||0)*f[0]+(s.bump?.y||0)*f[1]);
   const ready=state.phase==='ready'&&!s.i?1:0;
   const pin=state.pin,press=pin&&(pin.h===s||pin.d===s)?clamp((state.age-pin.at)*12,0,1):0;
-  const guard=s.shelter;
-  const squat=press*4+s.shield*2.7+slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*3.2+(s.stun?5:0)+s.balance*4;
-  const lean=s.lean*6-guard*3.1+deke*4+sideKick*10+check*leadSide*2.7,shift=lean*.65-swing*2.7;
+  const guard=s.shelter,block=Rink.crease.stance(s),box=s.box/.19;
+  const squat=14*block+box*3+press*4+s.shield*2.7+slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*3.2+(s.stun?5:0)+s.balance*4;
+  const lean=4*s.boxSide*box+s.lean*6-guard*3.1+deke*4+sideKick*10+check*leadSide*2.7,shift=lean*.65-swing*2.7;
   const lift=sin(state.age*4.7+s.number)*.43+Math.cos(s.step*2)*run*.86;
   let hip=pos([0,5,32.45+lift],f,-4-rate*2,r,shift,-squat*.78-rate*1.9+raise*2);
-  const pitch=.48+press*.2+rate*.24+ready*.29+check*.29+push*.43+wind*.18+follow*.18-raise*.4-Math.min(s.goalPose,0)*.26;
+  const pitch=.48+.34*block+press*.2+rate*.24+ready*.29+check*.29+push*.43+wind*.18+follow*.18-raise*.4-Math.min(s.goalPose,0)*.26;
   let chest=pos(hip,f,19.5*sin(pitch),r,lean*.71-swing*1.21,19.5*cos(pitch));
   const axisAngle=pose?.angle??a;
   const prone=forward(axisAngle),across=right(axisAngle);
@@ -150,7 +150,7 @@ Rink.players=(()=>{
   sweater(hip,chest,axis,k,s.number);
   rod(chest,head,3.68,k.dark);
   helmet(head,s.glance+Rink.diff(axisAngle,s.glance)*fall,k);
-  let grip=pos(chest,f,9.83+check*3.5,r,-i*4+deke*6+guard*5,-10.65+wind*6+follow*7);
+  let grip=pos(chest,f,9.83-5*block+check*3.5,r,-i*4+deke*6+guard*5+i*6*block,-10.65-4*block+wind*6+follow*7);
   const h=1.83+follow*21;
   let tip=[(s.stick.x-s.x)/Rink.geo.modelUnit,(s.stick.y-s.y)/Rink.geo.modelUnit,h];
   const back=Rink.contacts.heel(s);
@@ -177,7 +177,7 @@ Rink.players=(()=>{
   const hip=[shift*.36,0,26.8-save*11.4],chest=[shift,9*d,43.32-save*13.4+sin(state.age*4)*.46];
   const holding=state.p.frozen===g;
   for(const j of [-1,1]){
-   const toe=[j*d*(11.7+save*15.25),7*d,0],knee=[j*d*(7.4-save*3.26)+shift*.55,9*d,19.7-save*12.3];
+   const toe=[j*d*(11.7+save*15.25+(g.slide===j*d?g.secondReach*4.6:0)),7*d,0],knee=[j*d*(7.4-save*3.26)+shift*.55,9*d,19.7-save*12.3];
    const ankle=add(toe,up,4.1);
    boot(toe,d*PI/2-j*.88);
    rod(add(hip,r,j*5),knee,6.88,k.pants);

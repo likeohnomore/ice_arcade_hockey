@@ -58,8 +58,12 @@ function collide(){
    const nx=l?(b.x-a.x)/l:1,ny=l?(b.y-a.y)/l:0,delta=(bodyR*2-l)*.501;
    // Свои уступают траекторию игроку с шайбой и управляемому хоккеисту.
    const priority=m=>m===state.p.holder||m===state.p.target||m===state.user&&!state.aiOnly;
-   const share=a.t!==b.t||priority(a)===priority(b)?1:priority(a)?.12:1.88;
-   if(a.t!==b.t)Rink.shoulder.resolve(a,b,l);
+   let share=a.t!==b.t||priority(a)===priority(b)?1:priority(a)?.12:1.88;
+   if(a.t!==b.t){
+    const inside=Rink.crease.box(a,b,l);
+    if(inside)share=inside===a?.6:1.4;
+    Rink.shoulder.resolve(a,b,l)
+   }
    a.x-=nx*delta*share;a.y-=ny*delta*share;b.x+=nx*delta*(2-share);b.y+=ny*delta*(2-share);
    if(a.t!==b.t)continue;
    const closing=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
@@ -109,7 +113,7 @@ function battle(){
 function goalFor(t){
  Rink.boards.finish('goal');
  if(state.p.holder)state.p.holder.shield=state.p.holder.shelter=0;
- if(state.mode!=='match'&&t===1){match.resetRound();return}
+ if(state.mode!=='match'&&!state.creaseDrill&&t===1){match.resetRound();return}
  Rink.record('goal',{team:t,attempt:state.p.attempt,last:state.p.last?.number||null,x:state.p.x,y:state.p.y});
  state.score[t]++;state.phase='goal';state.stageTime=tune.goalPause;state.goalTeam=t;
  state.scorer=state.p.last?.t===t?state.p.last:null;
@@ -176,10 +180,9 @@ function puckStep(){
   let closest=null,best=Infinity;
   for(const {s,shapes} of near){
    const tip=dist(s.stick,p),body=dist(s,p);
-   const mayTake=p.lock<=0&&s.down<=0&&s.stun<=0&&s.lock<=0&&!((p.shot||p.deflected&&p.attempt!=null)&&v>335);
+   const mayTake=s.block<=.08&&p.lock<=0&&s.down<=0&&s.stun<=0&&s.lock<=0&&!((p.shot||p.deflected&&p.attempt!=null)&&v>335);
    if(mayTake){
-    const follow=p.rebound>0&&s.t===p.attackSide;
-    const reach=s===p.target?12:follow&&s===state.user&&keys.followUp>0?16:follow?13:11;
+    const reach=s===p.target?12:11;
     const fast=p.target&&p.target.t!==s.t&&v>382&&s.poke<=0;
     const same=p.target&&s.t===p.target.t&&s!==p.target&&v>240;
     // Подготовленный приём и чистый перехват. Встречный быстрый пас

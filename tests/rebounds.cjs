@@ -11,11 +11,41 @@ const {state:s,match,goalies}=Rink;
 const count=Number(process.argv[3]||50);
 assert.ok(Number.isInteger(count)&&count>0);
 const total=[0,1].map(()=>({shots:0,goals:0,followShots:0,followGoals:0}));
+// Измеряем и предыдущий движок через те же игровые события. Не меняем ход матча.
+const crease={rebounds:0,straight:0,nearDefender:0,first:{shooter:0,mate:0,defender:0,other:0},
+ pickupMs:0,nearestFt:0,shotsInRecovery:0,secondSaves:0,boxes:0,blocks:0,active:0,clearances:0};
+let chance,secondId,nearest=0,delay=0;
+function audit(event,e){
+ const p=s.p;
+ if(event==='keeper'&&secondId!=null&&secondId===e.attempt&&e.shot){crease.secondSaves++;secondId=null}
+ if(event==='contact'&&['body','pad','poke'].includes(e.part)&&p.savedAttempt!=null&&p.savedAttempt===e.attempt&&
+    p.last&&!p.last.keeper&&(!chance||chance.id!==e.attempt||chance.round!==s.serial)){
+  const g=s.keepers.find(u=>u.t!==p.last.t);
+  if(!g||g.lastTouch!==s.age)return;
+  const r=Math.min(...s.men.filter(m=>m.t===g.t&&m.down<=0&&m.stun<=0).map(m=>Rink.dist(m,p)));
+  if(!Number.isFinite(r))return;
+  nearest+=r/Rink.geo.FT;crease.rebounds++;
+  if(r<6*Rink.geo.FT)crease.nearDefender++;
+  if(Math.abs(p.vx)<Math.abs(p.vy)*.58&&p.vy*Rink.dir(g.t)>0)crease.straight++;
+  chance={id:e.attempt,at:s.age,round:s.serial,who:p.last.number,team:p.last.t}
+ }
+ if(chance&&(event==='control'||event==='receive')&&e.attempt===chance.id&&chance.round===s.serial&&p.rebound>0&&!chance.taken){
+  const who=e.team!==chance.team?'defender':e.number===chance.who?'shooter':'mate';
+  crease.first[who]++;delay+=s.age-chance.at;chance.taken=true
+ }
+ if(event==='shot'){
+  secondId=p.putBack?e.id:null;
+  if(p.putBack&&s.keepers.some(g=>g.t!==e.team&&g.recover>0))crease.shotsInRecovery++
+ }
+ if(event==='block'&&e.active)crease.active++;
+ if(event==='box')crease.boxes++;
+ if(event==='clear')crease.clearances++
+}
 const log=Rink.record;
 let byLabel;
 Rink.record=(event,data)=>{
  if(event==='goal'&&!s.p.holder&&s.p.last?.t===data.team&&s.p.lastShot==='ДОБИВАНИЕ')byLabel[data.team]++;
- log(event,data)
+ audit(event,data);log(event,data)
 };
 // Можно продолжить серию с другого стартового номера, сохранив прежние условия.
 const start=Number(process.argv[5]||0);
@@ -27,7 +57,7 @@ const shoulder=Rink.shoulder?{brush:0,hold:0,knock:0,fall:0}:undefined;
 const boards=Rink.boards?{count:0,corners:0,longest:0,outcomes:{},third:0}:undefined;
 let ot=0;
 for(let i=start;i<start+count;i++){
- byLabel=[0,0];match.begin('match',true);s.age=i*3.711;
+ chance=secondId=null;byLabel=[0,0];match.begin('match',true);s.age=i*3.711;
  // Овертайм заканчивается только голом. После шести минут отличаем
  // продолжающуюся игру от зависания без бросков и смены владения.
  let unchanged=0,holder=null;
@@ -47,6 +77,7 @@ for(let i=start;i<start+count;i++){
   }
  }
  assert.equal(s.phase,'end','Матч '+i);
+ crease.blocks+=s.stats.blocks[0]+s.stats.blocks[1];
  const touches={};
  for(const e of s.events)if(e.type==='contact'){
   assert.ok(Object.hasOwn(surfaces,e.part)&&Number.isFinite(e.before+e.after));
@@ -82,7 +113,7 @@ for(let i=start;i<start+count;i++){
    }
   }
  }
- results.push({i,pins:s.stats.pins,scrums:s.stats.scrums,dislodged:s.stats.dislodged,falls:s.stats.falls,touches,blocks:s.stats.blocks,saves:s.saves,pickups:s.stats.rebounds,initialAge:i*3.711,seconds:+(s.age-i*3.711).toFixed(3),ot:s.ot,score:s.score,shots:s.shots,
+ results.push({i,boxes:s.stats.boxes,active:s.stats.activeBlocks,clears:s.stats.clears,secondSaves:s.stats.secondSaves,pins:s.stats.pins,scrums:s.stats.scrums,dislodged:s.stats.dislodged,falls:s.stats.falls,touches,blocks:s.stats.blocks,saves:s.saves,pickups:s.stats.rebounds,initialAge:i*3.711,seconds:+(s.age-i*3.711).toFixed(3),ot:s.ot,score:s.score,shots:s.shots,
   passes:s.stats.pass,complete:s.stats.complete,hits:s.stats.hits,followShots:s.stats.followShots,followGoals:s.stats.followGoals});
  if(s.ot)ot++;
  if(s.stats.followGoals)assert.deepEqual(s.stats.followGoals,byLabel);
@@ -93,12 +124,16 @@ for(let i=start;i<start+count;i++){
   a.followShots+=s.stats.followShots[t];a.followGoals+=byLabel[t]
  }
 }
+const f=crease.first,taken=f.shooter+f.mate+f.defender;
+f.other=crease.rebounds-taken;
+crease.nearestFt=+(nearest/(crease.rebounds||1)).toFixed(2);
+crease.pickupMs=Math.round(delay*1000/(taken||1));
 const longest=Math.max(...results.map(r=>r.seconds));
 const version=read('index.html').match(/name="version" content="([^"]+)"/)?.[1];
 longestLoose=+longestLoose.toFixed(3);
-console.log({version,count,ot,longest,longestLoose,total,boards,shoulder,surfaces});
+console.log({version,count,ot,longest,longestLoose,total,crease,boards,shoulder,surfaces});
 if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify({version,node:process.version,v8:process.versions.v8,
- count,ot,longest,longestLoose,total,boards,shoulder,surfaces,results},null,2)+'\n');
+ count,ot,longest,longestLoose,total,crease,boards,shoulder,surfaces,results},null,2)+'\n');
 if(path.resolve(root)===path.resolve(__dirname,'..')){
  match.begin('match');
  for(const g of s.keepers){

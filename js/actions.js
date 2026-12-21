@@ -12,11 +12,15 @@ function take(s){
  const puck=state.p;
  if(state.bank?.stage==='back')state.bank.stage='finish';
  Rink.record(puck.target===s?'receive':'control',{team:s.t,number:s.number,attempt:puck.attempt,x:s.x,y:s.y});
+ const cmd=keys.crease;
+ const queued=!state.aiOnly&&s.t===0&&cmd&&cmd.id===puck.attempt&&cmd.team===puck.attackSide&&cmd.until>=state.age&&puck.rebound>0?cmd:null;
+ const defensive=puck.rebound>0&&puck.attackSide===1-s.t;
+ keys.crease=null;s.block=0;s.clearUntil=defensive?state.age+.70:0;
  puck.attempt=null;
  if(state.handOff&&s!==state.handOff)state.handOff=null;
  let prev=state.p.last,receiver=state.p.target;
  const second=state.p.rebound>0&&state.p.attackSide===s.t;
- const snap=second&&s.t===0&&!state.aiOnly&&keys.followUp>0;
+ const snap=second&&s.t===0&&!state.aiOnly&&(keys.followUp>0||!!queued);
  const give=keys.returnPass;
  keys.returnPass=null;
  if(state.run&&state.run.t!==s.t)state.run=null;
@@ -46,7 +50,7 @@ function take(s){
  const turnCost=second?abs(diff(angle(s,Rink.goal(s.t)),s.face))/Math.PI:0;
  const deep=(opp(s.t)-s.y)*dir(s.t);
  const settle=rookie ? clamp((deep-85)*.0015+.18,.18,.48) : deep>250&&!controlled ? .265 : .13;
- s.aiDelay=second ? .072+.06*turnCost : settle;
+ s.aiDelay=second ? (rookie?.155:.072)+.06*turnCost : settle;
  s.think=.06;s.poke=0;s.rush=0;s.challenge=null;
  if(s.t===0&&!state.aiOnly){state.user=s;keys.held=false}
  if(state.run?.runner===s)state.run=null;
@@ -54,7 +58,8 @@ function take(s){
  if(give?.receiver===s&&prev?.t===s.t&&controlled&&give.until>=state.age){
   const to=bestMate(s,give.x,give.y);
   if(to)arm(s,'pass',0,to)
- }else if(snap||instant)arm(s,'shot',snap?.64:.78,null,!!instant,instant?aim:null);
+ }else if(queued&&defensive)Rink.crease.clear(s,queued.side);
+ else if(snap||instant)arm(s,'shot',snap?.64:.78,null,!!instant,instant?aim:queued?(abs(queued.side)>.2?queued.side*aimLimit:keeper?-Math.sign(keeper.x||s.x||s.side)*14:null):null);
  if(second&&s.t===0&&!state.aiOnly)accent(snap?'ДОБИВАНИЕ':'ПОДБОР',.52);
  keys.queue=0;keys.queuedAim=null;
  playSound('pickup')
@@ -62,6 +67,7 @@ function take(s){
 
 function release(s,vx,vy,delay=.2){
  if(state.pin?.h===s)Rink.boards.finish(s.intent?.kind||'lost');
+ keys.crease=null;s.clearUntil=0;
  s.shield=s.shelter=0;
  state.p.contacts.clear();state.p.deflected=false;state.p.blockedAttempt=undefined;
  state.p.bounce=null;state.p.putBack=false;state.p.trail.length=0;
@@ -72,6 +78,8 @@ function release(s,vx,vy,delay=.2){
 }
 
 function selectDefender(){
+ if(state.creaseDrill)return;
+ keys.crease=null;
  keys.defense=null;
  const list=state.men.filter(m=>m.t===0&&m!==state.user&&m.down<=0&&m.stun<=0&&m.rush<=0);
  const value=m=>{
@@ -190,7 +198,7 @@ function trick(forcedSide=0){
 
 function actionDown(){
  Rink.record("input",{action:"shoot"});
- if(state.boardDrill?.finished||state.phase!=='live'||state.p.frozen||keys.held||state.user.down>0||state.user.stun>0||state.checkDrill?.kind)return;
+ if(state.creaseDrill?.done||state.boardDrill?.finished||state.phase!=='live'||state.p.frozen||keys.held||state.user.down>0||state.user.stun>0||state.checkDrill?.kind)return;
  if(state.bank&&state.bank.stage!=='finish')return;
  if(state.p.target===state.user&&state.p.flight>0){
   if(state.p.last&&!state.p.last.keeper){
@@ -200,6 +208,8 @@ function actionDown(){
   }
   return
  }
+ if(Rink.crease.canClear(state.user)){Rink.crease.clear(state.user,keys.across??keys.x);return}
+ if(Rink.crease.window()===0&&Rink.crease.queue())return;
  if(!state.p.holder&&state.p.rebound>0&&state.p.attackSide===0){
   keys.followUp=tune.reboundWindow;return
  }
@@ -223,6 +233,11 @@ function jab(s){
 }
 
 function check(s,committedAngle=null){
+ if(state.creaseDrill?.done)return;
+ if(s===state.user&&!state.aiOnly&&committedAngle===null){
+  if(Rink.crease.start(s))return;
+  if(Rink.crease.window()===1&&Rink.crease.queue())return
+ }
  if(state.boardDrill?.finished||state.pin?.d===s)return;
  if(s.cool>0||s.down>0||s.stun>0||state.p.holder===s||state.p.frozen||state.p.target===s||state.checkDrill?.kind)return;
  let a=s===state.user&&!state.aiOnly&&hyp(keys.x,keys.y)>.25?Math.atan2(keys.y,keys.x):s.face;
@@ -251,6 +266,7 @@ function arm(s,kind,power=0,to=null,one=false,aim=null){
 
 function fire(s){
  const a=s.intent;if(!a||state.p.holder!==s)return;
+ if(a.kind==='clear'){Rink.crease.chip(s,a);return}
  if(a.kind==='pass'){
   sendPass(s,a.to,!!a.cut)
  }else{

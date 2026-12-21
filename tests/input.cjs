@@ -205,3 +205,31 @@ for(const scheme of ['standard','casual']){
  assert.ok(s.pin);poll(-1,0);step(28);assert.equal(s.boardDrill.exit,'withdraw')
 }
 console.log('OK · борта, сенсорные команды, повтор, пауза, смена камеры, клавиатура и геймпад')
+// Матчевые команды в учебных сценах. Выбор схемы ПК не влияет на сенсор.
+for(const scheme of ['standard','casual'])for(const device of ['touch','keyboard','pad'])for(const side of [false,true]){
+ game.profiles.switchTo(side);bind.select(scheme);controls.device(device);
+ ui.startGame('crease');
+ const targets=['Бросок накрыт','Шайба вынесена','Гол с добивания!'];
+ for(let i=0;i<3;i++){
+  if(i)ui.redo();
+  step(33);ui.showHUD();assert.ok(!s.creaseDrill.started&&s.age===0);
+  assert.equal(s.creaseDrill.index,i);assert.equal(s.creaseDrill.done,false);
+  const elmt=i===2?main:pass;
+  assert.equal(elmt.dataset.label,['БЛОК','ВЫНОС','ДОБИТЬ'][i]);
+  assert.ok(!elmt.hidden);
+  if(device==='touch'){elmt.onpointerdown(ptr());elmt.onpointerup(ptr())}
+  else if(device==='keyboard')tap(i===2?'KeyK':scheme==='casual'?'Space':'KeyC');
+  else{poll(0,0);poll(0,0,i===2?2:scheme==='casual'?0:4);poll(0,0)}
+  if(i===0)assert.ok(s.user.block>0);else assert.equal(k.crease?.team,2-i);
+  step(200);ui.showHUD();
+  assert.equal(s.creaseDrill.result,targets[i],scheme+'/'+device+'/'+side+'/'+i);
+  assert.ok(el('status').textContent.includes(targets[i])&&main.hidden&&pass.hidden);
+  assert.ok(!k.held&&!k.crease);
+ }
+ ui.startGame('match');assert.ok(!s.creaseDrill&&!s.slot&&!pass.hidden&&!main.hidden);
+}
+controls.device('touch');ui.startGame('crease');ui.redo();ui.showHUD();
+pass.onpointerdown(ptr());assert.ok(k.crease);ui.pauseGame();assert.ok(!k.crease);
+ui.resumeGame();step(18);assert.ok(!s.creaseDrill.started);
+ui.redo();ui.showHUD();main.onpointerdown(ptr());main.onpointercancel({...ptr(),type:'pointercancel'});assert.ok(!k.crease);
+console.log('OK · на пятаке, блок, вынос и добивание в двух камерах и обеих схемах')

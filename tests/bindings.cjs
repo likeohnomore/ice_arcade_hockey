@@ -5,7 +5,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  try{
- for(const file of ['index.html','Led_Rev_03.08b.html']){
+ for(const file of ['index.html','Led_Rev_03.08c.html']){
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.setDefaultTimeout(3000);
  const errors=[];page.on('pageerror',err=>errors.push(err.message));
@@ -47,7 +47,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
  await page.reload();await tick(2);await click('help');
  assert.equal(await get('up'),'F');assert.equal(await get('cut'),'H');
  assert.equal(await get('pass',1),'СКМ');await tab('pad');assert.equal(await get('shoot'),'A');
- await click('bindDone');await click('practice');await page.locator('#panel button').first().click();await tick(2);
+ await click('bindDone');await click('practice');await page.locator('#panel button').filter({hasText:'Трое против двоих'}).click();await tick(2);
  assert.match(await page.locator('#keys').textContent(),/H · выход/);
  await page.keyboard.down('KeyW');assert.equal((await tick()).y,0);await page.keyboard.up('KeyW');
  await page.keyboard.down('KeyF');assert.ok((await tick(8)).y<-.99);await page.keyboard.up('KeyF');

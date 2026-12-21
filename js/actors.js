@@ -16,9 +16,17 @@ function draw(s){
   ring(s,1.58,null,1,'#0d284533');
   if(s===state.user&&!state.aiOnly&&state.phase!=='goal'){
    const own=state.p.holder===s;
-   const color=own?'#e83325':keys.defense?.held?'#075bb7':state.p.rebound>0?'#ea7700':'#007764';
+   const color=own?'#e83325':s.block>0?'#0063bb':keys.crease?'#ea7700':keys.defense?.held?'#075bb7':state.p.rebound>0?'#ea7700':'#007764';
    const lw=clamp(.14*f.k*pt.sp,2.4,5.5);
    ring(s,2.06,'#fff',lw*2.35,'#ffffff8a');ring(s,2.06,color,lw);
+   if(s.block>0){
+    // Дуга показывает сторону блока, штрихи гаснут к концу стойки.
+    for(let i=0;i<Math.ceil(14*s.block/.36);i++){
+     const a=s.blockAngle-.96+i*.137,b=a+.137;
+     scene.strokeLine3D(s.x/FT+2.55*Math.cos(a),s.y/FT+2.55*Math.sin(a),0,
+      s.x/FT+2.55*Math.cos(b),s.y/FT+2.55*Math.sin(b),0,'#0063bb',5)
+    }
+   }
    if(keys.held&&own){
     const load=clamp((state.age-keys.start)/tune.releaseTime,0,1);
     const x=s.x/FT,y=s.y/FT;

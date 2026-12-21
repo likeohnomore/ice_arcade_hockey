@@ -254,3 +254,7 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
 
 #hud.practiceHit .side{display:none}
 #hud.practiceHit #clock{padding:0 16px;font:800 clamp(13px,3vw,16px)/1 'Segoe UI',sans-serif;white-space:pre}
+
+#pad #pass[data-label="БЛОК"]{border-color:#a1e4ff;box-shadow:0 0 0 3px #8cd8ff65}
+#pad #pass[data-label="ВЫНОС"],#pad #main[data-mode="rebound"],#pad #main[data-mode="relief"]{border-color:#ffcf77}
+#pad #main.armed,#pad #pass.armed{border-color:#fff;box-shadow:0 0 0 4px #f7a820,inset 0 0 16px #f7a82085}

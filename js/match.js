@@ -6,7 +6,7 @@ const { G, M, PI, actions, angle, approach, clamp, clearKeys, cos, dir, dist, dt
 function player(t,i,x,y){
  const a=dir(t)*PI/2;
  return {t,i,x,y,vx:0,vy:0,face:a,course:a,side:i===1?-1:1,step:i,lean:0,back:false,skating:false,
-  shield:0,shelter:0,pinWait:0,balance:0,bump:null,fall:null,runIn:0,leadSide:0,drive:0,braking:0,pushLeg:1,startBurst:0,sprint:0,transfer:0,glance:a,
+  block:0,blockAngle:0,box:0,boxSide:0,clearUntil:0,shield:0,shelter:0,pinWait:0,balance:0,bump:null,fall:null,runIn:0,leadSide:0,drive:0,braking:0,pushLeg:1,startBurst:0,sprint:0,transfer:0,glance:a,
   secondChance:0,goalPose:0,wind:0,reachForPass:0,impactTime:0,deke:0,dekeWait:0,cutSide:0,
   stick:{x,y},lock:0,poke:0,cool:0,down:0,stun:0,rush:0,follow:0,challenge:null,
   intent:null,think:0,aiDelay:0,number:[[91,17,88],[97,29,13]][t][i],glide:0,brake:false}
@@ -19,15 +19,17 @@ function begin(type='match',auto=false){
  if(state.trial)type='free';
  state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
  state.resultText=state.shotStyle='';state.resultUntil=0;
- state.stats={pins:[0,0],scrums:[0,0],lead:[0,0],stick:[0,0],catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],dislodged:[0,0],falls:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
+ state.stats={activeBlocks:[0,0],clears:[0,0],boxes:[0,0],secondSaves:[0,0],pins:[0,0],scrums:[0,0],lead:[0,0],stick:[0,0],catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],dislodged:[0,0],falls:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
  state.marks=[];state.dust=[];resetRound();
 }
 
 function resetRound(){
- state.pin=null;state.boardDrill=null;state.handOff=null;state.run=null;
+ state.slot=null;state.creaseDrill=null;state.pin=null;state.boardDrill=null;state.handOff=null;state.run=null;
  clearKeys();state.goalTeam=-1;state.scorer=null;state.goalLabel='';state.kick=state.flash=0;state.eventUntil=0;state.men=[];state.keepers=[];state.noticeT=0;state.serial++;state.dust=[];
  state.p={z:0,vz:0,attempt:null,frozen:null,route:null,rebound:0,attackSide:-1,deflected:false,contacts:new Map(),bounce:null,putBack:false,lastPass:-10,passTeam:-1,lastShot:'',x:0,y:M,vx:0,vy:0,holder:null,last:null,shot:false,target:null,flight:0,lock:0,loose:0,trail:[],origin:null};
- if(state.mode==='boards'){
+ if(state.mode==='crease'){
+  state.phase='live';state.creaseDrill=Rink.crease.drill()
+ }else if(state.mode==='boards'){
   state.phase='live';state.boardDrill=Rink.boards.drill()
  }else if(state.mode==='shoulder'){
   state.phase='live';
@@ -58,7 +60,7 @@ function resetRound(){
  Rink.tactics.reset();
  for(const s of state.men)skating.stickPos(s);
  if(state.trial)Rink.stops.setRoute();
- if(state.mode!=='match'&&state.mode!=='free'){
+ if(state.mode!=='match'&&state.mode!=='free'&&!state.creaseDrill){
   const first=state.boardDrill?.h||state.checkDrill?.carrier||state.user;
   actions.take(first);skating.stickPos(first);Object.assign(state.p,first.stick)
  }
@@ -70,6 +72,14 @@ function resetRound(){
 
 function tick(){
  if(state.phase==='end')return;
+ if(state.creaseDrill){
+  const q=state.creaseDrill,u=state.user;
+  if(q.done)return;
+  if(!q.started){
+   if(!keys.crease&&!keys.x&&!keys.y&&!keys.held&&!u.block&&!u.poke&&!u.rush)return;
+   q.started=true;playSound('slap')
+  }
+ }
  if(state.boardDrill){
   const u=state.user,d=state.boardDrill;
   if(d.finished)return;
@@ -131,9 +141,10 @@ function tick(){
  Rink.boards.step();Rink.boards.protect();
  keys.queue=Math.max(0,keys.queue-dt);
  if(keys.returnPass&&(keys.returnPass.until<state.age||state.p.target!==keys.returnPass.receiver))keys.returnPass=null;
- Rink.tactics.plan();
+ Rink.tactics.plan();Rink.crease.prepare();
+ if(keys.crease&&(keys.crease.id!==state.p.attempt||state.age>keys.crease.until))keys.crease=null;
  for(const s of state.men){
-  for(const k of ['pinWait','lock','poke','stun','cool','down','rush','follow','glide','think','aiDelay','impactTime','startBurst','deke','dekeWait'])s[k]=Math.max(0,s[k]-dt);
+  for(const k of ['block','box','pinWait','lock','poke','stun','cool','down','rush','follow','glide','think','aiDelay','impactTime','startBurst','deke','dekeWait'])s[k]=Math.max(0,s[k]-dt);
   if(s.challenge){
    if(s===state.user&&!state.aiOnly)s.challenge=null;
    else teams.challenge(s)
@@ -147,6 +158,8 @@ function tick(){
    if(state.handOff===s&&(keys.x||keys.y)){Rink.record('steer',{number:s.number});state.handOff=null}
    const move=Rink.defense.enabled()?Rink.defense.steer(s):null;
    skating.move(s,move?.x??keys.x,move?.y??keys.y,keys.run,state.mode==='free'?null:focus,keys.brake)
+  }else if(state.creaseDrill){
+   skating.move(s,0,0,false,null)
   }else if(state.boardDrill&&Rink.boards.train(s)){
    continue
   }else if(state.checkDrill){
@@ -164,6 +177,7 @@ function tick(){
   if(state.handOff===receiver)state.handOff=null;
   if(!state.p.target)state.p.route=null
  }
+ if(state.creaseDrill)Rink.crease.evaluate(state.creaseDrill);
  if(state.boardDrill)Rink.boards.evaluate(state.boardDrill);
  if(state.checkDrill)Rink.shoulder.evaluate(state.checkDrill);
  if(state.trial)Rink.stops.evaluate();
