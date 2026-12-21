@@ -25,7 +25,7 @@ Rink.bind=(()=>{
  delete casual.pc.cut;delete casual.pc.hit;delete casual.pad.cut;delete casual.pad.slap;
  const presets={standard,casual};
  const map={},lookup={pc:new Map(),pad:new Map()};
- let defaults=standard,scheme='standard',glyph='auto',detected='xbox',mobileDeke='off';
+ let defaults=standard,scheme='standard',glyph='auto',detected='xbox',mobileDeke='off',mobileAssist=true;
  const profiles={};
  const glyphMode=()=>glyph==='auto'?detected:glyph;
  function actionName(a){
@@ -63,6 +63,7 @@ Rink.bind=(()=>{
  for(const name of Object.keys(presets))if(saved?.profiles?.[name])profiles[name]=saved.profiles[name];
  if(['xbox','ps'].includes(saved?.glyph))glyph=saved.glyph;
  if(['button','swipe'].includes(saved?.mobileDeke))mobileDeke=saved.mobileDeke;
+ mobileAssist=saved?.mobileAssist!==false;
  function activate(name){
   scheme=name;defaults=presets[scheme];
   for(const dev of ['pc','pad'])if(!set(dev,profiles[scheme]?.[dev]))set(dev,defaults[dev])
@@ -70,7 +71,7 @@ Rink.bind=(()=>{
  activate(Object.hasOwn(presets,saved?.scheme)?saved.scheme:presets.legacy?'legacy':'standard');
  function save(){
   profiles[scheme]=copy(map);
-  try{localStorage.setItem(key,JSON.stringify({scheme,glyph,profiles,mobileDeke}));writable=true}catch{writable=false}
+  try{localStorage.setItem(key,JSON.stringify({scheme,glyph,profiles,mobileDeke,mobileAssist}));writable=true}catch{writable=false}
  }
  function select(name){
   if(!Object.hasOwn(presets,name)||name===scheme)return;
@@ -81,6 +82,9 @@ Rink.bind=(()=>{
   if(next===detected)return;
   detected=next;
   if(view.screen==='bindings'&&!editing)paint()
+ }
+ function setMobileAssist(on){
+  mobileAssist=!!on;Rink.keys.defense=null;save();return writable
  }
  function setMobileDeke(mode){
   if(['off','button','swipe'].includes(mode)){mobileDeke=mode;save()}
@@ -219,6 +223,7 @@ Rink.bind=(()=>{
   }
  },true);
  addEventListener('blur',()=>{if(view.screen==='bindings')cancel()});
- return {hint,label,lookupCode,held,show,cancel,close,capture,idle,detect,select,setMobileDeke,
+ return {hint,label,lookupCode,held,show,cancel,close,capture,idle,detect,select,setMobileDeke,setMobileAssist,
+  get mobileAssist(){return mobileAssist},
   get editing(){return editing},get scheme(){return scheme},get casual(){return scheme==='casual'},get mobileDeke(){return mobileDeke}}
 })();

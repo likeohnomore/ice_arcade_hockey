@@ -3,6 +3,7 @@
 (() => {
 const { actions, camera: lens, hyp, keys, state, ui, view } = Rink;
 const { $, can } = Rink.view;
+Rink.hooks.defenseAssist=()=>view.touch&&Rink.bind.mobileAssist;
 
 function device(name){
  if(name!==view.device){
@@ -174,7 +175,10 @@ function casualAction(action){
  const mode=touchMode();
  if(action==='pass'){
   if(mode==='free')keys.brake=true;
-  else if(mode==='defend')actions.check(state.user);
+  else if(mode==='defend'){
+   if(Rink.defense.enabled())Rink.defense.press();
+   else actions.check(state.user)
+  }
   else if(mode!=='wait'&&state.mode!=='duel')actions.passKey()
  }else if(mode==='free')keys.run=true;
  else if(mode==='defend')actions.selectDefender();
@@ -186,6 +190,7 @@ $('pass').onpointerdown=e=>{
 };
 $('pass').onpointerup=$('pass').onpointercancel=$('pass').onlostpointercapture=e=>{
  if(view.passID!==e.pointerId)return;
+ Rink.defense.release(e.type==='pointercancel'||e.type==='lostpointercapture');
  view.passID=null;keys.brake=false;dirKeys()
 };
 $('main').onpointerdown=e=>{

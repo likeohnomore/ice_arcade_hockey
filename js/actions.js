@@ -5,6 +5,7 @@ const { B, H, N, abs, accent, angle, clamp, cos, diff, dir, dist, feedback, gap,
 
 const {aimLimit}=Rink.geo;
 function take(s){
+ keys.defense=null;
  const puck=state.p;
  Rink.record(puck.target===s?'receive':'control',{team:s.t,number:s.number,attempt:puck.attempt,x:s.x,y:s.y});
  puck.attempt=null;
@@ -56,12 +57,14 @@ function take(s){
 }
 
 function release(s,vx,vy,delay=.2){
+ keys.defense=null;
  state.p.holder=null;state.p.target=null;state.p.last=s;state.p.shot=false;state.p.flight=0;state.p.vx=vx;state.p.vy=vy;state.p.lock=.042;state.p.loose=0;state.p.origin=null;
  s.lock=delay;s.intent=null;s.contact=null;state.p.route=null;
  if(s===state.user){keys.held=false;keys.queue=0}
 }
 
 function selectDefender(){
+ keys.defense=null;
  const list=state.men.filter(m=>m.t===0&&m!==state.user&&m.down<=0&&m.stun<=0&&m.rush<=0);
  const value=m=>{
   const p=state.p,deep=p.holder&&m.y<p.y-10?78:0;
@@ -204,7 +207,7 @@ function check(s,committedAngle=null){
  let a=s===state.user&&!state.aiOnly&&hyp(keys.x,keys.y)>.25?Math.atan2(keys.y,keys.x):s.face;
  if(state.p.holder&&state.p.holder.t!==s.t&&dist(s,state.p.holder)<76&&abs(diff(a,angle(s,state.p.holder)))<.7)a=angle(s,state.p.holder);
  if(committedAngle!==null)a=committedAngle;
- s.challenge=null;s.rush=.21;s.cool=.92;s.vx=cos(a)*364;s.vy=sin(a)*364;s.face=s.course=a;playSound('swish')
+ s.challenge=null;s.rush=tune.checkTime;s.cool=.92;s.vx=cos(a)*tune.checkSpeed;s.vy=sin(a)*tune.checkSpeed;s.face=s.course=a;playSound('swish')
 }
 
 function aimBias(s){

@@ -102,7 +102,8 @@ function tick(){
   if(s===state.user&&!state.aiOnly&&state.p.target!==s){
    const focus=state.p.holder===s?null:state.p;
    if(state.handOff===s&&(keys.x||keys.y)){Rink.record('steer',{number:s.number});state.handOff=null}
-   skating.move(s,keys.x,keys.y,keys.run,state.mode==='free'?null:focus,keys.brake)
+   const move=Rink.defense.enabled()?Rink.defense.steer(s):null;
+   skating.move(s,move?.x??keys.x,move?.y??keys.y,keys.run,state.mode==='free'?null:focus,keys.brake)
   }else teams.ai(s)
  }
  for(const g of state.keepers)Rink.goalies.guard(g);

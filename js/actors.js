@@ -16,7 +16,7 @@ function draw(s){
   ring(s,1.58,null,1,'#0d284533');
   if(s===state.user&&!state.aiOnly&&state.phase!=='goal'){
    const own=state.p.holder===s;
-   const color=own?'#e83325':state.p.rebound>0?'#ea7700':'#007764';
+   const color=own?'#e83325':keys.defense?.held?'#075bb7':state.p.rebound>0?'#ea7700':'#007764';
    const lw=clamp(.14*f.k*pt.sp,2.4,5.5);
    ring(s,2.06,'#fff',lw*2.35,'#ffffff8a');ring(s,2.06,color,lw);
    if(keys.held&&own){

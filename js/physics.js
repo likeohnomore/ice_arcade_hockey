@@ -53,7 +53,7 @@ function collide(){
    a.vx-=nx*jolt*share;a.vy-=ny*jolt*share;b.vx+=nx*jolt*(2-share);b.vy+=ny*jolt*(2-share);
    if(a.t===b.t||a.down>0||b.down>0)continue;
    const hit=a.rush>0?a:b.rush>0?b:null;
-   if(hit&&closing>118){
+   if(hit&&closing>tune.hitClosing){
     const v=hit===a?b:a;v.down=closing>240?.72:0;v.stun=closing>240?.72:.26;
     hit.rush=0;v.impactTime=.3;impact(1.65);v.intent=null;v.poke=0;v.challenge=null;state.stats.hits[hit.t]++;skating.spray(v,11);playSound('hit');
     if(hit===state.user&&!state.aiOnly)accent('СИЛОВОЙ',.56);

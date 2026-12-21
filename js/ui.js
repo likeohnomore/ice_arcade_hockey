@@ -99,7 +99,12 @@ function showHUD(){
  if(title&&view.lastUi!==title+note){$('banner').innerHTML=title+(note?'<small>'+note+'</small>':'');view.lastUi=title+note}
  const mine=state.p.holder===state.user,incoming=state.p.target===state.user;
  const touchMode=Rink.controls.touchMode();
- const [passLabel,shotLabel]=Rink.controls.layouts[touchMode];
+ const [baseLabel,shotLabel]=Rink.controls.layouts[touchMode];
+ const helpDefense=touchMode==='defend'&&Rink.defense.enabled();
+ const defense=helpDefense?Rink.defense.hint():'';
+ const passLabel=helpDefense?(defense==='hit'?'СИЛОВОЙ':'ОТБОР'):baseLabel;
+ if($('pass').dataset.defense!==defense)$('pass').dataset.defense=defense;
+ $('pass').classList.toggle('pursuit',!!keys.defense?.held);
  $('pad').classList.toggle('waiting',touchMode==='wait');
  if($('pass').dataset.label!==passLabel){$('pass').dataset.label=passLabel;write($('pass'),passLabel)}
  if($('main').dataset.mode!==touchMode){
@@ -193,10 +198,21 @@ function help(fromPause=false){
  const phone='<p><b>Казуал · атака '+(Rink.profiles.side?'вправо':'вверх')+'.</b> Веди пальцем слева. Золотой край стика означает рывок. Нажми «Бросок» для кистевого или удерживай для щелчка.</p>'+
   '<p><b>Умный пас.</b> Направь стик на партнёра и нажми «Пас». Если впереди свободно, движущийся партнёр получит пас на ход. Отпусти стик для автоматического выбора адресата.</p>'+
   '<p>'+drillHelp.trio+' Пока шайба в пути, смени направление для поправки или нажми бросок либо пас для игры в касание.</p>'+
-  '<p>В защите синяя кнопка выполняет силовой, красная переключает игрока. При отскоке нажми «Добить» до подбора.</p>';
+  '<p>В защите используй синюю кнопку для отбора, красную для смены игрока. При отскоке нажми «Добить» до подбора.</p>';
+ const defense='<b>Помощь в защите</b><div class="bindOptions"><div id="mobileAssist" role="group" aria-label="Помощь в защите">'+
+  '<button data-mode="on">Вкл</button><button data-mode="off">Выкл</button></div></div><p id="assistTip"></p>';
  const tips='<b>Финт с шайбой</b><div class="bindOptions"><div id="mobileDeke" role="group" aria-label="Финт с шайбой">'+
   '<button data-mode="off">Выкл</button><button data-mode="button">Кнопка</button><button data-mode="swipe">Свайп</button></div></div><p id="dekeTip"></p>';
- panels('Управление',phone+tips,[['Понятно',fromPause?pauseGame:lobby,'hot']]);
+ panels('Управление',phone+defense+tips,[['Понятно',fromPause?pauseGame:lobby,'hot']]);
+ const assistButtons=$('mobileAssist').querySelectorAll('button');
+ function showAssist(ok=true){
+  const on=Rink.bind.mobileAssist;
+  for(const el of assistButtons)el.setAttribute('aria-pressed',String((el.dataset.mode==='on')===on));
+  const tip=on?'Веди стик к сопернику с шайбой. Зажми «Отбор» для сближения и одной попытки. Если шайба открыта вблизи, игрок попробует выбить её клюшкой. Загорелся «Силовой» — нажми для удара с упреждением. Чтобы прервать сближение, отпусти кнопку или отведи стик назад.':'Сам выбирай курс. В защите синяя кнопка сразу запускает силовой.';
+  write($('assistTip'),tip+(ok?'':' Настройка действует до закрытия страницы.'))
+ }
+ for(const el of assistButtons)el.onclick=()=>showAssist(Rink.bind.setMobileAssist(el.dataset.mode==='on'));
+ showAssist();
  const buttons=$('mobileDeke').querySelectorAll('button');
  function update(ok=true){
   for(const el of buttons)el.setAttribute('aria-pressed',String(el.dataset.mode===Rink.bind.mobileDeke));

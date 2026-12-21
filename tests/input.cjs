@@ -85,6 +85,40 @@ for(const mode of ['off','button','swipe']){
  assert.equal(s.user.deke>0,mode==='swipe');assert.equal(!!s.user.intent,mode==='off');
  ui.startGame('duel');main.onpointerdown(ptr());main.onpointercancel(ptr());assert.ok(!k.held&&!s.user.intent)
 }
+// Сенсорные команды в матче, без замены штатных обработчиков или смены координат стика.
+function defend(d=150){
+ ui.startGame('match');s.phase='live';
+ const h=s.men[3];h.x=s.user.x;h.y=s.user.y-d;actions.take(h);
+ game.skating.stickPos(h);Object.assign(s.p,h.stick);ui.showHUD();return h
+}
+assert.ok(bind.mobileAssist);
+for(const side of [true,false]){
+ game.profiles.switchTo(side);defend(50);game.camera.updateCam(1);
+ assert.equal(pass.dataset.label,'СИЛОВОЙ');assert.equal(main.dataset.label,'СМЕНА');
+ pass.onpointerdown(ptr());assert.ok(s.user.rush>0&&s.user.vy<0);
+ pass.onpointerup(ptr());assert.ok(!k.defense);
+ defend();assert.equal(pass.dataset.label,'ОТБОР');
+ pass.onpointerdown(ptr());step(3);
+ assert.ok(k.defense?.held&&s.user.vy<0&&!k.x&&!k.y);
+ pass.onpointercancel({...ptr(),type:'pointercancel'});assert.equal(k.defense,null);
+ defend();pass.onpointerdown(ptr());
+ const prev=s.user;main.onpointerdown(ptr(0,0,2));main.onpointerup(ptr(0,0,2));
+ assert.notEqual(s.user,prev);assert.ok(!k.defense&&!s.user.rush);
+ pass.onpointerup(ptr());
+ defend();pass.onpointerdown(ptr());ui.pauseGame();assert.ok(!k.defense&&v.passID===null);
+ defend();pass.onpointerdown(ptr());controls.device('keyboard');assert.ok(!k.defense&&!game.defense.enabled());
+ controls.device('touch');
+ defend(36);assert.equal(pass.dataset.defense,'poke');pass.onpointerdown(ptr());
+ assert.ok(s.user.poke>0&&!s.user.rush);pass.onpointerup(ptr());
+ defend();stick.onpointerdown(ptr(100,300));stick.onpointermove(side?ptr(151,300):ptr(100,249));
+ pass.onpointerdown(ptr(0,0,2));assert.ok(k.defense?.held);
+ pass.onpointerup(ptr(0,0,2));assert.equal(k.defense?.held,false);
+ stick.onpointerup(ptr());step(1);assert.equal(k.defense,null)
+}
+bind.setMobileAssist(false);assert.equal(boot().game.bind.mobileAssist,false);
+defend();assert.equal(pass.dataset.label,'СИЛОВОЙ');pass.onpointerdown(ptr());
+assert.ok(s.user.rush>0&&!k.defense);pass.onpointerup(ptr());
+bind.setMobileAssist(true);assert.ok(boot().game.bind.mobileAssist);
 bind.select('casual');bind.setMobileDeke('button');
 const saved=boot().game.bind;assert.equal(saved.scheme,'casual');assert.equal(saved.mobileDeke,'button');
 const old=JSON.parse(storage.get('led.input.v2')).profiles.standard;

@@ -53,6 +53,10 @@ const server=http.createServer((req,res)=>{
   await tap('install');assert.equal(await page.evaluate(()=>Rink.view.screen),'install');
   await page.evaluate(()=>Rink.ui.lobby());await tap('help');
   const option=kind=>page.locator('#mobileDeke [data-mode="'+kind+'"]');
+  const assist=kind=>page.locator('#mobileAssist [data-mode="'+kind+'"]');
+  assert.equal(await assist('on').getAttribute('aria-pressed'),'true');
+  await assist('off').tap();assert.equal(await page.evaluate(()=>Rink.bind.mobileAssist),false);
+  await assist('on').tap();assert.equal(await page.evaluate(()=>Rink.bind.mobileAssist),true);
   assert.equal(await option('off').getAttribute('aria-pressed'),'true');
   await option('button').tap();await page.locator('#panel .list button').tap();
   await page.evaluate(()=>Rink.ui.startGame('duel'));await tap('deke');
@@ -72,6 +76,14 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(()=>{
    const {actions:A,state:s}=Rink;s.phase='live';s.age=4;A.take(s.men[3])
   });
+  await page.evaluate(()=>{Rink.state.men[3].y-=140});
+  await labels('ОТБОР','СМЕНА');
+  const pos=await page.locator('#pass').boundingBox();
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pos.x+35,y:pos.y+35}]});
+  assert.ok(await page.evaluate(()=>{for(let i=0;i<4;i++)Rink.match.tick();return Rink.keys.defense?.held&&Rink.state.user.vy<0}));
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+  assert.equal(await page.evaluate(()=>Rink.keys.defense),null);
+  await page.evaluate(()=>{Rink.state.men[3].y+=140});
   await labels('СИЛОВОЙ','СМЕНА');await tap('pass');
   assert.ok(await page.evaluate(()=>Rink.state.user.rush>0&&Rink.state.user.i===0));
   await tap('main');
