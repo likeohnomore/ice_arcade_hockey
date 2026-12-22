@@ -163,7 +163,8 @@ function assign(line,pool,slots){
   const high=job.back&&m.i<3&&line.all.length>3;
   const risk=job.risk||0;
   const uncovered=risk*(1-sat(.5+((job.time||.3)-tm)/.30));
-  const price=.45*Math.min(tm/1.5,1)+.18*turn+(changed?(state.age<(m.task?.since??-1)+.22?.26:.12):0)+(high?.10:0);
+  const joining=m.returnUntil>state.age&&tm>.55&&job.back;
+  const price=(joining?.42:0)+.45*Math.min(tm/1.5,1)+.18*turn+(changed?(state.age<(m.task?.since??-1)+.22?.26:.12):0)+(high?.10:0);
   return {price:price+.095*tm+2*uncovered,uncovered}
  }));
  let best=Infinity,solution=[];
@@ -252,7 +253,7 @@ function shape(line,q,u,side){
  }
 }
 function attack(line,h,receiver,pool,legacy){
- const t=line.t,d=dir(t),u=along(t,h),side=line.flank,five=state.skaterCount===5;
+ const t=line.t,d=dir(t),u=along(t,h),side=line.flank,five=line.all.length>=4;
  const helper=state.pin?.h===h&&pool.find(m=>state.pin.chase.includes(m));
  if(helper){
   give(helper,{...Rink.boards.support(helper),id:'relief'});
@@ -265,6 +266,7 @@ function attack(line,h,receiver,pool,legacy){
  const cut=state.run?.receiver===h&&pool.includes(state.run.runner)?state.run:null;
  const offer=state.offer?.receiver===h&&pool.includes(state.offer.runner)?state.offer:null;
  line.cut=cut;line.offer=offer;line.zone=u<450?0:u<750?1:u<K?2:3;
+ if(special.attack(line,h,pool))return;
  line.rush=u<957&&(speed(h)>78||u<806);
  line.side=cut?.side||(five?-side:null)||(!line.rush&&offer?.cover?offer.side:null)||
   (abs(h.x)<35?Math.sign(first(pool, m=>-along(t,m))?.x||-side):-side);
@@ -403,7 +405,8 @@ function involved(m,pos){
   (m.vx*x+m.vy*y)/l>103&&!keys.brake)
 }
 function defense(line,h,pool,user){
- const {t,profile}=line,u=along(t,h),d=dir(t),side=line.flank,five=state.skaterCount===5;
+ if(special.defend(line,h,pool,user))return;
+ const {t,profile}=line,u=along(t,h),d=dir(t),side=line.flank,five=line.all.length>=4;
  const depth=u-G,p=state.p,old=line.pressure,rookie=Rink.tactics.rookie(t);
  const back=pool.filter(m=>along(t,m)<u+13),targets=threats(line,h);
  const turning=state.control?.lost===t&&state.age-state.control.at<.51;
@@ -533,7 +536,7 @@ function defense(line,h,pool,user){
  }
 }
 function race(line,pool,user,mode){
- const {t}=line,p=state.p,side=line.flank,d=dir(t),u=along(t,p),five=state.skaterCount===5;
+ const {t}=line,p=state.p,side=line.flank,d=dir(t),u=along(t,p),five=line.all.length>=4;
  const shot=mode==='shot',attacking=(shot?p.last?.t:p.attackSide)===t;
  const close=mode==='rebound'&&Math.min(u,H-u)<244&&abs(p.x)<165;
  line.card=shot?'S01':mode==='rebound'?(close?'S02':'S03'):mode==='draw'?'S04':'T01';
@@ -557,6 +560,10 @@ function race(line,pool,user,mode){
  if(!official&&u<324)Object.assign(slot,point(t,-side*33,G+49));
  if(close&&attacking)Object.assign(second,post);
  const list=[slot,second];
+ if(state.rules&&line.all.length<line.rivals.length&&u<450&&!official){
+  list[1]=job(t,'inside',side*21,G+138,{back:true});
+  if(five)list.push(job(t,'lane',-side*83,G+169))
+ }
  if(five)list.push(job(t,'exit',side*156,clamp(u-73,178,915)),job(t,'weak',-side*132,clamp(u-226,184,847),{back:true}));
  assign(line,pool,list);line.anchor=pool.find(m=>m.task===slot);
 }
@@ -577,6 +584,7 @@ function freeze(line,pool,ours){
 }
 // Прогноз своего приёма остаётся отдельно от подтверждённого контроля.
 // До конца задержки у соперника сохраняются предыдущие точки без адресата.
+const special=Rink.special.make({point,job,along,fit,first,eta,give,assign,involved,openLane});
 function plan(legacy){
  const p=state.p,h=p.holder,now=state.age,control=state.control;
  const owner=h||p.frozen;
@@ -627,7 +635,7 @@ function plan(legacy){
   const ownP=to||h||p;
   if(abs(ownP.x)>24||!line.flank)line.flank=Math.sign(ownP.x||ownP.vx||dir(t));
   Object.assign(line,{mode,user,flags,track,hand,delayed,attempt:p.attempt,owner:null,cut:null,offer:null,
-   call:null,danger:null,vacant:[],rush:false,wing:us||to?line.wing:null,
+   call:null,shape:null,danger:null,vacant:[],rush:false,wing:us||to?line.wing:null,
    next:now+(mode==='loose'||mode==='shot'||mode==='rebound'?.085:us&&Rink.tactics.rookie(t)?.14:skill.plan)});
   const pool=[];
   for(const m of line.all){
@@ -656,6 +664,8 @@ function plan(legacy){
 }
 // Применяем выбранную передачу или бросок только в момент доступного действия.
 function carry(s,line,rookie){
+ const extra=special.carry(s,line,rookie);
+ if(extra)return extra;
  const p=state.p,t=s.t,d=dir(t),u=along(t,s),depth=K-u;
  const {card,pressure=999,direct,options=[]}=line.call||{};
  const side=line.flank,att=state.age-p.controlAt,near=pressure<99;

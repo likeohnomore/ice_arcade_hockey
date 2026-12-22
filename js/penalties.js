@@ -36,7 +36,7 @@ Rink.penalties=(()=>{
   const i=[0,1,2,3,4].find(j=>!all.some(m=>m.i===j));
   const x=-B+12,y=M-dir(t)*43;
   const u=Rink.match.player(t,i,x,y);
-  u.number=number;u.face=u.course=u.glance=0;u.vx=85;u.lock=.11;
+  u.number=number;u.returnUntil=s.age+.70;u.face=u.course=u.glance=0;u.vx=85;u.lock=.11;
   s.men.push(u);Rink.skating.stickPos(u);
   record('return',{team:t,number});
   if(!s.aiOnly)Rink.accent((t?'Синие':'Красные')+' · №'+number+' на льду',.95)
@@ -73,7 +73,7 @@ Rink.penalties=(()=>{
     else finish(q,false,live)
    }
   }
-  if(s.men.length!==before)Rink.tactics.reset()
+  if(s.men.length!==before)Rink.tactics.regroup()
  }
  function sync(f,live){
   const b=box();if(!b||s.penaltyShot)return;

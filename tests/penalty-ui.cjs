@@ -6,7 +6,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  const url=process.argv[2];
  try{
-  for(const [w,h,file] of [[390,844,'Led_Rev_04.02.html'],[844,390,'index.html'],[1280,720,'Led_Rev_04.02.html']]){
+  for(const [w,h,file] of [[390,844,'Led_Rev_04.03.html'],[844,390,'index.html'],[1280,720,'Led_Rev_04.03.html']]){
    const phone=w<1000,errors=[];
    const page=await browser.newPage({offline:!url,viewport:{width:w,height:h},hasTouch:phone,isMobile:phone});
    page.on('pageerror',err=>errors.push(err.message));
@@ -25,8 +25,16 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
     return {msg:el.hidden?'':el.textContent,phase:s.phase,practice:s.penaltyPractice,shot:s.penaltyShot?.t,
      inside:rect.left>=0&&rect.right<=innerWidth,launched:s.penaltyShot?.launched}
    },steps);
+   await click(page.locator('#teamPlan'));
+   for(const [kind,id,choice] of [['Большинство','power','Два наверху'],['Меньшинство','kill','Ромб']]){
+    await click(button(kind));await click(button(choice));assert.ok((await button(kind).innerText()).includes(choice));
+    assert.equal(await page.evaluate(k=>localStorage.getItem('led.special.'+k),id),id==='power'?'pair':'diamond')
+   }
+   await click(button('Назад'));
    await click(page.locator('#practice'));await click(button('Удаления и штрафные'));await snap('menu');
    for(const [id,title,match] of [['power','Большинство ·',/5×4.*2:00/],['kill','Меньшинство ·',/4×5.*2:00/],
+    ['doublePower','5×3',/5×3.*0:40/],['doubleKill','3×5',/3×5.*0:40/],
+    ['four','4×3',/4×3.*2:00/],['three','3×4',/3×4.*2:00/],
     ['delay','Отложенный штраф',/Отложенный штраф/],['shoot','Штрафной бросок',/^$/],['save','Защита ворот',/^$/]]){
     await click(button(title));
     const a=await frame(id==='shoot'||id==='save'?109:0);

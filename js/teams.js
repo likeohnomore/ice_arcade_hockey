@@ -32,7 +32,7 @@ function closeDown(s,h,rookie){
  const lane=gap(s,p,h),edge=Rink.boards.edge(h);
  // На короткой дистанции не проталкиваем соперника по льду.
  // Только открытая шайба и явное движение крюком дают попытку отбора.
- if(r<27&&lane>7.5&&s.think<=0&&s.cool<=0&&!s.poke&&abs(diff(s.face,angle(s,p)))<.8){
+ if(r<27&&lane>7.5&&s.think<=0&&s.cool<=0&&!s.poke&&abs(diff(s.face,angle(s,p)))<.8&&Rink.discipline.safePoke(s,h)){
   actions.jab(s);s.think=rookie?.73:.51
  }
  const toWall=edge.gap<9&&!h.pinWait&&!s.pinWait;
@@ -269,7 +269,7 @@ function ai(s){
     if((!regroup||dist(s,h)<88)&&s.think<=0&&s.cool<=0&&s.poke<=0){
      s.think=(rookie ? .37 : pro ? .189 : .252)+(systems?.03:s.i*.03);
      const facing=abs(diff(s.face,angle(s,state.p))),l=dist(s,state.p),lane=gap(s,state.p,h);
-     if(l<34&&l>12&&lane>10&&facing<1.16)actions.jab(s);
+     if(l<34&&l>12&&lane>10&&facing<1.16){if(Rink.discipline.safePoke(s,h))actions.jab(s)}
      else if(state.mode==='match'&&Rink.discipline.wantsBody(s,h,rookie,lane)){
       s.challenge={carrier:h,at:state.age+skill.challenge,angle:angle(s,h),deke:h.deke}
      }

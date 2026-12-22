@@ -40,10 +40,14 @@ function take(s){
  const controlled=!state.aiOnly&&s.t===0;
  const rookie=Rink.tactics.rookie(s.t),pro=Rink.tactics.pro(s.t);
  // На лёгком уровне бросаем с ходу только из ближней открытой позиции.
+ // После поперечного паса в большинстве допускаем бросок с круга,
+ // когда никто не закрывает дорожку. Ручному игроку оставляем выбор.
+ const seam=!controlled&&!rookie&&s===receiver&&prev?.t===s.t&&prev.x*s.x<0&&abs(prev.x-s.x)>112&&
+  state.rules&&Rink.penalties.short(1-s.t)&&state.lines[1-s.t].all.every(m=>gap(s,Rink.goal(s.t),m)>12);
  const cpuShot=!controlled&&keeper&&prev&&!prev.keeper&&prev.t===s.t&&
    abs(diff(angle(s,Rink.goal(s.t)),s.face))<2.32&&
    (!rookie||dist(s,Rink.goal(s.t))<110&&abs(s.x)<74&&abs(keeper.x-s.x)>41)&&
-   (opp(s.t)-s.y)*dir(s.t)>42&&dist(s,Rink.goal(s.t))<(pro?210:189)&&
+   (opp(s.t)-s.y)*dir(s.t)>42&&dist(s,Rink.goal(s.t))<(seam?228:pro?210:189)&&
    abs(keeper.x-s.x)>.48*abs(s.x)+(pro&&keeper.vx*s.x<0?4:9);
  const instant=s===receiver&&prev&&prev.t===s.t&&!prev.keeper&&(controlled?keys.queue>0:cpuShot);
  const aim=controlled?keys.queuedAim??(instant?Math.sign(s.x||s.side)*aimLimit:null):keeper?(keeper.x>0?-14:14):null;
@@ -209,7 +213,7 @@ function canQuickClear(stamp){
  if(keys.held)return keys.quick?.s===s&&Rink.heldFor(keys.charge,stamp)+1e-9<tapLimit;
  return Rink.official.depth(1-s.t,state.p.y)>Rink.geo.FT/2+Rink.geo.puckR
 }
-function quickVector(s){
+function quickVector(s,manual=true){
  const p=state.p,d=dir(s.t),deep=(p.y-Rink.own(s.t))*d;
  const safe=Math.sign(p.x||s.x||s.side);
  // Вдоль борта сохраняем продольную скорость. За воротами сначала обходим сетку.
@@ -226,7 +230,7 @@ function quickVector(s){
   return {dx:side*wide/norm,dy:d/norm}
  };
  if(deep<55&&abs(p.x)>7)return lane(safe);
- if(abs(keys.x)>.23)return lane(Math.sign(keys.x));
+ if(manual&&abs(keys.x)>.23)return lane(Math.sign(keys.x));
  const room=side=>{
   const {dx,dy}=lane(side),end={x:p.x+dx*249,y:p.y+dy*249};
   let best=86;
@@ -378,8 +382,12 @@ function arm(s,kind,power=0,to=null,one=false,aim=null){
 
 function fire(s){
  const a=s.intent;if(!a||state.p.holder!==s)return;
+ // Выпуск через физику может попасть ровно на последний шаг штрафа.
+ if(state.rules&&state.phase==='live'&&!state.penaltyShot)Rink.penalties.sync(state.rules.fraction,true);
  if(a.kind==='dump'){
-  const speed=mix(575,894,a.power);
+  // Состав может измениться между замахом и вылетом шайбы.
+  const exempt=!!(state.rules?.hybrid&&Rink.penalties.short(s.t));
+  const speed=a.pk?(exempt?758:clamp(355-(state.p.y-Rink.own(s.t))*dir(s.t)*.31,243,360)):mix(575,894,a.power);
   release(s,a.dx*speed,a.dy*speed,.21);
   if(!a.quick&&a.power>.76){
    state.p.air='clear';state.p.vz=60+90*(a.power-.76)/.24
@@ -387,8 +395,8 @@ function fire(s){
   Object.assign(state.p,{attempt:null,attackSide:-1,rebound:0,lastShot:''});
   if(state.rules)Rink.official.directed(s,'clear');
   state.stats.clears[s.t]++;s.follow=.16;s.wind=0;
-  Rink.record('clear',{team:s.t,number:s.number,manual:true,quick:!!a.quick,dx:a.dx,dy:a.dy,power:a.power});
-  accent('ВЫНОС',.56);playSound('slap');return
+  Rink.record('clear',{team:s.t,number:s.number,manual:!a.pk,pk:!!a.pk,exempt,speed,quick:!!a.quick,dx:a.dx,dy:a.dy,power:a.power});
+  if(!a.pk)accent('ВЫНОС',.56);playSound('slap');return
  }
  if(a.kind==='clear'){Rink.crease.chip(s,a);return}
  if(a.kind==='pass'){
@@ -420,5 +428,5 @@ function fire(s){
  s.follow=a.kind==='pass'?.13:.245;
 }
 
-Object.assign(Rink.actions, { shotPower, canQuickClear, clearVector, feint, take, release, selectDefender, bestMate, routeTo, sendPass, laneClear, passVector, passKey, trick, actionDown, actionUp, jab, check, aimBias, arm, fire });
+Object.assign(Rink.actions, { shotPower, canQuickClear, quickVector, clearVector, feint, take, release, selectDefender, bestMate, routeTo, sendPass, laneClear, passVector, passKey, trick, actionDown, actionUp, jab, check, aimBias, arm, fire });
 })();

@@ -61,7 +61,7 @@ function press(code,mouse=false,stamp){
   else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();
   else if(['ruleSchool','ruleCall','ruleCompare'].includes(view.screen))Rink.ruleSchool.back();
   else if(['rules','ruleGuide','ruleConfirm'].includes(view.screen))Rink.rulePanel.back();
-  else if(view.screen==='strategy')ui.closePlan();
+  else if(['strategy','specialPlan'].includes(view.screen))ui.closePlan();
   else if(['drawMenu','drawReport'].includes(view.screen))Rink.drawPanel.back();
   else if(['school','lessonCard','report'].includes(view.screen))Rink.lessons.back();
   else if(view.screen==='penaltyMenu'){ui.lobby();ui.practices()}

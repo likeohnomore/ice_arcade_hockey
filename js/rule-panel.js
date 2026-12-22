@@ -127,6 +127,10 @@ Rink.rulePanel=(()=>{
   ui.panels('Удаления и штрафные','Выбери эпизод. Играешь за красных. Кнопка ↻ возвращает начальную расстановку.',[
    ['Большинство · 5×4',()=>practice('power'),'hot','У синих малый штраф. Забей, пока не вернулся пятый.'],
    ['Меньшинство · 4×5',()=>practice('kill'),'','Защити ворота. В меньшинстве можно вынести шайбу за лицевую.'],
+   ['Большинство · 5×3',()=>practice('doublePower'),'','Два удаления. Переведи на дальний фланг до выхода четвёртого.'],
+   ['Меньшинство · 3×5',()=>practice('doubleKill'),'','Оставь одного на шайбе, держи дальнюю штангу.'],
+   ['Большинство · 4×3',()=>practice('four'),'','Ромб против треугольника. Откройся под бросок.'],
+   ['Меньшинство · 3×4',()=>practice('three'),'','Закрой центр. После отбора ищи короткий выход.'],
    ['Отложенный штраф',()=>practice('delay'),'','Продолжай атаку. При контроле синих прозвучит свисток.'],
    ['Штрафной бросок',()=>practice('shoot'),'','Ты против вратаря. Сблизься и брось без добивания.'],
    ['Защита ворот',()=>practice('save'),'','Помоги вратарю сместиться поперёк створа.'],
@@ -134,9 +138,10 @@ Rink.rulePanel=(()=>{
   ],'Тренировка  /  Правила')
  }
  function practice(id){
-  ui.startGame('match',false,5,null,{rulesetId:'khl',length:5,helpLevel:1});
+  const small=id==='four'||id==='three';
+  ui.startGame('match',false,small?3:5,null,{rulesetId:small?'simple':'khl',length:5,helpLevel:1});
   s.penaltyPractice=id;s.phase='live';s.draw.done=true;
-  const shot=id==='shoot'||id==='save',t=id==='kill'||id==='save'?0:1;
+  const shot=id==='shoot'||id==='save',t=['kill','save','doubleKill','three'].includes(id)?0:1;
   const a=s.lines[t].all[1],h=s.lines[1-t].all[0],d=Rink.dir(h.t);
   view.showUntil=-1;
   if(shot||id==='delay'){
@@ -150,7 +155,13 @@ Rink.rulePanel=(()=>{
     s.rules.zone=h.t;h.lock=0
    }
   }else{
-   Rink.penalties.signal(a,'hook',h,{stop:true});o.restart()
+   Rink.penalties.signal(a,'hook',h,{stop:true});o.restart();
+   if(id==='doublePower'||id==='doubleKill'){
+    // Два разных времени выхода. Первые 10 секунд чистой игры идут 5×3.
+    s.rules.box.calls[0].left=40;
+    s.phase='live';s.draw.done=true;s.tick++;o.before();
+    Rink.penalties.signal(s.lines[t].all[1],'trip',null,{stop:true});o.restart()
+   }
   }
   $('again').setAttribute('aria-label','Повторить упражнение');Rink.camera.updateCam(1);ui.showHUD()
  }

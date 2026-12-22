@@ -17,6 +17,14 @@ const skill=t=>t===1&&(!state.aiOnly||state.boardLevels)&&Object.hasOwn(levels,s
 const aimPhase=s=>state.difficulty==='normal'?s.i*2.4:s.number;
 const rookie=t=>skill(t)===levels.rookie;
 const pro=t=>skill(t)===levels.pro;
+// Возврат со скамейки не завершает владение, передачу или ручное управление.
+function regroup(){
+ for(const line of state.lines){
+  line.all=state.men.filter(m=>m.t===line.t).sort((a,b)=>a.i-b.i);
+  line.rivals=state.men.filter(m=>m.t!==line.t).sort((a,b)=>a.i-b.i);
+  Object.assign(line,{next:0,shape:null,card:null,pressure:null,anchor:null})
+ }
+}
 function reset(){
  state.offer=null;
  state.control={id:0,team:null,holder:null,lost:null,at:-10};
@@ -435,5 +443,5 @@ function yieldLane(s,line,dx,dy){
  }
  return [dx,dy]
 }
-Object.assign(Rink.tactics,{reset,plan,support,defend,yieldLane,nearPuck,afterPass,rookie,pro,skill,aimPhase});
+Object.assign(Rink.tactics,{reset,regroup,plan,support,defend,yieldLane,nearPuck,afterPass,rookie,pro,skill,aimPhase});
 })();

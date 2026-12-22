@@ -108,22 +108,65 @@ function setPlan(id,save=true){
  preferenceHint()
 }
 setPlan(readPreference(styleKey,plans,'balance'),false);
+const special=Rink.special;
+const situations={power:'Большинство',kill:'Меньшинство'};
+state.specialPlans=[special.preferences({
+ power:readPreference('led.special.power',special.power,'auto'),
+ kill:readPreference('led.special.kill',special.kill,'auto')
+}),special.preferences()];
 // Миниатюры показывают общий замысел. Состав и цели в матче зависят от ситуации.
 function icon(id){
  const pos={
+  spread:[[28,31],[52,12],[52,31],[52,50],[73,31]],
+  pair:[[31,17],[31,45],[57,13],[57,49],[74,31]],
+  box:[[18,19],[18,43],[40,19],[40,43]],
+  diamond:[[15,31],[31,13],[31,49],[50,31]],
   balance:[[18,18],[18,44],[42,31],[59,13],[59,49]],
   press:[[28,32],[50,19],[50,44],[76,28],[71,49]],
   control:[[24,17],[24,45],[43,31],[55,17],[55,45]],
   counter:[[14,21],[14,41],[32,17],[32,45],[70,32]]
  }[id];
- const path={balance:'M46 30 L68 30',press:'M53 19 L74 10',control:'M39 31 L29 40',counter:'M37 43 L65 33'}[id];
+ const path={spread:'M52 17V45',pair:'M55 15L36 17',box:'M40 23V39',diamond:'M45 31H20',balance:'M46 30 L68 30',press:'M53 19 L74 10',control:'M39 31 L29 40',counter:'M37 43 L65 33'}[id];
  return '<svg class="scheme" viewBox="0 0 92 62" aria-hidden="true"><rect x="1" y="1" width="90" height="60" rx="14" fill="#0c2036" stroke="#487399"/>'+
  '<path d="M46 1V61 M28 1V61 M64 1V61" stroke="#234663"/><circle cx="46" cy="31" r="10" stroke="#234663" fill="none"/>'+
  '<path d="M7 25V37 M85 25V37" stroke="#89a5bf" stroke-width="2"/><path d="'+path+'" stroke="#8bf5d7" stroke-width="2" stroke-dasharray="3 2" fill="none"/>'+
  pos.map(([x,y],j)=>'<circle cx="'+x+'" cy="'+y+'" r="4.3" fill="'+(j===2?'#ffbf5d':'#fa5c50')+'" stroke="#ffded6"/>').join('')+'</svg>'
 }
 let fromPause=false;
+let situation='power';
+function specialMenu(kind){
+ situation=kind;view.screen='specialPlan';
+ const power=kind==='power',selected=state.specialPlans[0][kind];
+ const tips={
+  auto:power?['Учитывать состав и общий план.','При 5×3 два игрока остаются наверху.']:
+   ['Обычно квадрат. При прессинге — ромб.','Втроём команда сжимается в треугольник.'],
+  spread:['Два края, центр, пятак и один на синей.','Переведи на дальний край под бросок.'],
+  pair:['Двое страхуют синюю линию.','Верни шайбу наверх, если центр закрыт.'],
+  box:['Две пары закрывают пятак и центр.','Следи за бросками с синей линии.'],
+  diamond:['Верхний встречает, нижний бережёт пятак.','Придётся чаще возвращаться к штанге.']
+ };
+ const choices=Object.entries(special[kind]).map(([id,name])=>[
+  icon(id==='auto'?(power?'spread':'box'):id)+'<span class="planCopy"><b>'+name+'</b><span>'+tips[id][0]+'</span><small>'+tips[id][1]+'</small></span>',
+  ()=>{
+   state.specialPlans[0][kind]=id;
+   if(!remember('led.special.'+kind,id)){temporaryPlan=true;preferenceHint()}
+   if(fromPause)state.lines[0].next=0;
+   closePlan()
+  },'planChoice'+(selected===id?' selected':'')
+ ]);
+ panels(situations[kind],power?'Для пяти полевых. При 4×3 команда играет ромбом.':
+  'Для четырёх полевых. Втроём защитники меняют треугольник по позиции шайбы.',
+  [...choices,['Назад',closePlan,'muted']],'Тактика команды  /  Красные');
+ for(const b of $('panel').querySelectorAll('.planChoice')){
+  const active=b.classList.contains('selected');
+  b.setAttribute('aria-pressed',String(active));b.querySelector('i').textContent=active?'✓':'›'
+ }
+ $('panel').querySelector?.('.selected')?.focus()
+}
 function closePlan(){
+ if(view.screen==='specialPlan'){
+  teamMenu(fromPause);$('panel').querySelector?.('.'+situation+'Plan')?.focus();return
+ }
  $('home').inert=false;
  if(fromPause){
   pauseGame();
@@ -139,8 +182,10 @@ function teamMenu(pause=false){
   icon(id)+'<span class="planCopy"><b>'+label+'</b><span>'+benefit+'</span><small>'+risk+'</small></span>',
   ()=>{setPlan(id);closePlan()},'planChoice'+(id===current?' selected':'')
  ]);
- panels('Тактика команды','Выбери схему красных. «Баланс» вернёт исходную расстановку.',[
-  ...items,['Назад',closePlan,'muted']
+ panels('Тактика команды','Общий план и две отдельные схемы на время удалений.',[
+  ...items,...Object.entries(situations).map(([k,name])=>[
+   name+' · '+special[k][state.specialPlans[0][k]],()=>specialMenu(k),'specialChoice '+k+'Plan'
+  ]),['Назад',closePlan,'muted']
  ],pause?modeTitle.match+' · Северные Медведи':'Северные Медведи · 5×5 и 3×3');
  const buttons=$('panel').querySelectorAll('.planChoice');
  for(const [i,b]of Array.from(buttons).entries()){
@@ -153,7 +198,7 @@ function teamMenu(pause=false){
 $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
- if(!['dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','strategy','difficulty','pace','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!['dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','strategy','specialPlan','difficulty','pace','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
  const step=({ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,Tab:e.shiftKey?-1:1})[e.code];
  if(!step)return;
  const buttons=Array.from($('panel').querySelectorAll('button'));
@@ -413,7 +458,7 @@ function showHUD(){
 
 function panels(title,blurb,options,tag=document.title){
  $('shade').hidden=false;
- const panel=$('panel');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['dekeList','dekeLesson','dekeCard','dekeResult','school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',['school','dekeList'].includes(view.screen));panel.classList.toggle('strategy',view.screen==='strategy');panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
+ const panel=$('panel');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['dekeList','dekeLesson','dekeCard','dekeResult','school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',['school','dekeList'].includes(view.screen));panel.classList.toggle('strategy',['strategy','specialPlan'].includes(view.screen));panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
  const list=panel.lastChild;
  if(view.screen==='pause'&&!view.demonstrating&&!state.dekeDrill?.demo){
   const p=paces[view.pace];
@@ -520,7 +565,9 @@ function pauseGame(){
   state.checkDrill?'Плечом в плечо · '+state.checkDrill.title+' · '+(state.checkDrill.index+1)+' из 3':
   (state.rules&&!state.penaltyShot?'Матч '+state.lines.map(l=>l.all.length).join('×'):modeTitle[state.mode])+(state.mode==='match'?'  ·  Броски '+state.shots[0]+' – '+state.shots[1]+'  ·  Отборы клюшкой '+state.stats.steals[0]+' – '+state.stats.steals[1]+'  ·  Силовые '+state.stats.hits[0]+' – '+state.stats.hits[1]+'  ·  Прижимы '+state.stats.pins[0]+' – '+state.stats.pins[1]:state.mode==='free'?'':'  ·  Броски '+state.shots[0]);
  const penalties=state.rules&&Rink.penalties.report();
- panels('Пауза',info+(penalties?'<div class="ruleCard"><b>На скамейке штрафников</b>'+penalties+'</div>':''),[
+ const shape=state.rules&&!state.penaltyShot&&special.scheme(state.lines[0]);
+ const scheme=shape?'<br>'+situations[Rink.penalties.short(0)?'kill':'power']+' · '+special.titles[shape]:'';
+ panels('Пауза',info+scheme+(penalties?'<div class="ruleCard"><b>На скамейке штрафников</b>'+penalties+'</div>':''),[
   ['Продолжить',resumeGame,'hot'],
   ...(state.penaltyPractice?[['К штрафным упражнениям',Rink.rulePanel.menu]]:Rink.checkpoint.saveOption()),
   ['Камера · '+(Rink.profiles.side?'С трибуны':'За воротами'),()=>Rink.lensPanel.open()],

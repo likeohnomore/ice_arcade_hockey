@@ -18,6 +18,25 @@ Rink.discipline=(()=>{
   return s.lines[m.t].all.some(f=>f!==m&&!f.down&&!f.stun&&!f.rush&&!f.block&&
    (h.y-f.y)*d>20&&abs(h.x-f.x)<200&&dist(f,h)<357)
  }
+ // Оценка до выпада. У соперника могут измениться курс и положение ног.
+ // Решение судьи по-прежнему зависит от фактического контакта.
+ function safePoke(m,h){
+  if(!s.rules||s.ruleDrill||current()===profiles.rough||speed(h)<65||dist(m,h)>57)return true;
+  const a=Rink.turn(m.face,angle(m,s.p),1.05),c=Math.cos(a),b=Math.sin(a);
+  const reach=Rink.geo.modelUnit,feet=[-1,1].map(i=>Rink.skating.blade(h,i));
+  const pad=current()===profiles.careful?6:4.2;
+  let from=m.stick;
+  for(const time of [.012,.043,.09]){
+   const f=Math.sin(Math.PI*time/.23);
+   const length=(27+19*f)*reach,lateral=m.side*19*(1-.96*f)*reach;
+   const tip={x:m.x+m.vx*time+c*length-b*lateral,y:m.y+m.vy*time+b*length+c*lateral};
+   const ahead=v=>({x:v.x+h.vx*time,y:v.y+h.vy*time});
+   if(gap(from,tip,ahead(s.p))<6)return true;
+   if(feet.some(v=>gap(from,tip,ahead(v))<pad))return false;
+   from=tip
+  }
+  return true
+ }
  function wantsBody(m,h,rookie,lane){
   if(!h||h.t===m.t||h.keeper||h.down||h.stun||m.rush||m.block||m.drawLock>0||s.pin||s.p.frozen)return false;
   const cfg=current(),d=dist(m,h);
@@ -78,5 +97,5 @@ Rink.discipline=(()=>{
   if(m.waitBlue===undefined)m.waitBlue=s.age;
   return s.age-m.waitBlue<(cfg===profiles.careful?.52:.28)
  }
- return {profiles,normalize,current,wantsBody,finish,pullUp,waitForLine,relief}
+ return {profiles,normalize,current,safePoke,wantsBody,finish,pullUp,waitForLine,relief}
 })();

@@ -13,7 +13,7 @@ Rink.official=(()=>{
   const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
   return {rulesetId,discipline,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'04.02',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot']}
+   season:'2026/27',revision:'04.03',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot']}
  }
  function init(settings){
   s.rules=null;
@@ -130,11 +130,13 @@ Rink.official=(()=>{
  }
  function directed(m,kind){
   const r=s.rules;if(!r||s.phase!=='live'||s.penaltyShot)return;
+  penalties.sync(r.fraction,true);
   const p=s.p,t=m.t,d=dir(t);
   r.ice=null;r.blocked=null;
-  r.source={team:t,number:m.number||1,kind,x:p.x,y:p.y};
-  tag(r,'releaseRule',t,{kind,number:m.number||1});
-  if(r.hybrid&&penalties.short(t))return;
+  const exempt=!!(r.hybrid&&penalties.short(t)),strength=s.lines.map(q=>q.all.length);
+  r.source={team:t,number:m.number||1,kind,x:p.x,y:p.y,exempt,strength};
+  tag(r,'releaseRule',t,{kind,number:m.number||1,exempt,strength});
+  if(exempt)return;
   if((p.y-M)*d+puckR>=0||p.vy*d<=0)return;
   r.ice={...r.source,side:flank(p.x),race:null,visible:false,teamCount:s.skaterCount}
  }

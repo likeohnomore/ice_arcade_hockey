@@ -1,11 +1,11 @@
 // Восстанавливаем матч с вбрасывания. В памяти браузера нет ссылок на объекты полевых.
 'use strict';
 Rink.checkpoint=(()=>{
- const {state:s,penalties:b,ui,official:o}=Rink,key='led.match.save.0402';
+ const {state:s,penalties:b,ui,official:o}=Rink,key='led.match.save.0403';
  const pair=x=>Array.isArray(x)&&x.length===2&&x.every(n=>Number.isSafeInteger(n)&&n>=0);
  function read(){
   try{
-   const v=JSON.parse(localStorage.getItem(key)),r=o.config(v.cfg),box=v.box;
+   const v=JSON.parse(localStorage.getItem(key)??localStorage.getItem('led.match.save.0402')),r=o.config(v.cfg),box=v.box;
    if(![3,5].includes(v.n)||v.n===3&&r.rulesetId!=='simple'||!Number.isFinite(v.time)||
     v.time<0||v.time>r.length*60||typeof v.ot!=='boolean'||(!v.ot&&!v.time)||
     !Number.isInteger(v.period)||v.period<1||v.period>r.periods||!Number.isInteger(v.index)||!Rink.faceoff.spots[v.index]||
