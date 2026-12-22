@@ -68,10 +68,10 @@ function press(code,mouse=false){
  if(action==='repeat')ui.redo();
  if(state.mode!=='free')playAction(action);
 }
-function playAction(action){
+function playAction(action,button=-1){
  if(state.phase==='whistle')return;
  if(state.draw?.practice&&state.draw.done)return;
- if(Rink.bind.casual&&(action==='pass'||action==='shoot'))return casualAction(action);
+ if(Rink.bind.casual&&(action==='pass'||action==='shoot'))return casualAction(action,button);
  if((action==='pass'||action==='cut')&&state.mode!=='duel')actions.passKey(action==='cut');
  if(action==='shoot')actions.actionDown();
  if(action==='slap'){
@@ -183,19 +183,25 @@ function touchMode(){
  if(p.target===user)return !p.last||p.last.keeper?'wait':'receive';
  const window=Rink.crease.window();
  if(window===0)return 'rebound';
- if(window===-1&&Rink.defense.pick(user))return 'defend';
+ if(window===-1&&Rink.defense.pick(user,view.device==='pad'&&Rink.bind.casual))return 'defend';
  if(Rink.crease.canBlock(user))return 'block';
  if(window===1)return 'clear';
  if(p.rebound>0&&p.attackSide===0)return 'rebound';
  if(mode==='solo'||mode==='duel')return 'wait';
  return 'defend'
 }
-function casualAction(action){
+function casualAction(action,button=-1){
  const mode=touchMode();
  if(mode==='ready'||state.draw?.released&&!state.draw.done&&state.age-state.draw.at<=.19){
   if(action==='pass')actions.passKey();else actions.actionDown();return
  }
  if(action==='pass'){
+  if(button>=0&&state.mode==='match'&&state.phase==='live'&&['defend','block','clear','rebound'].includes(mode)){
+   const label=Rink.bind.label(button,'pad');
+   const message=mode==='defend'?Rink.defense.padPress():layouts[mode][0];
+   view.padFeedback={label,message,until:state.age+.75,request:keys.defense,user:state.user};
+   if(mode==='defend')return
+  }
   if(mode==='free')keys.brake=true;
   else if(mode==='block')Rink.crease.start(state.user);
   else if(mode==='clear')Rink.crease.queue();

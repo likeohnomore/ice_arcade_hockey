@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true,args:['--disable-background-networking']});
  try{
- for(const file of ['index.html','Led_Rev_03.11a.1.html']){
+ for(const file of ['index.html','Led_Rev_03.11a.2.html']){
  const errors=[];
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.on('pageerror',e=>errors.push(e.message));

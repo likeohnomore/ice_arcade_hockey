@@ -127,7 +127,7 @@ const modeTitle={crease:'На пятаке',boards:'Борьба у борта',
 const drillHelp={trio:'Зелёный пунктир — пас открыт. Оранжевый — риск перехвата.',free:'Пройди змейкой между конусами. Отпусти направление, чтобы скользить.',solo:'Обведи конусы и брось по воротам. Повтори атаку кнопкой ↻.',duel:'Смести вратаря в сторону и брось в открытый угол.',pair:'Вытяни защитника. Отдай пас и нажми бросок до приёма шайбы.',match:'Ты за красных  •  Атака вверх ↑'};
 function clearInput(){
  // Траектория уже выпущенной шайбы сохраняется в паузе.
- view.mouse=null;view.mouseButton=null;
+ view.padFeedback=null;view.mouse=null;view.mouseButton=null;
  view.heldKeys.clear();clearKeys();view.buttonID=view.stickID=view.passID=null;
  view.shotGesture=null;view.rawMove=null;view.boost=view.padBoost=false;
  $('joy').classList.remove('boost');$('joy').style.cssText='';$('knob').style.transform=''
@@ -308,6 +308,16 @@ function showHUD(){
  }else if(state.checkDrill){
   const shoulder=casual?pass:hit;
   write($('keys'),[move,shoulder+' · силовой',repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
+ }else if(pad&&view.padFeedback&&state.phase==='live'&&state.age<view.padFeedback.until&&state.user===view.padFeedback.user){
+  const {request,label,message}=view.padFeedback;
+  let text=message;
+  if(request){
+   if(keys.defense!==request)text=request.launched?'Рывок плечом':'Сближение отменено';
+   else if(request.obstacle)text='Путь перекрыт';
+   else if(!state.user.cool)text='Сближение'
+  }
+  if(text.startsWith('Восстановление')&&!state.user.cool)text='Силовой готов';
+  write($('keys'),label+'   ·   '+text)
  }else write($('keys'),legend.filter(Boolean).join('     '));
  if(state.draw)Rink.drawPanel.hud(state.draw);
  if(state.rules)Rink.rulePanel.hud();

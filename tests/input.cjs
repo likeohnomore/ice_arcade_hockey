@@ -13,11 +13,12 @@ function boot(){
  });
  const pad={index:0,connected:true,mapping:'standard',id:'DualSense (Vendor: 054c)',axes:[0,0,0,0],
    buttons:Array.from({length:17},()=>({pressed:false}))};
+ const pads=[pad];
  const ctx=vm.createContext({
   localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},
   document:{getElementById:el,body:el('body'),addEventListener(){},hasFocus:()=>true,createElement:()=>el('temp')},
   matchMedia:()=>({matches:false}),addEventListener:(e,fn)=>(events[e]??=[]).push(fn),
-  navigator:{getGamepads:()=>[pad]},innerHeight:720,innerWidth:1280,devicePixelRatio:1,
+  navigator:{getGamepads:()=>pads},innerHeight:720,innerWidth:1280,devicePixelRatio:1,
   clearTimeout,setTimeout,console
  });
  for(const [,file]of read('index.html').matchAll(/<script src="([^"]+)"/g)){
@@ -30,7 +31,7 @@ function boot(){
  function poll(x,y,...b){
   pad.axes[0]=x;pad.axes[1]=y;pad.buttons.forEach((v,i)=>v.pressed=b.includes(i));game.pad.poll(0)
  }
- return {game,key,poll,el,pad}
+ return {game,key,poll,el,pad,pads}
 }
 const {game,key,poll,el,pad}=boot();
 const {ui,keys:k,view:v,state:s,bind,controls,actions,match}=game;
@@ -400,4 +401,107 @@ console.log('OK · проброс в матче, 24 сочетания каме�
  ui.pauseGame();ui.resumeGame();assert.equal(s.draw.accepted.kind,'back');
  key('KeyK');key('KeyK',false);assert.equal(s.draw.accepted.kind,'back');
  console.log('OK · 60 вариантов ввода на точке, удержание, пауза и повтор')
+}
+
+// Личные назначения PlayStation. Не меняем стандартные кнопки других игроков.
+{
+storage.clear();
+boot().game.bind.select('casual');
+const cfg=JSON.parse(storage.get('led.input.v2'));
+Object.assign(cfg.profiles.casual.pad,{pass:[0,5],shoot:[1,4],trick:[2]});
+cfg.glyph='ps';storage.set('led.input.v2',JSON.stringify(cfg));
+const {game:g,poll,el,pad,pads}=boot();
+const {state:s,keys:k,actions:a,ui,match:m,bind}=g;
+assert.equal(bind.hint('pass','pad'),'✕');assert.equal(bind.lookupCode('pad',5),'pass');
+function scene(d,n=5){
+ ui.startGame('match',false,n);s.phase='live';s.draw.done=true;s.age=3;
+ let u=s.user,h=s.lines[1].all[0];
+ for(let [i,q] of s.men.entries())Object.assign(q,{x:180,y:300+i*58,drawLock:2,vx:0,vy:0});
+ Object.assign(u,{drawLock:0,x:0,y:660,face:-Math.PI/2,course:-Math.PI/2});
+ Object.assign(h,{x:0,y:660-d});a.take(h);g.skating.stickPos(h);Object.assign(s.p,h.stick);
+ return {u,h}
+}
+
+const checks=()=>s.events.filter(e=>e.type==='checkStart').length;
+for(const n of [3,5])for(const side of [false,true]){
+ g.profiles.switchTo(side);
+ for(const [d,c,b,hold] of [[48,0,0,false],[48,0,5,false],[48,0,50,false],[48,.32,0,false],
+  [165,0,0,false],[225,0,0,true],[48,0,50,true]]){
+  poll(0,0);if(b===50)poll(0,0,5);
+  const {u}=scene(d,n);u.cool=c;
+  const press=()=>poll(0,0,...(b===50?[5,0]:[b]));
+  press();ui.showHUD();assert.ok(el('keys').textContent.startsWith(b===5?'R1':'✕'));
+  if(c){assert.ok(!u.rush);assert.ok(k.defense?.tap)}
+  if(!hold)poll(0,0);
+  for(let i=0;i<120;i++){if(hold)press();m.tick()}
+  const msg=[n,side,d,c,b,hold].join('/');
+  assert.equal(s.stats.hits[0],1,msg);assert.equal(checks(),1,msg);
+ }
+}
+g.profiles.switchTo(false);
+// Радиус кольца, краткий выход за границу и нажатие в пределах допуска.
+for(const puck of [true,false]){
+ poll(0,0);
+ const {u,h}=scene(246),wing=s.lines[1].all[1],target=puck?h:wing;
+ const move=()=>poll(puck?0:1,0);
+ const range=puck?245:156;
+ const place=d=>Object.assign(target,puck?{x:u.x,y:u.y-d}:{x:d,y:u.y});
+ place(range+1);move();assert.ok(!k.mark);
+ place(range);move();assert.equal(k.mark.target,target);
+ place(range+16);s.age+=.18;move();assert.equal(k.mark.target,target);
+ s.age+=.08;move();assert.ok(!k.mark);
+ place(range);move();place(range+12);s.age+=.14;poll(puck?0:1,0,0);
+ assert.equal(k.defense.h,target);assert.equal(checks(),0)
+}
+// Сближение с движущимся соперником после потери шайбы, в том числе при ходе назад.
+for(const d of [40,110,152,198,235]){
+ poll(0,0);
+ const {u,h}=scene(d);
+ a.take(u);a.release(u,120,0);a.take(h);g.skating.stickPos(h);Object.assign(s.p,h.stick);
+ const back=d<132?1:0;
+ Object.assign(h,{drawLock:0,vy:130,face:Math.PI/2,course:Math.PI/2,aiDelay:2});
+ poll(0,back);assert.equal(k.mark.target,h);
+ poll(0,back,0);poll(0,back);
+ for(let i=0;i<100&&!s.stats.hits[0];i++)m.tick();
+ assert.ok(s.stats.hits[0],['counter',d,checks()].join('/'))
+}
+for(const cancel of ['deke','turn','pass','switch','pause','reverse']){
+ poll(0,0);
+ const {h}=scene(185);
+ poll(0,0,0);assert.ok(k.defense?.held);
+ if(cancel==='deke')h.deke=.24;
+ if(cancel==='turn'){k.defense.pace=145;k.defense.course=0;h.vx=-125}
+ if(cancel==='pass')a.release(h,320,0);
+ if(cancel==='switch')poll(0,0,0,1);
+ if(cancel==='pause'){ui.pauseGame();ui.resumeGame()}
+ if(cancel==='reverse')poll(0,1,0);
+ m.tick();assert.ok(!k.defense,cancel);assert.equal(checks(),0,cancel)
+}
+poll(0,0);
+{
+ const {u}=scene(38);u.cool=.6;poll(0,0,0);ui.showHUD();
+ assert.match(el('keys').textContent,/Восстановление/);assert.ok(!k.defense&&!u.rush)
+}
+poll(0,0);
+{
+ const {u,h}=scene(120),other=s.lines[1].all[1];
+ Object.assign(other,{x:34,y:u.y});
+ poll(1,0,0);assert.equal(u.closeTarget,other);poll(0,0);
+ for(let i=0;i<17;i++)m.tick();
+ assert.equal(s.stats.rough[0],1);assert.equal(s.p.holder,h)
+}
+{
+ const {u}=scene(235);a.take(u);poll(0,0,0);assert.equal(s.stats.pass[0],1);
+ poll(0,0,0,5);assert.equal(s.stats.pass[0],1);assert.equal(checks(),0)
+}
+poll(0,0);
+{
+ const {u}=scene(48);
+ const second=JSON.parse(JSON.stringify(pad));second.index=1;
+ pads.push(second);poll(0,0);second.buttons[0].pressed=true;poll(0,0);
+ assert.ok(u.rush);assert.equal(checks(),1);
+ second.buttons[0].pressed=false;poll(0,0);pads.pop();poll(0,0);
+ assert.equal(g.view.screen,'pause')
+}
+console.log('OK · Казуал, PlayStation, 28 выходов на корпус, отмена, контакт без шайбы, пас, второй геймпад')
 }

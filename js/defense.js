@@ -106,69 +106,129 @@ Rink.defense=(()=>{
   return a
  }
  const helped=()=>hooks.checkHelp?.()!==false;
- function available(s){
+ function available(s,buffer=.18){
   const p=state.p;
   return !!s&&s===state.user&&state.mode==='match'&&state.phase==='live'&&!state.aiOnly&&
    !p.frozen&&!p.holder?.keeper&&p.holder?.t!==s.t&&p.target?.t!==s.t&&
-   !s.down&&!s.stun&&!s.rush&&!s.poke&&!s.block&&s.cool<=.18&&!keys.brake&&!state.pin
+   !s.down&&!s.stun&&!s.rush&&!s.poke&&!s.block&&s.cool<=buffer&&!keys.brake&&!state.pin
  }
- function marked(s){
-  if(!available(s))return null;
+ // На геймпаде даём время увидеть цель и перенести палец на кнопку.
+ // После пересечения границы доступна короткая зона удержания, без
+ // продления от повторной отрисовки или повторного опроса контроллера.
+ const padRange={puck:245,wing:156,neutral:76,grace:.23};
+ function marked(s,buffer,pad=false,last=null){
+  if(!available(s,buffer))return null;
   const h=state.p.holder,active=hyp(keys.x,keys.y)>.25;
   const a=active?Math.atan2(keys.y,keys.x):s.face;
   const hd=h?dist(s,h):Infinity,ha=h?abs(diff(a,angle(s,h))):Infinity;
   // Нейтральный стик отдаёт предпочтение шайбе, движение выбирает фланг.
-  if(!active&&hd<=132)return null;
+  const reach=pad?padRange.puck:132;
+  if(!active&&hd<=reach)return null;
   let target=null,best=Infinity;
   for(const q of state.men){
    if(q===h||q.t===s.t||q.keeper||q.down||q.stun)continue;
    const d=dist(s,q),err=abs(diff(a,angle(s,q)));
-   if(d>(active?88:52)||err>(active?1.06:1.55))continue;
-   if(hd<=132&&(ha<.55||err+.24>=ha)&&hd<d+38)continue;
-   if(hd<=132&&ha<.75&&gap(s,h,q)<diameter)continue;
-   const score=d+err*43;
+   const keep=q===last;
+   const limit=pad?(active||keep?padRange.wing:padRange.neutral):(active?88:52);
+   if(d>limit+(keep?26:0)||err>(active?1.06:1.55)+(keep?.20:0))continue;
+   if(hd<=reach&&(ha<.55||err+.24>=ha)&&hd<d+38)continue;
+   if(hd<=reach&&ha<.75&&gap(s,h,q)<diameter)continue;
+   const score=d+err*43-(keep?24:0);
    if(score>=best||blocked(s,q,q,Math.min(.2,d/340)))continue;
    best=score;target=q
   }
   return target
  }
- function pick(s){
-  if(!available(s)||!helped())return null;
+ const padBuffer=.40;
+ function pick(s,pad=false,track=false){
+  const buffer=pad?padBuffer:.18;
+  const forget=()=>{if(track)keys.mark=null;return null};
+  if(!available(s,buffer)||!helped())return forget();
   const req=keys.defense;
   if(req?.tap&&req.s===s)return req.h;
-  const q=marked(s);
-  if(q)return q;
-  const h=carrier(s);
-  if(!h||dist(s,h)>132||reversing(s,h))return null;
-  if(blocked(s,h,h,Math.min(.24,dist(s,h)/330)))return null;
-  return h
+  const h=carrier(s),mark=pad&&keys.mark;
+  const last=mark&&mark.s===s&&mark.owner===state.p.holder&&state.age<=mark.until?mark.target:null;
+  const remember=(target,limit)=>{
+   if(track&&(target!==last||dist(s,target)<=limit)){
+    if(!mark||mark.target!==target||mark.s!==s||mark.owner!==state.p.holder)
+     keys.mark={s,owner:state.p.holder,target,until:state.age+padRange.grace};
+    else mark.until=state.age+padRange.grace
+   }
+   return target
+  };
+  const q=marked(s,buffer,pad,last);
+  if(q){
+   const active=hyp(keys.x,keys.y)>.25;
+   const a=active?Math.atan2(keys.y,keys.x):s.face;
+   const valid=abs(diff(a,angle(s,q)))<=(active?1.06:1.55);
+   return remember(q,valid?(active?padRange.wing:padRange.neutral):0)
+  }
+  if(!h||(pad&&h.stun)||dist(s,h)>(pad?padRange.puck+(last===h?30:0):132))return forget();
+  // Защитник может уже пятиться перед нападающим при нажатии.
+  // Отменой считаем новый отвод стика после начала сближения.
+  if(!pad&&reversing(s,h))return forget();
+  if(blocked(s,h,h,Math.min(.24,dist(s,h)/330)))return forget();
+  if(pad&&dist(s,h)>132&&Rink.crease.canBlock(s)&&
+     (hyp(keys.x,keys.y)<=.25||(Rink.systems.enabled()?Rink.visibleWind(h)>.18:h.intent)))return forget();
+  return remember(h,padRange.puck)
  }
- function startTap(s,h,held){
+ function startTap(s,h,held,pad=false){
+  if(pad)keys.mark=null;
   const a=closeAngle(s,h);
   if(a!==null&&s.cool<=0){
    keys.defense=null;
    Rink.shoulder.start(s,a,h);
    return
   }
-  keys.defense={s,h,held,tap:true,start:state.age,owner:state.p.holder,angle:angle(s,h),
+  keys.defense={s,h,held,pad,tap:true,back:pad&&reversing(s,h),start:state.age,owner:state.p.holder,angle:angle(s,h),
    course:Math.atan2(h.vy,h.vx),pace:Rink.speed(h),deke:h.deke}
+ }
+ // Помощь геймпада только по команде. Держим одну цель до броска
+ // корпусом, смены владения, финта или явной отмены стиком.
+ function padPress(){
+  const s=state.user;
+  if(s.down||s.stun)return 'Игрок сбит с ног или оглушён';
+  if(s.rush)return 'Силовой уже начат';
+  if(state.pin?.d===s)return 'Прижим у борта';
+  if(s.block||s.poke||s.cool>padBuffer){
+   const seconds=(Math.ceil(10*Math.max(s.cool,s.block,s.poke))/10).toFixed(1);
+   return 'Восстановление · '+seconds.replace('.',',')+' с'
+  }
+  const q=pick(s,true);
+  if(q){
+   startTap(s,q,true,true);
+   return s.rush?'Рывок плечом':s.cool>0?'Силовой после восстановления':'Сближение'
+  }
+  if(state.p.target===s)return 'Приём паса';
+  if(s.cool>0)return 'Восстановление';
+  actions.check(s);
+  return s.rush?'Рывок по направлению':s.block?'Блок':'Нет цели'
  }
  function guide(s,req){
   const h=req.h,elapsed=state.age-req.start;
   const quit=()=>{keys.defense=null;return null};
-  if(req.s!==s||!available(s)||!helped()||req.owner!==state.p.holder||!state.men.includes(h)||
-     h.down||h.stun||elapsed>(req.held?1.6:.44)||reversing(s,h))return quit();
+  const away=reversing(s,h);
+  if(!away)req.back=false;
+  if(req.s!==s||!available(s,req.pad?padBuffer:.18)||!helped()||req.owner!==state.p.holder||!state.men.includes(h)||
+     h.down||h.stun||elapsed>(req.held?1.6:req.pad?.78:.44)||away&&!req.back)return quit();
   // Не преследуем финт или резкий разворот и не меняем выбранного соперника.
   if(h.deke>req.deke+.01||abs(diff(angle(s,h),req.angle))>1.38||
      req.pace>100&&Rink.speed(h)>84&&abs(diff(Math.atan2(h.vy,h.vx),req.course))>1.04)return quit();
   const a=closeAngle(s,h);
   if(a!==null&&s.cool<=0){
+   req.launched=true;
    keys.defense=null;Rink.shoulder.start(s,a,h);return null
   }
+  // При раннем повторном нажатии не разгоняемся сквозь соперника.
+  if(req.pad&&s.cool>0&&a!==null)return {x:0,y:0,brake:true};
   const time=clamp((dist(s,h)-diameter)/tune.sprint,.03,.24),to=future(h,time);
   const desired=angle(s,to),len=Math.min(48,dist(s,to));
   const end={x:s.x+cos(desired)*len,y:s.y+sin(desired)*len};
-  if(blocked(s,end,h,len/tune.sprint))return null;
+  if(blocked(s,end,h,len/tune.sprint)){
+   if(req.pad)req.obstacle=true;
+   return null
+  }
+  if(req.pad)req.obstacle=false;
   return {x:cos(desired),y:sin(desired),fast:true}
  }
  function reversing(s,h){
@@ -257,5 +317,5 @@ Rink.defense=(()=>{
   const a=raw+clamp(err*.8,-.52,.52)*align;
   return {x:m*cos(a),y:m*sin(a)}
  }
- return {enabled,hint,press,release,steer,intercept,closeAngle,marked,pick,startTap}
+ return {enabled,hint,press,padPress,release,steer,intercept,closeAngle,marked,pick,startTap}
 })();

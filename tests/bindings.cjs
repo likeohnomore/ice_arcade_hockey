@@ -5,7 +5,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  try{
- for(const file of ['index.html','Led_Rev_03.11a.1.html']){
+ for(const file of ['index.html','Led_Rev_03.11a.2.html']){
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.setDefaultTimeout(3000);
  const errors=[];page.on('pageerror',err=>errors.push(err.message));
@@ -80,7 +80,40 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
  });
  await page.reload();await tick(2);await click('help');await tab('pad');
  assert.equal(await get('cut'),'LS');assert.equal(await get('slap'),'Y');
- assert.equal(await get('trick'),'B');assert.equal(await get('pass',1),'LB');await tab('pc');
+ assert.equal(await get('trick'),'B');assert.equal(await get('pass',1),'LB');
+ // Два назначения на одно действие, как на сохранённом профиле PlayStation.
+ await page.locator('[data-scheme="casual"]').click();
+ await page.locator('[data-glyph="ps"]').click();
+ for(const [a,i,b] of [['pass',1,5],['shoot',0,1],['shoot',1,4],['trick',0,2]]){
+  await button(a,i).click();await tick(1,[b]);await tick()
+ }
+ await page.reload();await tick(2);await click('help');await tab('pad');
+ const savedPad=await page.evaluate(()=>localStorage.getItem('led.input.v2'));
+ assert.deepEqual(await Promise.all([get('pass'),get('pass',1),get('shoot'),get('shoot',1),get('trick')]),['✕','R1','○','L1','□']);
+ await click('bindTest');
+ for(const [b,what] of [[0,'✕   ·   Пас / силовой'],[5,'R1   ·   Пас / силовой'],[1,'○   ·   Бросок / смена'],[2,'□   ·   Финт / силовой']]){
+  assert.equal((await tick(1,[b])).screen,'bindings');await tick();
+  assert.equal(await page.locator('#bindPrompt').textContent(),what)
+ }
+ await tick(1,[9]);await tick();assert.ok(await page.locator('#bindCover').isHidden());
+ assert.equal(await page.evaluate(()=>localStorage.getItem('led.input.v2')),savedPad);
+ await click('bindDone');
+ await page.evaluate(()=>{
+  const {ui,state:s,actions:a,skating}=Rink;
+  ui.startGame('match',false,5);s.phase='live';s.draw.done=true;s.age=3;
+  const u=s.user,h=s.lines[1].all[0];
+  for(const [i,q] of s.men.entries())Object.assign(q,{x:180,y:300+i*58,drawLock:2,vx:0,vy:0});
+  Object.assign(u,{drawLock:0,x:0,y:660,face:-Math.PI/2,course:-Math.PI/2});
+  Object.assign(h,{x:0,y:478});a.take(h);skating.stickPos(h);Object.assign(s.p,h.stick);
+  Rink.camera.updateCam(1)
+ });
+ await tick(2,[0]);
+ assert.match(await page.locator('#keys').textContent(),/✕ +· +Сближение/);
+ await tick(95);
+ assert.equal(await page.evaluate(()=>Rink.state.stats.hits[0]),1);
+ await page.reload();await tick(2);await click('help');await tab('pad');
+ await page.locator('[data-scheme="standard"]').click();
+ await tab('pc');
  await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new Error('test')}});
  await swap('up','KeyT');assert.match(await page.locator('#bindNote').textContent(),/Только до/);
  assert.equal(await get('up'),'T');

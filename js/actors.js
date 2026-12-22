@@ -16,9 +16,18 @@ function draw(s){
   ring(s,1.58,null,1,'#0d284533');
   if(s===state.user&&!state.aiOnly&&state.phase!=='goal'){
    const own=state.p.holder===s;
-   const color=own?'#e83325':s.block>0?'#0063bb':keys.crease?'#ea7700':keys.defense?.held?'#075bb7':state.p.rebound>0?'#ea7700':'#007764';
+   const padCheck=view.device==='pad'&&Rink.bind.casual&&state.mode==='match'&&state.phase==='live'&&!own;
+   const color=padCheck&&s.rush?'#ce5100':padCheck&&keys.defense?.pad?'#075bb7':own?'#e83325':s.block>0?'#0063bb':keys.crease?'#ea7700':keys.defense?.held?'#075bb7':state.p.rebound>0?'#ea7700':'#007764';
    const lw=clamp(.14*f.k*pt.sp,2.4,5.5);
    ring(s,2.06,'#fff',lw*2.35,'#ffffff8a');ring(s,2.06,color,lw);
+   if(padCheck&&s.rush>0){
+    // Направление толчка остаётся видимым и при поперечной ТВ-камере.
+    const x=s.x/FT,y=s.y/FT,dx=Math.cos(s.face),dy=Math.sin(s.face);
+    for(const side of [-1,1])for(const [ink,w] of [['#fff',8],['#ce5100',4]]){
+     scene.strokeLine3D(x+dx*3.55,y+dy*3.55,0,
+      x+dx*2.35-side*.83*dy,y+dy*2.35+side*.83*dx,0,ink,w)
+    }
+   }
    if(s.block>0){
     // Дуга показывает сторону блока, штрихи гаснут к концу стойки.
     for(let i=0;i<Math.ceil(14*s.block/.36);i++){
@@ -69,10 +78,11 @@ function surface(){
    if(r.delay)for(const m of state.men)if(m.t===q.team&&q.numbers.includes(m.number))ring(m,2.7,'#ad5300',3)
   }
  }
- const target=Rink.crease.window()===-1&&Rink.defense.pick(state.user);
+ const target=Rink.crease.window()===-1&&Rink.defense.pick(state.user,view.device==='pad'&&Rink.bind.casual);
  if(target){
   const ink=target===p.holder?'#bf4800':'#7041ac';
-  ring(target,2.38,'#fff',5);ring(target,2.38,ink,2.8)
+  const r=keys.defense?.tap?3.12:2.86;
+  ring(target,r,'#fff',6);ring(target,r,ink,3.4)
  }
  const dump=state.user?.intent?.kind==='dump'&&actions.clearVector();
  const bank=!dump&&Rink.bank.plan(),chip=p.chip;

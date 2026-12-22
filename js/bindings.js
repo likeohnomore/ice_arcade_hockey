@@ -33,7 +33,7 @@ Rink.bind=(()=>{
   if(scheme==='casual'&&a==='shoot')return 'Бросок / смена';
   return names[a]
  }
- let current='pc',back,editing,resetting=false,expires=0,writable=true;
+ let current='pc',back,editing,testing=false,resetting=false,expires=0,writable=true;
  const copy=v=>JSON.parse(JSON.stringify(v));
  const valid=(dev,code)=>dev==='pad'?Number.isInteger(code)&&code>=0&&code<pads.length:
   typeof code==='string'&&(Object.hasOwn(labels,code)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Enter|Backspace|CapsLock|Delete|Insert|Home|End|PageUp|PageDown)$/.test(code));
@@ -108,8 +108,15 @@ Rink.bind=(()=>{
   note(current==='pc'?'Выбери кнопку и нажми новую клавишу или кнопку мыши.':
     view.connected?'Выбери действие и нажми кнопку геймпада. Стики управляют движением и прицелом.':'Подключи геймпад и нажми любую кнопку.')
  }
+ function inspect(code,pad){
+  const action=lookupCode('pad',code);
+  const mark=label(code,'pad');
+  $('bindName').textContent='Геймпад '+(pad.index+1)+' · Кнопка '+code+(pad.mapping==='standard'?'':' · Нестандартная раскладка');
+  $('bindPrompt').textContent=(mark?mark+'   ·   ':'')+(action?actionName(action):'Не назначена')
+ }
  function cancel(){
-  if(!editing&&!resetting)return false;
+  if(!editing&&!resetting&&!testing)return false;
+  testing=false;
   clearTimeout(expires);editing=null;resetting=false;
   $('bindCover').hidden=true;$('bindReset').textContent='Сбросить';
   idle();return true
@@ -126,14 +133,16 @@ Rink.bind=(()=>{
    el.onclick=()=>begin(el.dataset.action,Number(el.dataset.idx))
   }
   for(const tab of $('bindTabs').querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.dev===current));
-  $('bindGlyphs').hidden=current!=='pad';
+  $('bindTest').hidden=$('bindGlyphs').hidden=current!=='pad';
   for(const el of $('bindScheme').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.scheme===scheme));
   for(const el of $('bindGlyphs').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.glyph===glyph));
   $('bindHelp').textContent=(current==='pc'?'Мышь задаёт прицел. Esc открывает паузу. ':
    (scheme==='casual'?'На краю левого стика включается рывок. ':'Левый стик задаёт направление. ')+
    'Правый уточняет прицел. В меню '+label(0)+' подтверждает выбор, '+label(1)+' возвращает назад. ')+
    'Вбрасывание по сигналу «Сейчас!». '+hint('pass',current)+' — назад, с направлением поперёк льда — на фланг. '+hint('shoot',current)+' — борьба. '+
-   'За своей синей короткое нажатие броска даёт вынос вдоль борта, удержание — бросок по воротам. Для точного выноса в любой зоне зажми бросок, укажи направление и нажми пас. Для силового нажми один раз, когда соперник отмечен кольцом. Направление движения выбирает соперника без шайбы. '+
+   'За своей синей короткое нажатие броска даёт вынос вдоль борта, удержание — бросок по воротам. Для точного выноса в любой зоне зажми бросок, укажи направление и нажми пас. '+
+   (current==='pad'&&scheme==='casual'?'В защите нажми '+map.pad.pass.map(n=>label(n)).join(' или ')+' для силового. Оранжевое кольцо отмечает игрока с шайбой, фиолетовое — без шайбы. Издали удерживай кнопку для сближения. Отведи стик назад для отмены. ':'Для силового нажми один раз, когда соперник отмечен кольцом. ')+
+   'Направление движения выбирает соперника без шайбы. '+
    (scheme==='casual'?'Умный пас выбирает передачу под крюк или на ход. Укажи направление, чтобы выбрать партнёра. ':'')+
    'Смени направление во время паса для поправки приёма. '+
    (scheme==='casual'?'Кнопка паса':'Кнопка силового')+' у своих ворот включает блок на линии броска или вынос при подборе. У чужих ворот нажми бросок до подбора, чтобы добить.';
@@ -142,6 +151,8 @@ Rink.bind=(()=>{
  function begin(action,index){
   cancel();editing={action,index,dev:current};
   $('bindCover').hidden=false;
+  $('bindCancel').textContent='Отмена · Esc';
+  $('bindExplanation').textContent='Если кнопка занята, действия обменяются кнопками.';
   $('bindName').textContent=actionName(action);
   $('bindPrompt').textContent=current==='pc'?'Нажми клавишу или кнопку мыши':'Нажми кнопку геймпада';
   expires=setTimeout(cancel,14000)
@@ -176,8 +187,8 @@ Rink.bind=(()=>{
    </div>
    <div id="bindNote" aria-live="polite"></div><div id="bindRows"></div>
    <p id="bindHelp"></p>
-   <footer><button id="bindReset">Сбросить</button><button id="bindDone">Понятно</button></footer>
-   <div id="bindCover" hidden><div><h3 id="bindName"></h3><b id="bindPrompt"></b><p>Если кнопка занята, действия обменяются кнопками.</p><button id="bindCancel">Отмена · Esc</button></div></div>`);
+   <footer><button id="bindReset">Сбросить</button><button id="bindTest">Проверить кнопки</button><button id="bindDone">Понятно</button></footer>
+   <div id="bindCover" hidden><div><h3 id="bindName"></h3><b id="bindPrompt" aria-live="polite"></b><p id="bindExplanation"></p><button id="bindCancel">Отмена · Esc</button></div></div>`);
   if(presets.legacy)$('bindScheme').insertAdjacentHTML('beforeend','<button data-scheme="legacy">Мои · 03.06a</button>');
   for(const el of panel.querySelectorAll('[data-scheme],[data-glyph]'))el.onclick=()=>{
    cancel();
@@ -197,6 +208,15 @@ Rink.bind=(()=>{
    set(current,defaults[current]);save();cancel();paint();
    note(writable?'Исходные кнопки восстановлены':'Исходные кнопки восстановлены до закрытия страницы',writable?'ok':'warn')
   };
+  $('bindTest').onclick=()=>{
+   cancel();testing=true;
+   $('bindName').textContent='Проверка кнопок';
+   $('bindPrompt').textContent='Нажми кнопку геймпада';
+   $('bindExplanation').textContent='Покажем, какую кнопку видит браузер и какое действие ей назначено. Настройки сохранятся без изменений.';
+   $('bindCancel').textContent='Завершить · '+label(9,'pad')+' / Esc';
+   $('bindCover').hidden=false;
+   $('bindCancel').focus({preventScroll:true})
+  };
   $('bindDone').onclick=close;
   $('bindCancel').onclick=cancel;
   paint();
@@ -208,6 +228,7 @@ Rink.bind=(()=>{
    e.preventDefault();e.stopImmediatePropagation();
    if(!e.repeat&&!cancel())close();return
   }
+  if(testing&&e.code==='Tab'){e.preventDefault();return}
   if(!editing)return;
   if(e.ctrlKey||e.altKey||e.metaKey)return;
   e.preventDefault();e.stopImmediatePropagation();
@@ -227,5 +248,5 @@ Rink.bind=(()=>{
  addEventListener('blur',()=>{if(view.screen==='bindings')cancel()});
  return {hint,label,lookupCode,held,show,cancel,close,capture,idle,detect,select,setMobileDeke,setMobileAssist,
   get mobileAssist(){return mobileAssist},
-  get editing(){return editing},get scheme(){return scheme},get casual(){return scheme==='casual'},get mobileDeke(){return mobileDeke}}
+  inspect,get testing(){return testing},get editing(){return editing},get scheme(){return scheme},get casual(){return scheme==='casual'},get mobileDeke(){return mobileDeke}}
 })();

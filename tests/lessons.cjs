@@ -22,7 +22,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
   const course=async()=>{await click('#practice');await click(/Командная игра/);assert.equal(await screen(),'school')};
   const play=async()=>{await click(/На лёд/);await draw();assert.equal(await screen(),'play')};
   const hit=async(action,key)=>{if(touch)await click('#'+action);else await page.keyboard.press(key)};
-  await page.goto(pathToFileURL(path.resolve(__dirname,'..',w===390?'index.html':'Led_Rev_03.11a.1.html')).href);
+  await page.goto(pathToFileURL(path.resolve(__dirname,'..',w===390?'index.html':'Led_Rev_03.11a.2.html')).href);
   await draw();await course();await shot('course');
   await click(/Два в один/);await shot('card');
   assert.match(await page.locator('.command').innerText(),touch?/Пас.*С ходу/:/J.*K/);

@@ -4,7 +4,9 @@
 const {state,keys,controls,ui,view,clamp}=Rink;
 const { $ }=view;
 const {held}=Rink.bind;
-let active=null,previous=[],lastNav=0,nav=0,screen='',selection=null,enabled=true,horizontal=0;
+let active=null,lastNav=0,nav=0,screen='',selection=null,enabled=true,horizontal=0;
+// Браузер может видеть и физический, и виртуальный контроллер.
+let samples=new Map();
 function axis(x=0,y=0){
  const len=Math.hypot(x,y);
  if(!Number.isFinite(len)||len<=.19)return [0,0];
@@ -27,7 +29,7 @@ function showDevice(p){
 }
 function disconnect(){
  if(active===null)return;
- active=null;previous=[];screen='';selection=null;Rink.bind.cancel();showDevice(null);
+ samples.delete(active);active=null;screen='';selection=null;Rink.bind.cancel();showDevice(null);
  if(view.device==='pad'){
   if(view.screen==='play')ui.pauseGame();
   controls.device('keyboard');ui.clearInput()
@@ -83,20 +85,37 @@ function poll(now){
  try{pads=Array.from(navigator.getGamepads()).filter(p=>p&&p.connected!==false&&p.buttons.length>=4)}
  catch{enabled=false;disconnect();return}
  let p=pads.find(g=>g.index===active);
- if(!p){
-  disconnect();
-  p=pads.find(g=>buttons(g).some(Boolean))||pads[0];if(!p)return;
+ if(!p)disconnect();
+ const current=new Map();
+ let pressed=null;
+ for(const pad of pads){
+  const b=buttons(pad),old=samples.get(pad.index);
+  current.set(pad.index,b);
+  if(b.some((v,i)=>v&&!old?.[i])&&(!pressed||pad===p))pressed=pad
+ }
+ p=pressed||p||pads[0];
+ if(!p){samples=current;return}
+ if(active!==p.index){
+  if(active!==null&&view.screen==='play'&&view.device==='pad')ui.clearInput();
   active=p.index;showDevice(p)
  }
- const b=buttons(p),press=i=>b[i]&&!previous[i];
+ const b=current.get(active);
+ const previous=samples.get(active)||[];samples=current;
+ const press=i=>b[i]&&!previous[i];
  const [lx,ly]=axis(p.axes[0],p.axes[1]),[rx,ry]=axis(p.axes[2],p.axes[3]);
  const down=a=>held('pad',a,i=>b[i]);
  const was=a=>held('pad',a,i=>previous[i]);
  const fire=a=>down(a)&&!was(a);
+ if(view.screen==='bindings'&&Rink.bind.testing){
+  const n=b.findIndex((v,i)=>press(i));
+  if(n===9)Rink.bind.cancel();
+  else if(n!==-1)Rink.bind.inspect(n,p);
+  return
+ }
  if(view.screen==='bindings'&&Rink.bind.editing){
   const n=b.findIndex((v,i)=>press(i));
   if(n!==-1)Rink.bind.capture('pad',n);
-  previous=b;return
+  return
  }
  if(view.device!=='pad'&&(b.some((v,i)=>press(i))||Math.hypot(lx,ly)>.48||Math.hypot(rx,ry)>.48))controls.device('pad');
  if(view.device==='pad'){
@@ -117,14 +136,22 @@ function poll(now){
    const across=Rink.profiles.side?ry:rx;
    controls.setAim(ax,ay,rx||ry?clamp(across*1.35,-1,1):null);
    if(state.mode!=='free'){
-    if(fire('pass')||fire('cut'))controls.playAction(fire('cut')?'cut':'pass');
+    // В защите каждая физическая кнопка имеет свой фронт. Одновременное
+    // нажатие двух дублей всё равно даёт только одну команду.
+    const casual=Rink.bind.casual&&state.mode==='match';
+    // Фиксируем границу выбора на вводе, независимо от отрисовки камеры.
+    if(casual&&state.phase==='live'&&Rink.crease.window()===-1)Rink.defense.pick(state.user,true,true);
+    else keys.mark=null;
+    const fresh=casual?b.findIndex((v,i)=>press(i)&&Rink.bind.lookupCode('pad',i)==='pass'):-1;
+    const second=fresh>=0&&was('pass')&&state.phase==='live'&&state.p.holder?.t===1&&controls.touchMode()==='defend';
+    if(fire('pass')||fire('cut')||second)controls.playAction(fire('cut')?'cut':'pass',fresh);
+    if(keys.defense?.pad&&was('pass')&&!down('pass'))Rink.defense.release(false);
     for(const action of ['slap','trick','shoot'])if(fire(action))controls.playAction(action);
     if(was('shoot')&&!down('shoot'))controls.releaseShot()
    }
   }
  }
- previous=b
 }
-addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===active)disconnect()});
+addEventListener('gamepaddisconnected',e=>{samples.delete(e.gamepad.index);if(e.gamepad.index===active)disconnect()});
 Object.assign(Rink.pad,{poll,axis});
 })();
