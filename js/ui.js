@@ -242,10 +242,10 @@ function showHUD(){
  const mine=state.p.holder===state.user,incoming=state.p.target===state.user;
  const [baseLabel,normalShot]=Rink.controls.layouts[touchMode];
  const aiming=keys.held&&!!Rink.actions.clearVector();
- const freeAim=aiming&&keys.freeAim,shotLabel=freeAim?'ВЫНОС':normalShot;
+ const shotLabel=normalShot,quick=touchMode==='quick'||touchMode==='quickBank';
  const helpDefense=touchMode==='defend'&&Rink.defense.enabled();
  const defense=helpDefense?Rink.defense.hint():'';
- const passLabel=aiming?'ВЫНОС':defense==='rough'?'ПЛЕЧО':helpDefense?(defense==='hit'?'СИЛОВОЙ':'ОТБОР'):baseLabel;
+ const passLabel=aiming?(quick?'ТОЧНО':'ВЫНОС'):defense==='rough'?'ПЛЕЧО':helpDefense?(defense==='hit'?'СИЛОВОЙ':'ОТБОР'):baseLabel;
  if($('pass').dataset.defense!==defense)$('pass').dataset.defense=defense;
  $('pass').classList.toggle('pursuit',!!keys.defense?.held);
  $('pad').classList.toggle('waiting',touchMode==='wait');
@@ -254,14 +254,14 @@ function showHUD(){
  if($('pass').dataset.label!==passLabel){$('pass').dataset.label=passLabel;write($('pass'),passLabel)}
  if($('main').dataset.mode!==touchMode||$('main').dataset.label!==shotLabel){
   $('main').dataset.mode=touchMode;$('main').dataset.label=shotLabel;
-  $('main').innerHTML=shotLabel+(freeAim?'<small>отпусти</small>':mine&&touchMode!=='relief'?'<small>держи · сила</small>':'')
+  $('main').innerHTML=shotLabel+(quick?'<small>держи · бросок</small>':mine&&touchMode!=='relief'?'<small>держи · сила</small>':'')
  }
  $('main').classList.toggle('charge',keys.held&&mine);
  if(keys.held&&mine)$('main').style.setProperty('--power',Math.min(1,(state.age-keys.start)/tune.releaseTime)*360+'deg');
  const done=!!state.boardDrill?.finished||!!state.creaseDrill?.done;
  $('pass').hidden=done||state.creaseDrill?.index===2||state.pin?.d===state.user||!!state.checkDrill?.kind||state.mode==='duel'||!!state.bank&&touchMode!=='bank'&&touchMode!=='bankAim';
  $('main').hidden=done||!!state.creaseDrill&&state.creaseDrill.index!==2||!!state.checkDrill||!!state.bank&&touchMode!=='attack';
- $('pass').classList.toggle('bank',touchMode==='bank');
+ $('pass').classList.toggle('bank',touchMode==='bank'||touchMode==='quickBank');
  $('deke').hidden=done||!!state.creaseDrill||!!state.pin||!!state.checkDrill||!!state.bank&&touchMode!=='attack'||Rink.bind.mobileDeke!=='button'||!mine||state.phase!=='live';
  $('deke').disabled=state.user.dekeWait>0||keys.held;
  $('keys').hidden=view.touch||view.w<620||view.demonstrating;
@@ -288,16 +288,16 @@ function showHUD(){
  const combo=['trio','pair','match','boards'].includes(state.mode);
  const field=state.mode==='free';
  const shoot=hint('shoot');
- const context=field?'':touchMode==='relief'?shoot+' · вынос':incoming?shoot+' · с ходу':mine?shoot+' · бросок':
+ const context=field?'':quick?shoot+' · вынос / держи для броска':touchMode==='relief'?shoot+' · вынос':incoming?shoot+' · с ходу':mine?shoot+' · бросок':
   touchMode==='rebound'?shoot+' · добить':shoot+' · отбор';
  const ready=state.phase==='ready';
  const casual=Rink.bind.casual,slap=hint('slap'),hit=hint('hit')||trick;
  const primary=casual?passLabel.toLowerCase():mine||incoming||ready?'пас':'смена';
  const legend=[move,(pad&&casual?'Край стика':fast)+' · рывок',brake+' · стоп',
-  touchMode==='bank'||touchMode==='bankAim'?pass+' · проброс':(combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
+  touchMode==='bank'||touchMode==='quickBank'||touchMode==='bankAim'?pass+' · проброс':(combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
   ready||touchMode==='wait'||state.bank&&touchMode!=='attack'||field?'':casual?shoot+' · '+shotLabel.toLowerCase():context,
   field||ready||state.bank&&touchMode!=='attack'?'':mine?trick+' · финт':!casual&&!incoming&&touchMode!=='rebound'?hit+' · '+(touchMode==='block'?'блок':touchMode==='clear'?'вынос':'силовой'):'',
-  aiming?shoot+' + '+pass+' · вынос':slap&&mine?slap+' · щелчок':'',cut&&combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
+  aiming?shoot+' + '+pass+' · точный вынос':slap&&mine?slap+' · щелчок':'',cut&&combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
  if(state.creaseDrill){
   const q=state.creaseDrill;
   const action=(q.index===2?shoot:casual?pass:hit)+' · '+q.title.toLowerCase();
@@ -369,13 +369,13 @@ function help(fromPause=false){
  view.screen='help';
  if(!view.touch){Rink.bind.show(fromPause);return}
  const phone='<p><b>Казуал · атака '+(Rink.profiles.side?'вправо':'вверх')+'.</b> Веди пальцем слева. Золотой край стика означает рывок. Нажми «Бросок» для кистевого или удерживай для щелчка.</p>'+
-  '<p><b>Вынос в матче.</b> Зажми «Бросок» и вытяни стик дальше круга до синей стрелки. Направь её и отпусти красную кнопку. Верни стик в круг до отпускания, чтобы бросить по воротам. Можно также нажать «Пас», удерживая «Бросок».</p>'+
+  '<p><b>Вынос в матче.</b> В своей зоне коротко нажми красную кнопку. Без стика игрок ищет свободный борт, стик в сторону выбирает фланг. Для броска по воротам удерживай до надписи «Бросок». После сейва остаётся быстрый вынос.</p>'+
   '<p><b>Вбрасывание.</b> По сигналу «Сейчас!» нажми «Пас» для оттяжки назад. Чтобы сыграть на фланг, отклони стик поперёк площадки и нажми «Пас». Красная кнопка «Борьба» связывает клюшку соперника. Шайбу подбирает партнёр.</p>'+
   '<p><b>Умный пас.</b> Направь стик на партнёра и нажми «Пас». Если впереди свободно, движущийся партнёр получит пас на ход. Отпусти стик для автоматического выбора адресата.</p>'+
   '<p>'+drillHelp.trio+' Пока шайба в пути, смени направление для поправки или нажми бросок либо пас для игры в касание.</p>'+
   '<p><b>Проброс себе.</b> На фланге направь движение прямо к боковому борту. Как только появится ломаный пунктир, нажми пас. На телефоне кнопка сменит подпись на «Проброс». Держи направление до подбора. Отпусти стик или поверни к центру, чтобы прервать помощь. Вдоль борта и при выборе партнёра останется пас.</p>'+
   '<p><b>У борта.</b> Подставь плечо или спину сопернику, шайба уйдёт подальше от него. Прижали? Веди стик вдоль борта или отдай пас. В защите зайди со стороны центра и отведи стик от борта, чтобы отпустить соперника.</p>'+
-  '<p>В защите используй синюю кнопку для отбора, красную для смены игрока. На линии броска синяя кнопка включает «Блок».</p>'+
+  '<p>В защите нажми синюю кнопку один раз, когда соперник отмечен кольцом. Оранжевое кольцо — игрок с шайбой, фиолетовое — без шайбы. До толчка можно прервать сближение, отведя стик назад. Красная кнопка меняет игрока. Блок доступен на линии броска, когда нет близкой цели для силового.</p>'+
   '<p><b>На пятаке.</b> Пока шайба летит, нажми «Добить» у чужих ворот или «Вынос» у своих. Команду выполнит первый игрок твоей команды, если он выиграет подбор. После подбора в защите можно сыграть в пас или нажать красную кнопку для выноса.</p>';
  const defense='<b>Помощь в защите</b><div class="bindOptions"><div id="mobileAssist" role="group" aria-label="Помощь в защите">'+
   '<button data-mode="on">Вкл</button><button data-mode="off">Выкл</button></div></div><p id="assistTip"></p>';
@@ -386,7 +386,7 @@ function help(fromPause=false){
  function showAssist(ok=true){
   const on=Rink.bind.mobileAssist;
   for(const el of assistButtons)el.setAttribute('aria-pressed',String((el.dataset.mode==='on')===on));
-  const tip=on?'Веди стик к сопернику с шайбой. Зажми «Отбор» для сближения и одной попытки. В упор приоритет у плеча. Чуть дальше можно выбить открытую шайбу клюшкой. Для контакта без шайбы веди стик прямо на соперника рядом. Загорелся «Силовой» — нажми для удара с упреждением. Чтобы прервать сближение, отпусти кнопку или отведи стик назад.':'Сам выбирай курс. В защите синяя кнопка сразу запускает силовой.';
+  const tip=on?'Нажми синюю кнопку один раз. Оранжевое кольцо отмечает владельца шайбы. Чтобы сыграть против другого соперника, направь стик в его сторону до фиолетового кольца и нажми «Плечо». Издалека удерживай «Отбор» для сближения. Стик назад отменяет сближение до толчка.':'Сам выбирай курс. В защите синяя кнопка сразу запускает силовой.';
   write($('assistTip'),tip+' Встречай с разгона. Вдогонку и по касательной соперник чаще сохраняет шайбу.'+(ok?'':' Настройка действует до закрытия страницы.'))
  }
  for(const el of assistButtons)el.onclick=()=>showAssist(Rink.bind.setMobileAssist(el.dataset.mode==='on'));

@@ -10,19 +10,20 @@ Rink.shoulder=(()=>{
   return clamp(262+.40*(s.vx*cos(a)+s.vy*sin(a)),132,tune.checkSpeed)
  }
  // Прогноз для ассиста. Интегрируем тот же разгон, что и при катании.
- function pace(s,a,t){return Math.min(tune.checkSpeed,launch(s,a)+t*thrust)}
- function travel(s,a,t){
-  const v=launch(s,a),ramp=Math.min(t,(tune.checkSpeed-v)/thrust);
+ function pace(s,a,t,assist=false){return Math.min(tune.checkSpeed,launch(s,a)+(assist?34:0)+t*thrust)}
+ function travel(s,a,t,assist=false){
+  const v=pace(s,a,0,assist),ramp=Math.min(t,(tune.checkSpeed-v)/thrust);
   return ramp*(v+.5*thrust*ramp)+(t-ramp)*tune.checkSpeed
  }
  function start(s,a,near=null){
   s.closeTarget=near;s.checkCarrier=state.p.holder;
-  const v=Math.min(tune.checkSpeed,launch(s,a)+(near?34:0));
+  const v=pace(s,a,0,!!near);
   s.runIn=clamp((s.vx*cos(a)+s.vy*sin(a))/tune.sprint,0,1);
   const h=state.p.holder;
   const across=h?(h.y-s.y)*cos(a)-(h.x-s.x)*sin(a):0;
   s.leadSide=abs(across)>1.5?Math.sign(across):-s.side;
-  s.challenge=null;s.rush=tune.checkTime;s.cool=.92;
+  s.challenge=null;s.rush=near?.255:tune.checkTime;s.cool=near?.71:.92;
+  if(near)Rink.record('checkStart',{team:s.t,number:s.number,target:near.number,carrier:h===near,angle:a});
   s.vx=cos(a)*v;s.vy=sin(a)*v;s.face=s.course=a;
   s.back=s.brake=false;
   Rink.playSound('swish')
@@ -61,7 +62,7 @@ Rink.shoulder=(()=>{
   }
   const other=striker===a?b:a,sign=striker===a?1:-1;
   const square=sign*(cos(striker.face)*nx+sin(striker.face)*ny);
-  if(closing<110||square<.42||striker.stun||other.stun)return false;
+  if(closing<(striker.closeTarget===other?64:110)||square<.42||striker.stun||other.stun)return false;
   const kind=striker.checkCarrier===other?'late':'offPuck';
   const power=clamp(closing*square/450,.26,.88);
   recoil(other,sign*nx,sign*ny,power);

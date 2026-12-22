@@ -41,9 +41,14 @@ for(const d of [38,50,62,74,86])for(const v of [-218,-160,-100,100,160,218])
  for(const error of [-.35,0,.35])cross.push({d,cross:v,error,run:140});
 const old=bench(baseline,false,cross),manual=bench(g,false,cross),assisted=bench(g,true,cross);
 console.log({old,manual,assisted});
-// Передаём старую физику только для сравнения. Контакт больше не гарантирует отбор.
-assert.equal(old.cases,manual.cases);assert.equal(manual.committed,cross.length);
-assert.ok(assisted.hits>manual.hits+24);assert.ok(assisted.loss>manual.loss+24);
+// Короткое нажатие даёт одинаковую помощь на ПК и телефоне.
+// Отдельно проверяем режим без помощи и вариант с мобильным ассистом.
+g.hooks.checkHelp=()=>false;
+const raw=bench(g,false,cross);
+delete g.hooks.checkHelp;
+assert.equal(old.cases,manual.cases);assert.equal(raw.committed,cross.length);
+assert.ok(assisted.hits>raw.hits+24);assert.ok(assisted.loss>raw.loss+24);
+assert.deepEqual(assisted,manual);assert.ok(assisted.hits>=60);
 assert.ok(assisted.loss<assisted.hits);
 assert.ok(assisted.hits<cross.length);
 const close=[];
@@ -71,8 +76,10 @@ const {defense,actions}=g;
 for(const difficulty of ['rookie','normal']){
  const {s,k,u,h,press,step}=setup(g,{d:36});
  s.difficulty=difficulty;k.y=0;
- assert.equal(defense.hint(),'poke');press();assert.ok(u.poke>0&&!u.rush);step(16);
- assert.equal(s.stats.steals[0],1);assert.notEqual(s.p.holder,h);
+ assert.equal(defense.hint(),'hit');press();assert.ok(u.rush>0&&!u.poke);step(16);
+ assert.equal(s.stats.hits[0],1);
+ const poke=setup(g,{d:36});actions.jab(poke.u);poke.step(16);
+ assert.equal(poke.s.stats.steals[0],1);assert.notEqual(poke.s.p.holder,poke.h);
  assert.ok(!k.defense)
 }
 {
@@ -101,7 +108,7 @@ for(const difficulty of ['rookie','normal']){
 {
  const {s,h,u,step,press}=setup(g,{d:69,cross:173});
  press();const a=u.face;assert.ok(a>-Math.PI/2);
- h.vx=-215;step(9);assert.equal(u.face,a);step(18);
+ h.vx=-215;step(9);assert.equal(u.face,a);step(25);
  assert.ok(!u.rush&&u.cool>0&&s.stats.hits[0]===0)
 }
 // Отмена, раннее отпускание, пас, истечение времени, блокирующий игрок, смена направления.
@@ -124,11 +131,74 @@ for(const why of ['cancel','release','pass','idle','loose','stun','freeze','time
  s.men.push(g.match.player(1,1,0,568));
  press();assert.ok(!u.rush&&!u.poke);assert.equal(defense.steer(u),null);
  actions.take(u);assert.equal(defense.hint(),'wait');
- actions.release(u,0,0);press();assert.ok(!u.rush);
+ actions.release(u,0,0);s.men=[u];press();assert.ok(!u.rush);
+ s.men=[u,h];
  s.p.holder=s.keepers[1];press();assert.ok(!u.rush)
 }
 {
  const {u,press}=setup(g,{d:60,x:0,y:96});
  press();assert.ok(!u.rush&&!u.poke)
 }
+// Одиночное нажатие с разной ошибкой наведения. До конца эпизода все оппоненты
+// движутся прямолинейно. Уклонения проверяются ниже отдельными парными сериями.
+for(const phone of [true,false])for(const withPuck of [true,false]){
+ const list=[];
+ for(const dist of [40,55,68,82,96,110,124])for(const error of [-.65,-.3,0,.3,.65])for(const cross of [-130,0,130]){
+  if(!withPuck&&dist>88)continue;
+  list.push({d:dist,assist:phone,cross,error,run:90})
+ }
+ const bench=(engine)=>{
+  let hits=0,rough=0;
+  for(const entry of list){
+   const {s,k,u,h,step,press}=setup(engine,entry);
+   if(!withPuck){
+    const owner=engine.match.player(1,1,-178,632);
+    s.men.push(owner);engine.actions.take(owner);engine.skating.stickPos(owner);Object.assign(s.p,owner.stick)
+   }
+   press();if(phone)engine.defense.release(false);
+   for(let i=0;i<60;i++){
+    step(1);
+    if(!u.rush&&u.cool>0||s.stats.hits[0]||s.stats.rough[0])break
+   }
+   hits+=s.stats.hits[0];rough+=s.stats.rough[0]
+  }
+  return withPuck?hits:rough
+ };
+ const after=bench(g);
+ console.log({phone,withPuck,cases:list.length,before:process.argv[2]?bench(baseline):undefined,after});
+ assert.ok(after>=list.length*.9)
+}
+function dodge(kind,d,phone=true,late=0){
+ const {s,u,h,k,press}=setup(g,{d,assist:phone});
+ const {match,skating,actions,defense}=g;
+ k.x=k.y=0;
+ press();if(phone)defense.release(false);
+ const initial=u.face,fired=u.rush>0;
+ let started=fired,turned=false;
+ for(let i=0;i<70&&s.p.holder===h;i++){
+  if(i===late&&kind==='feint')actions.feint(h,1);
+  g.teams.ai=m=>skating.move(m,i>=late&&kind==='turn'?1:0,0,false,null);
+  match.tick();
+  if(u.rush>0){
+   if(fired&&Math.abs(u.face-initial)>.001)turned=true;
+   started=true
+  }
+ }
+ assert.ok(!turned);
+ return {hit:s.stats.hits[0],started,kept:s.p.holder===h}
+}
+for(const phone of [false,true]){
+ for(const d of [72,78,82,88]){
+  const still=dodge('none',d,phone);
+  assert.equal(still.hit,1);
+  for(const kind of ['turn','feint']){
+   const evaded=dodge(kind,d,phone,2);
+   assert.ok(evaded.started&&evaded.kept&&!evaded.hit,kind+' / '+d)
+  }
+ }
+ assert.equal(dodge('feint',44,phone,2).hit,1);
+ assert.equal(dodge('none',120,phone).hit,1);
+ assert.equal(dodge('feint',120,phone,2).started,false)
+}
+console.log('OK · одно нажатие, уклонение корпусом, своевременный и запоздалый финт');
 console.log('OK · движение, упреждение, клюшка, таймеры, отмена, препятствия и промах после смены курса');

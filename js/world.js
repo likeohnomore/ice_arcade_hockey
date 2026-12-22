@@ -33,7 +33,7 @@ const state = {
 };
 const keys = {};
 function clearKeys(){
- Object.assign(keys,{x:0,y:0,screenX:null,screenY:null,across:null,aimX:0,aimY:0,goalX:null,run:false,held:false,start:0,radius:0,clearEdge:0,freeAim:false,clearGrace:null,queue:0,queuedAim:null,brake:false,followUp:0,crease:null,returnPass:null,earlyUntil:0,defense:null});
+ Object.assign(keys,{x:0,y:0,screenX:null,screenY:null,across:null,aimX:0,aimY:0,goalX:null,run:false,held:false,start:0,quick:null,queue:0,queuedAim:null,brake:false,followUp:0,crease:null,returnPass:null,earlyUntil:0,defense:null});
 }
 clearKeys();
 function feedback(message){

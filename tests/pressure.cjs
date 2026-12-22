@@ -10,7 +10,7 @@ for(const [,file]of read('index.html').matchAll(/<script src="([^"]+)"/g)){
 const {state:s,keys:k,actions:a,match,hooks,defense,skating}=Rink;
 function trial(level,assist,side,x,d,vy,offset,i){
  s.difficulty=level;
- hooks.defenseAssist=()=>assist;
+ hooks.defenseAssist=()=>assist;hooks.checkHelp=()=>assist;
  match.begin();s.phase='live';s.age=3.12+i*.31;
  const u=s.user,h=s.men[3],heading=Math.atan2(vy,-side*150);
  Object.assign(h,{x:x*side,y:715+i*38,vx:-side*150,vy,face:heading,course:heading});

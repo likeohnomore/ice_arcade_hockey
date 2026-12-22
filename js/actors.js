@@ -69,7 +69,12 @@ function surface(){
    if(r.delay)for(const m of state.men)if(m.t===q.team&&q.numbers.includes(m.number))ring(m,2.7,'#ad5300',3)
   }
  }
- const dump=(keys.freeAim||state.user?.intent?.kind==='dump')&&actions.clearVector();
+ const target=Rink.crease.window()===-1&&Rink.defense.pick(state.user);
+ if(target){
+  const ink=target===p.holder?'#bf4800':'#7041ac';
+  ring(target,2.38,'#fff',5);ring(target,2.38,ink,2.8)
+ }
+ const dump=state.user?.intent?.kind==='dump'&&actions.clearVector();
  const bank=!dump&&Rink.bank.plan(),chip=p.chip;
  if(dump){
   const {dx,dy}=dump,x=p.x/FT,y=p.y/FT;

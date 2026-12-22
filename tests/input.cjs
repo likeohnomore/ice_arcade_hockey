@@ -104,6 +104,38 @@ for(const mode of ['off','button','swipe']){
  assert.equal(s.user.deke>0,mode==='swipe');assert.equal(!!s.user.intent,mode==='off');
  ui.startGame('duel');main.onpointerdown(ptr());main.onpointercancel(ptr());assert.ok(!k.held&&!s.user.intent)
 }
+// Проверяем те же кнопки и оси в обеих камерах при обычной игре.
+for(const scheme of ['standard','casual'])for(const device of ['touch','keyboard','pad'])for(const side of [false,true]){
+ for(const mode of ['clear','hit','away','block']){
+  game.profiles.switchTo(side);bind.select(scheme);controls.device(device);
+  ui.startGame('match',false,5);s.phase='live';s.draw.done=true;
+  const u=s.user,[h,b]=s.lines[1].all;
+  Object.assign(u,{x:0,y:1040,face:-Math.PI/2});Object.assign(h,{x:0,y:mode==='block'?880:975});
+  Object.assign(b,{x:62,y:1040});s.men=[u,b,h];
+  const owner=mode==='clear'?u:h;actions.take(owner);game.skating.stickPos(owner);Object.assign(s.p,owner.stick);
+  game.camera.updateCam(1);
+  const x=mode==='away'||mode==='clear'?Number(!side):0,y=mode==='away'||mode==='clear'?Number(side):0;
+  const keyName=side?'KeyS':'KeyD';
+  if(device==='touch'&&(x||y)){stick.onpointerdown(ptr(110,220));stick.onpointermove(ptr(110+50*x,220+50*y))}
+  if(device==='keyboard'&&(x||y))key(keyName);
+  if(device==='pad'){poll(0,0);poll(x,y)}
+  ui.showHUD();
+  if(device==='touch'){
+   const button=mode==='clear'?main:pass;
+   assert.equal(button.dataset.label,{clear:'ВЫНОС',hit:'СИЛОВОЙ',away:'ПЛЕЧО',block:'БЛОК'}[mode]);
+   button.onpointerdown(ptr(0,0,2));button.onpointerup({...ptr(0,0,2),type:'pointerup'});
+   if(x||y)stick.onpointerup(ptr())
+  }else if(device==='keyboard'){
+   tap(mode==='clear'?(scheme==='casual'?'KeyX':'KeyK'):scheme==='casual'?'Space':'KeyC');
+   if(x||y)key(keyName,false)
+  }else{poll(x,y,mode==='clear'?2:scheme==='casual'?0:4);poll(0,0)}
+  if(mode==='clear')assert.ok(s.stats.clears[0]===1&&s.p.vx>0&&s.p.vy<0);
+  else if(mode==='block')assert.ok(u.block&&!u.rush);
+  else assert.ok(u.rush&&u.closeTarget===(mode==='hit'?h:b),[device,mode,side,scheme].join('/'))
+ }
+}
+bind.select('standard');controls.device('touch');
+console.log('OK · одно нажатие, две камеры, вынос и выбор соперника с шайбой и без неё');
 // Сенсорные команды в матче, без замены штатных обработчиков или смены координат стика.
 function defend(d=150){
  ui.startGame('match');s.phase='live';
@@ -127,8 +159,8 @@ for(const side of [true,false]){
  defend();pass.onpointerdown(ptr());ui.pauseGame();assert.ok(!k.defense&&v.passID===null);
  defend();pass.onpointerdown(ptr());controls.device('keyboard');assert.ok(!k.defense&&!game.defense.enabled());
  controls.device('touch');
- defend(36);assert.equal(pass.dataset.defense,'poke');pass.onpointerdown(ptr());
- assert.ok(s.user.poke>0&&!s.user.rush);pass.onpointerup(ptr());
+ defend(36);assert.equal(pass.dataset.defense,'hit');pass.onpointerdown(ptr());
+ assert.ok(s.user.rush>0&&!s.user.poke);pass.onpointerup(ptr());
  defend();stick.onpointerdown(ptr(100,300));stick.onpointermove(side?ptr(151,300):ptr(100,249));
  pass.onpointerdown(ptr(0,0,2));assert.ok(k.defense?.held);
  pass.onpointerup(ptr(0,0,2));assert.equal(k.defense?.held,false);
