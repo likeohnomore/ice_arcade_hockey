@@ -222,7 +222,10 @@ Rink.dekeDrills=(()=>{
   if(q.stolen)return finish(false,q.actual==='return'&&q.at<q.jab?
    'Вернул шайбу под клюшку. Дождись выпада.':'Крюк успел к шайбе. Начни движение чуть раньше.');
   if(p.holder?.t===1)return finish(false,q.contact==='skate'?'Шайба попала в конёк. Попробуй другой угол.':'Защитник забрал шайбу. Попробуй сместиться раньше.');
-  if(q.index===0&&dist(u,f)<14)q.bump=true;
+  // Учитываем контакт при обходе. Защитник может догнать со спины
+  // уже после прохода. Потеря шайбы до ворот по-прежнему прерывает попытку.
+  const passed=id==='shoulder'&&Math.max(u.y,p.y)<f.y-Rink.geo.bodyR;
+  if(q.index===0&&!passed&&dist(u,f)<14)q.bump=true;
   const directed=['shoulder','wide','drag','cut','spin','return','pull'].includes(id);
   q.wrongSide=directed&&id===q.actual&&q.actualSide!==q.side;
   const mismatch=q.actual!==id||q.wrongSide;

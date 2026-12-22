@@ -20,7 +20,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
   },ticks);
   const shot=async label=>{if(process.env.LED_SHOTS)await page.screenshot({path:path.join(process.env.LED_SHOTS,label+w+'.png')})};
   const hit=async(action,key)=>{if(touch)await click('#'+action);else await page.keyboard.press(key)};
-  await page.goto(pathToFileURL(path.resolve(__dirname,'..',w===390?'index.html':'Led_Rev_03.12d.html')).href);
+  await page.goto(pathToFileURL(path.resolve(__dirname,'..',w===390?'index.html':'Led_Rev_03.12e.html')).href);
   await draw();await click('#practice');await click(/Вбрасывания/);
   assert.equal(await screen(),'drawMenu');
   assert.equal(await page.locator('.dropSpot').count(),9);

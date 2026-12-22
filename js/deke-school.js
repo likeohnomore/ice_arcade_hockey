@@ -69,7 +69,7 @@ Rink.dekeSchool=(()=>{
   if(!seq)return {turn:arrow(1)+'  ·  плавно',straight:arrow(0)+'  ·  прямо',shot:shot,give:pass+'  ·  откройся',carry:'Проходи сам  ·  '+shot}[id];
   return (casual?'':button+' + ')+seq.map(arrow).join('  ')
  }
- const rule=()=>Rink.dekes.casual()?'На ходу быстро смени направление. Достаточно одного стика или стрелок.':'Удерживай «Финт» вместе с первым направлением до конца связки.';
+ const rule=()=>Rink.dekes.casual()?'Первое движение сразу задаёт поворот. Для финта быстро добавь второе. Подойдут стик или стрелки.':'Удерживай «Финт» вместе с первым направлением до конца связки.';
  function phoneTip(side){
   const n=profiles.side?2:0,arrow=i=>arrows[(8+n+i*side)%8];
   return 'Держи '+arrow(0)+' для разгона. Затем быстро '+arrow(4)+' '+arrow(0)+' одним пальцем. Для выбора стороны качни '+arrow(-1)+' '+arrow(1)+' даже за кругом. '+

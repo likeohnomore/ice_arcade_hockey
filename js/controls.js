@@ -170,7 +170,7 @@ function readStick(e){
  // Катание ограничено единичным вектором. Для жеста сохраняем реальный радиус.
  view.stickDistance=l;view.rawMove=l?[x/l*m,y/l*m]:[0,0];
  view.boost=boostAt(radius,view.boost);
- stickMove();Rink.dekes.finger()
+ stickMove();Rink.dekes.finger(e.timeStamp)
 }
 can.onpointermove=e=>{
  if(e.pointerType!=='touch'&&view.screen==='play'&&view.device==='keyboard'&&!view.demonstrating){

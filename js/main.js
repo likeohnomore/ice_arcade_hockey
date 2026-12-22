@@ -22,7 +22,7 @@ function loop(now){
   // При 60 Гц два полных шага иногда отличаются от dt*2 на машинный эпсилон.
   while(acc+1e-10>=dt){
    if(view.demonstrating){ui.teachPass();if(view.screen==='example'){acc=0;break}}
-   match.tick(dt/pace);acc=Math.max(0,acc-dt);if(view.screen==='end'){acc=0;break}
+   match.tick(dt/pace,dt/(pace*rate));acc=Math.max(0,acc-dt);if(view.screen==='end'){acc=0;break}
   }
   lens.updateCam(elapsed);ui.showHUD()
  }
