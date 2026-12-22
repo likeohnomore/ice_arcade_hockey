@@ -76,6 +76,7 @@ function menu(move,press,now,lr){
   else if(view.screen==='strategy')ui.closePlan();
   else if(['drawMenu','drawReport'].includes(view.screen))Rink.drawPanel.back();
   else if(['school','lessonCard','report'].includes(view.screen))Rink.lessons.back();
+  else if(view.screen==='penaltyMenu'){ui.lobby();ui.practices()}
   else if(view.screen==='drills'||view.screen==='end'||view.screen==='install')ui.lobby();
   else if(view.screen==='bindings'){if(!Rink.bind.cancel())Rink.bind.close()}
   else if(view.screen==='help')available.at(-1).click();
@@ -126,13 +127,14 @@ function poll(now){
    const move=b[12]||ly<-.58?-1:b[13]||ly>.58?1:0;
    menu(move,press,now,b[14]||lx<-.6?-1:b[15]||lx>.6?1:0)
   }else if(fire('pause')){ui.pauseGame();screen=''}
-  else if(fire('repeat')&&(state.draw?.practice||state.ruleDrill||state.lesson||state.mode!=='match')){ui.redo()}
+  else if(fire('repeat')&&(state.penaltyPractice||state.draw?.practice||state.ruleDrill||state.lesson||state.mode!=='match')){ui.redo()}
   else if(!view.demonstrating&&!state.dekeDrill?.demo&&state.phase!=='whistle'&&state.phase!=='goal'){
    screen='';
    const x=Number(down('right'))-Number(down('left')),y=Number(down('down'))-Number(down('up'));
    const len=Math.hypot(x,y);
    controls.setMotion(len?x/len:lx,len?y/len:ly);
-   view.padBoost=Rink.bind.casual&&!len&&controls.boostAt(Math.hypot(p.axes[0],p.axes[1]),view.padBoost);
+   // Допуск на неполный ход стика. Отпускаем ниже порога включения.
+   view.padBoost=Rink.bind.casual&&!len&&Math.hypot(p.axes[0],p.axes[1])>=(view.padBoost?.76:.81);
    keys.run=view.padBoost||down('run')||state.mode==='free'&&down('shoot');
    keys.brake=down('brake')||state.mode==='free'&&down('pass');
    const [ax,ay]=Rink.camera.vector(rx,ry);

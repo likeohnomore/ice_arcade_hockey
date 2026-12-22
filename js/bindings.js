@@ -137,7 +137,8 @@ Rink.bind=(()=>{
   for(const el of $('bindScheme').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.scheme===scheme));
   for(const el of $('bindGlyphs').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.glyph===glyph));
   $('bindHelp').textContent=(current==='pc'?'Мышь задаёт прицел. Esc открывает паузу. ':
-   (scheme==='casual'?'На краю левого стика включается рывок. ':'Левый стик задаёт направление. ')+
+   'Рывок — отклони левый стик и держи '+hint('run',current)+'. '+(scheme==='casual'?'На краю стика он включается и без кнопки. ':'')+
+   'Золотое кольцо под игроком показывает ускорение. '+
    'Правый уточняет прицел. В меню '+label(0)+' подтверждает выбор, '+label(1)+' возвращает назад. ')+
    (scheme==='casual'?'На ходу быстро покажи движение в одну сторону и уйди в другую. ':hint('trick',current)+' + направление — финт. Для связки удерживай кнопку. ')+
    'Смотри «Тренировка → Школа финтов». '+

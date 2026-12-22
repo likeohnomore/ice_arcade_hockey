@@ -164,7 +164,7 @@ Rink.ruleSchool=(()=>{
   const r=s.rules,q=r.last,card=rules.guide[q?.reason];
   const title=q?rules.caption(q):'Свистков пока нет';
   const note=q?'<div class="ruleQuestion">'+(q.detail||'Время периода истекло')+'</div>'+
-   (q.reason==='period'?'Далее · '+(q.period+1)+'-й период':'Вбрасывание · '+rules.point(q.index))+
+   (q.reason==='period'?'Далее · '+(q.period+1)+'-й период':q.reason==='penaltyShot'?'Одна попытка':'Вбрасывание · '+rules.point(q.index))+
    '<div class="ruleCue">'+rules.advice(q)+'</div>'+(card?card[1]:''):
    'После остановки здесь появятся причина, место вбрасывания и совет по следующему розыгрышу.';
   panel('ruleCall',title,note,[['Продолжить матч',ui.resumeGame,'hot'],['Сравнить правила',compare],['К паузе',ui.pauseGame,'muted']],
@@ -172,8 +172,8 @@ Rink.ruleSchool=(()=>{
  }
  function compare(){
   const note='<div class="ruleCard"><b>Во всех профилях</b>Партнёры ждут шайбу у синей. После отскока можно добивать, после фиксации под давлением будет вбрасывание.</div>'+
-   '<div class="ruleCard"><b>Упрощённые · 3×3 или 5×5</b>Проброс по линии, без гонки. При офсайде точка у синей в средней зоне.</div>'+
-   '<div class="ruleCard"><b>КХЛ и NHL · 5×5</b>В игре оба профиля учитывают гонку к шайбе. При дальнем пасе в офсайд точка зависит от места выпуска.</div>';
+   '<div class="ruleCard"><b>Упрощённые · 3×3 или 5×5</b>Проброс по линии. В тройках при удалении добавляем полевого сопернику. Выброс за стекло без штрафа.</div>'+
+   '<div class="ruleCard"><b>КХЛ и NHL · 5×5</b>В игре оба профиля учитывают гонку к шайбе. В меньшинстве можно выбрасывать шайбу без проброса. Прямой вылет из своей зоны за стекло даёт малый штраф.</div>';
   panel('ruleCompare','Сравнить правила',note,[['К решению судьи',last,'hot'],['К паузе',ui.pauseGame,'muted']],
    'В матче остаются · '+o.profiles[s.rules.rulesetId],last)
  }

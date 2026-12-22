@@ -250,6 +250,7 @@ function manualClear(v,stamp){
  keys.held=false;keys.quick=null;keys.returnPass=null;keys.queue=0;s.poke=0
 }
 function passKey(cut=false,stamp){
+ if(state.penaltyShot)return;
  if(state.boardDrill?.finished)return;
  Rink.record("input",{action:cut?"cut":"pass",phase:state.phase});
  if(Rink.faceoff.press())return;
@@ -320,7 +321,7 @@ function actionUp(stamp){
 function jab(s){
  if(state.boardDrill?.finished||state.pin?.d===s)return;
  if(s.cool>0||s.down>0||s.stun>0||state.p.holder===s)return;
- s.pokeAngle=turn(s.face,angle(s,state.p),1.05);
+ s.lastJab=state.age;s.foulChecked=false;s.pokeAngle=turn(s.face,angle(s,state.p),1.05);
  s.tipX=s.stick.x;s.tipY=s.stick.y;
  Rink.record('pokeStart',{team:s.t,number:s.number,angle:s.pokeAngle,x:s.x,y:s.y});
  s.poke=.23;s.cool=.48;s.rush=0;state.stats.pokes[s.t]++;playSound('swish')

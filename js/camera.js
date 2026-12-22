@@ -130,9 +130,33 @@ function updateCam(elapsed){
   x=0;y=Rink.opp(q.t)/FT-Rink.dir(q.t)*(q.index===2?23:14);
   f.k=Math.min(W/(side?56:33),room/((side?27:52)*Math.max(.42,Y)+11));
  }
+ const attempt=state.penaltyShot&&!wide&&!home&&state.phase==='live'&&view.screen!=='lens';
+ if(attempt){
+  const q=state.penaltyShot;
+  x=(q.u.x+puck.x)/(4*FT);y=(q.u.y+Rink.opp(q.t))/(2*FT);
+  f.k=Math.min(k*(phone?1.45:1.2),W/40);
+ }
  const smooth=snap||wide||spot?1:1-Math.exp(-elapsed*(state.phase==='goal'?8:10));
  f.worldX=mix(f.worldX,x,smooth);f.worldY=mix(f.worldY,y,smooth);
  axes();
+ // Штрафной бросок. Видны оба участника, створ и шайба. Пока
+ // нападающий сближается, кадр постепенно становится крупнее.
+ if(attempt){
+  const {u,g,t}=state.penaltyShot;
+  const ceiling=Math.min(h*.29,phone?95:108)*H/h,base=H-Math.min(h*.17,phone?72:62)*H/h;
+  const margin=Math.min(W*.135,120);
+  let l=Infinity,r=-Infinity,a=Infinity,b=-Infinity;
+  for(const body of [u,g,puck,{x:0,y:Rink.opp(t)}]){
+   const w=body===puck?1:4.5;
+   for(const dx of [-w,w])for(const z of [0,6.6]){
+    const pt=scene.project(body.x/FT+dx,body.y/FT,z);
+    l=Math.min(l,pt.sx-f.cx);r=Math.max(r,pt.sx-f.cx);
+    a=Math.min(a,pt.sy-f.cy);b=Math.max(b,pt.sy-f.cy)
+   }
+  }
+  const fit=Math.min(1,(W-2*margin)/Math.max(1,r-l),(base-ceiling)/Math.max(1,b-a));
+  f.k*=fit;f.cy=(base+ceiling-(a+b)*fit)/2;f.cx=(W-(r+l)*fit)/2;scene.frame(f)
+ }
  // При сравнении траекторий кадр не следует за шайбой. Оставляем весь
  // створ ниже подсказки, даже когда телефон повёрнут горизонтально.
  if(state.airDrill&&!wide&&!home&&view.screen!=='lens'){
@@ -165,7 +189,7 @@ function updateCam(elapsed){
  if(spot){
   // Стик выбирает фланг, его касание не должно сдвигать лед под игроком.
   sx=call?transfer.sx*(1-pan):0;sy=call?transfer.sy*(1-pan):0
- }else if(!home&&!wide&&!a.clipped&&!state.airDrill){
+ }else if(!home&&!wide&&!a.clipped&&!state.airDrill&&!attempt){
   const margin=Math.min(75,W*.12);
   tx=clamp(a.sx,margin,W-margin)-a.sx;
   const ease=snap?1:1-Math.exp(-elapsed*16);

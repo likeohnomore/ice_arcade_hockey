@@ -16,6 +16,7 @@ Rink.shoulder=(()=>{
   return ramp*(v+.5*thrust*ramp)+(t-ramp)*tune.checkSpeed
  }
  function start(s,a,near=null){
+  s.checkAt=state.age;s.checkStick=s.poke>.05||state.age-s.lastJab<.68||s.bladeZ>12;s.poke=0;
   s.closeTarget=near;s.checkCarrier=state.p.holder;
   s.cpuCheck=state.aiOnly||s!==state.user;
   if(state.mode==='match')state.stats.checks[s.t]++;
@@ -66,6 +67,7 @@ Rink.shoulder=(()=>{
   const square=sign*(cos(striker.face)*nx+sin(striker.face)*ny);
   if(closing<(striker.closeTarget===other?64:110)||square<.42||striker.stun||other.stun)return false;
   const kind=striker.checkCarrier===other?'late':'offPuck';
+  Rink.fouls.away(striker,other,closing,square);
   const power=clamp(closing*square/450,.26,.88);
   recoil(other,sign*nx,sign*ny,power);
   recoil(striker,-sign*nx,-sign*ny,power*.43);
@@ -103,7 +105,8 @@ Rink.shoulder=(()=>{
    if(hit.closeTarget===h&&closing>46&&square>.53)
     force=Math.max(force,Math.min(221,115+closing*.45)*(.68+.32*square)*alignment/support)
   }
-  if(Rink.boards.engage(a,b,l,closing,force))return;
+  if(eligible)Rink.fouls.body(hit,h,dx,dy,closing,force);
+  if(state.phase==='whistle'||Rink.boards.engage(a,b,l,closing,force))return;
   // Импульс вдоль нормали равен и противоположен, касательная скорость сохраняется.
   const j=closing*(.54+.082*clamp(force/440,0,1));
   a.vx-=nx*j;a.vy-=ny*j;b.vx+=nx*j;b.vy+=ny*j;

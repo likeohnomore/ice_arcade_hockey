@@ -20,6 +20,8 @@ Rink.rulePanel=(()=>{
   icing:['Проброс','Сначала пройди с шайбой центр. Если вынос со своей половины уйдёт мимо ворот за лицевую линию без касаний, вбрасывание вернётся в зону защиты. Отскок от борта не спасает.'],
   out:['Шайба вне площадки','При вылете за стекло игра остановится. Рикошет от стекла на лёд оставляет шайбу в игре.'],
   high:['Высокая клюшка','После касания выше плеч своя команда не может первой сыграть шайбой. При контроле соперника игра продолжается. Гол после прямой подставки выше перекладины отменяется.'],
+  penalty:['Удаление','Нажимай силовой по игроку с шайбой. При отборе целься в шайбу. Подножка, зацеп, удар по рукам, опасный толчок у борта, высокая клюшка по сопернику и атака без шайбы могут привести к удалению.'],
+  penaltyShot:['Штрафной бросок','За срыв чистого выхода сзади даётся одна попытка. Двигайся к воротам и бросай. Если бросают синие, смещай своего вратаря поперёк створа.'],
   cover:['Фиксация','Когда вратарь ловит шайбу под давлением, вбрасывание остаётся в его зоне. Если рядом никого и есть открытый партнёр, он отдаст пас. После отскока можно добивать.']
  };
  function summary(r){
@@ -32,6 +34,9 @@ Rink.rulePanel=(()=>{
  }
  function caption(q){
   if(q.reason==='period')return q.period+'-й период завершён';
+  if(q.reason==='miss')return 'Штрафной не реализован';
+  if(q.reason==='penaltyShot')return 'Штрафной бросок';
+  if(q.reason==='penalty')return (q.team?'Синие':'Красные')+' №'+q.number+' · удаление';
   const team=q.team?'Синие':'Красные';
   return o.reasons[q.reason]+(q.reason==='cover'?'':' · '+team+(q.number?' №'+q.number:''))
  }
@@ -56,7 +61,10 @@ Rink.rulePanel=(()=>{
   const hybrid=draft.hybrid;
   const cards=Object.entries(guide).map(([id,[title,body]])=>
    '<div class="ruleCard"><b>'+title+'</b>'+body+(id==='icing'?(hybrid?' В гонке к шайбе учитываем скорость и поворот. Если атакующий успевает раньше, игра продолжается.':' Здесь проброс определяется по линии, без гонки.'):'')+'</div>').join('');
-  ui.panels('Правила на льду',cards+'<div class="ruleCard"><b>Дисциплина ИИ</b>Одинакова для обеих команд. Меняет выбор силового и риск на синей. Сложность и судейство сохраняются. При ничьей играем до гола в том же составе.</div>',[['Назад',back,'hot']],o.profiles[draft.rulesetId]+'  /  Без удалений и замен');
+  const power='<div class="ruleCard"><b>Большинство</b>При отложенном штрафе игра продолжается до контроля шайбы нарушителями или остановки. Гол большинства завершает один действующий малый штраф. Часы штрафа идут вместе с табло. При 5 мин на период малый длится 30 секунд чистой игры.</div>'+
+   (hybrid?'<div class="ruleCard"><b>КХЛ и NHL</b>Общая игровая модель. В меньшинстве разрешён дальний вынос. За прямой выброс из своей зоны за стекло дают малый, за особо опасный удар у борта возможен большой штраф на пять минут.</div>':
+    '<div class="ruleCard"><b>Упрощённые правила</b>В тройках соперник получает дополнительного полевого. При возврате играем до свистка в увеличенном составе. Прямой выброс за стекло даёт остановку без штрафа.</div>');
+  ui.panels('Правила на льду',cards+power+'<div class="ruleCard"><b>Дисциплина ИИ</b>Одинакова для обеих команд. Меняет выбор силового и риск на синей. Сложность и судейство сохраняются. При ничьей играем до гола в том же составе.</div>',[['Назад',back,'hot']],o.profiles[draft.rulesetId]+'  /  Штрафы и вбрасывания');
   focus()
  }
  function paint(remember=''){
@@ -90,8 +98,9 @@ Rink.rulePanel=(()=>{
      }else persist(draft);
      back()
     },'hot'],
+    ...(!fromPause?Rink.checkpoint.loadOption():[]),
     ['Справка',()=>help()],['Отмена',back,'muted']
-  ],'Матч  /  Без удалений и замен');
+  ],'Матч  /  С удалениями');
   const options=$('panel').querySelectorAll('button[data-field]');
   for(const b of options)b.onclick=()=>{
    const {field,value}=b.dataset;
@@ -113,7 +122,53 @@ Rink.rulePanel=(()=>{
    ['Играть 5×5',()=>ui.startGame('match',false,5)],['Назад',back,'muted']
   ],fmt(saved));focus()
  }
+ function menu(){
+  view.screen='penaltyMenu';$('home').hidden=$('hud').hidden=true;$('pad').hidden=true;
+  ui.panels('Удаления и штрафные','Выбери эпизод. Играешь за красных. Кнопка ↻ возвращает начальную расстановку.',[
+   ['Большинство · 5×4',()=>practice('power'),'hot','У синих малый штраф. Забей, пока не вернулся пятый.'],
+   ['Меньшинство · 4×5',()=>practice('kill'),'','Защити ворота. В меньшинстве можно вынести шайбу за лицевую.'],
+   ['Отложенный штраф',()=>practice('delay'),'','Продолжай атаку. При контроле синих прозвучит свисток.'],
+   ['Штрафной бросок',()=>practice('shoot'),'','Ты против вратаря. Сблизься и брось без добивания.'],
+   ['Защита ворот',()=>practice('save'),'','Помоги вратарю сместиться поперёк створа.'],
+   ['Назад',()=>{ui.lobby();ui.practices()},'muted']
+  ],'Тренировка  /  Правила')
+ }
+ function practice(id){
+  ui.startGame('match',false,5,null,{rulesetId:'khl',length:5,helpLevel:1});
+  s.penaltyPractice=id;s.phase='live';s.draw.done=true;
+  const shot=id==='shoot'||id==='save',t=id==='kill'||id==='save'?0:1;
+  const a=s.lines[t].all[1],h=s.lines[1-t].all[0],d=Rink.dir(h.t);
+  view.showUntil=-1;
+  if(shot||id==='delay'){
+   h.x=0;h.y=Rink.M+d*299;h.vy=d*155;
+   a.x=0;a.y=h.y-22*d;
+   Rink.actions.take(h);Rink.skating.stickPos(h);Object.assign(s.p,h.stick);
+   Rink.penalties.signal(a,shot?'trip':'interference',h,{lost:shot});
+   if(shot)o.restart()
+   else{
+    // Начинаем с владения за синей, вратарь и обе пятёрки продолжают игру.
+    s.rules.zone=h.t;h.lock=0
+   }
+  }else{
+   Rink.penalties.signal(a,'hook',h,{stop:true});o.restart()
+  }
+  $('again').setAttribute('aria-label','Повторить упражнение');Rink.camera.updateCam(1);ui.showHUD()
+ }
+ function shotHUD(q){
+  const help=q.t?(Rink.profiles.side?'Смещай вратаря вверх и вниз':'Смещай вратаря влево и вправо'):
+   'Сблизься и брось · без добивания';
+  const show=q.wait<=0&&!q.t&&!q.launched;
+  $('pad').hidden=!view.touch;
+  $('main').hidden=!show;$('pass').hidden=true;
+  if(!show)$('deke').hidden=true;
+  $('status').hidden=false;ui.write($('status'),q.wait>0?'Штрафной бросок · '+(q.t?'защищай ворота':'твой выход'):help);
+  $('keys').hidden=view.touch||view.w<460;
+  ui.write($('keys'),(view.device==='pad'?'Левый стик':'Направление')+(q.t?' · вратарь':' · движение      '+Rink.bind.hint('shoot')+' · бросок')+'      '+Rink.bind.hint('pause')+' · пауза')
+ }
  function advice(q){
+  if(q.reason==='penalty')return q.team?'Ищи свободного игрока':'Закрой центр и защити ворота';
+  if(q.reason==='penaltyShot')return q.team?'Бросают красные':'Защищай ворота';
+  if(q.reason==='miss')return 'Попытка завершена';
   if(q.reason==='period')return 'Следующий период начнётся в центре';
   if(q.reason==='offside')return q.team?'Выиграй точку и выводи шайбу':'Сначала заведи шайбу за синюю';
   if(q.reason==='out')return q.detail;
@@ -125,10 +180,22 @@ Rink.rulePanel=(()=>{
  function hud(){
   const r=s.rules;if(!r)return;
   const status=$('status'),q=r.last;
+  if(s.penaltyShot&&s.phase==='live')return shotHUD(s.penaltyShot);
+  if(!s.penaltyShot&&(s.phase==='ready'||s.phase==='live')){
+   const msg=Rink.penalties.message(),el=$('strength');
+   if(msg){
+    ui.write(el,msg);el.hidden=false;
+    el.dataset.kind=r.box.pending.length?'delay':s.lines[0].all.length>s.lines[1].all.length?'power':s.lines[0].all.length<s.lines[1].all.length?'kill':'even';
+    $('hud').classList.add('uneven')
+   }
+  }
   if(s.phase==='whistle'){
    $('pad').hidden=true;status.hidden=true;
    const title=caption(q);
-   const detail=q.reason==='period'?'Далее · '+(q.period+1)+'-й период':
+   const detail=q.reason==='period'?(q.detail?q.detail+'<br>':'')+'Далее · '+(q.period+1)+'-й период':
+    q.reason==='penaltyShot'?q.detail+'<br>'+advice(q):
+    q.reason==='miss'&&s.penaltyPractice?q.detail+'<br>Ещё одна попытка':
+    q.reason==='penalty'||q.reason==='miss'?q.detail+'<br>Вбрасывание · '+point(q.index):
     (r.helpLevel===2?q.detail+'<br>':'')+'Вбрасывание · '+point(q.index)+(r.helpLevel?'<br><span class="nextPlay">'+advice(q)+'</span>':'');
    const banner=$('banner');
    if(view.lastUi!==title+detail){banner.innerHTML=title+'<small>'+detail+'</small>';view.lastUi=title+detail}
@@ -163,8 +230,10 @@ Rink.rulePanel=(()=>{
   for(const id of ['offside','icing','cover']){
    out+=row(id==='cover'?'Фиксации':o.reasons[id],[0,1].map(t=>r.history.filter(q=>q.reason===id&&q.team===t).length).join(' — '))
   }
+  for(const [id,title] of [['count','Удаления'],['minutes','Штрафные минуты'],['pp','Голы в большинстве'],['shots','Штрафные броски']])
+   out+=row(title,r.box[id].join(' — '));
   return '<div class="ruleStats">'+out+'</div>'
  }
  $('rules').onclick=()=>open();update();
- return {open,back,help,guide,caption,point,advice,confirm,hud,heading,stats,clock,get selected(){return saved}}
+ return {open,menu,practice,back,help,guide,caption,point,advice,confirm,hud,heading,stats,clock,get selected(){return saved}}
 })();

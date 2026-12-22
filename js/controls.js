@@ -64,6 +64,7 @@ function press(code,mouse=false,stamp){
   else if(view.screen==='strategy')ui.closePlan();
   else if(['drawMenu','drawReport'].includes(view.screen))Rink.drawPanel.back();
   else if(['school','lessonCard','report'].includes(view.screen))Rink.lessons.back();
+  else if(view.screen==='penaltyMenu'){ui.lobby();ui.practices()}
   else if(view.screen==='drills'||view.screen==='install')ui.lobby();
   else if(view.screen==='help')$('panel').querySelector('.list button').click();
   return
@@ -89,6 +90,7 @@ function beginDefense(action,button,stamp){
 }
 function playAction(action,button=-1,stamp){
  if(state.phase==='whistle'||state.dekeDrill?.demo)return;
+ if(state.penaltyShot&&(state.penaltyShot.t||state.penaltyShot.wait>0||!['shoot','slap','trick'].includes(action)))return;
  if(state.airDrill){
   if(['pass','shoot','slap'].includes(action))Rink.flightDrill.choose(action!=='pass');
   return
@@ -209,6 +211,7 @@ function touchMode(){
  const {mode,phase,p,user}=state;
  if(state.dekeDrill?.mate&&state.dekeDrill.mate===p.holder||state.dekeDrill&&p.target===state.dekeDrill.mate)return 'wait';
  if(state.creaseDrill?.done||state.checkDrill?.kind||state.boardDrill?.finished)return 'wait';
+ if(state.penaltyShot)return !state.penaltyShot.t&&phase==='live'&&p.holder===user?'solo':'wait';
  if(phase==='ready')return 'ready';
  if(mode==='free')return 'free';
  if(phase!=='live'||p.frozen)return 'wait';
@@ -230,6 +233,7 @@ function touchMode(){
  return 'defend'
 }
 function casualAction(action,button=-1,stamp){
+ if(state.penaltyShot&&(state.penaltyShot.wait>0||state.penaltyShot.t||action!=='shoot'))return;
  if(state.airDrill){Rink.flightDrill.choose(action==='shoot');return}
  const mode=touchMode();
  if(mode==='ready'||state.draw?.released&&!state.draw.done&&state.age-state.draw.at<=.19){

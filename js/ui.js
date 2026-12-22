@@ -239,6 +239,7 @@ function heightHUD(q){
 }
 function showHUD(){
  if(view.screen!=='play')return;
+ $('strength').hidden=true;$('hud').classList.remove('uneven');
  if(state.airDrill){heightHUD(state.airDrill);return}
  $('pad').classList.remove('airLesson');
  const mark=Rink.dekeSchool.marker();
@@ -253,7 +254,7 @@ function showHUD(){
  const practice=state.draw?.practice,drill=!!practice||!!task||!!lesson||state.mode!=='match',trial=state.trial,pad=view.device==='pad';
  $('hud').classList.toggle('practiceHit',!!(state.dekeDrill||practice||lesson||state.checkDrill||state.boardDrill||state.creaseDrill));
  for(let id of ['scoreR','scoreB','red','blue'])$(id).hidden=state.mode==='free'&&!state.trial;
- $('again').hidden=!drill||view.demonstrating;
+ $('again').hidden=(!drill&&!state.penaltyPractice)||view.demonstrating;
  write($('red'),trial?'ТОЧНО':drill?'ГОЛЫ':'МЕД');write($('blue'),trial?'ИЗ '+trial.total:drill?'БРОСКИ':'ВОЛ');
  write($('scoreR'),String(trial?trial.hits:state.score[0]));write($('scoreB'),String(trial?trial.index+1:drill?state.shots[0]:state.score[1]));
  let sec=drill?Math.floor(state.age):state.rules?Rink.rulePanel.clock():Math.ceil(state.time);
@@ -375,7 +376,7 @@ function showHUD(){
  const casual=Rink.bind.casual,slap=hint('slap'),hit=hint('hit')||trick;
  const checkText=state.mode==='match'&&touchMode==='defend'?'силовой / держи для прессинга':'силовой';
  const primary=loft?'подкидка':casual?(touchMode==='defend'?checkText:passLabel.toLowerCase()):mine||incoming||ready?'пас':'смена';
- const legend=[move,(pad&&casual?'Край стика':fast)+' · рывок',brake+' · стоп',
+ const legend=[move,(pad&&casual?fast+' / край стика':fast)+' · рывок',brake+' · стоп',
   touchMode==='bank'||touchMode==='quickBank'||touchMode==='bankAim'?pass+' · проброс':(combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
   ready||touchMode==='wait'||state.bank&&touchMode!=='attack'||field?'':casual&&!high?shoot+' · '+shotLabel.toLowerCase():context,
   field||ready||state.bank&&touchMode!=='attack'?'':mine?(casual?'Смена направления · финт':trick+' + направление · финт'):!casual&&!incoming&&touchMode!=='rebound'?hit+' · '+(touchMode==='block'?'блок':touchMode==='clear'?'вынос':checkText):'',
@@ -449,6 +450,7 @@ function practices(){
   ['Вбрасывания',()=>Rink.drawPanel.menu(),'','Назад, на фланг или борьба · 9 точек · 5×5 и 3×3'],
   ['Школа правил',()=>Rink.ruleSchool.menu(),'','Реши, будет ли свисток, и повтори эпизод на льду'],
   ['Высота шайбы',()=>startGame('height'),'','Сравни две траектории в замедлении. Щиток, перекладина и пас через крюк.'],
+  ['Удаления и штрафные',()=>Rink.rulePanel.menu(),'','Большинство, меньшинство, отложенный штраф и выход против вратаря'],
   ['На пятаке',()=>startGame('crease'),'','Блок, вынос и добивание. Нажми нужную кнопку до подбора.'],
   ['Трое против двоих',()=>startGame('trio'),'',view.touch||Rink.bind.casual?'Открой фланг или верни шайбу назад':'Пас и выход под ответную передачу'],
   ['Борьба у борта',()=>startGame('boards'),'', 'Уйди вдоль борта, отдай пас и попробуй прижать соперника.'],
@@ -516,9 +518,12 @@ function pauseGame(){
   state.creaseDrill?'На пятаке · '+state.creaseDrill.title:
   state.boardDrill?'Борьба у борта · '+state.boardDrill.title:
   state.checkDrill?'Плечом в плечо · '+state.checkDrill.title+' · '+(state.checkDrill.index+1)+' из 3':
-  modeTitle[state.mode]+(state.mode==='match'?'  ·  Броски '+state.shots[0]+' – '+state.shots[1]+'  ·  Отборы клюшкой '+state.stats.steals[0]+' – '+state.stats.steals[1]+'  ·  Силовые '+state.stats.hits[0]+' – '+state.stats.hits[1]+'  ·  Прижимы '+state.stats.pins[0]+' – '+state.stats.pins[1]:state.mode==='free'?'':'  ·  Броски '+state.shots[0]);
- panels('Пауза',info,[
-  ['Продолжить',resumeGame,'hot'],['Камера · '+(Rink.profiles.side?'С трибуны':'За воротами'),()=>Rink.lensPanel.open()],
+  (state.rules&&!state.penaltyShot?'Матч '+state.lines.map(l=>l.all.length).join('×'):modeTitle[state.mode])+(state.mode==='match'?'  ·  Броски '+state.shots[0]+' – '+state.shots[1]+'  ·  Отборы клюшкой '+state.stats.steals[0]+' – '+state.stats.steals[1]+'  ·  Силовые '+state.stats.hits[0]+' – '+state.stats.hits[1]+'  ·  Прижимы '+state.stats.pins[0]+' – '+state.stats.pins[1]:state.mode==='free'?'':'  ·  Броски '+state.shots[0]);
+ const penalties=state.rules&&Rink.penalties.report();
+ panels('Пауза',info+(penalties?'<div class="ruleCard"><b>На скамейке штрафников</b>'+penalties+'</div>':''),[
+  ['Продолжить',resumeGame,'hot'],
+  ...(state.penaltyPractice?[['К штрафным упражнениям',Rink.rulePanel.menu]]:Rink.checkpoint.saveOption()),
+  ['Камера · '+(Rink.profiles.side?'С трибуны':'За воротами'),()=>Rink.lensPanel.open()],
   ...(['match','trio','pair'].includes(state.mode)&&!view.demonstrating?[['Сложность · '+levels[state.difficulty],difficultyMenu]]:[]),
   ...(state.mode==='match'&&!view.demonstrating?[['Тактика · '+plans[state.profilesAI[0]][0],()=>teamMenu(true),'pausePlan']]:[]),
   ...(state.mode==='match'?[]:[['К упражнениям',()=>{lobby();practices()}],['Играть 5×5',()=>startGame('match',false,5)],['Играть 3×3',()=>startGame('match')]]),
@@ -548,6 +553,7 @@ $('play').onclick=()=>startGame('match');$('practice').onclick=practices;
 $('help').onclick=()=>help();$('sound').onclick=toggleSound;$('pause').onclick=pauseGame;
 function redo(){
  if(view.screen!=='play')return;
+ if(state.penaltyPractice)return Rink.rulePanel.practice(state.penaltyPractice);
  if(state.draw?.practice)return Rink.drawPanel.repeat(state.draw);
  if(state.dekeDrill)return Rink.dekeSchool.retry(state.dekeDrill);
  if(state.ruleDrill)return Rink.ruleSchool.retry(state.ruleDrill);

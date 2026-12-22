@@ -14,12 +14,14 @@ function draw(s){
  const unit=(s.keeper?keeperUnit:modelUnit)/FT;
  if(f.Y>.005&&!pt.clipped){
   ring(s,1.58,null,1,'#0d284533');
-  if(s===state.user&&!state.aiOnly&&state.phase!=='goal'){
+  if((state.penaltyShot?.t?s===state.penaltyShot.g:s===state.user)&&!state.aiOnly&&state.phase!=='goal'){
    const own=state.p.holder===s;
    const padCheck=state.mode==='match'&&state.phase==='live'&&!own;
    const color=keys.contest?.pressure?'#047e69':keys.contest?'#075bb7':padCheck&&s.rush?'#ce5100':padCheck&&keys.defense?.pad?'#075bb7':own?'#e83325':s.block>0?'#0063bb':keys.crease?'#ea7700':keys.defense?.held?'#075bb7':state.p.rebound>0?'#ea7700':'#007764';
    const lw=clamp(.14*f.k*pt.sp,2.4,5.5);
    ring(s,2.06,'#fff',lw*2.35,'#ffffff8a');ring(s,2.06,color,lw);
+   if(view.device==='pad'&&keys.run&&s.sprint>.1&&s.skating&&!s.brake&&!s.back&&!s.down&&!s.stun&&!s.rush)
+    ring(s,2.53,'#eda309',lw*1.12);
    if(padCheck&&s.rush>0){
     // Направление толчка остаётся видимым и при поперечной ТВ-камере.
     const x=s.x/FT,y=s.y/FT,dx=Math.cos(s.face),dy=Math.sin(s.face);
@@ -118,7 +120,7 @@ function surface(){
   ring(target,2.4,'#fff',6);ring(target,2.4,ink,3,'#40cea42f');
   c.setLineDash([11,8]);
   scene.strokeLine3D(p.x/FT,p.y/FT,0,target.x/FT,target.y/FT,0,ink,2.6);
-  if(cmd.kind==='back'&&state.skaterCount===3)ring(man,1.95,ink,2);
+  if(cmd.kind==='back'&&state.lines[0].all.length===3)ring(man,1.95,ink,2);
   c.restore()
  }
  const drill=state.dekeDrill;
@@ -162,7 +164,7 @@ function surface(){
    scene.fillPoly3D([[x-f.cosY*.7,y+f.sinY*.7,0],[x+f.cosY*.7,y-f.sinY*.7,0],[x,y,1.95]],'#ff761e','#8b4324',1.2)
   }
  }
- if(!dump&&!state.airDrill&&!state.aiOnly&&p.holder===state.user&&state.mode!=='free'&&state.phase!=='whistle'){
+ if(!dump&&!state.penaltyShot&&!state.airDrill&&!state.aiOnly&&p.holder===state.user&&state.mode!=='free'&&state.phase!=='whistle'){
   const target=!bank&&actions.bestMate(state.user,...actions.passVector());
   if(target){
    const safe=actions.laneClear(state.user,target);
@@ -184,6 +186,8 @@ function surface(){
   }
   if(keys.held||keys.goalX!==null)ring({x:actions.aimBias(state.user)*aimLimit,y:Rink.G},.45,'#bc2d19',3,'#ff613599')
  }
+ if(state.penaltyShot?.t===0&&p.holder===state.user&&(keys.held||keys.goalX!==null))
+  ring({x:actions.aimBias(state.user)*aimLimit,y:Rink.G},.45,'#bc2d19',3,'#ff613599');
  if(p.trail.length&&(p.z||p.shot||p.target||p.bounce||chip||p.thread)){
   let prev=p.trail[0];
   for(let i=1;i<=p.trail.length;i++){

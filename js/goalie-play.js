@@ -224,7 +224,9 @@ function guard(g){
  g.eye=approach(g.eye,g.peek,dt*59);
  g.glance=turn(g.glance,g.head,dt*11);
  g.body=turn(g.body,d*PI/2+clamp(diff(g.glance,d*PI/2),-.78,.78),dt*(g.drop>.5?3.9:6.4));
- const dx=g.tx-g.x,dy=g.ty-g.y;
+ // На штрафном игрок задаёт боковое смещение. Работа ног, инерция и сейв остаются у вратаря.
+ const help=state.penaltyShot?.t===1&&!state.aiOnly?Rink.keys.x:0;
+ const dx=(help?clamp(g.tx+help*13,-N+4,N-4):g.tx)-g.x,dy=g.ty-g.y;
  const pushing=g.mode==='push'&&g.dive>0;
  const high=state.age<g.highUntil&&!fixed;
  g.handReach=approach(g.handReach,high&&g.plant<=0?1:0,dt*10);

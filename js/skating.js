@@ -126,8 +126,11 @@ function move(s,x,y,fast,focus,brake=false){
  else if(!Rink.crease.glide(s)&&!Rink.boards.glide(s)){
   const was=s.brake;s.brake=stop||brake;
   if(s.brake&&!was&&v>98){spray(s,16);if(s===state.user){playSound('brake');impact(.23)}}
-  s.back=!!focus&&m>.08&&abs(diff(want,angle(s,focus)))>1.91&&!s.intent;
-  const boost=fast&&m>.66&&!s.brake&&!s.back;
+  // При явной команде рывка разворачиваемся по ходу движения.
+  // Сохраняем исходную амплитуду для прицела и распознавания финтов.
+  const padRun=s===state.user&&!state.aiOnly&&Rink.view.device==='pad'&&keys.run&&fast&&m>.28&&!brake;
+  s.back=!padRun&&!!focus&&m>.08&&abs(diff(want,angle(s,focus)))>1.91&&!s.intent;
+  const boost=fast&&(m>.66||padRun)&&!s.brake&&!s.back;
   if(boost&&s.sprint===0){
    s.startBurst=.23;
    if(s===state.user){playSound('push');spray(s,5)}
@@ -143,7 +146,8 @@ function move(s,x,y,fast,focus,brake=false){
    s.course=v<54?want:turn(s.course,want,turnRate*dt);
    // Усилие сильнее в середине толчка. На прямой скорости выравниваются.
    const thrust=.89+.23*abs(sin(s.step))+(s.startBurst>0?.36:0);
-   u=approach(v,speedCap*m*(1-.26*Math.min(1,abs(da))),dt*(v>speedCap*m?487:tune.push*thrust*(1-.74*s.balance)))
+   const target=speedCap*(padRun?1:m);
+   u=approach(v,target*(1-.26*Math.min(1,abs(da))),dt*(v>target?487:tune.push*thrust*(1-.74*s.balance)))
   }
   s.vx=u*cos(s.course);s.vy=u*sin(s.course);
   let look=m>.08?s.course:s.face;

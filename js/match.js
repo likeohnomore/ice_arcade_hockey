@@ -14,7 +14,7 @@ function player(t,i,x,y){
 
 function goalie(t){return Rink.goalies.create(t)}
 function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null){
- state.dekeDrill=null;state.lesson=null;state.ruleDrill=null;
+ state.dekeDrill=null;state.lesson=null;state.ruleDrill=null;state.penaltyShot=null;state.penaltyPractice=null;
  state.skaterCount=type==='match'?(skaters===5?5:3):0;
  state.tick=0;state.clockStep=dt;state.inputTime=0;state.inputStamp=null;state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
  state.trial=type==='stop'?Rink.stops.create():null;
@@ -29,7 +29,7 @@ function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null
 }
 
 function resetRound(index=0,reason=state.serial?'goal':'start',practice=false,replay=null){
- state.airDrill=null;
+ state.airDrill=null;state.penaltyShot=null;
  Rink.official.clear();state.draw=null;
  state.slot=null;state.creaseDrill=null;state.pin=null;state.boardDrill=null;state.handOff=null;state.run=null;
  clearKeys();state.goalTeam=-1;state.scorer=null;state.goalLabel='';state.kick=state.flash=0;state.eventUntil=0;state.men=[];state.keepers=[];state.noticeT=0;state.serial++;state.dust=[];
@@ -81,6 +81,7 @@ function tick(clockStep=dt,inputStep=clockStep,stamp=null){
  state.clockStep=clockStep;
  state.inputTime+=inputStep;
  if(state.airDrill)return Rink.flightDrill.advance(state.airDrill);
+ if(state.penaltyShot&&state.phase==='live')return Rink.penaltyShot.advance();
  const practice=state.dekeDrill;
  if(practice){
   if(!Rink.dekeDrills.advance(practice))return;
@@ -135,14 +136,18 @@ function step(){
  if(state.trial?.wait>0){Rink.stops.next();return}
  if(state.phase==='whistle'){
   state.stageTime-=dt;
-  if(state.stageTime<=0)Rink.official.restart();
+  if(state.stageTime<=0){
+   if(state.penaltyPractice&&state.penaltyShot)return Rink.rulePanel.practice(state.penaltyPractice);
+   Rink.official.restart()
+  }
   return
  }
  if(state.phase==='goal'){
   state.stageTime-=dt;
   celebrate();
   if(state.stageTime<=0){
-   if(state.ot){state.phase='end';hooks.finish()}else if(state.rules&&state.time<1e-8)Rink.official.horn();else resetRound()
+   if(state.penaltyPractice&&state.penaltyShot)return Rink.rulePanel.practice(state.penaltyPractice);
+   if(state.ot){state.phase='end';hooks.finish()}else if(state.rules&&state.time<1e-8){state.penaltyShot=null;Rink.official.horn()}else resetRound()
   }return
  }
  if(state.phase==='ready'){
@@ -216,6 +221,7 @@ function step(){
  for(const g of state.keepers)Rink.goalies.guard(g);
  const receiver=state.p.target;
  physics.collide();
+ Rink.fouls.sticks();
  if(state.phase==='whistle'){Rink.official.after();return}
  if(state.p.frozen){
   // Решение вратаря приходится на конец шага. При равенстве времени звучит сирена.

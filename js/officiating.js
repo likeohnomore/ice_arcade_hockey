@@ -5,24 +5,26 @@ Rink.official=(()=>{
  const {state:s,geo:{FT,puckR,modelUnit:u},M,G,H,B,N,dir,opp,dist,clamp,record}=Rink;
  const minutes=[1,2,3,5,10,20],profiles={khl:'КХЛ',nhl:'NHL',simple:'Упрощённые'};
  const hints=['Минимум','Краткие','Обучение'];
- const reasons={offside:'Вне игры',icing:'Проброс',cover:'Вратарь прижал шайбу',out:'Шайба вне площадки',high:'Высокая клюшка',highGoal:'Гол отменён',period:'Конец периода'};
+ const penalties=Rink.penalties;
+ const reasons={penalty:'Удаление',penaltyShot:'Штрафной бросок',miss:'Без гола',offside:'Вне игры',icing:'Проброс',cover:'Вратарь прижал шайбу',out:'Шайба вне площадки',high:'Высокая клюшка',highGoal:'Гол отменён',period:'Конец периода'};
  function config(v={}){
   const rulesetId=typeof v.rulesetId==='string'&&Object.hasOwn(profiles,v.rulesetId)?v.rulesetId:'khl';
   const discipline=Rink.discipline.normalize(v.discipline);
   const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
   return {rulesetId,discipline,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'04.01',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high']}
+   season:'2026/27',revision:'04.02',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot']}
  }
  function init(settings){
   s.rules=null;
   if(!settings)return;
   const cfg=config(s.skaterCount===3?{...settings,rulesetId:'simple'}:settings);
   s.time=cfg.length*60;
-  s.rules={...cfg,period:1,history:[],last:null,sequence:0,goals:[],side:-1}
+  s.rules={...cfg,period:1,history:[],last:null,sequence:0,box:penalties.init(),goals:[],side:-1}
  }
  function clear(){
   const r=s.rules;if(!r)return;
+  r.box.advanced=0;
   Object.assign(r,{delay:null,blocked:null,high:null,zone:null,ice:null,source:null,fraction:0,control:null,side:-1,
    note:null,noticeUntil:0,coverSide:null});
  }
@@ -41,12 +43,14 @@ Rink.official=(()=>{
  function blow(reason,t,index,detail='',number=null){
   const r=s.rules;
   if(!r||s.phase!=='live'||r.last?.tick===s.tick||!Rink.faceoff.spots[index])return false;
-  const stop={id:++r.sequence,reason,team:t,index,tick:s.tick,number,detail,period:r.period,
+  const decision=penalties.stop(reason,t,index,detail,number);
+  ({reason,team:t,index,number,detail}=decision);
+  const stop={id:++r.sequence,reason,team:t,index,tick:s.tick,number,detail,kind:decision.kind,period:r.period,
    time:s.time,side:flank(s.p.x),x:s.p.x,y:s.p.y,source:r.rulesetId,fraction:r.fraction};
   r.last=stop;r.lastNote=null;r.history.push(stop);
   r.delay=r.ice=r.blocked=null;
   tag(r,'whistle',t,{decision:stop.id,reason,index,number,detail});
-  s.phase='whistle';s.stageTime=reason==='period'?1.9:r.helpLevel===2?2.05:1.35;
+  s.phase='whistle';s.stageTime=reason==='period'?1.9:reason==='penalty'||reason==='penaltyShot'?2.15:r.helpLevel===2?2.05:1.35;
   s.noticeT=0;s.eventUntil=0;s.afterPlan=null;
   Rink.boards.finish('whistle');Rink.clearKeys();Rink.hooks.resetInput();
   for(const m of s.men){m.intent=m.challenge=null;m.wind=0}
@@ -54,7 +58,9 @@ Rink.official=(()=>{
  }
  function restart(){
   const r=s.rules,q=r.last;
+  if(r.award){Rink.penaltyShot.start(r.award);return}
   if(q.reason==='period'){r.period++;s.time=r.length*60}
+  else if(!s.ot&&s.time<1e-8){s.penaltyShot=null;s.tick++;horn();return}
   Rink.hooks.resetInput();Rink.match.resetRound(q.index,q.reason)
  }
  function horn(){
@@ -68,6 +74,7 @@ Rink.official=(()=>{
   if(s.score[0]!==s.score[1]){
    s.phase='end';Rink.playSound('whistle');Rink.hooks.finish();return
   }
+  penalties.stop('period',null,0,'',null);
   s.ot=true;Rink.match.resetRound(0,'overtime');
  }
  // Две опоры соответствуют контактам коньков. Берём край заднего лезвия.
@@ -87,7 +94,7 @@ Rink.official=(()=>{
  }
  function before(){
   const r=s.rules;
-  r.fraction=0;
+  r.fraction=0;r.box.advanced=0;
   r.control=s.p.holder;
   if(Math.abs(s.p.x)>.01)r.side=Math.sign(s.p.x);
   for(const m of s.men){m.ruleTick=s.tick;m.ruleY=blade(m,m.t)}
@@ -96,6 +103,7 @@ Rink.official=(()=>{
  }
  function after(){
   const r=s.rules;
+  penalties.sync(s.phase==='live'?1:r.fraction,s.phase==='live');
   if(!s.ot){
    const f=s.phase==='live'?1:r.fraction;
    s.time=Math.max(0,s.time-s.clockStep*f);
@@ -121,11 +129,12 @@ Rink.official=(()=>{
   r.ice=null
  }
  function directed(m,kind){
-  const r=s.rules;if(!r||s.phase!=='live')return;
+  const r=s.rules;if(!r||s.phase!=='live'||s.penaltyShot)return;
   const p=s.p,t=m.t,d=dir(t);
   r.ice=null;r.blocked=null;
   r.source={team:t,number:m.number||1,kind,x:p.x,y:p.y};
   tag(r,'releaseRule',t,{kind,number:m.number||1});
+  if(r.hybrid&&penalties.short(t))return;
   if((p.y-M)*d+puckR>=0||p.vy*d<=0)return;
   r.ice={...r.source,side:flank(p.x),race:null,visible:false,teamCount:s.skaterCount}
  }
@@ -144,7 +153,7 @@ Rink.official=(()=>{
    tag(r,'onside',q.team,{reason:'clear'});r.delay=null;tell('Играем · все вышли из зоны')
   }
  }
- // Вне площадки и игра высокой клюшкой. До удалений только остановка.
+ // Игра высокой клюшкой по шайбе отдельно от опасного контакта с игроком.
  function airStop(reason,t,why,number){
   const side=flank(s.p.x),y=s.p.y;
   const index=reason!=='out'&&depth(t,y)>0?pair(t?5:3,side):
@@ -160,6 +169,7 @@ Rink.official=(()=>{
  }
  function touch(m,kind){
   const r=s.rules;if(!r||s.phase!=='live')return false;
+  if(penalties.controlled(m,kind))return true;
   if(r.delay){
    refresh(r,r.fraction);
    if(r.delay?.team===m.t)return offside(r.delay,r.delay.number,kind==='pressure'?'Помеха выходу из зоны':'Касание до выхода из зоны')
@@ -235,6 +245,7 @@ Rink.official=(()=>{
  function segment(x,y,start=0,end=1,z=s.p.z){
   const r=s.rules,p=s.p;
   if(!r||s.phase!=='live')return false;
+  if(s.penaltyShot)return Rink.flight.crossed(p,x,y,z);
   const dy=p.y-y,dx=p.x-x;
   const frac=a=>start+(end-start)*clamp(a,0,1);
   if(Math.abs(p.x)>.01)r.side=Math.sign(p.x);
@@ -274,6 +285,7 @@ Rink.official=(()=>{
  }
  function allowGoal(t){
   const r=s.rules;if(!r)return true;
+  if(s.penaltyShot)return s.phase==='live'&&t===s.penaltyShot.t;
   if(s.phase!=='live'||!s.ot&&r.fraction*s.clockStep>=s.time-1e-10)return false;
   const q=r.delay||r.blocked;
   if(q?.team===t){
@@ -282,6 +294,8 @@ Rink.official=(()=>{
   if(r.high?.team===t&&r.high.bar){
    airStop('highGoal',t,'Касание клюшкой выше перекладины',r.high.number);return false
   }
+  if(r.box.pending.some(e=>e.t===t)){penalties.controlled({t},'control');return false}
+  penalties.goal(t);
   r.ice=r.delay=r.blocked=r.high=null;return true
  }
  function cover(g,best){

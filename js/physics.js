@@ -20,7 +20,8 @@ function wall(s,r,e){
    const team=s.touchedBy?.t??s.last?.t??(s.y<M?0:1);
    const detail=s.deflected?'Вылет после рикошета':'Прямой вылет за стекло';
    Rink.record('out',{team,direct:!s.deflected,z:s.z,x:s.x,y:s.y});
-   if(state.rules){Rink.official.airStop('out',team,detail);return}
+   if(state.penaltyShot){Rink.penaltyShot.miss('Шайба за стеклом');return}
+   if(state.rules){if(!Rink.penalties.out(team))Rink.official.airStop('out',team,detail);return}
    if(state.mode!=='match'){match.resetRound();feedback(detail);return}
   }
   contacts.reflect(s,'board',-x,-y);
@@ -76,7 +77,8 @@ function collide(){
     }
     const inside=Rink.crease.box(a,b,l);
     if(inside)share=inside===a?.6:1.4;
-    Rink.shoulder.resolve(a,b,l)
+    Rink.shoulder.resolve(a,b,l);
+    if(state.phase==='whistle')return
    }
    a.x-=nx*delta*share;a.y-=ny*delta*share;b.x+=nx*delta*(2-share);b.y+=ny*delta*(2-share);
    if(a.t!==b.t)continue;
@@ -137,6 +139,7 @@ function goalFor(t){
  if(state.scorer&&!state.p.holder&&state.p.putBack)state.stats.followGoals[t]++;
  state.goalLabel=state.scorer?.number?'№ '+state.scorer.number+'   ·   '+(state.p.holder?'ПРОХОД':state.p.putBack?'ДОБИВАНИЕ':state.p.deflected?'РИКОШЕТ':state.p.lastShot||'ГОЛ'):
   state.p.holder&&state.p.holder.t!==t?'АВТОГОЛ':'ШАЙБА В ВОРОТАХ';
+ if(state.penaltyShot)state.goalLabel='ШТРАФНОЙ БРОСОК · №'+state.penaltyShot.u.number;
  state.flash=.48;impact(1.4);
  // Сетка гасит скорость даже после резкого рикошета вниз от планки.
  state.p.vz=clamp(state.p.vz,-62,0);state.p.vx=state.p.vy=0;state.p.holder=null;state.p.target=null;state.p.shot=false;
@@ -181,7 +184,7 @@ function puckStep(){
  if((p.z||p.shot||p.target||p.bounce||p.chip||p.thread)&&state.age-(p.trail.at(-1)?.time??-1)>.014){
   p.trail.push({x:p.x,y:p.y,z:p.z,time:state.age});if(p.trail.length>8)p.trail.shift()
  }
- const near=contacts.nearby(p);
+ const near=state.penaltyShot?[]:contacts.nearby(p);
  // Даже при встречном движении за подшаг проходим не больше радиуса шайбы.
  const steps=Math.max(1,Math.ceil((Math.max(speed(p),2*abs(p.vz))+(near.length?tune.checkSpeed:0))*dt/puckR));
  const part=dt/steps;

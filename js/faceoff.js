@@ -10,12 +10,14 @@ Rink.faceoff=(()=>{
  const open=()=>s.phase==='ready'&&s.stageTime<=tune.faceoffWindow;
  let opening=0;
  function setup(index=0,reason='start',practice=false){
-  const spot=spots[index],{x,y}=spot,five=s.skaterCount===5;
+  const spot=spots[index],{x,y}=spot;
   Object.assign(s.p,{x,y});
   for(let t=0;t<2;t++){
+   const list=Rink.penalties.lineup(t),five=list.length>=4;
    const d=dir(t),deep=(y-Rink.own(t))*d<200;
    const place=(i,dx,behind)=>{
-    const m=Rink.match.player(t,i,x+dx,y-d*behind);
+    if(i>=list.length)return;
+    const m=Rink.match.player(t,i,x+dx,y-d*behind);m.number=list[i];
     if(i>0)m.face=m.glance=m.course=Rink.angle(m,spot);
     s.men.push(m)
    };
@@ -26,7 +28,7 @@ Rink.faceoff=(()=>{
     place(side===d?1:2,side*(outer?94:spot.side?100:134),five?51:72)
    }
    if(five)for(const side of [d,-d]){
-    place(side===d?3:4,side*(side===spot.side?58:deep?72:91),deep?103:136)
+    place(side===d?3:4,list.length===4?0:side*(side===spot.side?58:deep?72:91),deep?103:136)
    }
    s.keepers.push(Rink.match.goalie(t))
   }
@@ -56,10 +58,11 @@ Rink.faceoff=(()=>{
  function pick(t,cmd){
   const q=s.draw,{spot}=q;
   const back=cmd.kind==='back',d=dir(t),deep=(spot.y-Rink.own(t))*d<200;
-  const index=(back&&s.skaterCount===5?3:1)+(cmd.side===d?0:1);
+  const n=s.lines[t].all.length;
+  const index=back&&n===4?3:(back&&n===5?3:1)+(cmd.side===d?0:1);
   const man=s.lines[t].all[index];
   // В тройке выбранный крайний смещается под оттяжку вместо отсутствующего защитника.
-  if(back&&s.skaterCount===3)return {man,x:spot.x+cmd.side*68,y:spot.y-d*(deep?87:124)};
+  if(back&&n===3)return {man,x:spot.x+cmd.side*68,y:spot.y-d*(deep?87:124)};
   return {man,x:man.x,y:man.y}
  }
  // На вбрасывании принимаем только первое точное нажатие. Отпускание
@@ -141,7 +144,7 @@ Rink.faceoff=(()=>{
    const error=team===0?Math.max(0,.27-margin):0;
    p.vx=(dx+side*error*31)/time;p.vy=(dy+dir(team)*error*64)/time;
    p.target=aim.man;p.flight=time+.26;p.lock=.082;
-   if(kind==='back'&&s.skaterCount===3)p.route={x:aim.x,y:aim.y};
+   if(kind==='back'&&s.lines[team].all.length===3)p.route={x:aim.x,y:aim.y};
    if(team===0&&!bot){
     s.user=aim.man;s.handOff=aim.man;
     record('marker',{number:aim.man.number,reason:'faceoff'})
