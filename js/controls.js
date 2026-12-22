@@ -26,7 +26,7 @@ function setMotion(x,y){
  // В первом уроке с ТВ-камерой направление → на подсказке ведёт вдоль льда.
  // В матче и серии без подсказок остаётся обычная проекция на экран.
  const q=state.dekeDrill;
- if(view.touch&&Rink.profiles.side&&q?.index===0&&!q.demo&&!q.challenge&&q.id!=='turn'&&x>0&&Math.abs(y)<x*.13){
+ if(view.touch&&Rink.profiles.side&&q?.index===0&&!q.duel&&!q.demo&&!q.challenge&&q.id!=='turn'&&x>0&&Math.abs(y)<x*.13){
   keys.x=0;keys.y=-hyp(x,y)
  }
 }

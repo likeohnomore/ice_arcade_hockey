@@ -64,12 +64,14 @@ function spray(s,n){
 // Одни координаты для коньков и царапин. Возвращаем свободную ногу над льдом.
 function blade(s,i){
  const phi=s.step+(i<0?PI:0),stop=s.braking;
- const push=s.drive*Math.max(0,sin(phi));
- const lift=s.drive*Math.max(0,-cos(phi));
+ const lean=s.movePuck?.id==='shoulder'?Rink.dekes.lean(s):0;
+ const plant=Math.max(0,i*lean),extend=Math.max(0,-i*lean);
+ const push=s.drive*Math.max(0,sin(phi))*(1-Math.abs(lean))+.84*extend;
+ const lift=s.drive*Math.max(0,-cos(phi))*(1-Math.abs(lean));
  const spread=state.phase==='ready'&&s.i===0?3:0;
  // Разножка на прокате, длинный толчок наружу и возврат ноги под центр тяжести.
- const lateral=i*(8.9+push*11.2-lift*3.1+stop*2.2+spread)+s.lean*4;
- const forward=i*s.side*(1-s.drive)*4.65-push*(10+clamp(speed(s)/80,0,4))+lift*6+stop*i*4;
+ const lateral=i*(8.9+push*11.2-lift*3.1+stop*2.2+spread+plant*3.6)+s.lean*4;
+ const forward=i*s.side*(1-s.drive)*4.65-push*(10+clamp(speed(s)/80,0,4))+lift*6+stop*i*4+plant*6;
  const bearing=s.movePuck?.id==='spin'&&!s.intent?s.face:s.course+(s.back?PI:0);
  const x=s.x+(cos(bearing)*forward-sin(bearing)*lateral)*Rink.geo.modelUnit;
  const y=s.y+(sin(bearing)*forward+cos(bearing)*lateral)*Rink.geo.modelUnit;

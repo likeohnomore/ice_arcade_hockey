@@ -1,0 +1,104 @@
+{
+  "lesson": {
+    "end_direct": {
+      "attempts": 48,
+      "correct": 48,
+      "passed": 48
+    },
+    "end_zig": {
+      "attempts": 48,
+      "correct": 48,
+      "passed": 36
+    },
+    "tv_direct": {
+      "attempts": 48,
+      "correct": 48,
+      "passed": 48
+    },
+    "tv_zig": {
+      "attempts": 48,
+      "correct": 48,
+      "passed": 42
+    }
+  },
+  "match": {
+    "end_direct": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "end_zig": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "end_turn": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "end_arc": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "end_slow": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "end_brake": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "end_wiggle": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "tv_direct": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "tv_zig": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "tv_turn": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "tv_arc": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "tv_slow": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "tv_brake": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    },
+    "tv_wiggle": {
+      "attempts": 48,
+      "correct": 48,
+      "other": 0
+    }
+  },
+  "checks": [
+    "delayedFirstMove",
+    "hud",
+    "pointercancel",
+    "pointerup",
+    "ownership",
+    "optionalButton"
+  ]
+}

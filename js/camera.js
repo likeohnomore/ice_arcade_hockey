@@ -50,6 +50,14 @@ function updateCam(elapsed){
  const room=H-top-bot;
  let k=scale*p.zoom/100;
  if(!wide&&w/h<1.12)k=Math.min(H/62,W/(side?65:55))*p.zoom/100;
+ // Первые два урока крупнее. В дуэли и серии оставляем масштаб матча.
+ const study=state.dekeDrill;
+ const close=study&&study.index<2&&!study.duel&&!study.challenge&&!wide&&!home&&view.screen!=='lens';
+ if(close){
+  const cross=side&&study.gate?Math.max(43,(study.startY-study.gate.y)/FT+13):43;
+  const limit=Math.min(W/(side?cross:32),room/((side?27:42)*Math.max(.5,Y)+8));
+  k=Math.max(k,Math.min(k*(phone?1.58:1.32),limit))
+ }
  if(home)k=Math.min(W/(w>h?63:36),H/(w>h?42:76));
  Object.assign(f,{sideCam:side,wide,diag:p.diag,Y,Z,invD,D_clip:invD?.8/invD:1e9,W,H,
    markerMode:home?'off':p.marker||'always',k,cx:home&&w>h?W*.729:W/2,cy:home&&w<=h?H*.245:(H+top-bot)/2});
@@ -84,6 +92,14 @@ function updateCam(elapsed){
   const flex=Math.max(home?26:0,44-width*.4);
   x=clamp(x*(home?.85:side?.32:.44),-flex,flex);
   y=clamp(y,edge,200-edge);
+  if(close){
+   // Ведём пару от средней точки к игроку без рывка вслед за крюком.
+   const u=study.u,m=study.foe;
+   x=(u.x+clamp((m.x-u.x)*.34,-22,22))/FT;
+   const ahead=side&&study.gate?Math.min(m.y,study.gate.y):m.y;
+   y=(u.y+clamp((ahead-u.y)*.49,-109,0)-5)/FT;
+   if(phone)f.cy=H*(h>550?.47:.45)
+  }
   if(state.phase==='goal'){y=state.goalTeam?200-edge:edge;x*=.35}
   // На учебной точке удерживаем в кадре крайних и адресата оттяжки.
   // Во время приёма камера остаётся на точке, даже когда шайба меняет курс.

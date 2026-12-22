@@ -46,15 +46,19 @@ Rink.dekes=(()=>{
   if(!valid(m)||!times[kind]||(!upgrade&&(m.deke||m.dekeWait>0)))return false;
   const id=finishZone(m,kind,a),span=times[id],prev=m.movePuck;
   if(upgrade&&(!prev||!(prev.id==='shoulder'||prev.id==='cut'&&id==='spin')))return false;
+  // С места, вплотную к защитнику, под силовой и у штанги нужен короткий боковой шаг
+  // без замаха. В движении на свободном льду сначала загружаем ребро.
+  const short=id==='shoulder'&&(speed(m)<80||abs(cos(a))>.77&&abs(m.y-opp(m.t))<32||
+   s.men.some(f=>f.t!==m.t&&f.down<=0&&dist(m,f)<(f.rush>0?96:45)));
   const v=clamp(speed(m),70,304),turn=cos(a)*m.vy-sin(a)*m.vx;
-  m.movePuck={id,a,side,span,v,at:s.age,from:m.face,oldLean:prev?lean(m):0,
+  m.movePuck={id,a,side,span,v,short,at:s.age,from:m.face,oldLean:prev?lean(m):0,
    touch:manual(m)&&view.touch&&!s.dekeDrill?.demo,stickX:m.stick.x-m.x,stickY:m.stick.y-m.y};
   m.contact=null;m.cutSide=side;m.deke=span;
   m.dekeWait=Math.max(m.dekeWait,span+.50);
   // Смена продолжения не даёт ещё один толчок.
   if(!upgrade){
    const push=({shoulder:82,wide:22,drag:36,return:42,cut:0,spin:0,pull:18,reach:0})[id];
-   const gain=side*clamp(push-Math.min(0,turn*side)*.72,0,135);
+   const gain=id==='shoulder'&&!short?0:side*clamp(push-Math.min(0,turn*side)*.72,0,135);
    m.vx-=sin(a)*gain;m.vy+=cos(a)*gain;
    Rink.playSound('swish')
   }
@@ -318,9 +322,11 @@ Rink.dekes=(()=>{
   if(!m.deke)return 0;
   if(!m.movePuck)return sin(m.deke/.36*PI)*m.cutSide;
   const {id,side,oldLean}=m.movePuck,t=phase(m),swing=sin(PI*t);
-  const tilt=id==='shoulder'||id==='pull'?-sin(2*PI*t):
+  // Сначала загрузка внешнего ребра, затем перенос веса и выход.
+  const tilt=id==='shoulder'&&!m.movePuck.short?t<.42?-sin(PI*t/.42):sin(PI*(t-.42)/.58):
+   id==='shoulder'||id==='pull'?-sin(2*PI*t):
    id==='return'||id==='reach'?sin(PI*t*1.35)*(1-ease((t-.75)*4)):
-   id==='wide'?.22*swing:id==='spin'?-swing:swing;
+   id==='wide'?-.82*sin(PI*Math.min(1,t/.42))+.29*swing:id==='spin'?-swing:swing;
   return mix(oldLean,side*tilt,ease(t*9))
  }
  function guide(m,x,y){
@@ -332,13 +338,24 @@ Rink.dekes=(()=>{
    case 'cut':forward=t<.18?0:-.62;lateral=.66;brake=t<.18;break;
    case 'spin':forward=.58;lateral=-.76;break;
    case 'return':forward=.88;lateral=t<.24?.49:-.45;break;
-   case 'wide':lateral=q.touch?.31:.13;break;
-   case 'shoulder':lateral=q.touch?.76:.52;break;
+   case 'wide':lateral=q.touch?.33:.24;break;
+   case 'shoulder':{
+    if(q.short){lateral=q.touch?.76:.52;break}
+    const shift=ease((t-.155)/.16);
+    lateral=mix(-.19,q.touch?1.06:.92,shift);forward=mix(.96,.84,shift);
+    if(!q.planted&&t>=.24){
+     q.planted=true;
+     const push=side*clamp(74-(cos(a)*m.vy-sin(a)*m.vx)*side*.55,0,124);
+     m.vx-=sin(a)*push;m.vy+=cos(a)*push;
+     Rink.skating.spray(m,6)
+    }
+    break
+   }
    case 'pull':forward=.48;lateral=t<.24?-.25:.86;break;
    case 'reach':forward=.47;lateral=0;break;
    case 'drag':forward=.65;lateral=.65;break
   }
-  const lock=1-ease((t-.60)/.4);
+  const lock=1-ease(id==='shoulder'&&!q.short?(t-.75)/.25:(t-.60)/.4);
   const scale=clamp(v/210,.56,1.08);
   const dx=cos(a),dy=sin(a);
   return {x:mix(x,(dx*forward-dy*lateral*side)*scale,lock),y:mix(y,(dy*forward+dx*lateral*side)*scale,lock),brake}
@@ -361,7 +378,9 @@ Rink.dekes=(()=>{
   const {side,id,a}=q,t=phase(m),f=id==='spin'||id==='shoulder'?m.face:a;
   let front=29,lat=0;
   switch(id){
-   case 'shoulder':lat=mix(-17,34,ease(t*3.1));break;
+   case 'shoulder':
+    if(q.short){lat=mix(-17,34,ease(t*3.1));break}
+    lat=mix(-27,37,ease((t-.19)/.33));front=25+4*ease(t*2);break;
    case 'wide':lat=mix(-35,46,ease((t-.09)*3.25));front=19;break;
    case 'drag':front=29-29*sin(PI*Math.min(1,t*1.37));lat=mix(-12,39,ease((t-.19)*2.75));break;
    case 'return':lat=36*sin(Math.min(1,t*1.42)*PI);front=28;break;

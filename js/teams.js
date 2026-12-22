@@ -1,7 +1,7 @@
 // Действия полевых игроков с шайбой и без неё.
 'use strict';
 (() => {
-const { B, G, H, N, abs, actions, angle, approach, clamp, diff, dir, dist, dt, gap, goal, hyp, mix, opp, own, skating, speed, state, turn } = Rink;
+const { B, G, H, N, sin, cos, abs, actions, angle, approach, clamp, diff, dir, dist, dt, gap, goal, hyp, mix, opp, own, skating, speed, state, turn } = Rink;
 
 // Для обеих команд рассчитываем точку встречи до шага катания первого игрока.
 // Иначе синие получают уже сдвинутые координаты красных.
@@ -77,6 +77,7 @@ function ai(s){
   if(motion){if(state.collecting)s.motion=motion;else skating.move(s,...motion);return}
  }
  let t=s.t,d=dir(t),k=opp(t),h=state.p.holder,distGoal=(k-s.y)*d,tx=0,ty=0,focus=null,fast=false,alongBoards=false;
+ if(s.plant&&(s.plant.owner!==h||state.age>=s.plant.reset))s.plant=null;
  const line=Rink.state.lines[t],mates=line.all,others=line.rivals.filter(f=>f.down<=0);
  const rookie=Rink.tactics.rookie(t);
  const systems=Rink.systems.enabled(),task=systems&&s.task;
@@ -246,10 +247,24 @@ function ai(s){
      const inside=abs(along)>(pro?7:11)&&(speed(h)<46||dist(s,h)<17&&speed(h)<120)?(pro?26:21):0;
      tx=h.x-edge.x*inside;ty=h.y+h.vy*.056-edge.y*inside;alongBoards=true
     }
-    // Реагируем на видимый наклон. После выпада направление крюка уже задано.
-    if(!regroup&&!s.poke&&dist(s,h)<97){
-     const read=Rink.dekes.lean(h)*(rookie?17:pro?6:11);
-     tx-=Math.sin(h.face)*read;ty+=Math.cos(h.face)*read
+    // Успеваем прочитать наклон, но уже нагруженный конёк нельзя
+    // переставить за один кадр. Не смотрим на команду или сторону выхода.
+    if(!regroup&&!s.poke&&!alongBoards&&dist(s,h)<97){
+     const lean=Rink.dekes.lean(h),ahead=(s.x-h.x)*cos(h.face)+(s.y-h.y)*sin(h.face);
+     const across=state.mode==='match'&&ahead>18&&ahead<75&&abs(lean)>.44&&speed(h)>95&&
+      abs(diff(s.face,angle(s,h)))<1.17&&abs(s.vx*sin(h.face)-s.vy*cos(h.face))<148;
+     if(across&&!s.plant){
+      const read=lean*(rookie?32:pro?14:24);
+      s.plant={owner:h,until:state.age+(rookie?.15:pro?.073:.109),reset:state.age+.58,
+       x:state.p.x-sin(h.face)*read,y:state.p.y+cos(h.face)*read-d*36};
+      Rink.record('defenseStep',{team:s.t,number:s.number,x:s.x,y:s.y,targetX:s.plant.x,targetY:s.plant.y})
+     }
+     if(s.plant?.owner===h&&s.plant.until>state.age){
+      tx=s.plant.x;ty=s.plant.y;fast=false
+     }else{
+      const read=lean*(rookie?17:pro?6:11);
+      tx-=sin(h.face)*read;ty+=cos(h.face)*read
+     }
     }
     if((!regroup||dist(s,h)<88)&&s.think<=0&&s.cool<=0&&s.poke<=0){
      s.think=(rookie ? .37 : pro ? .189 : .252)+(systems?.03:s.i*.03);

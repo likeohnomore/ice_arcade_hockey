@@ -114,7 +114,11 @@ Rink.players=(()=>{
   const a=s.face,f=forward(a),r=right(a),i=s.side;
   const wind=Rink.visibleWind(s);
   const slide=s.braking,run=s.drive,rate=clamp(speed(s)/286,0,1.2),swing=s.transfer;
-  const deke=Rink.dekes.lean(s),raise=Math.max(0,s.goalPose);
+  const deke=Rink.dekes.lean(s);
+  const shoulder=s.movePuck?.id==='shoulder'?deke:0;
+  const jab=s.poke>0?sin(PI*clamp(s.poke/.23,0,1)):0;
+  const weight=Math.abs(shoulder);
+  const raise=Math.max(0,s.goalPose);
   const follow=clamp(s.follow/.245,0,1),check=s.rush>0?1:s.challenge?.62:0;
   const leadSide=s.rush>0?s.leadSide:-i;
   const pose=Rink.shoulder.fallPose(s);
@@ -126,11 +130,11 @@ Rink.players=(()=>{
   const ready=(state.phase==='ready'||s.drawLock>0)&&!s.i?1:0;
   const pin=state.pin,press=pin&&(pin.h===s||pin.d===s)?clamp((state.age-pin.at)*12,0,1):0;
   const guard=s.shelter,block=Rink.crease.stance(s),box=s.box/.19;
-  const squat=14*block+box*3+press*4+s.shield*2.7+slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*3.2+(s.stun?5:0)+s.balance*4;
-  const lean=4*s.boxSide*box+s.lean*6-guard*3.1+deke*4+sideKick*10+check*leadSide*2.7,shift=lean*.65-swing*2.7;
+  const squat=14*block+box*3+press*4+s.shield*2.7+slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*4.5+weight*1.9+jab*4.6+(s.stun?5:0)+s.balance*4;
+  const lean=4*s.boxSide*box+s.lean*6-guard*3.1+deke*5.7+shoulder*2.7+sideKick*10+check*leadSide*2.7,shift=lean*.59-swing*2.7*(1-weight);
   const lift=sin(state.age*4.7+s.number)*.43+Math.cos(s.step*2)*run*.86;
   let hip=pos([0,5,32.45+lift],f,-4-rate*2,r,shift,-squat*.78-rate*1.9+raise*2);
-  const pitch=.48+.34*block+press*.2+rate*.24+ready*.29+check*.29+push*.43+wind*.18+follow*.18-raise*.4-Math.min(s.goalPose,0)*.26;
+  const pitch=.48+jab*.24+weight*.11+.34*block+press*.2+rate*.24+ready*.29+check*.29+push*.43+wind*.18+follow*.18-raise*.4-Math.min(s.goalPose,0)*.26;
   let chest=pos(hip,f,19.5*sin(pitch),r,lean*.71-swing*1.21,19.5*cos(pitch));
   const axisAngle=pose?.angle??a;
   const prone=forward(axisAngle),across=right(axisAngle);
@@ -138,7 +142,7 @@ Rink.players=(()=>{
    hip=at(hip,add([0,0,5.6],prone,-3),fall);
    chest=at(chest,add([0,0,6.6],prone,15),fall)
   }
-  const yaw=axisAngle+(s.lean*.18+i*(wind*.68-follow*.55)-leadSide*check*.67+swing*.17+deke*.45+guard*.46+sideKick*.41)*(1-fall);
+  const yaw=axisAngle+(s.lean*.18+i*(wind*.68-follow*.55)-leadSide*check*.67+swing*.17+deke*.53+shoulder*.24+guard*.46+sideKick*.41)*(1-fall);
   const spine=unit(sub(chest,hip)),axis=right(yaw),front=forward(yaw);
   const head=pos(chest,prone,3.85+rate*1.05+fall*3,across,0,(6.32+raise*1.5)*(1-fall)+fall*.72);
   const k=kits[s.t];
@@ -149,8 +153,8 @@ Rink.players=(()=>{
   }
   sweater(hip,chest,axis,k,s.number);
   rod(chest,head,3.68,k.dark);
-  helmet(head,s.glance+Rink.diff(axisAngle,s.glance)*fall,k);
-  let grip=pos(chest,f,9.83-5*block+check*3.5,r,-i*4+deke*6+guard*5+i*6*block,-10.65-4*block+wind*6+follow*7);
+  helmet(head,s.glance+shoulder*.50+Rink.diff(axisAngle,s.glance)*fall,k);
+  let grip=pos(chest,f,9.83-5*block+check*3.5+6*jab,r,-i*4+deke*7+guard*5+i*6*block,-10.65-4*block+wind*6+follow*7);
   const h=1.83+follow*21;
   let tip=[(s.stick.x-s.x)/Rink.geo.modelUnit,(s.stick.y-s.y)/Rink.geo.modelUnit,h];
   const back=Rink.contacts.heel(s);
@@ -165,6 +169,10 @@ Rink.players=(()=>{
    tip=at(tip,pos(chest,f,11,r,i*10,50),raise)
   }
   let lower=at(grip,heel,Math.min(.57,(15.8+wind*1.9)/Math.max(1,length(sub(grip,heel)))));
+  if(jab){
+   grip=at(grip,heel,jab*.21);
+   lower=at(lower,pos(chest,f,-6,r,i*15,-8),jab)
+  }
   if(s.movePuck?.id==='reach'&&!s.intent){
    const extend=sin(PI*clamp(s.deke/s.movePuck.span,0,1));
    grip=at(grip,heel,.19*extend);

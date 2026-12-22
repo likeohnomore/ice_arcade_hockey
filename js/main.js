@@ -13,7 +13,7 @@ function loop(now){
   if(view.stickID!==null)controls.stickMove();
   const slowContact=(state.checkDrill?.kind||state.boardDrill&&state.pin)&&!view.reduce;
   const drill=state.dekeDrill;
-  const rate=drill?.demo ? .29 : drill&&!drill.challenge ? (drill.id==='reach' ? .32 : .55) : 1;
+  const rate=drill?.demo ? .29 : drill&&!drill.challenge&&!drill.duel ? (drill.id==='reach' ? .32 : .55) : 1;
   acc+=elapsed*(view.screen==='home' ? .7 : view.demonstrating ? .275 : drill ? rate :
    state.creaseDrill&&!view.reduce ? .29 : slowContact ? .48 : 1);
   while(acc>=dt){

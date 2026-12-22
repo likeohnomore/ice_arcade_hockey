@@ -128,13 +128,13 @@ function surface(){
    scene.strokeLine3D((x-27)/FT,y/FT,0,(x+27)/FT,y/FT,0,'#087a76',5);
    for(const side of [-1,1])ring({x:x+side*27,y},.85,'#fff',3,'#087a76')
   }
-  if(!drill.challenge){
+  if(!drill.challenge&&!drill.duel){
    const path=drill.paths;
    for(let j=Math.max(1,path.length-21);j<path.length;j++){
     const a=path[j-1],b=path[j];
-    for(const i of [0,2,4])if(a[i]!=null&&b[i]!=null&&(i!==4||b[6])){
+    for(const i of [0,2,4,7])if(a[i]!=null&&b[i]!=null&&(i!==4||b[6])){
      scene.strokeLine3D(a[i]/FT,a[i+1]/FT,0,b[i]/FT,b[i+1]/FT,0,
-      i===4?'#186bb0':i===2?'#087367':'#c942306e',i===2?3:2)
+      i===7?'#1963b076':i===4?'#186bb0':i===2?'#087367':'#c942306e',i===2?3:2)
     }
    }
   }

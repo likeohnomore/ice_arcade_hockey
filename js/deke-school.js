@@ -33,12 +33,13 @@ Rink.dekeSchool=(()=>{
   if(v.touch&&bind.mobileDeke!=='swipe')opts.push(['Кнопка «Финт» · '+(bind.mobileDeke==='button'?'Вкл':'Выкл'),()=>{
    bind.setMobileDeke(bind.mobileDeke==='button'?'off':'button');menu(7)
   },'muted','В школе и в матче. На прямом ходу одно нажатие даёт обман плечом.']);
-  opts.push(['К тренировкам',exit,'muted']);
+  opts.push(['Дуэль с защитником',()=>start('duel'),'hot','Без подсказок · в темпе матча'],['К тренировкам',exit,'muted']);
   panel('dekeList','Школа финтов','<div class="courseHead"><strong>Пройдено '+done+' из 6</strong><span>10 приёмов</span></div>'+
    '<div class="track">'+lessons.map(l=>'<i class="'+(l.ids.every(id=>progress[id])?'passed':'')+'"></i>').join('')+'</div>'+
-   (saved?'Выбирай любой урок. Попробуй оба фланга.':'Прогресс доступен до закрытия страницы.'),opts,tag(),exit,i)
+   (saved?'Синий начнёт движение вместе с тобой.':'Прогресс доступен до закрытия страницы.'),opts,tag(),exit,i)
  }
  const detail={
+  duel:'Пройди мимо синего с любой стороны и удержи шайбу. Стик запускает эпизод.',
   shoulder:'На ходу покажи плечом в одну сторону и выйди в другую.',
   wide:'Переложи шайбу за крюк защитника, сохрани ход вперёд.',
   turn:'Отклонись один раз и удерживай курс. Здесь финт не нужен.',
@@ -77,6 +78,7 @@ Rink.dekeSchool=(()=>{
  function lesson(i,side=1){
   selected=i;
   const l=lessons[i],opts=l.ids.map(id=>[titles[id]+(progress[id]?'  ✓':''),()=>card(id,side),'',command(id,side)]);
+  if(i<2)opts.push(['Дуэль с защитником',()=>start('duel',side),'','Свободный выход 1 на 1 в темпе матча']);
   opts.push(['Серия без подсказок',()=>series(i),'hot','10 попыток · оба фланга'],['Все уроки',()=>menu(i),'muted']);
   panel('dekeLesson',l.name,'<div class="mission">'+l.goal+'</div><span class="timing">'+rule()+'</span>',opts,'Урок 0'+(i+1)+'  /  '+scheme(),()=>menu(i))
  }
@@ -110,6 +112,9 @@ Rink.dekeSchool=(()=>{
  }
  function retry(q){start(q.id,q.side,q.demo,q.run,q.variant)}
  function pause(q){
+  if(q.duel)return ui.panels('Пауза',detail.duel,[
+   ['Продолжить',ui.resumeGame,'hot'],['Повторить',()=>retry(q)],['К тренировкам',exit,'muted']
+  ],titles.duel);
   ui.panels('Пауза',q.challenge?lessons[q.index].name:detail[q.id],[
    ['Продолжить',ui.resumeGame,'hot'],['Повторить',()=>retry(q)],['К уроку',()=>lesson(q.index,q.side)],['Все уроки',()=>menu(q.index),'muted']
   ],lessons[q.index].name)
@@ -136,6 +141,12 @@ Rink.dekeSchool=(()=>{
   if(!q.started||q.index<2)$('main').hidden=q.index<2;
   if(q.started&&k.combo&&!q.demo){q.locked=k.combo.a;q.base=k.combo.base}
   else if(!q.actual){q.locked=null;q.base=null}
+  if(q.duel){
+   ui.write($('clock'),'1 × 1');
+   ui.write(status,!q.started?'Тронься и обойди синего с шайбой':q.aheadAt?'Удержи шайбу':
+    q.actual?'✓ '+titles[q.actual]:q.foe.poke?'Выпад клюшкой':'Пройди за спину защитника');
+   status.classList.toggle('below',Rink.camera.project(s.p).sy*v.h/v.optics.H<114);return
+  }
   const label=command(id,side,q);
   let line=titles[id]+'  ·  '+label;
   if(q.actual&&(!k.combo||id!=='spin'&&id!=='return'&&id!=='cut'&&id!=='reach'))
@@ -153,6 +164,11 @@ Rink.dekeSchool=(()=>{
      q.loose&&!q.picked?'  ·  на подбор':'  ·  '+shooting)
    }
   }
+  if(!q.started&&q.index<2&&!q.demo)line='Тронься  ·  '+label;
+  if(q.demo&&q.actual&&q.index===0&&id==='shoulder'){
+   const t=s.age-q.at;
+   line=t<.115?'Плечо и шайба в сторону':t<.29?'Толчок и перекладка':'Выход в свободный коридор'
+  }
   if(q.wrongSide&&!k.combo)line='Повтори в другую сторону';
   if(q.index===3&&s.p.holder===q.mate)line='Откройся под возврат';
   if(q.returned)line='Возврат  ·  '+shooting;
@@ -165,24 +181,47 @@ Rink.dekeSchool=(()=>{
   if(q.paths.length<2)return '';
   const tv=profiles.side;
   const coords=(p,i)=>tv?[-p[i+1],p[i]]:[p[i],p[i+1]];
-  const pts=q.paths.flatMap(p=>[0,2,4].filter(i=>p[i]!=null).map(i=>coords(p,i)));
+  const pts=q.paths.flatMap(p=>[0,2,4,7].filter(i=>p[i]!=null).map(i=>coords(p,i)));
   const x=pts.map(p=>p[0]),y=pts.map(p=>p[1]),left=Math.min(...x),top=Math.min(...y);
   const w=Math.max(...x)-left,h=Math.max(...y)-top,z=Math.min(298/(w||1),79/(h||1),3);
   const xy=(p,i)=>{const [a,b]=coords(p,i);return [(160+(a-left-w/2)*z).toFixed(1),(50+(b-top-h/2)*z).toFixed(1)].join(',')};
   const line=(i,color,width)=>'<polyline points="'+q.paths.filter(p=>p[i]!=null).map(p=>xy(p,i)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"/>';
   return '<svg class="dekeTrack" viewBox="0 0 320 100" role="img" aria-label="Траектории на льду">'+
    '<path d="M160 0V100M0 50H320" stroke="#bfd8e8" stroke-dasharray="4 5"/>'+line(0,'#c94230',3)+line(2,'#087367',2.4)+
-   (q.foe?line(4,'#186bb0',2):'')+'<circle cx="'+xy(q.paths.at(-1),2).replace(',','" cy="')+'" r="3" fill="#06253a"/></svg>'+
-   '<div class="dekeLegend"><span>Игрок</span><span>Шайба</span>'+(q.foe?'<span>Крюк соперника</span>':'')+'</div>'
+   (q.foe?line(7,'#186bb0',2)+(q.jab?line(4,'#68a8dc',1.25):''):'')+'<circle cx="'+xy(q.paths.at(-1),2).replace(',','" cy="')+'" r="3" fill="#06253a"/></svg>'+
+   '<div class="dekeLegend"><span>Игрок</span><span>Шайба</span>'+(q.foe?'<span>Защитник</span>':'')+'</div>'
+ }
+ // Отмечаем обман по смещению соперника и фактическому проходу.
+ function response(q){
+  const b=q.read?.bite,f=q.foe;
+  if(!f)return '';
+  const past=q.u.y<f.y-6;
+  if(b&&b.shift>3&&past&&(q.u.x-f.x)*b.side< -10)
+   return 'Защитник шагнул за ложным движением. Ты прошёл с другой стороны.';
+  if(q.jab&&past&&s.p.holder===q.u)return 'Крюк прошёл мимо. Шайба осталась у тебя.';
+  if(past&&s.p.holder===q.u)return 'Проход на скорости. Ты сохранил шайбу.';
+  return ''
  }
  function result(q){
   const {id,side,run,index:i}=q;
+  if(q.duel){
+   ui.clearInput();$('pad').hidden=true;
+   const move=q.actual?'✓ '+titles[q.actual]:'Без финта';
+   const note=q.ok&&response(q)?response(q):q.note;
+   const report='<div class="mission">'+note+'</div><p class="reportLine">'+move+'</p>'+trail(q);
+   return panel('dekeResult',q.ok?'Защитник пройден':'Синий выиграл дуэль',report,[
+    ['Новая дуэль',()=>start('duel',-side,false,null,(q.variant+1)%3),'hot'],['Повторить эпизод',()=>retry(q)],
+    ['Школа финтов',()=>menu()],['К тренировкам',exit,'muted']
+   ],titles.duel,exit)
+  }
   if(!q.demo&&q.ok){progress[id]=true;save()}
   const title=q.demo?'Теперь твой ход':q.ok?'Получилось!':'Ещё попытка';
   let summary='<div class="mission">'+q.note+'</div>'+trail(q),opts=[];
-  if(v.touch&&!q.demo&&!run&&!q.ok&&Rink.dekes.names[id]){
+  if(!q.demo&&q.ok&&q.index<2&&response(q))summary='<div class="mission">'+response(q)+'</div>'+trail(q);
+  if(!q.demo&&q.index<2&&q.actual===id&&q.ok)summary+='<p class="reportLine">✓ '+titles[id]+'  ·  Зачёт</p>';
+  if(!q.demo&&!run&&!q.ok&&Rink.dekes.names[id]){
    if(q.actual===id&&!q.wrongSide)summary+='<p class="reportLine">✓ Игра распознала «'+titles[id]+'».</p>';
-   else if(!q.actual)summary+='<p class="reportLine">'+(q.timeout?'Второе движение запоздало. Попробуй быстрее.':
+   else if(v.touch&&!q.actual)summary+='<p class="reportLine">'+(q.timeout?'Второе движение запоздало. Попробуй быстрее.':
     id==='shoulder'?phoneTip(side):'Сделай оба движения подряд, не отрывая палец.')+'</p>'
   }
   if(q.index===4&&q.gap){
