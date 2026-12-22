@@ -121,6 +121,12 @@ function surface(){
   if(cmd.kind==='back'&&state.skaterCount===3)ring(man,1.95,ink,2);
   c.restore()
  }
+ const task=state.ruleDrill;
+ if(task&&!task.done&&task.marker){
+  const {x,y,line}=task.marker;
+  if(line!=null)scene.strokeLine3D(-42,line/FT,0,42,line/FT,0,'#078276',4);
+  ring({x,y},3.2,'#087a76',3,'#27c99f28')
+ }
  if(state.lesson?.guided&&!state.lesson.over){
   const t=Rink.school.target(state.lesson);
   if(t){

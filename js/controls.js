@@ -51,6 +51,7 @@ function press(code,mouse=false){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='difficulty')ui.pauseGame();
+  else if(['ruleSchool','ruleCall','ruleCompare'].includes(view.screen))Rink.ruleSchool.back();
   else if(['rules','ruleGuide','ruleConfirm'].includes(view.screen))Rink.rulePanel.back();
   else if(view.screen==='strategy')ui.closePlan();
   else if(['drawMenu','drawReport'].includes(view.screen))Rink.drawPanel.back();

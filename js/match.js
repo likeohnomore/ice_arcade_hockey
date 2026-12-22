@@ -14,7 +14,7 @@ function player(t,i,x,y){
 
 function goalie(t){return Rink.goalies.create(t)}
 function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null){
- state.lesson=null;
+ state.lesson=null;state.ruleDrill=null;
  state.skaterCount=type==='match'?(skaters===5?5:3):0;
  state.tick=0;state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
  state.trial=type==='stop'?Rink.stops.create():null;
@@ -71,6 +71,13 @@ function resetRound(index=0,reason=state.serial?'goal':'start',practice=false){
 }
 
 function tick(){
+ const drill=state.ruleDrill;
+ if(!drill)return step();
+ if(!Rink.ruleDrills.advance(drill))return;
+ step();
+ Rink.ruleDrills.judge(drill)
+}
+function step(){
  if(state.phase==='end')return;
  if(state.draw?.practice&&state.draw.done){
   state.draw.wait-=dt;return
@@ -159,7 +166,7 @@ function tick(){
   for(const s of state.men){
    s.motion=null;
    if(state.pin&&(s===state.pin.h||s===state.pin.d))continue;
-   if(s===state.user&&!state.aiOnly&&state.p.target!==s)continue;
+   if(s===state.user&&!state.aiOnly&&state.p.target!==s||state.ruleDrill&&s.drawLock>0)continue;
    teams.ai(s);if(!s.motion)s.motion=false
   }
   state.collecting=false;
@@ -220,7 +227,7 @@ function tick(){
 }
 
 function updateParticles(){
- 
+
  for(let m of state.marks)m.life-=dt;
  while(state.marks.length&&state.marks[0].life<=0)state.marks.shift();
  for(let i=state.dust.length-1;i>=0;i--){let b=state.dust[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0)state.dust.splice(i,1)}

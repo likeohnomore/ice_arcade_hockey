@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true,args:['--disable-background-networking']});
  try{
- for(const file of ['index.html','Led_Rev_03.11a.3.html']){
+ for(const file of ['index.html','Led_Rev_03.11b.html']){
  const errors=[];
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.on('pageerror',e=>errors.push(e.message));
@@ -54,6 +54,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.equal((await hit(1)).screen,'drawMenu');
  assert.equal((await hit(1)).screen,'drills');
  assert.match((await hit(13)).active,/Вбрасывания/);
+ assert.match((await hit(13)).active,/Школа правил/);
  assert.match((await hit(13)).active,/На пятаке/);assert.match((await hit(13)).active,/Трое против двоих/);assert.equal((await hit(0)).mode,'trio');
  assert.equal((await play(20)).age,0);
  const cut=await play(42,[3]);assert.equal(cut.pass,1);assert.equal(cut.t,88);

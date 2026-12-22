@@ -69,6 +69,7 @@ function menu(move,press,now,lr){
   if(lens)Rink.lensPanel.close();
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='difficulty')ui.pauseGame();
+  else if(['ruleSchool','ruleCall','ruleCompare'].includes(view.screen))Rink.ruleSchool.back();
   else if(['rules','ruleGuide','ruleConfirm'].includes(view.screen))Rink.rulePanel.back();
   else if(view.screen==='strategy')ui.closePlan();
   else if(['drawMenu','drawReport'].includes(view.screen))Rink.drawPanel.back();
@@ -123,7 +124,7 @@ function poll(now){
    const move=b[12]||ly<-.58?-1:b[13]||ly>.58?1:0;
    menu(move,press,now,b[14]||lx<-.6?-1:b[15]||lx>.6?1:0)
   }else if(fire('pause')){ui.pauseGame();screen=''}
-  else if(fire('repeat')&&(state.draw?.practice||state.lesson||state.mode!=='match')){ui.redo()}
+  else if(fire('repeat')&&(state.draw?.practice||state.ruleDrill||state.lesson||state.mode!=='match')){ui.redo()}
   else if(!view.demonstrating&&state.phase!=='whistle'&&state.phase!=='goal'){
    screen='';
    const x=Number(down('right'))-Number(down('left')),y=Number(down('down'))-Number(down('up'));

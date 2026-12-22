@@ -4,7 +4,7 @@
 const {state,view,profiles,scene,clamp,mix,geo:{FT}}=Rink;
 const {can,c}=view,rad=Math.PI/180;
 const f=view.optics={W:1920,H:1080,k:20,worldX:0,worldY:100,cx:960,cy:540,cosY:1,sinY:0,Y:.53,Z:.85};
-let sx=0,sy=0,lastRound=-1;
+let sx=0,sy=0,lastRound=-1,transfer=null;
 function resize(){
  view.w=innerWidth||1;view.h=innerHeight||1;view.dpr=Math.min(2,devicePixelRatio||1);
  can.width=Math.round(view.w*view.dpr);can.height=Math.round(view.h*view.dpr);updateCam(1)
@@ -56,6 +56,20 @@ function updateCam(elapsed){
  const snap=elapsed>=.25||state.serial!==lastRound;lastRound=state.serial;
  const puck=state.mode==='free'?state.user:state.p,owner=state.user;
  const vx=clamp(puck.vx*.12/FT,-9,9),vy=clamp(puck.vy*.12/FT,-10,10);
+ // Во время свистка игроки ещё на старых местах. На телефоне переводим
+ // камеру к следующей точке до расстановки, сохраняя объектив матча.
+ const mobile=phone&&!wide&&!home&&view.screen!=='lens'&&state.rules&&!state.draw?.practice;
+ const call=mobile&&state.phase==='whistle'&&state.rules.last;
+ const spot=call?Rink.faceoff.spots[call.index]:mobile&&state.phase==='ready'&&state.draw?.spot;
+ if(!call)transfer=null;
+ let pan=1;
+ if(call){
+  if(transfer?.call!==call)transfer={call,x:f.worldX,y:f.worldY,sx,sy,duration:state.stageTime};
+  const u=clamp(1-(state.stageTime-.20)/Math.max(.01,transfer.duration-.32),0,1);
+  pan=view.reduce||snap?1:u*u*(3-2*u);
+  if(pan===1)transfer.done=true;
+  if(transfer.done)pan=1
+ }
  let x=puck.x/FT,y=puck.y/FT;
  if(!wide){
   x+=vx;y+=vy;
@@ -73,7 +87,11 @@ function updateCam(elapsed){
   if(state.phase==='goal'){y=state.goalTeam?200-edge:edge;x*=.35}
   // На учебной точке удерживаем в кадре крайних и адресата оттяжки.
   // Во время приёма камера остаётся на точке, даже когда шайба меняет курс.
-  if((state.draw?.practice||state.rules&&state.draw?.index&&(state.phase==='ready'||state.phase==='live'&&!state.draw.done))&&!home&&view.screen!=='lens'){
+  if(spot){
+   x=spot.x/FT*(side?.68:.76);
+   y=spot.y/FT;
+   if(call){x=mix(transfer.x,x,pan);y=mix(transfer.y,y,pan)}
+  }else if((state.draw?.practice||!phone&&state.rules&&state.draw?.index&&(state.phase==='ready'||state.phase==='live'&&!state.draw.done))&&!home&&view.screen!=='lens'){
    const spot=state.draw.spot;
    x=spot.x/FT-Math.sign(spot.x)*3;y=spot.y/FT;
    f.k=Math.min(f.k,W/(side?66:58),room/(side?66:60)/Math.max(.5,Y));
@@ -82,7 +100,7 @@ function updateCam(elapsed){
    if(phone&&h<=530)f.cy=H*.54
   }
  }else{x=0;y=100}
- const smooth=snap||wide?1:1-Math.exp(-elapsed*(state.phase==='goal'?8:10));
+ const smooth=snap||wide||spot?1:1-Math.exp(-elapsed*(state.phase==='goal'?8:10));
  f.worldX=mix(f.worldX,x,smooth);f.worldY=mix(f.worldY,y,smooth);
  axes();
  if(wide){
@@ -99,7 +117,10 @@ function updateCam(elapsed){
  // Мягкое сопровождение у края с жёсткой гарантией видимости шайбы на быстрых передачах.
  let tx=0,ty=0;
  const a=project(puck),board=phone&&!home;
- if(!home&&!wide&&!a.clipped){
+ if(spot){
+  // Стик выбирает фланг, его касание не должно сдвигать лед под игроком.
+  sx=call?transfer.sx*(1-pan):0;sy=call?transfer.sy*(1-pan):0
+ }else if(!home&&!wide&&!a.clipped){
   const margin=Math.min(75,W*.12);
   tx=clamp(a.sx,margin,W-margin)-a.sx;
   const ease=snap?1:1-Math.exp(-elapsed*16);

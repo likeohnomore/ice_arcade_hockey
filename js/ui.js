@@ -114,7 +114,7 @@ function teamMenu(pause=false){
 $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
- if(!['strategy','difficulty','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!['ruleSchool','ruleCall','ruleCompare','strategy','difficulty','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
  const step=({ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,Tab:e.shiftKey?-1:1})[e.code];
  if(!step)return;
  const buttons=Array.from($('panel').querySelectorAll('button'));
@@ -184,9 +184,10 @@ function showHUD(){
  $('clock').classList.toggle('last',state.mode==='match'&&((state.rules?Rink.rulePanel.clock():state.time)<=10||state.ot));
  drillHelp.match='Ты за красных  •  Атака '+(Rink.profiles.side?'вправо →':'вверх ↑');
  const touchMode=Rink.controls.touchMode();
- const lesson=state.lesson;
+ const lesson=state.lesson,task=state.ruleDrill;
+ if(task?.done){Rink.ruleSchool.result(task);return}
  if(lesson?.done){Rink.lessons.result(lesson);return}
- const practice=state.draw?.practice,drill=!!practice||!!lesson||state.mode!=='match',trial=state.trial,pad=view.device==='pad';
+ const practice=state.draw?.practice,drill=!!practice||!!task||!!lesson||state.mode!=='match',trial=state.trial,pad=view.device==='pad';
  $('hud').classList.toggle('practiceHit',!!(practice||lesson||state.checkDrill||state.boardDrill||state.creaseDrill));
  for(let id of ['scoreR','scoreB','red','blue'])$(id).hidden=state.mode==='free'&&!state.trial;
  $('again').hidden=!drill||view.demonstrating;
@@ -236,6 +237,14 @@ function showHUD(){
  let title='',note='';
  if(state.noticeT>0&&state.phase!=='ready'){title=state.notice.title;note=state.notice.note}
  $('banner').classList.toggle('faceoff',state.phase==='ready');
+ // В полном обзоре панель обходит дальнюю точку. Оптика остаётся неподвижной.
+ let dock='';
+ if(view.touch&&state.phase==='ready'&&state.draw&&view.optics.wide){
+  const pt=lens.project(state.draw.spot);
+  if(view.h<=530&&view.w>510)dock=pt.sx<view.optics.W/2?'right':'left';
+  else if(pt.sy<view.optics.H*.43)dock='middle'
+ }
+ if($('banner').dataset.dock!==dock)$('banner').dataset.dock=dock;
  $('banner').hidden=!title;
  $('banner').classList.toggle('goal',state.phase==='goal');
  if(title&&view.lastUi!==title+note){$('banner').innerHTML=title+(note?'<small>'+note+'</small>':'');view.lastUi=title+note}
@@ -327,11 +336,12 @@ function showHUD(){
  }else write($('keys'),legend.filter(Boolean).join('     '));
  if(state.draw)Rink.drawPanel.hud(state.draw);
  if(state.rules)Rink.rulePanel.hud();
+ if(task)Rink.ruleSchool.hud(task);
 }
 
 function panels(title,blurb,options,tag=document.title){
  $('shade').hidden=false;
- const panel=$('panel');panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',view.screen==='school');panel.classList.toggle('strategy',view.screen==='strategy');panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
+ const panel=$('panel');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',view.screen==='school');panel.classList.toggle('strategy',view.screen==='strategy');panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
  const list=panel.lastChild;
  options.forEach(([text,fn,style='',hint=''])=>{
   const b=document.createElement('button');b.className='btn '+style;
@@ -360,13 +370,13 @@ function practices(){
  $('home').hidden=true;view.screen='drills';panels('Тренировка','Начни с командной игры или выбери отдельный навык ниже.',[
   ['Командная игра',()=>Rink.lessons.menu(),'hot','8 эпизодов · от первого паса до атаки 5×5'],
   ['Вбрасывания',()=>Rink.drawPanel.menu(),'','Назад, на фланг или борьба · 9 точек · 5×5 и 3×3'],
+  ['Школа правил',()=>Rink.ruleSchool.menu(),'','Реши, будет ли свисток, и повтори эпизод на льду'],
   ['На пятаке',()=>startGame('crease'),'','Блок, вынос и добивание. Нажми нужную кнопку до подбора.'],
   ['Трое против двоих',()=>startGame('trio'),'',view.touch||Rink.bind.casual?'Открой фланг или верни шайбу назад':'Пас и выход под ответную передачу'],
   ['Борьба у борта',()=>startGame('boards'),'', 'Уйди вдоль борта, отдай пас и попробуй прижать соперника.'],
   ['Плечом в плечо',()=>startGame('shoulder'),'', 'Навстречу, сбоку и вдогонку. Сравни три силовых. Повтор меняет эпизод.'],
   ['Отскок от борта',()=>startGame('bank'),'', 'Направь движение к борту и нажми пас. Подбери отскок и брось. Повтор меняет фланг.'],
   ['Посмотреть розыгрыш',()=>startGame('pair',true),'','Замедленный показ · затем твоя попытка'],
-  ['Правила на льду',()=>Rink.rulePanel.help(true),'','Вне игры, проброс и фиксация'],
   ['Точный стоп',()=>startGame('stop'),'','5 попыток · разгонись и остановись в круге'],
   ['Катание',()=>startGame('free'),'','Один хоккеист, без шайбы'],
   ['Ведение и бросок',()=>startGame('solo'),'','Змейка и пустые ворота'],
@@ -419,6 +429,7 @@ function help(fromPause=false){
 
 function pauseGame(){
  audio.quiet();if(!view.demonstrating)clearInput();view.screen='pause';$('pad').hidden=true;
+ if(state.ruleDrill){Rink.ruleSchool.pause(state.ruleDrill);return}
  if(state.draw?.practice){Rink.drawPanel.pause(state.draw);return}
  if(state.lesson){Rink.lessons.pause(state.lesson);return}
  const info=state.trial?'Точный стоп · попытка '+(state.trial.index+1)+' из '+state.trial.total:
@@ -431,7 +442,7 @@ function pauseGame(){
   ...(['match','trio','pair'].includes(state.mode)&&!view.demonstrating?[['Сложность · '+levels[state.difficulty],difficultyMenu]]:[]),
   ...(state.mode==='match'&&!view.demonstrating?[['Тактика · '+plans[state.profilesAI[0]][0],()=>teamMenu(true),'pausePlan']]:[]),
   ...(state.mode==='match'?[]:[['К упражнениям',()=>{lobby();practices()}],['Играть 5×5',()=>startGame('match',false,5)],['Играть 3×3',()=>startGame('match')]]),
-  ...(state.rules?[[ 'Правила · '+Rink.official.profiles[state.rules.rulesetId],()=>Rink.rulePanel.open(true),'pausedRules' ]]:[]),
+  ...(state.rules?[[ 'Почему свисток?',()=>Rink.ruleSchool.last(),'whyCall' ],[ 'Правила · '+Rink.official.profiles[state.rules.rulesetId],()=>Rink.rulePanel.open(true),'pausedRules' ]]:[]),
   ['Управление',()=>help(true)],[$('soundLabel').textContent,()=>{toggleSound();pauseGame()}],['В главное меню',lobby,'muted']])
 }
 
@@ -458,6 +469,7 @@ $('help').onclick=()=>help();$('sound').onclick=toggleSound;$('pause').onclick=p
 function redo(){
  if(view.screen!=='play')return;
  if(state.draw?.practice)return Rink.drawPanel.repeat(state.draw);
+ if(state.ruleDrill)return Rink.ruleSchool.retry(state.ruleDrill);
  if(state.lesson)return Rink.lessons.retry(state.lesson);
  if(state.mode==='match')return;
  if(view.demonstrating)return startGame('pair');

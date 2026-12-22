@@ -95,6 +95,12 @@ Rink.rulePanel=(()=>{
    ['Играть 5×5',()=>ui.startGame('match',false,5)],['Назад',back,'muted']
   ],fmt(saved));focus()
  }
+ function advice(q){
+  if(q.reason==='period')return 'Следующий период начнётся в центре';
+  if(q.reason==='offside')return q.team?'Выиграй точку и выводи шайбу':'Сначала заведи шайбу за синюю';
+  if(q.reason==='icing')return q.team?'Останься в атаке после розыгрыша':'До длинного выноса пройди центр';
+  return q.team?'При отскоке готовь добивание':'Выиграй точку и отдай пас на фланг'
+ }
  function hud(){
   const r=s.rules;if(!r)return;
   const status=$('status'),q=r.last;
@@ -102,7 +108,7 @@ Rink.rulePanel=(()=>{
    $('pad').hidden=true;status.hidden=true;
    const title=caption(q);
    const detail=q.reason==='period'?'Далее · '+(q.period+1)+'-й период':
-    (r.helpLevel===2?q.detail+'<br>':'')+'Вбрасывание · '+point(q.index);
+    (r.helpLevel===2?q.detail+'<br>':'')+'Вбрасывание · '+point(q.index)+(r.helpLevel?'<br><span class="nextPlay">'+advice(q)+'</span>':'');
    const banner=$('banner');
    if(view.lastUi!==title+detail){banner.innerHTML=title+'<small>'+detail+'</small>';view.lastUi=title+detail}
    banner.hidden=false;return
@@ -139,5 +145,5 @@ Rink.rulePanel=(()=>{
   return '<div class="ruleStats">'+out+'</div>'
  }
  $('rules').onclick=()=>open();update();
- return {open,back,help,confirm,hud,heading,stats,clock,get selected(){return saved}}
+ return {open,back,help,guide,caption,point,advice,confirm,hud,heading,stats,clock,get selected(){return saved}}
 })();
