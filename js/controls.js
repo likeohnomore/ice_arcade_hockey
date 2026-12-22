@@ -51,6 +51,7 @@ function press(code,mouse=false){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='difficulty')ui.pauseGame();
+  else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();
   else if(['ruleSchool','ruleCall','ruleCompare'].includes(view.screen))Rink.ruleSchool.back();
   else if(['rules','ruleGuide','ruleConfirm'].includes(view.screen))Rink.rulePanel.back();
   else if(view.screen==='strategy')ui.closePlan();
@@ -61,6 +62,7 @@ function press(code,mouse=false){
   return
  }
  if(view.screen!=='play'||state.phase==='whistle')return;
+ if(state.dekeDrill?.demo){if(action==='repeat')ui.redo();return}
  if(view.demonstrating){if(action==='repeat')ui.startGame('pair');return}
  if(!mouse&&['pass','cut','shoot','slap'].includes(action))view.mouse=null;
  const already=down(action);
@@ -79,7 +81,7 @@ function beginDefense(action,button){
  Rink.defense.begin(action,label,pad&&Rink.bind.casual,button)
 }
 function playAction(action,button=-1){
- if(state.phase==='whistle')return;
+ if(state.phase==='whistle'||state.dekeDrill?.demo)return;
  if(state.draw?.practice&&state.draw.done)return;
  if(Rink.bind.casual&&(action==='pass'||action==='shoot'))return casualAction(action,button);
  if(['hit','trick','slap'].includes(action)&&state.mode==='match'&&state.phase==='live'&&
@@ -94,13 +96,14 @@ function playAction(action,button=-1){
    actions.actionDown();actions.actionUp()
   }else if(state.phase==='live')actions.check(state.user)
  }
- if(action==='trick')actions.trick();
+ if(action==='trick'){keys.dekeButton=true;actions.trick()}
  if(action==='hit'&&state.phase==='live'&&state.mode!=='free')actions.check(state.user)
 }
 function release(code,cancel=false){
  if(view.demonstrating||!view.heldKeys.delete(code))return;
  dirKeys();
  const action=lookupCode('pc',code);
+ if(action==='trick'&&!down(action))keys.dekeButton=false;
  if(keys.contest&&action===keys.contest.action&&!down(action))Rink.defense.finish(action,cancel);
  if(view.screen==='play'&&action==='shoot'&&!down('shoot')){
   releaseShot(cancel)
@@ -146,7 +149,7 @@ function boostAt(radius,previous){
  return radius>=(previous ? .77 : .85)
 }
 can.onpointerdown=e=>{
- if(e.pointerType==='mouse'||view.demonstrating||view.screen!=='play'||view.stickID!==null||e.clientX>view.w*.7&&view.touch)return;
+ if(e.pointerType==='mouse'||state.dekeDrill?.demo||view.demonstrating||view.screen!=='play'||view.stickID!==null||e.clientX>view.w*.7&&view.touch)return;
  if(e.pointerType!=='touch'){
   e.preventDefault();view.mouse={x:e.clientX,y:e.clientY};mouseAim();
   can.setPointerCapture(e.pointerId);press('Mouse'+e.button,true);return
@@ -184,10 +187,12 @@ const layouts={
 };
 function touchMode(){
  const {mode,phase,p,user}=state;
+ if(state.dekeDrill?.mate&&state.dekeDrill.mate===p.holder||state.dekeDrill&&p.target===state.dekeDrill.mate)return 'wait';
  if(state.creaseDrill?.done||state.checkDrill?.kind||state.boardDrill?.finished)return 'wait';
  if(phase==='ready')return 'ready';
  if(mode==='free')return 'free';
  if(phase!=='live'||p.frozen)return 'wait';
+ if(p.thread&&!p.holder&&p.thread.owner===user&&!p.deflected)return 'wait';
  if(state.bank&&!p.holder)return 'wait';
  if(Rink.bank.plan()?.aimed)return actions.canQuickClear()?'quickBank':'bank';
  if(state.bank?.stage==='start')return 'bankAim';
@@ -255,8 +260,9 @@ $('main').onpointermove=e=>{
 };
 $('deke').onpointerdown=e=>{
  if(view.screen!=='play'||Rink.bind.mobileDeke!=='button'||state.p.holder!==state.user)return;
- e.preventDefault();actions.trick()
+ e.preventDefault();$('deke').setPointerCapture(e.pointerId);keys.dekeButton=true;actions.trick()
 };
+$('deke').onpointerup=$('deke').onpointercancel=$('deke').onlostpointercapture=()=>{keys.dekeButton=false};
 $('main').onpointerup=e=>{
  if(e.pointerId!==view.buttonID)return;view.buttonID=null;view.shotGesture=null;
  if(state.mode==='free')keys.run=!!view.boost;

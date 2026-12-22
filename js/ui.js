@@ -114,7 +114,7 @@ function teamMenu(pause=false){
 $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
- if(!['ruleSchool','ruleCall','ruleCompare','strategy','difficulty','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!['dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','strategy','difficulty','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
  const step=({ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,Tab:e.shiftKey?-1:1})[e.code];
  if(!step)return;
  const buttons=Array.from($('panel').querySelectorAll('button'));
@@ -185,10 +185,11 @@ function showHUD(){
  drillHelp.match='Ты за красных  •  Атака '+(Rink.profiles.side?'вправо →':'вверх ↑');
  const touchMode=Rink.controls.touchMode();
  const lesson=state.lesson,task=state.ruleDrill;
+ if(state.dekeDrill?.done){Rink.dekeSchool.result(state.dekeDrill);return}
  if(task?.done){Rink.ruleSchool.result(task);return}
  if(lesson?.done){Rink.lessons.result(lesson);return}
  const practice=state.draw?.practice,drill=!!practice||!!task||!!lesson||state.mode!=='match',trial=state.trial,pad=view.device==='pad';
- $('hud').classList.toggle('practiceHit',!!(practice||lesson||state.checkDrill||state.boardDrill||state.creaseDrill));
+ $('hud').classList.toggle('practiceHit',!!(state.dekeDrill||practice||lesson||state.checkDrill||state.boardDrill||state.creaseDrill));
  for(let id of ['scoreR','scoreB','red','blue'])$(id).hidden=state.mode==='free'&&!state.trial;
  $('again').hidden=!drill||view.demonstrating;
  write($('red'),trial?'ТОЧНО':drill?'ГОЛЫ':'МЕД');write($('blue'),trial?'ИЗ '+trial.total:drill?'БРОСКИ':'ВОЛ');
@@ -274,7 +275,7 @@ function showHUD(){
  $('main').hidden=done||!!state.creaseDrill&&state.creaseDrill.index!==2||!!state.checkDrill||!!state.bank&&touchMode!=='attack';
  $('pass').classList.toggle('bank',touchMode==='bank'||touchMode==='quickBank');
  $('deke').hidden=done||!!state.creaseDrill||!!state.pin||!!state.checkDrill||!!state.bank&&touchMode!=='attack'||Rink.bind.mobileDeke!=='button'||!mine||state.phase!=='live';
- $('deke').disabled=state.user.dekeWait>0||keys.held;
+ $('deke').disabled=!keys.dekeButton&&(state.user.dekeWait>0||keys.held);
  $('keys').hidden=view.touch||view.w<620||view.demonstrating;
  if(state.p.frozen){$('status').hidden=false;write($('status'),state.mode==='match'?state.eventText:'Вратарь поймал шайбу')}
  if(state.creaseDrill)creaseHUD(state.creaseDrill);
@@ -308,7 +309,7 @@ function showHUD(){
  const legend=[move,(pad&&casual?'Край стика':fast)+' · рывок',brake+' · стоп',
   touchMode==='bank'||touchMode==='quickBank'||touchMode==='bankAim'?pass+' · проброс':(combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
   ready||touchMode==='wait'||state.bank&&touchMode!=='attack'||field?'':casual?shoot+' · '+shotLabel.toLowerCase():context,
-  field||ready||state.bank&&touchMode!=='attack'?'':mine?trick+' · финт':!casual&&!incoming&&touchMode!=='rebound'?hit+' · '+(touchMode==='block'?'блок':touchMode==='clear'?'вынос':checkText):'',
+  field||ready||state.bank&&touchMode!=='attack'?'':mine?(casual?'Смена направления · финт':trick+' + направление · финт'):!casual&&!incoming&&touchMode!=='rebound'?hit+' · '+(touchMode==='block'?'блок':touchMode==='clear'?'вынос':checkText):'',
   aiming?shoot+' + '+pass+' · точный вынос':slap&&mine?slap+' · щелчок':'',cut&&combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
  if(state.creaseDrill){
   const q=state.creaseDrill;
@@ -337,11 +338,12 @@ function showHUD(){
  if(state.draw)Rink.drawPanel.hud(state.draw);
  if(state.rules)Rink.rulePanel.hud();
  if(task)Rink.ruleSchool.hud(task);
+ if(state.dekeDrill)Rink.dekeSchool.hud(state.dekeDrill);
 }
 
 function panels(title,blurb,options,tag=document.title){
  $('shade').hidden=false;
- const panel=$('panel');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',view.screen==='school');panel.classList.toggle('strategy',view.screen==='strategy');panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
+ const panel=$('panel');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['dekeList','dekeLesson','dekeCard','dekeResult','school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',['school','dekeList'].includes(view.screen));panel.classList.toggle('strategy',view.screen==='strategy');panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
  const list=panel.lastChild;
  options.forEach(([text,fn,style='',hint=''])=>{
   const b=document.createElement('button');b.className='btn '+style;
@@ -369,6 +371,7 @@ function lobby(){
 function practices(){
  $('home').hidden=true;view.screen='drills';panels('Тренировка','Начни с командной игры или выбери отдельный навык ниже.',[
   ['Командная игра',()=>Rink.lessons.menu(),'hot','8 эпизодов · от первого паса до атаки 5×5'],
+  ['Школа финтов',()=>Rink.dekeSchool.menu(),'','10 приёмов · показ, разбор и игра 2 в 1'],
   ['Вбрасывания',()=>Rink.drawPanel.menu(),'','Назад, на фланг или борьба · 9 точек · 5×5 и 3×3'],
   ['Школа правил',()=>Rink.ruleSchool.menu(),'','Реши, будет ли свисток, и повтори эпизод на льду'],
   ['На пятаке',()=>startGame('crease'),'','Блок, вынос и добивание. Нажми нужную кнопку до подбора.'],
@@ -405,7 +408,7 @@ function help(fromPause=false){
   '<p><b>На пятаке.</b> Пока шайба летит, нажми «Добить» у чужих ворот или «Вынос» у своих. Команду выполнит первый игрок твоей команды, если он выиграет подбор. После подбора в защите можно сыграть в пас или нажать красную кнопку для выноса.</p>';
  const defense='<b>Помощь в защите</b><div class="bindOptions"><div id="mobileAssist" role="group" aria-label="Помощь в защите">'+
   '<button data-mode="on">Вкл</button><button data-mode="off">Выкл</button></div></div><p id="assistTip"></p>';
- const tips='<b>Финт с шайбой</b><div class="bindOptions"><div id="mobileDeke" role="group" aria-label="Финт с шайбой">'+
+ const tips='<p><b>Финты на ходу.</b> Коротко покажи стиком в одну сторону и сразу уйди в другую. Связки и настройка прокидки доступны в «Тренировка → Школа финтов».</p><b>Дополнительный ввод</b><div class="bindOptions"><div id="mobileDeke" role="group" aria-label="Финт с шайбой">'+
   '<button data-mode="off">Выкл</button><button data-mode="button">Кнопка</button><button data-mode="swipe">Свайп</button></div></div><p id="dekeTip"></p>';
  panels('Управление',phone+defense+tips,[['Понятно',fromPause?pauseGame:lobby,'hot']]);
  const assistButtons=$('mobileAssist').querySelectorAll('button');
@@ -420,7 +423,7 @@ function help(fromPause=false){
  const buttons=$('mobileDeke').querySelectorAll('button');
  function update(ok=true){
   for(const el of buttons)el.setAttribute('aria-pressed',String(el.dataset.mode===Rink.bind.mobileDeke));
-  write($('dekeTip'),({off:'Две основные кнопки. Свайпы выключены.',button:'С шайбой появляется кнопка «Финт». Направление задаёт стик.',
+  write($('dekeTip'),({off:'Только стик и две основные кнопки. Свайпы выключены.',button:'С шайбой появляется кнопка «Финт». Направление задаёт стик.',
    swipe:'Быстро проведи от «Броска» поперёк движения хоккеиста. Для обычного броска просто нажми.'})[Rink.bind.mobileDeke]+(ok?'':' Настройка действует до закрытия страницы.'))
  }
  for(const el of buttons)el.onclick=()=>update(Rink.bind.setMobileDeke(el.dataset.mode));
@@ -429,6 +432,7 @@ function help(fromPause=false){
 
 function pauseGame(){
  audio.quiet();if(!view.demonstrating)clearInput();view.screen='pause';$('pad').hidden=true;
+ if(state.dekeDrill){Rink.dekeSchool.pause(state.dekeDrill);return}
  if(state.ruleDrill){Rink.ruleSchool.pause(state.ruleDrill);return}
  if(state.draw?.practice){Rink.drawPanel.pause(state.draw);return}
  if(state.lesson){Rink.lessons.pause(state.lesson);return}
@@ -469,6 +473,7 @@ $('help').onclick=()=>help();$('sound').onclick=toggleSound;$('pause').onclick=p
 function redo(){
  if(view.screen!=='play')return;
  if(state.draw?.practice)return Rink.drawPanel.repeat(state.draw);
+ if(state.dekeDrill)return Rink.dekeSchool.retry(state.dekeDrill);
  if(state.ruleDrill)return Rink.ruleSchool.retry(state.ruleDrill);
  if(state.lesson)return Rink.lessons.retry(state.lesson);
  if(state.mode==='match')return;

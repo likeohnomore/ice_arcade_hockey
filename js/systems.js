@@ -744,7 +744,14 @@ function carry(s,line,rookie){
    Rink.playSound('slap')
   }
  }else if(near&&!rookie&&pressure>43&&pressure<76&&att>.41&&u>455&&depth>143&&!s.dekeWait&&threat){
-  Rink.actions.feint(s,Math.sign((s.x-threat.x)*-d)||s.side)
+  // Уходим от будущего положения защитника. Догоняющего не обыгрываем на месте.
+  const dx=threat.x-s.x+threat.vx*.14,dy=threat.y-s.y+threat.vy*.14;
+  const lateral=dy*Math.cos(s.face)-dx*Math.sin(s.face);
+  const ahead=dx*Math.cos(s.face)+dy*Math.sin(s.face);
+  if(ahead>10&&abs(lateral)<44){
+   const move=threat.poke?'drag':abs(lateral)>19&&ahead>39?'wide':'shoulder';
+   Rink.actions.feint(s,-Math.sign(lateral)||s.side,move)
+  }
  }
  return drive
 }

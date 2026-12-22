@@ -92,11 +92,12 @@ function battle(){
   for(const s of state.men){
    if(s===state.pin?.d||s.t===h.t||s.down>0||s.stun>0||s.cool>.01&&s.poke<=0)continue;
    // Шайба на крюке. Само пересечение коньком не считается отбором.
-   const reach=dist(s.stick,state.p);
-   if(s.poke>0&&reach<9&&abs(diff(s.face,angle(s,state.p)))<.9&&gap(s,state.p,h)>7){
+   if(s.poke<=0)continue;
+   const reach=Rink.dekes.sweep(s,state.p,oldX,oldY);
+   if(reach<9&&abs(diff(s.pokeAngle??s.face,angle(s,state.p)))<.9&&gap(s,state.p,h)>7){
     if(state.rules&&Rink.official.touch(s,'poke'))return;
-    Rink.record('pokeSteal',{team:s.t,number:s.number,target:h.number});
-    state.stats.steals[s.t]++;actions.release(h,cos(s.face)*181+h.vx*.32,sin(s.face)*181+h.vy*.32,.38);
+    Rink.record('pokeSteal',{team:s.t,number:s.number,target:h.number,x:state.p.x,y:state.p.y,move:h.movePuck?.id});
+    state.stats.steals[s.t]++;actions.release(h,cos(s.pokeAngle??s.face)*181+h.vx*.32,sin(s.pokeAngle??s.face)*181+h.vy*.32,.38);
     if(s===state.user&&!state.aiOnly){accent('ОТБОР',.5);impact(.34)}
     s.poke=0;s.cool=1.08;s.lock=.062;playSound('pass');return
    }
@@ -167,7 +168,7 @@ function puckStep(){
  p.lock-=dt;p.loose+=dt;p.flight-=dt;
  if(p.target&&(p.flight<=0||p.target.down>0||p.target.stun>0))contacts.loose(p);
  if(p.bounce&&state.age-p.bounce.at>.155){p.bounce=null;if(!p.shot&&!p.target)p.trail.length=0}
- if((p.shot||p.target||p.bounce||p.chip)&&state.age-(p.trail.at(-1)?.time??-1)>.014){
+ if((p.shot||p.target||p.bounce||p.chip||p.thread)&&state.age-(p.trail.at(-1)?.time??-1)>.014){
   p.trail.push({x:p.x,y:p.y,time:state.age});if(p.trail.length>8)p.trail.shift()
  }
  const near=contacts.nearby(p);
@@ -191,7 +192,12 @@ function puckStep(){
   let closest=null,best=Infinity;
   for(const {s,shapes} of near){
    const tip=dist(s.stick,p),body=dist(s,p);
-   const mayTake=s.block<=.08&&p.lock<=0&&s.down<=0&&s.stun<=0&&s.lock<=0&&!((p.shot||p.deflected&&p.attempt!=null)&&v>335);
+   // Для быстрой прокидки нет пассивного подбора через ноги.
+   // У вытянутой клюшки остаются и перехват, и возможность рикошета.
+   const threaded=p.thread&&!p.deflected&&s===p.thread.f&&v>153;
+   const pending=p.thread&&!p.deflected&&s===p.thread.owner&&
+    (p.x-p.thread.f.x)*cos(p.thread.a)+(p.y-p.thread.f.y)*sin(p.thread.a)<7;
+   const mayTake=!pending&&(!threaded||s.poke>0)&&s.block<=.08&&p.lock<=0&&s.down<=0&&s.stun<=0&&s.lock<=0&&!((p.shot||p.deflected&&p.attempt!=null)&&v>335);
    if(mayTake){
     const reach=s===p.target?12:11;
     const fast=p.target&&p.target.t!==s.t&&v>382&&s.poke<=0;

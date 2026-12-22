@@ -1,0 +1,389 @@
+{
+  "revision": "03.12",
+  "rate": 120,
+  "duel": {
+    "straight": {
+      "at": null,
+      "starts": 8,
+      "started": 0,
+      "retained": 2,
+      "stolen": 6,
+      "examples": [
+        {
+          "side": -1,
+          "grip": -1,
+          "variant": 0,
+          "kept": false,
+          "jab": 0.2083,
+          "loss": 0.2333
+        },
+        {
+          "side": -1,
+          "grip": -1,
+          "variant": 1,
+          "kept": false,
+          "jab": 0.2583,
+          "loss": 0.2667
+        },
+        {
+          "side": -1,
+          "grip": 1,
+          "variant": 0,
+          "kept": false,
+          "jab": 0.175,
+          "loss": 0.2083
+        },
+        {
+          "side": -1,
+          "grip": 1,
+          "variant": 1,
+          "kept": false,
+          "jab": 0.2083,
+          "loss": 0.2333
+        },
+        {
+          "side": 1,
+          "grip": -1,
+          "variant": 0,
+          "kept": false,
+          "jab": 0.175,
+          "loss": 0.2
+        },
+        {
+          "side": 1,
+          "grip": -1,
+          "variant": 1,
+          "kept": false,
+          "jab": 0.2083,
+          "loss": 0.225
+        },
+        {
+          "side": 1,
+          "grip": 1,
+          "variant": 0,
+          "kept": true,
+          "jab": 0.2083
+        },
+        {
+          "side": 1,
+          "grip": 1,
+          "variant": 1,
+          "kept": true,
+          "jab": 0.2583
+        }
+      ]
+    },
+    "early": {
+      "at": 0,
+      "starts": 8,
+      "started": 8,
+      "retained": 8,
+      "stolen": 0,
+      "examples": [
+        {
+          "side": -1,
+          "grip": -1,
+          "variant": 0,
+          "kept": true,
+          "move": 0
+        },
+        {
+          "side": -1,
+          "grip": -1,
+          "variant": 1,
+          "kept": true,
+          "move": 0
+        },
+        {
+          "side": -1,
+          "grip": 1,
+          "variant": 0,
+          "kept": true,
+          "move": 0
+        },
+        {
+          "side": -1,
+          "grip": 1,
+          "variant": 1,
+          "kept": true,
+          "move": 0
+        },
+        {
+          "side": 1,
+          "grip": -1,
+          "variant": 0,
+          "kept": true,
+          "move": 0
+        },
+        {
+          "side": 1,
+          "grip": -1,
+          "variant": 1,
+          "kept": true,
+          "move": 0
+        },
+        {
+          "side": 1,
+          "grip": 1,
+          "variant": 0,
+          "kept": true,
+          "move": 0
+        },
+        {
+          "side": 1,
+          "grip": 1,
+          "variant": 1,
+          "kept": true,
+          "move": 0
+        }
+      ]
+    },
+    "onTime": {
+      "at": 12,
+      "starts": 8,
+      "started": 8,
+      "retained": 8,
+      "stolen": 0,
+      "examples": [
+        {
+          "side": -1,
+          "grip": -1,
+          "variant": 0,
+          "kept": true,
+          "move": 0.1
+        },
+        {
+          "side": -1,
+          "grip": -1,
+          "variant": 1,
+          "kept": true,
+          "move": 0.1
+        },
+        {
+          "side": -1,
+          "grip": 1,
+          "variant": 0,
+          "kept": true,
+          "move": 0.1
+        },
+        {
+          "side": -1,
+          "grip": 1,
+          "variant": 1,
+          "kept": true,
+          "move": 0.1
+        },
+        {
+          "side": 1,
+          "grip": -1,
+          "variant": 0,
+          "kept": true,
+          "move": 0.1
+        },
+        {
+          "side": 1,
+          "grip": -1,
+          "variant": 1,
+          "kept": true,
+          "move": 0.1
+        },
+        {
+          "side": 1,
+          "grip": 1,
+          "variant": 0,
+          "kept": true,
+          "move": 0.1
+        },
+        {
+          "side": 1,
+          "grip": 1,
+          "variant": 1,
+          "kept": true,
+          "move": 0.1
+        }
+      ]
+    },
+    "late": {
+      "at": 24,
+      "starts": 8,
+      "started": 7,
+      "retained": 1,
+      "stolen": 7,
+      "examples": [
+        {
+          "side": -1,
+          "grip": -1,
+          "variant": 0,
+          "kept": false,
+          "move": 0.2,
+          "jab": 0.2083,
+          "loss": 0.2333
+        },
+        {
+          "side": -1,
+          "grip": -1,
+          "variant": 1,
+          "kept": false,
+          "move": 0.2,
+          "jab": 0.2417,
+          "loss": 0.2917
+        },
+        {
+          "side": -1,
+          "grip": 1,
+          "variant": 0,
+          "kept": false,
+          "move": 0.2,
+          "jab": 0.175,
+          "loss": 0.2083
+        },
+        {
+          "side": -1,
+          "grip": 1,
+          "variant": 1,
+          "kept": false,
+          "move": 0.2,
+          "jab": 0.2083,
+          "loss": 0.225
+        },
+        {
+          "side": 1,
+          "grip": -1,
+          "variant": 0,
+          "kept": false,
+          "jab": 0.175,
+          "loss": 0.2
+        },
+        {
+          "side": 1,
+          "grip": -1,
+          "variant": 1,
+          "kept": true,
+          "move": 0.2,
+          "jab": 0.2083
+        },
+        {
+          "side": 1,
+          "grip": 1,
+          "variant": 0,
+          "kept": false,
+          "move": 0.2,
+          "jab": 0.2083,
+          "loss": 0.2417
+        },
+        {
+          "side": 1,
+          "grip": 1,
+          "variant": 1,
+          "kept": false,
+          "move": 0.2,
+          "jab": 0.2417,
+          "loss": 0.25
+        }
+      ]
+    },
+    "after": {
+      "at": 40,
+      "starts": 8,
+      "started": 2,
+      "retained": 2,
+      "stolen": 6,
+      "examples": [
+        {
+          "side": -1,
+          "grip": -1,
+          "variant": 0,
+          "kept": false,
+          "jab": 0.2083,
+          "loss": 0.2333
+        },
+        {
+          "side": -1,
+          "grip": -1,
+          "variant": 1,
+          "kept": false,
+          "jab": 0.2583,
+          "loss": 0.2667
+        },
+        {
+          "side": -1,
+          "grip": 1,
+          "variant": 0,
+          "kept": false,
+          "jab": 0.175,
+          "loss": 0.2083
+        },
+        {
+          "side": -1,
+          "grip": 1,
+          "variant": 1,
+          "kept": false,
+          "jab": 0.2083,
+          "loss": 0.2333
+        },
+        {
+          "side": 1,
+          "grip": -1,
+          "variant": 0,
+          "kept": false,
+          "jab": 0.175,
+          "loss": 0.2
+        },
+        {
+          "side": 1,
+          "grip": -1,
+          "variant": 1,
+          "kept": false,
+          "jab": 0.2083,
+          "loss": 0.225
+        },
+        {
+          "side": 1,
+          "grip": 1,
+          "variant": 0,
+          "kept": true,
+          "move": 0.3333,
+          "jab": 0.2083
+        },
+        {
+          "side": 1,
+          "grip": 1,
+          "variant": 1,
+          "kept": true,
+          "move": 0.3333,
+          "jab": 0.2583
+        }
+      ]
+    }
+  },
+  "pair": {
+    "give": {
+      "starts": 24,
+      "returned": 23,
+      "shots": 10,
+      "onTarget": 10,
+      "goals": 0
+    },
+    "carry": {
+      "starts": 24,
+      "returned": 0,
+      "shots": 24,
+      "onTarget": 24,
+      "goals": 0
+    },
+    "carryWithPass": {
+      "starts": 24,
+      "returned": 11,
+      "shots": 11,
+      "onTarget": 11,
+      "goals": 0
+    },
+    "giveWithoutPass": {
+      "starts": 24,
+      "returned": 0,
+      "shots": 0,
+      "onTarget": 0,
+      "goals": 0
+    }
+  }
+}

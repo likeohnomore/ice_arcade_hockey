@@ -14,7 +14,7 @@ function player(t,i,x,y){
 
 function goalie(t){return Rink.goalies.create(t)}
 function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null){
- state.lesson=null;state.ruleDrill=null;
+ state.dekeDrill=null;state.lesson=null;state.ruleDrill=null;
  state.skaterCount=type==='match'?(skaters===5?5:3):0;
  state.tick=0;state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
  state.trial=type==='stop'?Rink.stops.create():null;
@@ -71,6 +71,11 @@ function resetRound(index=0,reason=state.serial?'goal':'start',practice=false){
 }
 
 function tick(){
+ const practice=state.dekeDrill;
+ if(practice){
+  if(!Rink.dekeDrills.advance(practice))return;
+  step();Rink.dekeDrills.judge(practice);return
+ }
  const drill=state.ruleDrill;
  if(!drill)return step();
  if(!Rink.ruleDrills.advance(drill))return;
@@ -144,16 +149,19 @@ function step(){
    state.ot=true;resetRound(0,'overtime');say('ОВЕРТАЙМ','До первого гола',1.35);return
   }
  }
- if((state.mode==='pair'||state.mode==='trio')&&state.p.holder?.t===1||state.mode!=='match'&&state.mode!=='free'&&state.p.loose>4&&state.p.y>M+60){
+ if(!state.dekeDrill&&((state.mode==='pair'||state.mode==='trio')&&state.p.holder?.t===1||state.mode!=='match'&&state.mode!=='free'&&state.p.loose>4&&state.p.y>M+60)){
   const lost=state.p.holder?.t===1;resetRound();feedback(lost?'Защитник забрал шайбу · ещё раз':'Новая попытка');return
  }
  Rink.boards.step();Rink.boards.protect();
+ Rink.dekes.input();
  keys.queue=Math.max(0,keys.queue-dt);
  if(keys.returnPass&&(keys.returnPass.until<state.age||state.p.target!==keys.returnPass.receiver))keys.returnPass=null;
  Rink.tactics.plan();Rink.crease.prepare();
  if(keys.crease&&(keys.crease.id!==state.p.attempt||state.age>keys.crease.until))keys.crease=null;
  for(const s of state.men){
   for(const k of ['block','box','pinWait','lock','poke','stun','cool','down','rush','follow','glide','think','aiDelay','impactTime','startBurst','deke','dekeWait'])s[k]=Math.max(0,s[k]-dt);
+  if(s.movePuck&&(!s.deke||s!==state.p.holder||s.down||s.stun||state.pin))Rink.dekes.end(s);
+  if(s.poke){s.tipX=s.stick.x;s.tipY=s.stick.y}
   if(state.rules?.delay?.team===s.t)s.challenge=null;
   if(s.rush&&s.cpuCheck&&s.checkCarrier!==state.p.holder)Rink.discipline.pullUp(s);
   if(s.challenge){
@@ -176,13 +184,14 @@ function step(){
  for(const s of state.men){
   if(s.drawLock>0){s.drawLock=Math.max(0,s.drawLock-dt);s.motion=null;continue}
   if(s.motion===false){s.motion=null;continue}
+  if(state.dekeDrill&&Rink.dekeDrills.skate(state.dekeDrill,s))continue;
   if(s.motion){skating.move(s,...s.motion);s.motion=null}
   else if(state.pin&&(s===state.pin.h||s===state.pin.d)){
    skating.move(s,0,0,false,null)
   }else if(s===state.user&&!state.aiOnly&&state.p.target!==s){
    const focus=state.p.holder===s?null:state.p;
    if(state.handOff===s&&(keys.x||keys.y)){Rink.record('steer',{number:s.number});state.handOff=null}
-   const bank=Rink.bank.skate(s);
+   const bank=Rink.dekes.chase(s)||Rink.bank.skate(s);
    const move=bank||(keys.contest||Rink.defense.enabled()||keys.defense?.tap?Rink.defense.steer(s):null);
    skating.move(s,move?.x??keys.x,move?.y??keys.y,(keys.run||move?.fast)&&!bank,state.mode==='free'?null:focus,keys.brake||move?.brake)
   }else if(state.creaseDrill){

@@ -11,6 +11,7 @@ function take(s){
  state.p.contacts.clear();state.p.deflected=false;state.p.bounce=null;state.p.putBack=false;
  keys.defense=null;keys.mark=null;Rink.cancelContest();
  const puck=state.p;
+ keys.combo=null;keys.gesture=null;puck.thread=null;
  puck.chip=null;
  if(state.bank?.stage==='back')state.bank.stage='finish';
  Rink.record(puck.target===s?'receive':'control',{team:s.t,number:s.number,attempt:puck.attempt,x:s.x,y:s.y});
@@ -55,7 +56,7 @@ function take(s){
  const settle=rookie ? clamp((deep-85)*.0015+.18,.18,.48) : pro ? (deep>250?.173:.105) : deep>250&&!controlled ? .265 : .13;
  s.aiDelay=second ? (rookie?.155:.072)+.06*turnCost : settle;
  s.think=.06;s.poke=0;s.rush=0;s.challenge=null;
- if(s.t===0&&!state.aiOnly){state.user=s;keys.held=false;keys.quick=null}
+ if(s.t===0&&!state.aiOnly){state.user=s===state.dekeDrill?.mate?state.dekeDrill.u:s;keys.held=false;keys.quick=null}
  if(state.run?.runner===s)state.run=null;
  s.secondChance=second?state.age+.4:0;
  if(give?.receiver===s&&prev?.t===s.t&&controlled&&give.until>=state.age){
@@ -75,6 +76,8 @@ function release(s,vx,vy,delay=.2){
  state.p.contacts.clear();state.p.deflected=false;state.p.blockedAttempt=undefined;
  state.p.bounce=null;state.p.putBack=false;state.p.trail.length=0;
  keys.defense=null;keys.mark=null;Rink.cancelContest();
+ if(s.movePuck)Rink.dekes.end(s);
+ keys.combo=null;keys.gesture=null;state.p.thread=null;
  s.releasedAt=state.age;
  state.p.holder=null;state.p.target=null;state.p.last=s;state.p.shot=false;state.p.flight=0;state.p.vx=vx;state.p.vy=vy;state.p.lock=.042;state.p.loose=0;state.p.origin=null;
  s.lock=delay;s.intent=null;s.contact=null;state.p.route=null;
@@ -169,7 +172,7 @@ function sendPass(s,f,cut=false){
  p.route=route;p.target=f;p.flight=len/route.speed+.24;
  p.trail.length=0;keys.queuedAim=null;keys.queue=0;keys.returnPass=null;
  if(!state.aiOnly&&s.t===0){
-  state.user=f;state.handOff=f;Rink.record("marker",{number:f.number});f.challenge=null;keys.held=false;
+  state.user=f===state.dekeDrill?.mate?state.dekeDrill.u:f;state.handOff=state.user;Rink.record("marker",{number:f.number});f.challenge=null;keys.held=false;
   if(!s.keeper)route.input={x:keys.screenX??keys.x,y:keys.screenY??keys.y,active:false}
  }
  playSound('pass')
@@ -267,14 +270,10 @@ function trick(forcedSide=0){
  if(state.boardDrill?.finished||state.phase!=='live'||s.down||s.stun||state.p.frozen||state.checkDrill?.kind||state.mode==='free'||state.bank&&state.bank.stage!=='finish')return;
  if(state.p.holder!==s){check(s);return}
  if(s.intent||s.deke||s.dekeWait>0||keys.held||state.pin)return;
- const lateral=-sin(s.face)*keys.x+cos(s.face)*keys.y;
- feint(s,forcedSide||(Math.abs(lateral)>.28?Math.sign(lateral):-s.side))
+ Rink.dekes.button(s,forcedSide)
 }
-function feint(s,side){
- s.cutSide=side;
- s.deke=.36;s.dekeWait=.86;
- s.vx-=sin(s.face)*s.cutSide*82;s.vy+=cos(s.face)*s.cutSide*82;
- s.contact=null;playSound('swish')
+function feint(s,side,kind='shoulder'){
+ return Rink.dekes.start(s,kind,side,s.face,'ai')
 }
 
 function actionDown(){
@@ -313,7 +312,9 @@ function actionUp(){
 function jab(s){
  if(state.boardDrill?.finished||state.pin?.d===s)return;
  if(s.cool>0||s.down>0||s.stun>0||state.p.holder===s)return;
- Rink.record('pokeStart',{team:s.t,number:s.number});
+ s.pokeAngle=turn(s.face,angle(s,state.p),1.05);
+ s.tipX=s.stick.x;s.tipY=s.stick.y;
+ Rink.record('pokeStart',{team:s.t,number:s.number,angle:s.pokeAngle,x:s.x,y:s.y});
  s.poke=.23;s.cool=.48;s.rush=0;state.stats.pokes[s.t]++;playSound('swish')
 }
 

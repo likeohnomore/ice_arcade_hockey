@@ -4,7 +4,7 @@
 const { G, H, N, PI, abs, angle, approach, clamp, cos, diff, dir, dist, dt, goal, hyp, impact, keys, mix, physics, playSound, sin, speed, state, tune, turn } = Rink;
 
 function stickPos(s){
- const a=s.face;
+ const a=s.poke>0&&s.pokeAngle!=null?s.pokeAngle:s.face;
  const carry=state.p.holder===s;
  const drag=s.intent?sin(PI*s.intent.left/s.intent.total):0;
  // На дуге шайба выходит на внешнюю сторону.
@@ -14,7 +14,7 @@ function stickPos(s){
  let side=s.side*(carry?21+sin(state.age*7.7+s.i)*3.1+drawBack*4:19+sin(state.age*3+Rink.tactics.aimPhase(s)));
  side-=carry?s.lean*5:stride*3;
  if(carry&&s.shelter&&!s.deke)side=mix(side,Math.sign(s.shelter)*29,abs(s.shelter));
- if(carry&&s.deke>0)side=mix(side,s.cutSide*36,sin(PI*s.deke/.36));
+ if(carry&&s.deke>0&&!s.movePuck)side=mix(side,s.cutSide*36,sin(PI*s.deke/.36));
  let fwd=(carry?29:27)+s.follow*20-14*drawBack+stride*2;
  if(s.reachForPass>.2&&!carry)fwd+=5*s.reachForPass;
  if(s.poke>0){const t=sin(PI*s.poke/.23);fwd+=t*19;side*=1-t*.96}
@@ -23,6 +23,7 @@ function stickPos(s){
   side=mix(side,clamp(lat,-20,20),.84)
  }
  const k=s.stick;k.x=s.x+reach*(cos(a)*fwd-sin(a)*side);k.y=s.y+reach*(sin(a)*fwd+cos(a)*side);
+ if(carry&&s.movePuck)Rink.dekes.blade(s,k);
  if(!carry&&s.i===0){
   if(state.phase==='ready'){k.x=state.p.x-Math.sign(s.x-state.p.x)*4;k.y=state.p.y-dir(s.t)*3}
   else if(s.drawLock>0&&state.draw?.tied>0){
@@ -69,7 +70,7 @@ function blade(s,i){
  // Разножка на прокате, длинный толчок наружу и возврат ноги под центр тяжести.
  const lateral=i*(8.9+push*11.2-lift*3.1+stop*2.2+spread)+s.lean*4;
  const forward=i*s.side*(1-s.drive)*4.65-push*(10+clamp(speed(s)/80,0,4))+lift*6+stop*i*4;
- const bearing=s.course+(s.back?PI:0);
+ const bearing=s.movePuck?.id==='spin'&&!s.intent?s.face:s.course+(s.back?PI:0);
  const x=s.x+(cos(bearing)*forward-sin(bearing)*lateral)*Rink.geo.modelUnit;
  const y=s.y+(sin(bearing)*forward+cos(bearing)*lateral)*Rink.geo.modelUnit;
  const angle=bearing+i*(.21+push*.44)+s.side*stop*1.24;
@@ -108,6 +109,10 @@ function cutIce(s){
 
 function move(s,x,y,fast,focus,brake=false){
  s.balance=Math.max(0,s.balance-3.1*dt);
+ if(s.movePuck&&!brake){
+  const g=Rink.dekes.guide(s,x,y);
+  if(g){x=g.x;y=g.y;brake=g.brake;fast=false}
+ }
  const v=speed(s),m=clamp(hyp(x,y),0,1),charging=s.intent||s===state.user&&keys.held&&state.p.holder===s;
  let want=m>.08?Math.atan2(y,x):s.course;
  if(v>6)s.course=Math.atan2(s.vy,s.vx);
@@ -140,7 +145,7 @@ function move(s,x,y,fast,focus,brake=false){
   s.vx=u*cos(s.course);s.vy=u*sin(s.course);
   let look=m>.08?s.course:s.face;
   if(focus&&(s.back||v<42||dist(s,focus)<84||state.p.target===s&&dist(s,state.p)<135))look=angle(s,focus);
-  if(s.poke>0)look=angle(s,state.p);
+  if(s.poke>0)look=s.pokeAngle??angle(s,state.p);
   if(s.intent)look=angle(s,s.intent);
   if(state.p.target===s&&keys.queue>0&&s===state.user)look=angle(s,goal(s.t));
   s.face=turn(s.face,look,(s.intent?16:s.poke>0?18:11.5)*dt);
@@ -167,6 +172,7 @@ function move(s,x,y,fast,focus,brake=false){
   (s.role==='cut'||s.role==='wing'||s.role==='point')&&state.p;
  const glanceAim=lookAt?s.face+clamp(diff(angle(s,lookAt),s.face),-.86,.86):s.face;
  s.glance=turn(s.glance,glanceAim,dt*13);
+ if(s.movePuck)Rink.dekes.rotate(s);
  s.x+=s.vx*dt;s.y+=s.vy*dt;
  cutIce(s)
 }

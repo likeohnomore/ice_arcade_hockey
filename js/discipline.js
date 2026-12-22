@@ -38,7 +38,7 @@ Rink.discipline=(()=>{
  function finish(m,h,plan){
   const cfg=current(),d=dist(m,h);
   if(d>=cfg.finish||abs(diff(plan.angle,angle(m,h)))>=cfg.drift||
-     h.deke>(plan.deke||0)+.01||s.pin||h.stun||h.down||m.block||s.p.frozen)return null;
+     (h.movePuck?abs(Rink.dekes.lean(h))>.53&&cfg!==profiles.rough:h.deke>(plan.deke||0)+.01)||s.pin||h.stun||h.down||m.block||s.p.frozen)return null;
   if(cfg!==profiles.rough&&Rink.visibleWind(h)>(cfg===profiles.careful?.08:.36))return null;
   // Один активный силовой на владельца. Остальные держат позиции.
   if(s.lines[m.t].all.some(f=>f!==m&&f.rush&&f.checkCarrier===h))return null;

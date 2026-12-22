@@ -69,6 +69,7 @@ function menu(move,press,now,lr){
   if(lens)Rink.lensPanel.close();
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='difficulty')ui.pauseGame();
+  else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();
   else if(['ruleSchool','ruleCall','ruleCompare'].includes(view.screen))Rink.ruleSchool.back();
   else if(['rules','ruleGuide','ruleConfirm'].includes(view.screen))Rink.rulePanel.back();
   else if(view.screen==='strategy')ui.closePlan();
@@ -125,7 +126,7 @@ function poll(now){
    menu(move,press,now,b[14]||lx<-.6?-1:b[15]||lx>.6?1:0)
   }else if(fire('pause')){ui.pauseGame();screen=''}
   else if(fire('repeat')&&(state.draw?.practice||state.ruleDrill||state.lesson||state.mode!=='match')){ui.redo()}
-  else if(!view.demonstrating&&state.phase!=='whistle'&&state.phase!=='goal'){
+  else if(!view.demonstrating&&!state.dekeDrill?.demo&&state.phase!=='whistle'&&state.phase!=='goal'){
    screen='';
    const x=Number(down('right'))-Number(down('left')),y=Number(down('down'))-Number(down('up'));
    const len=Math.hypot(x,y);
@@ -149,6 +150,7 @@ function poll(now){
     const pending=keys.contest;
     if(pending&&pending.button>=0&&!b[pending.button])Rink.defense.finish(pending.action);
     for(const action of ['slap','trick','shoot'])if(fire(action))controls.playAction(action,b.findIndex((v,i)=>press(i)&&Rink.bind.lookupCode('pad',i)===action));
+    if(!down('trick'))keys.dekeButton=false;
     if(was('shoot')&&!down('shoot'))controls.releaseShot()
    }
   }

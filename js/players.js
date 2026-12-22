@@ -114,7 +114,7 @@ Rink.players=(()=>{
   const a=s.face,f=forward(a),r=right(a),i=s.side;
   const wind=Rink.visibleWind(s);
   const slide=s.braking,run=s.drive,rate=clamp(speed(s)/286,0,1.2),swing=s.transfer;
-  const deke=sin(s.deke/.36*PI)*s.cutSide,raise=Math.max(0,s.goalPose);
+  const deke=Rink.dekes.lean(s),raise=Math.max(0,s.goalPose);
   const follow=clamp(s.follow/.245,0,1),check=s.rush>0?1:s.challenge?.62:0;
   const leadSide=s.rush>0?s.leadSide:-i;
   const pose=Rink.shoulder.fallPose(s);
@@ -165,6 +165,11 @@ Rink.players=(()=>{
    tip=at(tip,pos(chest,f,11,r,i*10,50),raise)
   }
   let lower=at(grip,heel,Math.min(.57,(15.8+wind*1.9)/Math.max(1,length(sub(grip,heel)))));
+  if(s.movePuck?.id==='reach'&&!s.intent){
+   const extend=sin(PI*clamp(s.deke/s.movePuck.span,0,1));
+   grip=at(grip,heel,.19*extend);
+   lower=at(lower,pos(chest,f,-6,r,i*15,-8),extend)
+  }
   stick(grip,heel,tip,k);
   for(const j of [-1,1]){
    const shoulder=add(add(chest,axis,j*9.18),spine,-1.68);

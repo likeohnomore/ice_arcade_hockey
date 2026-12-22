@@ -246,6 +246,11 @@ function ai(s){
      const inside=abs(along)>(pro?7:11)&&(speed(h)<46||dist(s,h)<17&&speed(h)<120)?(pro?26:21):0;
      tx=h.x-edge.x*inside;ty=h.y+h.vy*.056-edge.y*inside;alongBoards=true
     }
+    // Реагируем на видимый наклон. После выпада направление крюка уже задано.
+    if(!regroup&&!s.poke&&dist(s,h)<97){
+     const read=Rink.dekes.lean(h)*(rookie?17:pro?6:11);
+     tx-=Math.sin(h.face)*read;ty+=Math.cos(h.face)*read
+    }
     if((!regroup||dist(s,h)<88)&&s.think<=0&&s.cool<=0&&s.poke<=0){
      s.think=(rookie ? .37 : pro ? .189 : .252)+(systems?.03:s.i*.03);
      const facing=abs(diff(s.face,angle(s,state.p))),l=dist(s,state.p),lane=gap(s,state.p,h);

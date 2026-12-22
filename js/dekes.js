@@ -1,0 +1,252 @@
+// Ввод измеряется в тактах симуляции. Первое отклонение всегда доходит до коньков.
+// Оси фиксируются по ходу в начале связки, даже если ТВ-камера успела повернуться.
+'use strict';
+Rink.dekes=(()=>{
+ const {state:s,keys:k,view,cos,sin,hyp,dist,clamp,speed,mix,diff,abs,dir,opp,PI,dt,record}=Rink;
+ const names={shoulder:'Обман плечом',wide:'Широкий переклад',drag:'Подтягивание',return:'Ложный уход',
+  cut:'Торможение',spin:'Разворот',thread:'Между коньками',rail:'Самопас от борта',
+  pull:'Обман вратаря',reach:'Одной рукой'};
+ const times={shoulder:.36,wide:.38,drag:.4,return:.4,cut:.37,spin:.52,pull:.46,reach:.35};
+ const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+ const course=m=>speed(m)>52?Math.atan2(m.vy,m.vx):m.face;
+ const manual=m=>m===s.user&&!s.aiOnly;
+ const casual=()=>view.touch||!!Rink.bind?.casual;
+ const valid=m=>m&&s.p.holder===m&&s.phase==='live'&&!s.pin&&!s.p.frozen&&!m.down&&!m.stun&&!m.intent&&
+  !m.rush&&!m.block&&!m.drawLock&&(!manual(m)||!k.held);
+ const round=a=>Math.round(a/(PI/4));
+ // Телевизионный наклон сжимает изображение. Для связок используем восемь направлений на экране.
+ function axis(a){
+  const screen=k.screenX!=null&&view.optics;
+  const yaw=screen?Math.atan2(view.optics.sinY,view.optics.cosY):0;
+  return {a,screen:!!screen,base:round(a+yaw)*PI/4}
+ }
+ function sector(b){
+  const x=b.screen?k.screenX:k.x,y=b.screen?k.screenY:k.y;
+  if(hyp(x,y)<.59)return null;
+  const n=round(diff(Math.atan2(y,x),b.base));
+  return abs(n)===4?4:n
+ }
+ function finishZone(m,kind,a){
+  const net=opp(m.t),z=(net-m.y)*dir(m.t);
+  if(!s.keepers.some(g=>g.t!==m.t)||z<=0)return kind;
+  if(kind==='drag'&&z<142&&z>27&&abs(m.x)<55&&sin(a)*dir(m.t)>.67&&
+    !s.men.some(f=>f.t!==m.t&&!f.down&&(f.y-m.y)*dir(m.t)>-6&&abs(f.x-m.x)<54&&dist(f,m)<z+10))return 'pull';
+  if(kind==='return'&&z<=21&&abs(m.x)<=Rink.N+15&&abs(cos(a))>.77&&
+    speed(m)>39&&Math.hypot(abs(m.x)-Rink.N,z)<22)return 'reach';
+  return kind
+ }
+ function end(m){m.movePuck=null;m.deke=0}
+ function announce(m,id,side,source,upgrade=false){
+  record(upgrade?'dekeChange':'deke',{id,side,team:m.t,number:m.number,source,x:m.x,y:m.y});
+  if(!manual(m))return;
+  if(s.mode==='match')Rink.accent(names[id],.64);
+  else Rink.feedback(names[id])
+ }
+ function start(m,kind,side,a=course(m),source='stick',upgrade=false){
+  if(!valid(m)||!times[kind]||(!upgrade&&(m.deke||m.dekeWait>0)))return false;
+  const id=finishZone(m,kind,a),span=times[id],prev=m.movePuck;
+  if(upgrade&&(!prev||!(prev.id==='shoulder'||prev.id==='cut'&&id==='spin')))return false;
+  const v=clamp(speed(m),70,304),turn=cos(a)*m.vy-sin(a)*m.vx;
+  m.movePuck={id,a,side,span,v,at:s.age,from:m.face,oldLean:prev?lean(m):0,
+   stickX:m.stick.x-m.x,stickY:m.stick.y-m.y};
+  m.contact=null;m.cutSide=side;m.deke=span;
+  m.dekeWait=Math.max(m.dekeWait,span+.50);
+  // Смена продолжения не даёт ещё один толчок.
+  if(!upgrade){
+   const push=({shoulder:82,wide:22,drag:36,return:42,cut:0,spin:0,pull:18,reach:0})[id];
+   const gain=side*clamp(push-Math.min(0,turn*side)*.72,0,135);
+   m.vx-=sin(a)*gain;m.vy+=cos(a)*gain;
+   Rink.playSound('swish')
+  }
+  if(id==='cut'||id==='spin')Rink.skating.spray(m,9);
+  announce(m,id,side,source,upgrade);return true
+ }
+ // После прокидки нет адресата и нет права на гарантированный приём.
+ // Столкновения с обоими коньками, крюком и бортом обрабатывает обычная физика.
+ function release(m,a,source){
+  if(!valid(m)||m.dekeWait>0||s.bank)return false;
+  const p=s.p,dx=cos(a),dy=sin(a),side=Math.sign(m.x);
+  const rail=abs(m.x)>Rink.B-81&&dy*dir(m.t)>.79&&Rink.bank.path(m,p);
+  if(rail){
+   Rink.bank.send(rail,m);m.dekeWait=.86;
+   announce(m,'rail',-side,source);return true
+  }
+  let f=null,range=106;
+  for(const z of s.men){
+   if(z.t===m.t||z.down||z.stun)continue;
+   const x=z.x-p.x,y=z.y-p.y,l=x*dx+y*dy;
+   if(l<17||l>=range||abs(x*dy-y*dx)>Math.min(22,l*.39)||cos(z.face-a)>-.5)continue;
+   f=z;range=l
+  }
+  if(!f)return false;
+  const v=clamp(speed(m)*.82+54,213,286),time=range/v;
+  const x=f.x+f.vx*time-p.x,y=f.y+f.vy*time-p.y;
+  if(hyp(x,y)<9||x*dx+y*dy<8)return false;
+  const vx=v*x/hyp(x,y),vy=v*y/hyp(x,y);
+  const pathSide=Math.sign((m.y-f.y)*dx-(m.x-f.x)*dy)||-m.side;
+  Rink.actions.release(m,vx,vy,clamp(time+.098,.23,.49));
+  if(s.rules)Rink.official.directed(m,'thread');
+  p.thread={owner:m,f,side:pathSide,a,until:s.age+.94};
+  m.dekeWait=.86;m.follow=.12;announce(m,'thread',pathSide,source);Rink.playSound('pass');return true
+ }
+ function chase(m){
+  const b=s.p.thread;
+  if(!b||m!==b.owner)return null;
+  const dx=cos(b.a),dy=sin(b.a);
+  if(s.age>b.until||s.p.deflected||k.brake||k.x*dx+k.y*dy<.38){s.p.thread=null;return null}
+  const before=(b.f.x-m.x)*dx+(b.f.y-m.y)*dy;
+  // Объезжаем со стороны корпуса, затем режем к шайбе. На подбор идут обе команды.
+  const goal=before>1?{x:b.f.x+dx*9-dy*b.side*21,y:b.f.y+dy*9+dx*b.side*21}:
+   {x:s.p.x+s.p.vx*.12,y:s.p.y+s.p.vy*.12};
+  const u=goal.x-m.x,v=goal.y-m.y,d=hyp(u,v)||1;
+  return {x:u/d,y:v/d,fast:true}
+ }
+ function button(m,forced=0,initial=null){
+  if(!valid(m)||m.dekeWait>0)return;
+  const b=initial||axis(course(m)),n=sector(b);
+  k.combo=null;
+  if(!initial&&!forced&&!n&&!casual()&&k.dekeButton&&speed(m)>52){
+   k.combo={...b,m,first:null,at:s.age,button:true};return
+  }
+  const side=forced||(abs(n)===2||abs(n)===1?Math.sign(n):-m.side);
+  if(!forced&&n===4){k.combo={...b,m,first:4,at:s.age,button:true};return}
+  const id=!forced&&abs(n)===1?'wide':'shoulder';
+  if(start(m,id,side,b.a,'button')&&!forced&&abs(n)===2&&k.dekeButton)
+   k.combo={...b,m,first:n,at:s.age,button:true}
+ }
+ function input(){
+  const m=s.user;
+  if(s.aiOnly||s.mode==='free'||!valid(m)||k.brake||s.draw&&!s.draw.done||s.bank&&s.bank.stage!=='finish'||
+     s.checkDrill||s.creaseDrill||s.boardDrill||s.ruleDrill||s.lesson){
+   k.combo=null;k.gesture=null;return
+  }
+  let b=k.combo;
+  if(b?.button&&b.first===null&&b.m===m){
+   if(k.dekeButton&&sector(b))button(m,0,b);
+   else if(!k.dekeButton||s.age-b.at>.15)button(m,-m.side,b);
+   return
+  }
+  if(b&&(m!==b.m||b.button&&!k.dekeButton||s.age-b.at>(b.button?.32:.23))){
+   k.combo=null;k.gesture={...axis(course(m)),m,last:null,wait:true};return
+  }
+  if(s.dekeDrill?.demo&&!b)return;
+  if(!b){
+   if(!casual()||m.dekeWait>0||m.deke||k.dekeButton||speed(m)<80){k.gesture=null;return}
+   const g=k.gesture;
+   const frame=g?.m===m?g:axis(course(m)),held=sector(frame);
+   if(g?.wait&&held!==null&&held!==0)return;
+   if(g?.last===held&&g.m===m)return;
+   const ref=axis(course(m)),n=sector(ref);
+   k.gesture={...ref,m,last:n};
+   if(n===4||abs(n)===2)k.combo={...ref,m,at:s.age,first:n,button:false};
+   return
+  }
+  const n=sector(b),first=b.first,elapsed=s.age-b.at;
+  if(n===first||n===null||elapsed<(b.button?.012:.033)){b.next=null;return}
+  // Плавное прохождение диагонали остаётся обычным виражом.
+  if(!b.button&&abs(n)===1&&Math.sign(n)===Math.sign(first)&&first!==4){
+   b.arc??=s.age;
+   if(s.age-b.arc>.044){k.combo=null;k.gesture={...b,last:n,wait:true}}
+   return
+  }
+  // Короткое пересечение диагонали при перекате стика не завершает связку.
+  if(b.next!==n){b.next=n;b.since=s.age}
+  if(s.age-b.since<.016)return;
+  let kind,side=Math.sign(first);
+  if(b.cut){
+   if(n!==-first)return;
+   kind='spin'
+  }else if(first===4){
+   if(abs(n)===2){kind='drag';side=Math.sign(n)}
+   else if(n===0){
+    k.combo=null;k.gesture=null;
+    if(b.button||s.dekeDrill?.loose||Rink.dekeSchool?.allowLoose)release(m,b.a,b.button?'button':'stick');
+    return
+   }
+  }else if(n===0)kind='return';
+  else if(n===4)kind='cut';
+  else if(!b.button&&Math.sign(n)===-side&&abs(n)<=2){kind=abs(n)===1?'wide':'shoulder';side=-side}
+  if(!kind)return;
+  const ok=start(m,kind,side,b.a,b.button?'button':'stick',b.cut||b.button&&first!==4);
+  if(ok&&kind==='cut'){b.cut=true;b.at=s.age;b.next=null}
+  else k.combo=null
+ }
+ // Два движения с общим временем. Корпус следует траектории коньков,
+ // крюк может пройти с другой стороны. Новая команда броска имеет приоритет.
+ function phase(m){return clamp(1-m.deke/m.movePuck.span,0,1)}
+ function lean(m){
+  if(!m.deke)return 0;
+  if(!m.movePuck)return sin(m.deke/.36*PI)*m.cutSide;
+  const {id,side,oldLean}=m.movePuck,t=phase(m),swing=sin(PI*t);
+  const tilt=id==='shoulder'||id==='pull'?-sin(2*PI*t):
+   id==='return'||id==='reach'?sin(PI*t*1.35)*(1-ease((t-.75)*4)):
+   id==='wide'?.22*swing:id==='spin'?-swing:swing;
+  return mix(oldLean,side*tilt,ease(t*9))
+ }
+ function guide(m,x,y){
+  const q=m.movePuck;
+  if(!q||!m.deke||m.intent||s.p.holder!==m||m.stun||m.down||s.pin)return null;
+  const {id,a,side,v}=q,t=phase(m);
+  let forward=1,lateral=0,brake=false;
+  switch(id){
+   case 'cut':forward=t<.18?0:-.62;lateral=.66;brake=t<.18;break;
+   case 'spin':forward=.58;lateral=-.76;break;
+   case 'return':forward=.88;lateral=t<.24?.49:-.45;break;
+   case 'wide':lateral=.13;break;
+   case 'shoulder':lateral=.52;break;
+   case 'pull':forward=.48;lateral=t<.24?-.25:.86;break;
+   case 'reach':forward=.47;lateral=0;break;
+   case 'drag':forward=.65;lateral=.65;break
+  }
+  const lock=1-ease((t-.60)/.4);
+  const scale=clamp(v/210,.56,1.08);
+  const dx=cos(a),dy=sin(a);
+  return {x:mix(x,(dx*forward-dy*lateral*side)*scale,lock),y:mix(y,(dy*forward+dx*lateral*side)*scale,lock),brake}
+ }
+ function rotate(m){
+  const q=m.movePuck;
+  if(!q||!m.deke||m.intent||m.down||m.stun)return;
+  const t=phase(m);
+  if(q.id==='spin'){
+   const target=q.from+q.side*2*PI*ease(t);
+   m.face=target+diff(m.course,target)*ease((t-.76)/.24);
+   m.glance=m.face+q.side*.28*sin(PI*t)
+  }else if(q.id==='cut'&&t<.42){
+   m.face=Rink.turn(m.face,q.a+q.side*1.35,dt*11)
+  }
+ }
+ function blade(m,k){
+  const q=m.movePuck;
+  if(!q||!m.deke||m.intent||s.pin)return;
+  const {side,id,a}=q,t=phase(m),f=id==='spin'||id==='shoulder'?m.face:a;
+  let front=29,lat=0;
+  switch(id){
+   case 'shoulder':lat=mix(-17,34,ease(t*3.1));break;
+   case 'wide':lat=mix(-35,46,ease((t-.09)*3.25));front=19;break;
+   case 'drag':front=29-29*sin(PI*Math.min(1,t*1.37));lat=mix(-12,39,ease((t-.19)*2.75));break;
+   case 'return':lat=36*sin(Math.min(1,t*1.42)*PI);front=28;break;
+   case 'cut':lat=27;front=25-48*ease(t*1.8);break;
+   case 'spin':lat=12;front=32;break;
+   case 'pull':front=30-40*sin(PI*Math.min(1,t*1.18));lat=mix(-35,41,ease((t-.23)*2.6));break;
+   case 'reach':{
+    const z=ease(t*3.5),d=dir(m.t);
+    const x=mix(q.stickX,-Math.sign(cos(a))*8,z);
+    const y=mix(q.stickY,d*20,z);
+    const w=1-ease((t-.68)/.32);
+    k.x=mix(k.x,m.x+x,w);k.y=mix(k.y,m.y+y,w);return
+   }
+  }
+  const u=Rink.geo.modelUnit,w=1-ease((t-.71)/.29),enter=ease(t*6);
+  const x=mix(q.stickX,(front*cos(f)-lat*side*sin(f))*u,enter);
+  const y=mix(q.stickY,(front*sin(f)+lat*side*cos(f))*u,enter);
+  k.x=mix(k.x,m.x+x,w);k.y=mix(k.y,m.y+y,w)
+ }
+ // Минимальная дистанция в относительном движении за один шаг, включая оба конца.
+ function sweep(m,p,x,y){
+  const ax=(m.tipX??m.stick.x)-x,ay=(m.tipY??m.stick.y)-y;
+  const dx=m.stick.x-p.x-ax,dy=m.stick.y-p.y-ay;
+  const t=clamp(-(ax*dx+ay*dy)/(dx*dx+dy*dy||1),0,1);
+  return hyp(ax+dx*t,ay+dy*t)
+ }
+ return {names,course,axis,sector,casual,start,button,input,end,lean,guide,rotate,blade,chase,sweep}
+})();

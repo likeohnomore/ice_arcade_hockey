@@ -121,6 +121,24 @@ function surface(){
   if(cmd.kind==='back'&&state.skaterCount===3)ring(man,1.95,ink,2);
   c.restore()
  }
+ const drill=state.dekeDrill;
+ if(drill){
+  if(drill.gate){
+   const {x,y}=drill.gate;
+   scene.strokeLine3D((x-27)/FT,y/FT,0,(x+27)/FT,y/FT,0,'#087a76',5);
+   for(const side of [-1,1])ring({x:x+side*27,y},.85,'#fff',3,'#087a76')
+  }
+  if(!drill.challenge){
+   const path=drill.paths;
+   for(let j=Math.max(1,path.length-21);j<path.length;j++){
+    const a=path[j-1],b=path[j];
+    for(const i of [0,2,4])if(a[i]!=null&&b[i]!=null&&(i!==4||b[6])){
+     scene.strokeLine3D(a[i]/FT,a[i+1]/FT,0,b[i]/FT,b[i+1]/FT,0,
+      i===4?'#186bb0':i===2?'#087367':'#c942306e',i===2?3:2)
+    }
+   }
+  }
+ }
  const task=state.ruleDrill;
  if(task&&!task.done&&task.marker){
   const {x,y,line}=task.marker;
@@ -158,7 +176,7 @@ function surface(){
   }
   if(keys.held||keys.goalX!==null)ring({x:actions.aimBias(state.user)*aimLimit,y:Rink.G},.45,'#bc2d19',3,'#ff613599')
  }
- if(p.trail.length&&(p.shot||p.target||p.bounce||chip)){
+ if(p.trail.length&&(p.shot||p.target||p.bounce||chip||p.thread)){
   let prev=p.trail[0];
   for(let i=1;i<=p.trail.length;i++){
    const a=p.trail[i]||p;

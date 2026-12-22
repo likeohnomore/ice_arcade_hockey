@@ -50,8 +50,8 @@ function stop(g,part){
  if(state.rules&&Rink.official.touch(g,catchable?'cover':'save'))return;
  if(carrier)actions.release(carrier,0,0,.32);
  // Касание щитка вне створа само по себе не даёт зачёт за точность.
- const onTarget=state.lesson&&shot&&abs(forecast(g,p)?.x??Infinity)<N-Rink.geo.postR-Rink.geo.puckR;
- Rink.record('keeper',{team:g.t,part,attempt:p.attempt,shot,catchable,vision:g.vision,move:g.move,...(state.lesson?{onTarget}:{})});
+ const onTarget=(state.lesson||state.dekeDrill)&&shot&&abs(forecast(g,p)?.x??Infinity)<N-Rink.geo.postR-Rink.geo.puckR;
+ Rink.record('keeper',{team:g.t,part,attempt:p.attempt,shot,catchable,vision:g.vision,move:g.move,...(state.lesson||state.dekeDrill?{onTarget}:{})});
  const attempt=p.attempt;
  const repeat=shot&&p.putBack&&p.last?.t!==g.t&&p.savedAttempt!==attempt;
  if(repeat){state.stats.secondSaves[g.t]++;Rink.record('secondSave',{team:g.t,attempt})}

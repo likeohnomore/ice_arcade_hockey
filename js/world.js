@@ -39,7 +39,7 @@ function cancelContest(){
 }
 function clearKeys(){
  cancelContest();
- Object.assign(keys,{x:0,y:0,screenX:null,screenY:null,across:null,aimX:0,aimY:0,goalX:null,run:false,held:false,start:0,quick:null,queue:0,queuedAim:null,brake:false,followUp:0,crease:null,returnPass:null,earlyUntil:0,defense:null,mark:null});
+ Object.assign(keys,{combo:null,dekeButton:false,gesture:null,x:0,y:0,screenX:null,screenY:null,across:null,aimX:0,aimY:0,goalX:null,run:false,held:false,start:0,quick:null,queue:0,queuedAim:null,brake:false,followUp:0,crease:null,returnPass:null,earlyUntil:0,defense:null,mark:null});
 }
 clearKeys();
 function feedback(message){
