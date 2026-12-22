@@ -45,6 +45,14 @@ Rink.dekeDrills=(()=>{
    u.y=G+138;u.vy=-156;
    if(variant%2){goalie.vx=-side*58;goalie.tx=-side*11}
   }
+  // На телефоне даём место для движения пальца перед встречей.
+  // В контрольной серии и показе оставляем исходную дистанцию.
+  if(Rink.view.touch&&!challenge&&!demo&&Rink.dekes.names[id]){
+   if(index===0){q.gate.y-=50;q.foe.y-=50}
+   if(id==='wide')q.foe.x=-22*side;
+   if(id==='drag')q.foe.y-=42;
+   if(id==='thread')q.foe.y-=22
+  }
   tactics.reset();
   for(const z of s.men)skating.stickPos(z);
   Object.assign(p,u.stick);p.controlAt=0;p.vx=u.vx;p.vy=u.vy;

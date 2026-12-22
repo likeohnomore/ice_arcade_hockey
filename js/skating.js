@@ -109,6 +109,10 @@ function cutIce(s){
 
 function move(s,x,y,fast,focus,brake=false){
  s.balance=Math.max(0,s.balance-3.1*dt);
+ if((keys.combo?.touch||keys.gesture?.diag)&&!brake){
+  const v=Rink.dekes.edge(s,x,y);
+  if(v){[x,y]=v;fast=false}
+ }
  if(s.movePuck&&!brake){
   const g=Rink.dekes.guide(s,x,y);
   if(g){x=g.x;y=g.y;brake=g.brake;fast=false}

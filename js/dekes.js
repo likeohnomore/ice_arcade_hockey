@@ -48,7 +48,7 @@ Rink.dekes=(()=>{
   if(upgrade&&(!prev||!(prev.id==='shoulder'||prev.id==='cut'&&id==='spin')))return false;
   const v=clamp(speed(m),70,304),turn=cos(a)*m.vy-sin(a)*m.vx;
   m.movePuck={id,a,side,span,v,at:s.age,from:m.face,oldLean:prev?lean(m):0,
-   stickX:m.stick.x-m.x,stickY:m.stick.y-m.y};
+   touch:manual(m)&&view.touch&&!s.dekeDrill?.demo,stickX:m.stick.x-m.x,stickY:m.stick.y-m.y};
   m.contact=null;m.cutSide=side;m.deke=span;
   m.dekeWait=Math.max(m.dekeWait,span+.50);
   // Смена продолжения не даёт ещё один толчок.
@@ -104,7 +104,7 @@ Rink.dekes=(()=>{
  function button(m,forced=0,initial=null){
   if(!valid(m)||m.dekeWait>0)return;
   const b=initial||axis(course(m)),n=sector(b);
-  k.combo=null;
+  k.samples=k.gesture=k.combo=null;
   if(!initial&&!forced&&!n&&!casual()&&k.dekeButton&&speed(m)>52){
    k.combo={...b,m,first:null,at:s.age,button:true};return
   }
@@ -114,12 +114,152 @@ Rink.dekes=(()=>{
   if(start(m,id,side,b.a,'button')&&!forced&&abs(n)===2&&k.dekeButton)
    k.combo={...b,m,first:n,at:s.age,button:true}
  }
+ // На телефоне события стика могут приходить чаще кадров. Учитываем и
+ // промежуточные точки. Команда всегда исполняется на шаге матча.
+ function finger(){
+  if(!view.touch||!valid(s.user)||s.aiOnly||s.dekeDrill?.demo||k.dekeButton)return;
+  if(k.samples?.released)lift();
+  const samples=k.samples??=[];
+  if(samples.length>=24)samples.shift();
+  samples.push([k.screenX,k.screenY])
+ }
+ function lift(up=false){
+  // События move и up могут прийти в одном кадре. Доигрываем только
+  // уже полученные точки. Отмена касания сразу отбрасывает всю связку.
+  if(up&&!k.dekeButton&&(k.combo?.touch||k.samples?.length)){
+   (k.samples??=[]).released=true;return
+  }
+  k.samples=null;
+  if(!k.combo?.button){k.combo=null;k.gesture=null}
+ }
+ function touchPoint(m,x,y){
+  const mag=hyp(x,y);
+  let b=k.combo;
+  const coach=s.dekeDrill&&!s.dekeDrill.challenge&&names[s.dekeDrill.id];
+  if(!b){
+   if(m.dekeWait>0||m.deke)return;
+   // Запоминаем ход ДО того, как палец начал уходить с продольной оси.
+   let g=k.gesture;
+   if(g?.m!==m||!g.touch||!g.screen&&k.screenX!=null)g=k.gesture={...axis(course(m)),m,touch:true,at:s.age};
+   if(mag<.34){
+    if(!g.neutral)g.neutral=s.age;
+    if(s.age-g.neutral>.08)k.gesture=null;
+    return
+   }
+   g.neutral=null;
+   const a=diff(Math.atan2(y,x),g.base),angle=abs(a);
+   if(angle<.21){
+    if(!g.diag||s.age-g.diag.at>.42){
+     const ref=axis(course(m));
+     // На границе секторов плавный вираж не должен выглядеть как
+     // два встречных отклонения при смене округлённой оси.
+     if(abs(diff(ref.base,g.base))<.01)
+      k.gesture={...ref,m,touch:true,at:s.age}
+    }
+    return
+   }
+   if(g.wait)return;
+   if(speed(m)<36&&!coach)return;
+   // Короткое качание ↖ ↗ тоже означает обман плечом. Запоминаем
+   // первую диагональ, не требуя попасть в край круга или пройти центр.
+   const sign=Math.sign(a);
+   if(g.diag&&s.age-g.diag.at>.42){
+    k.gesture={...axis(course(m)),m,touch:true,at:s.age,wait:true};return
+   }
+   if(g.diag&&g.diag.side!==sign&&angle>.57&&angle<2.1&&mag>=.43){
+    k.combo={...g,at:s.age,first:-2*sign,window:.24,button:false,v:speed(m),
+     next:2*sign,since:s.age,zig:true};
+    return
+   }
+   if(angle<1.04){
+    if(!g.diag&&angle>.56&&mag>=.4)g.diag={side:sign,at:s.age,v:speed(m)};
+    return
+   }
+   const first=angle>2.54?4:angle<2.15?sign*2:0;
+   if(!first)return;
+   k.combo={...g,at:s.age,first,window:coach?.46:.37,button:false,v:speed(m)};
+   return
+  }
+  if(mag<.32){
+   b.middle=true;b.next=null;return
+  }
+  const a=diff(Math.atan2(y,x),b.base),n=round(a),absN=abs(n);
+  const sector=absN===4?4:n;
+  if(b.zig&&Math.sign(n)===-Math.sign(b.first)&&absN<=2)return;
+  if(!b.cut&&sector===b.first){
+   b.next=null;b.arc=null;return
+  }
+  if(b.cut&&sector===4){b.next=null;return}
+  // На дуге не принимаем короткую промежуточную диагональ за конец движения.
+  if(absN===3||!b.cut&&absN===1&&b.first!==4&&Math.sign(n)===Math.sign(b.first)){
+   b.arc??=s.age;b.next=null;return
+  }
+  if(b.cut&&n!==-b.first)return;
+  if(!b.cut&&b.first===4&&absN!==2&&n!==0)return;
+  if(sector!==b.next){b.next=sector;b.since=s.age}
+ }
+ // Первое отклонение сразу наклоняет корпус. За время перекладки даём конькам
+ // перейти с ребра на ребро, сохраняя инерцию. Удержание быстро возвращает полный поворот.
+ function edge(m,x,y){
+  const b=k.combo||k.gesture;
+  if(!b?.touch||b.m!==m||b.cut||m.deke||s.p.holder!==m||b.wait)return null;
+  const coach=s.dekeDrill&&!s.dekeDrill.challenge&&names[s.dekeDrill.id];
+  if(!b.first&&(!coach||!b.diag)||b.first===4&&!coach)return null;
+  const near=abs(cos(b.a))>.77&&abs(m.y-opp(m.t))<32;
+  const age=s.age-(b.first?b.at:b.diag.at);
+  const w=ease((age-(coach?.27:.10))/.09);
+  if(w>=1)return null;
+  const dx=cos(b.a),dy=sin(b.a);
+  const forward=clamp((b.v??b.diag.v)/Rink.tune.speed,.32,1);
+  const light=clamp(-dy*x+dx*y,-1,1)*(near?.37:coach?.09:.24);
+  return [mix(dx*forward-dy*light,x,w),mix(dy*forward+dx*light,y,w)]
+ }
+ function touchInput(m){
+  if(k.combo?.m!==m&&k.combo?.touch)lift();
+  const prior=k.combo;
+  if(prior&&s.age-prior.at>prior.window&&!(prior.next!=null&&prior.since-prior.at<=prior.window)){
+   if(s.dekeDrill&&!prior.cut)s.dekeDrill.timeout=true;
+   k.combo=null;k.gesture={...axis(course(m)),m,touch:true,at:s.age,wait:true}
+  }
+  const samples=k.samples;
+  k.samples=null;
+  if(samples)for(const [x,y] of samples)touchPoint(m,x,y);
+  if(!samples?.released)touchPoint(m,k.screenX??0,k.screenY??0);
+  const b=k.combo;
+  if(samples?.released)k.combo=k.gesture=null;
+  if(!b||b.next==null)return;
+  const n=b.next;
+  const rolling=b.arc!=null&&!b.middle;
+  const settle=n===0?(rolling?.09:.034):abs(n)===1?(rolling?.067:.024):.012;
+  if(!samples?.released&&s.age-b.since<settle)return;
+  if(rolling&&b.since-b.arc>.1&&(n===0||n===4)){
+   k.combo=null;k.gesture={...axis(course(m)),m,touch:true,at:s.age,wait:true};return
+  }
+  let kind,side=Math.sign(b.first);
+  if(b.cut)kind='spin';
+  else if(b.first===4){
+   if(!n){
+    k.combo=k.gesture=null;
+    if(s.dekeDrill?.loose||Rink.dekeSchool?.allowLoose)release(m,b.a,'stick');
+    return
+   }
+   kind='drag';side=Math.sign(n)
+  }else if(!n)kind='return';
+  else if(n===4)kind='cut';
+  else if(Math.sign(n)===-side){kind=abs(n)===1?'wide':'shoulder';side=-side}
+  if(!kind)return;
+  const ok=start(m,kind,side,b.a,'stick',!!b.cut);
+  if(ok&&kind==='cut'&&!samples?.released){
+   b.cut=true;b.at=s.age;b.next=null;b.middle=false;b.arc=null;b.window=.33
+  }else k.combo=k.gesture=null
+ }
  function input(){
   const m=s.user;
   if(s.aiOnly||s.mode==='free'||!valid(m)||k.brake||s.draw&&!s.draw.done||s.bank&&s.bank.stage!=='finish'||
      s.checkDrill||s.creaseDrill||s.boardDrill||s.ruleDrill||s.lesson){
-   k.combo=null;k.gesture=null;return
+   k.combo=k.gesture=k.samples=null;return
   }
+  if(view.touch&&!s.dekeDrill?.demo&&!k.combo?.button&&!k.dekeButton)return touchInput(m);
   let b=k.combo;
   if(b?.button&&b.first===null&&b.m===m){
    if(k.dekeButton&&sector(b))button(m,0,b);
@@ -192,8 +332,8 @@ Rink.dekes=(()=>{
    case 'cut':forward=t<.18?0:-.62;lateral=.66;brake=t<.18;break;
    case 'spin':forward=.58;lateral=-.76;break;
    case 'return':forward=.88;lateral=t<.24?.49:-.45;break;
-   case 'wide':lateral=.13;break;
-   case 'shoulder':lateral=.52;break;
+   case 'wide':lateral=q.touch?.31:.13;break;
+   case 'shoulder':lateral=q.touch?.76:.52;break;
    case 'pull':forward=.48;lateral=t<.24?-.25:.86;break;
    case 'reach':forward=.47;lateral=0;break;
    case 'drag':forward=.65;lateral=.65;break
@@ -248,5 +388,5 @@ Rink.dekes=(()=>{
   const t=clamp(-(ax*dx+ay*dy)/(dx*dx+dy*dy||1),0,1);
   return hyp(ax+dx*t,ay+dy*t)
  }
- return {names,course,axis,sector,casual,start,button,input,end,lean,guide,rotate,blade,chase,sweep}
+ return {edge,names,course,axis,sector,casual,start,button,finger,lift,input,end,lean,guide,rotate,blade,chase,sweep}
 })();

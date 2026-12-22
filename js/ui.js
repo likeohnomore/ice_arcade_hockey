@@ -181,6 +181,8 @@ function shoulderHUD(d){
 function write(el,s){if(el.textContent!==s)el.textContent=s}
 function showHUD(){
  if(view.screen!=='play')return;
+ const mark=Rink.dekeSchool.marker();
+ if($('joy').dataset.deke!==mark)$('joy').dataset.deke=mark;
  $('clock').classList.toggle('last',state.mode==='match'&&((state.rules?Rink.rulePanel.clock():state.time)<=10||state.ot));
  drillHelp.match='Ты за красных  •  Атака '+(Rink.profiles.side?'вправо →':'вверх ↑');
  const touchMode=Rink.controls.touchMode();
@@ -408,7 +410,7 @@ function help(fromPause=false){
   '<p><b>На пятаке.</b> Пока шайба летит, нажми «Добить» у чужих ворот или «Вынос» у своих. Команду выполнит первый игрок твоей команды, если он выиграет подбор. После подбора в защите можно сыграть в пас или нажать красную кнопку для выноса.</p>';
  const defense='<b>Помощь в защите</b><div class="bindOptions"><div id="mobileAssist" role="group" aria-label="Помощь в защите">'+
   '<button data-mode="on">Вкл</button><button data-mode="off">Выкл</button></div></div><p id="assistTip"></p>';
- const tips='<p><b>Финты на ходу.</b> Коротко покажи стиком в одну сторону и сразу уйди в другую. Связки и настройка прокидки доступны в «Тренировка → Школа финтов».</p><b>Дополнительный ввод</b><div class="bindOptions"><div id="mobileDeke" role="group" aria-label="Финт с шайбой">'+
+ const tips='<p><b>Финты на ходу.</b> Для обмана плечом при движении вверх быстро качни стик ↖ ↗ и верни ↑. Веди одним пальцем без отрыва. Связки и настройка прокидки доступны в «Тренировка → Школа финтов».</p><b>Дополнительный ввод</b><div class="bindOptions"><div id="mobileDeke" role="group" aria-label="Финт с шайбой">'+
   '<button data-mode="off">Выкл</button><button data-mode="button">Кнопка</button><button data-mode="swipe">Свайп</button></div></div><p id="dekeTip"></p>';
  panels('Управление',phone+defense+tips,[['Понятно',fromPause?pauseGame:lobby,'hot']]);
  const assistButtons=$('mobileAssist').querySelectorAll('button');

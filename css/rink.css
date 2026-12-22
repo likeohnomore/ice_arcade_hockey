@@ -224,8 +224,10 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
 #pad #deke{width:60px;height:60px;right:calc(max(10px,env(safe-area-inset-right)) + 96px);bottom:calc(var(--base) + 82px);font-size:12px;background:linear-gradient(145deg,#197c77,#0c4753)}
 #deke:disabled{opacity:.55}
 .joy.boost{border-color:#ffda69;box-shadow:inset 0 0 0 4px #ffae46aa,0 0 7px #30251199}
+.joy[data-deke]:not([data-deke=""]){border-color:#68ffd0;box-shadow:inset 0 0 0 3px #23c69299}
+#pad .joy[data-deke]:not([data-deke=""])::after{content:attr(data-deke);pointer-events:none;white-space:nowrap;top:-30px;background:#073937f5;color:#8effd7;font-weight:800;font-size:15px}
 .joy.boost i{background:linear-gradient(#fff5cb,#f4ac3c)}
-.joy.boost::after{content:"РЫВОК";position:absolute;top:-23px;left:50%;transform:translateX(-50%);border-radius:8px;padding:3px 8px;background:#0d2345eb;color:#ffdf7b;font-size:11px;letter-spacing:1px}
+.joy.boost::after,.joy[data-deke]:not([data-deke=""])::after{content:"РЫВОК";position:absolute;top:-23px;left:50%;transform:translateX(-50%);border-radius:8px;padding:3px 8px;background:#0d2345eb;color:#ffdf7b;font-size:11px;letter-spacing:1px}
 
 /* Сложность доступна до старта и во время паузы. */
 .difficulty{

@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const {boot}=require('./fixture.cjs');
 const {game:g}=boot(),{state:s,keys:k,match:m,actions:a,dekeDrills:D}=g;
 g.view.screen='play';g.bind.select('standard');
-const report={revision:'03.12',rate:120,duel:{},pair:{}};
+const report={revision:'03.12a',rate:120,duel:{},pair:{}};
 for(const [name,at] of Object.entries({straight:null,early:0,onTime:12,late:24,after:40})){
  const result=report.duel[name]={at,starts:0,started:0,retained:0,stolen:0,examples:[]};
  for(const side of [-1,1])for(const grip of [-1,1])for(const variant of [0,1]){

@@ -30,6 +30,9 @@ Rink.dekeSchool=(()=>{
   if(Rink.dekes.casual())opts.push(['Прокидка стиком · '+(allowLoose?'Вкл':'Выкл'),()=>{
    allowLoose=!allowLoose;save();menu(6)
   },'muted','В матче и свободной тренировке. В уроке 6 всегда включена.']);
+  if(v.touch&&bind.mobileDeke!=='swipe')opts.push(['Кнопка «Финт» · '+(bind.mobileDeke==='button'?'Вкл':'Выкл'),()=>{
+   bind.setMobileDeke(bind.mobileDeke==='button'?'off':'button');menu(7)
+  },'muted','В школе и в матче. На прямом ходу одно нажатие даёт обман плечом.']);
   opts.push(['К тренировкам',exit,'muted']);
   panel('dekeList','Школа финтов','<div class="courseHead"><strong>Пройдено '+done+' из 6</strong><span>10 приёмов</span></div>'+
    '<div class="track">'+lessons.map(l=>'<i class="'+(l.ids.every(id=>progress[id])?'passed':'')+'"></i>').join('')+'</div>'+
@@ -66,6 +69,11 @@ Rink.dekeSchool=(()=>{
   return (casual?'':button+' + ')+seq.map(arrow).join('  ')
  }
  const rule=()=>Rink.dekes.casual()?'На ходу быстро смени направление. Достаточно одного стика или стрелок.':'Удерживай «Финт» вместе с первым направлением до конца связки.';
+ function phoneTip(side){
+  const n=profiles.side?2:0,arrow=i=>arrows[(8+n+i*side)%8];
+  return 'Веди стик '+arrow(0)+'. Не отрывая палец, быстро качни '+arrow(-1)+' '+arrow(1)+' и снова держи '+arrow(0)+'. '+
+   (bind.mobileDeke==='button'?'Или на прямом ходу нажми «Финт».':'Галочка над стиком отмечает первое движение.')
+ }
  function lesson(i,side=1){
   selected=i;
   const l=lessons[i],opts=l.ids.map(id=>[titles[id]+(progress[id]?'  ✓':''),()=>card(id,side),'',command(id,side)]);
@@ -75,7 +83,7 @@ Rink.dekeSchool=(()=>{
  function card(id,side=1){
   const i=lessons.findIndex(l=>l.ids.includes(id));selected=i;
   panel('dekeCard',titles[id],'<div class="mission">'+detail[id]+'</div><div class="comboLine">'+command(id,side)+'</div>'+
-   '<div class="timing">'+(Rink.dekes.names[id]?rule():'Смотри на положение соперника.')+
+   '<div class="timing">'+(v.touch&&id==='shoulder'?phoneTip(side):Rink.dekes.names[id]?rule():'Смотри на положение соперника.')+
    (i===5?' Прокидка в этом уроке включена.':'')+'</div>',[
     ['На лёд',()=>start(id,side),'hot'],['Показать медленно',()=>start(id,side,true)],
     ['Сменить фланг',()=>card(id,-side)],['К уроку',()=>lesson(i,side),'muted']
@@ -106,6 +114,17 @@ Rink.dekeSchool=(()=>{
    ['Продолжить',ui.resumeGame,'hot'],['Повторить',()=>retry(q)],['К уроку',()=>lesson(q.index,q.side)],['Все уроки',()=>menu(q.index),'muted']
   ],lessons[q.index].name)
  }
+ function firstArrow(b){
+  const turn=b.cut?4:b.first??b.diag?.side;
+  return arrows[(Math.round(b.base*4/Math.PI)+10+turn)%8]
+ }
+ function marker(){
+  if(!v.touch||v.stickID===null||s.dekeDrill?.demo||s.dekeDrill?.challenge||s.p.holder!==s.user)return '';
+  if(s.user?.deke&&s.user.movePuck)return '✓ ФИНТ';
+  if(k.combo?.touch&&s.dekeDrill&&Rink.dekes.names[s.dekeDrill.id])return '✓ '+firstArrow(k.combo);
+  if(k.gesture?.diag&&s.dekeDrill?.id==='shoulder')return '✓ '+firstArrow(k.gesture);
+  return ''
+ }
  function hud(q){
   const {id,side,run}=q;
   $('clock').dataset.period='';ui.write($('clock'),run?(run.attempts.length+1)+' / 10':q.demo?'ПОКАЗ':'0'+(q.index+1)+' / 6');
@@ -121,6 +140,19 @@ Rink.dekeSchool=(()=>{
   let line=titles[id]+'  ·  '+label;
   if(q.actual&&(!k.combo||id!=='spin'&&id!=='return'&&id!=='cut'&&id!=='reach'))
    line=titles[q.actual]+(q.loose&&!q.picked?'  ·  на подбор':q.index>=2?'  ·  '+shooting:'  ·  держи ход');
+  if(v.touch&&!q.demo&&!run&&Rink.dekes.names[id]){
+   const b=k.combo,steps=Array.from(label).filter(a=>arrows.includes(a));
+   const diag=k.gesture?.diag;
+   if(b?.touch&&(!q.actual||b.cut&&id==='spin')){
+    const i=b.cut?1:0,seen=firstArrow(b);
+    if(steps[i+1])line=seen===steps[i]?'✓ '+seen+'  ·  теперь '+steps[i+1]:'Вижу '+seen+'  ·  нужно '+label
+   }else if(!q.actual&&id==='shoulder'&&diag&&diag.side===-side){
+    line='✓ '+firstArrow(k.gesture)+'  ·  теперь '+arrows[(Math.round(k.gesture.base*4/Math.PI)+10+side)%8]
+   }else if(q.actual===id){
+    line='✓ '+titles[id]+(q.index<2?'  ·  держи '+arrows[(Math.round(q.heading*4/Math.PI)+10+(profiles.side?2:0))%8]:
+     q.loose&&!q.picked?'  ·  на подбор':'  ·  '+shooting)
+   }
+  }
   if(q.wrongSide&&!k.combo)line='Повтори в другую сторону';
   if(q.index===3&&s.p.holder===q.mate)line='Откройся под возврат';
   if(q.returned)line='Возврат  ·  '+shooting;
@@ -148,6 +180,11 @@ Rink.dekeSchool=(()=>{
   if(!q.demo&&q.ok){progress[id]=true;save()}
   const title=q.demo?'Теперь твой ход':q.ok?'Получилось!':'Ещё попытка';
   let summary='<div class="mission">'+q.note+'</div>'+trail(q),opts=[];
+  if(v.touch&&!q.demo&&!run&&!q.ok&&Rink.dekes.names[id]){
+   if(q.actual===id&&!q.wrongSide)summary+='<p class="reportLine">✓ Игра распознала «'+titles[id]+'».</p>';
+   else if(!q.actual)summary+='<p class="reportLine">'+(q.timeout?'Второе движение запоздало. Попробуй быстрее.':
+    id==='shoulder'?phoneTip(side):'Сделай оба движения подряд, не отрывая палец.')+'</p>'
+  }
   if(q.index===4&&q.gap){
    const a=q.gap;
    const dot=(x,y,r,color)=>'<circle cx="'+(100+x*2)+'" cy="'+(22+2*(y-Rink.G))+'" r="'+r+'" fill="'+color+'"/>';
@@ -179,5 +216,5 @@ Rink.dekeSchool=(()=>{
   ui.clearInput();$('pad').hidden=true;
   panel('dekeResult',title,summary,opts,titles[id]+(run?'  /  '+run.attempts.length+' из 10':''),()=>lesson(i,side))
  }
- return {menu,back,start,card,lesson,series,retry,pause,hud,result,command,get allowLoose(){return allowLoose}}
+ return {marker,menu,back,start,card,lesson,series,retry,pause,hud,result,command,get allowLoose(){return allowLoose}}
 })();

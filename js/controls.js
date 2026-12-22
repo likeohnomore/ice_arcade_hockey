@@ -22,7 +22,13 @@ function setMotion(x,y){
  // Поперечное отклонение для броска оставляем в координатах кнопок.
  // Поворот ТВ-камеры сам по себе не должен менять выбранную штангу.
  keys.screenX=x;keys.screenY=y;keys.across=Rink.profiles.side?y:x;
- [keys.x,keys.y]=lens.vector(x,y)
+ [keys.x,keys.y]=lens.vector(x,y);
+ // В первом уроке с ТВ-камерой направление → на подсказке ведёт вдоль льда.
+ // В матче и серии без подсказок остаётся обычная проекция на экран.
+ const q=state.dekeDrill;
+ if(view.touch&&Rink.profiles.side&&q?.index===0&&!q.demo&&!q.challenge&&q.id!=='turn'&&x>0&&Math.abs(y)<x*.13){
+  keys.x=0;keys.y=-hyp(x,y)
+ }
 }
 function mouseAim(){
  const point=lens.mouse(view.mouse.x,view.mouse.y);
@@ -165,7 +171,7 @@ can.onpointermove=e=>{
  const radius=l/54,m=Rink.clamp((radius-.09)/.65,0,1);
  view.rawMove=l?[x/l*m,y/l*m]:[0,0];
  view.boost=boostAt(radius,view.boost);$('joy').classList.toggle('boost',view.boost);
- stickMove();
+ stickMove();Rink.dekes.finger();
  const draw=34/Math.max(54*.85,l);
  $('knob').style.transform='translate('+x*draw+'px,'+y*draw+'px)'
 };
@@ -176,7 +182,7 @@ can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
   return
  }
  if(view.stickID!==e.pointerId)return;
- view.stickID=null;view.boost=false;dirKeys();$('joy').classList.remove('boost');$('joy').style.cssText='';$('knob').style.transform=''
+ Rink.dekes.lift(e.type==='pointerup');view.stickID=null;view.boost=false;dirKeys();$('joy').classList.remove('boost');$('joy').style.cssText='';$('knob').style.transform=''
 };
 // Один источник для подписей и действий сенсорных кнопок.
 const layouts={

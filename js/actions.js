@@ -11,7 +11,7 @@ function take(s){
  state.p.contacts.clear();state.p.deflected=false;state.p.bounce=null;state.p.putBack=false;
  keys.defense=null;keys.mark=null;Rink.cancelContest();
  const puck=state.p;
- keys.combo=null;keys.gesture=null;puck.thread=null;
+ keys.samples=null;keys.combo=null;keys.gesture=null;puck.thread=null;
  puck.chip=null;
  if(state.bank?.stage==='back')state.bank.stage='finish';
  Rink.record(puck.target===s?'receive':'control',{team:s.t,number:s.number,attempt:puck.attempt,x:s.x,y:s.y});
@@ -77,7 +77,7 @@ function release(s,vx,vy,delay=.2){
  state.p.bounce=null;state.p.putBack=false;state.p.trail.length=0;
  keys.defense=null;keys.mark=null;Rink.cancelContest();
  if(s.movePuck)Rink.dekes.end(s);
- keys.combo=null;keys.gesture=null;state.p.thread=null;
+ keys.samples=null;keys.combo=null;keys.gesture=null;state.p.thread=null;
  s.releasedAt=state.age;
  state.p.holder=null;state.p.target=null;state.p.last=s;state.p.shot=false;state.p.flight=0;state.p.vx=vx;state.p.vy=vy;state.p.lock=.042;state.p.loose=0;state.p.origin=null;
  s.lock=delay;s.intent=null;s.contact=null;state.p.route=null;
