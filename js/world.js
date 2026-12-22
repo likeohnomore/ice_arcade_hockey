@@ -57,7 +57,7 @@ const hooks = {smartPass:()=>false,sound:()=>{},finish:()=>{},resetInput:()=>{}}
 function playSound(name){hooks.sound(name)}
 const tune = Object.freeze({
  speed:246, sprint:314, push:785, drag:75, brake:1090, faceoffWindow:.44,
- checkSpeed:364, checkTime:.21, hitClosing:118,
+ checkSpeed:364, checkTime:.21, hitClosing:118, dislodge:212, fallForce:350,
  passSpeed:642, wrist:636, slap:872, oneTimer:924, releaseTime:.39,
  reboundTime:.92, reboundWindow:.36, period:90, goalPause:1.75
 });

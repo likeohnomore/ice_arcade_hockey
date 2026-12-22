@@ -17,6 +17,8 @@ Rink.shoulder=(()=>{
  }
  function start(s,a,near=null){
   s.closeTarget=near;s.checkCarrier=state.p.holder;
+  s.cpuCheck=state.aiOnly||s!==state.user;
+  if(state.mode==='match')state.stats.checks[s.t]++;
   const v=pace(s,a,0,!!near);
   s.runIn=clamp((s.vx*cos(a)+s.vy*sin(a))/tune.sprint,0,1);
   const h=state.p.holder;
@@ -68,6 +70,7 @@ Rink.shoulder=(()=>{
   recoil(other,sign*nx,sign*ny,power);
   recoil(striker,-sign*nx,-sign*ny,power*.43);
   state.stats.rough[striker.t]++;
+  if(kind==='late')state.stats.late[striker.t]++;
   Rink.record('rough',{kind,team:striker.t,number:striker.number,target:other.number,
    targetTeam:other.t,x:other.x,y:other.y,closing:Math.round(closing),intentional:striker.closeTarget===other&&kind==='offPuck'});
   skating.spray(other,5);Rink.playSound('shoulder');Rink.impact(power*.65);
@@ -118,15 +121,16 @@ Rink.shoulder=(()=>{
    if(eligible)signal(hit,h,'brush',closing,force);
    return
   }
-  const lost=force>=202,fall=force>=315;
+  // При устойчивом контакте чаще сохраняем ход. Порог одинаков у обеих сторон.
+  const lost=force>=tune.dislodge,fall=force>=tune.fallForce;
   const kind=fall?'fall':lost?'knock':'hold';
   state.stats.hits[hit.t]++;
   recoil(hit,-dx,-dy,clamp(force/830,.16,.56));
   recoil(h,dx,dy,clamp(force/310,.39,1));
   if(lost){
    state.stats.dislodged[hit.t]++;
-   h.down=fall?clamp(.48+(force-315)*.001,.48,.72):0;
-   h.stun=fall?h.down+.055:clamp(.14+(force-202)*.00072,.14,.27);
+   h.down=fall?clamp(.48+(force-tune.fallForce)*.001,.48,.72):0;
+   h.stun=fall?h.down+.055:clamp(.14+(force-tune.dislodge)*.00072,.14,.27);
    h.poke=h.deke=0;h.challenge=null;
    if(fall){
     state.stats.falls[hit.t]++;

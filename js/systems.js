@@ -700,6 +700,7 @@ function carry(s,line,rookie){
  const second=s.secondChance>state.age&&depth>13&&range<195;
  const fire=power=>Rink.actions.arm(s,'shot',power,null,false,corner);
  const forced=att>2.65;
+ const clearance=Rink.discipline.relief(s,pressure,att,card==='B06');
  if((clean&&range<144&&(!rookie||att>.34||range<92)||second&&direct)&&g){fire(second?.41:clamp(depth/300,.23,.7));return drive}
  const gapTime=rookie?.95:pro?(card==='O05'||u>860?.244:.445):card==='O05'?.35:u>860?.37:.64;
  const pass=state.age-p.lastPass>gapTime;
@@ -734,8 +735,14 @@ function carry(s,line,rookie){
   const q=line.call.corner,a=angle(p,q);
   state.afterPlan=()=>{Rink.actions.release(s,Math.cos(a)*530,Math.sin(a)*530,.22);if(Rink.state.rules)Rink.official.directed(s,'clear');Rink.playSound('pass')}
  }else if(forced&&best)Rink.actions.arm(s,'pass',0,best);
- else if((card==='B06'&&pressure<45&&att>.49||att>3.64)&&!s.intent){
-  state.afterPlan=()=>{Rink.actions.release(s,side*350,d*486,.21);if(Rink.state.rules)Rink.official.directed(s,'clear');Rink.playSound('slap')}
+ else if(clearance){
+  state.afterPlan=()=>{
+   Rink.actions.release(s,side*350,d*clearance,.21);
+   if(state.rules)Rink.official.directed(s,'clear');
+   state.stats.clears[t]++;
+   Rink.record('clear',{team:t,number:s.number,manual:false,pace:clearance});
+   Rink.playSound('slap')
+  }
  }else if(near&&!rookie&&pressure>43&&pressure<76&&att>.41&&u>455&&depth>143&&!s.dekeWait&&threat){
   Rink.actions.feint(s,Math.sign((s.x-threat.x)*-d)||s.side)
  }

@@ -19,7 +19,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
    window.frame(window.now+=9)
   },ticks);
   const shot=async label=>{if(process.env.LED_SHOTS)await page.screenshot({path:path.join(process.env.LED_SHOTS,label+w+'.png')})};
-  const go=()=>page.goto(pathToFileURL(path.resolve(__dirname,'..',w===390?'index.html':'Led_Rev_03.11b.html')).href);
+  const go=()=>page.goto(pathToFileURL(path.resolve(__dirname,'..',w===390?'index.html':'Led_Rev_03.11c.html')).href);
   await go();await draw();await shot('home');
   await click('#rules');await shot('rules');assert.equal(await screen(),'rules');
   assert.match(await page.locator('#panel').innerText(),/20:00/);
@@ -28,12 +28,14 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
    assert.equal(await page.locator(id).getAttribute('aria-pressed'),'true');
    assert.match(await page.locator('.ruleSummary').innerText(),new RegExp('20:00 на табло · '+n+' мин'))
   }
-  await click('#opt-periods-3');await click('#opt-rulesetId-nhl');await click('#opt-helpLevel-2');
+  assert.equal(await page.locator('#opt-rulesetId-khl').getAttribute('aria-pressed'),'true');
+  await click('#opt-discipline-rough');await click('#opt-rulesetId-simple');await click('#opt-periods-3');await click('#opt-rulesetId-nhl');await click('#opt-helpLevel-2');
   await shot('league');await click(/Справка/);await click(/Назад/);
   assert.equal(await page.locator('#opt-length-1').getAttribute('aria-pressed'),'true');
   await click(/Сохранить/);await page.reload();await draw();assert.match(await page.locator('#ruleName').innerText(),/NHL/);
   await click('#play');assert.equal(await screen(),'ruleConfirm');await click(/Назад/);
   await click('#playFive');await draw();await shot('first');
+  assert.equal(await page.evaluate(()=>Rink.state.rules.discipline),'rough');
   assert.equal(await page.locator('#clock').innerText(),'20:00');
   const get=()=>page.evaluate(()=>{const s=Rink.state;return [s.rules.period,s.time,s.phase,s.skaterCount,s.rules.rulesetId]});
   assert.deepEqual(await get(),[1,60,'ready',5,'nhl']);
@@ -41,7 +43,8 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
   assert.ok(Math.abs((await get())[1]-59)<.04);
   await page.evaluate(()=>Rink.official.blow('offside',0,4,'Вход раньше шайбы',17));await draw();await shot('whistle');
   const previous=await get();
-  await click('#pause');await click(/Правила/);await shot('paused');await click('#opt-helpLevel-1');await click(/Готово/);await click(/Продолжить/);
+  await click('#pause');await click(/Правила/);await shot('paused');await click('#opt-discipline-careful');await click('#opt-helpLevel-1');await click(/Готово/);await click(/Продолжить/);
+  assert.equal(await page.evaluate(()=>Rink.state.rules.discipline),'careful');
   assert.deepEqual(await get(),previous);await draw(255);
   assert.equal((await get())[2],'ready');assert.equal((await get())[1],previous[1]);
   await shot('restart');assert.match(await page.locator('#banner').innerText(),/Вне игры/);

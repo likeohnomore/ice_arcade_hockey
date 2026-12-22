@@ -54,11 +54,11 @@ Rink.rulePanel=(()=>{
   const hybrid=draft.hybrid;
   const cards=Object.entries(guide).map(([id,[title,body]])=>
    '<div class="ruleCard"><b>'+title+'</b>'+body+(id==='icing'?(hybrid?' В гонке к шайбе учитываем скорость и поворот. Если атакующий успевает раньше, игра продолжается.':' Здесь проброс определяется по линии, без гонки.'):'')+'</div>').join('');
-  ui.panels('Правила на льду',cards,[['Назад',back,'hot']],o.profiles[draft.rulesetId]+'  /  Без удалений и замен');
+  ui.panels('Правила на льду',cards+'<div class="ruleCard"><b>Дисциплина ИИ</b>Одинакова для обеих команд. Меняет выбор силового и риск на синей. Сложность и судейство сохраняются. При ничьей играем до гола в том же составе.</div>',[['Назад',back,'hot']],o.profiles[draft.rulesetId]+'  /  Без удалений и замен');
   focus()
  }
  function paint(remember=''){
-  const r=draft;
+  const r=draft,scroll=remember?$('panel').scrollTop:0;
   view.screen='rules';$('home').hidden=true;
   const row=(field,items,name,extra='')=>'<div class="ruleRow '+extra+'" role="group" aria-label="'+name+'">'+
    items.map(([id,text])=>'<button type="button" id="opt-'+field+'-'+id+'" data-field="'+field+'" data-value="'+id+'" aria-pressed="'+(r[field]===id)+'">'+text+'</button>').join('')+'</div>';
@@ -69,21 +69,37 @@ Rink.rulePanel=(()=>{
     row('periods',[[1,'Один отрезок'],[3,'Три периода']],'Формат'))+
    '<div class="ruleTitle lengthTitle">Минуты на период</div>'+
    row('length',o.minutes.map(n=>[n,n===1?'Пуля · 1':n===20?'20 мин':n]),'Длительность','minutes');
-  const body=settings+summary(r)+
-   '<div class="ruleSub">Вне игры · Проброс · Фиксация<br>При ничьей — до гола, состав сохраняется.</div>'+
+  const optionsAI=Rink.discipline.profiles;
+  const discipline='<div class="fairPlay"><div class="ruleTitle">Дисциплина ИИ · обе команды</div>'+
+   row('discipline',Object.entries(optionsAI).map(([id,c])=>[id,c.label]),'Дисциплина ИИ','playStyle')+
+   '<div class="ruleSub">'+optionsAI[r.discipline].note+'</div></div>';
+  const body=settings+summary(r)+discipline+
    '<div class="ruleTitle helpTitle">Подсказки</div>'+row('helpLevel',o.hints.map((n,i)=>[i,n]),'Подсказки');
   ui.panels('Правила и время',body,[
-    [fromPause?'Готово':'Сохранить',()=>{if(fromPause){s.rules.helpLevel=draft.helpLevel;persist({...saved,helpLevel:draft.helpLevel})}else persist(draft);back()},'hot'],
+    [fromPause?'Готово':'Сохранить',()=>{
+     if(fromPause){
+      const {helpLevel,discipline}=draft;
+      if(s.rules.discipline!==discipline){
+       for(const m of s.men)m.challenge=null;
+       Rink.record('disciplineChanged',{from:s.rules.discipline,to:discipline})
+      }
+      Object.assign(s.rules,{helpLevel,discipline});
+      persist({...saved,helpLevel,discipline})
+     }else persist(draft);
+     back()
+    },'hot'],
     ['Справка',()=>help()],['Отмена',back,'muted']
   ],'Матч  /  Без удалений и замен');
   const options=$('panel').querySelectorAll('button[data-field]');
   for(const b of options)b.onclick=()=>{
    const {field,value}=b.dataset;
-   draft=o.config({...draft,[field]:field==='rulesetId'?value:Number(value)});
+   draft=o.config({...draft,[field]:field==='rulesetId'||field==='discipline'?value:Number(value)});
    paint(b.id)
   };
   const nav=$('panel').querySelectorAll('.list button');if(nav[1])nav[1].id='guideOpen';
-  focus(remember)
+  $('panel').scrollTop=scroll;
+  focus(remember);
+  if(remember)$(remember)?.scrollIntoView?.({block:'nearest'})
  }
  function open(paused=false){
   fromPause=paused;draft=o.config(paused?s.rules:saved);paint()
@@ -136,7 +152,7 @@ Rink.rulePanel=(()=>{
   const r=s.rules;
   if(!r)return '';
   const row=(label,text)=>'<div class="matchStat"><span>'+label+'</span><b>'+text+'</b></div>';
-  let prev=[0,0],out='';
+  let prev=[0,0],out=row('Дисциплина ИИ',Rink.discipline.profiles[r.discipline].label);
   r.goals.forEach((g,i)=>{out+=row((i+1)+'-й период',g.map((n,t)=>n-prev[t]).join(' — '));prev=g});
   if(s.ot)out+=row('Овертайм',s.score.map((n,t)=>n-prev[t]).join(' — '));
   for(const id of ['offside','icing','cover']){

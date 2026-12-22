@@ -75,6 +75,7 @@ function release(s,vx,vy,delay=.2){
  state.p.contacts.clear();state.p.deflected=false;state.p.blockedAttempt=undefined;
  state.p.bounce=null;state.p.putBack=false;state.p.trail.length=0;
  keys.defense=null;keys.mark=null;Rink.cancelContest();
+ s.releasedAt=state.age;
  state.p.holder=null;state.p.target=null;state.p.last=s;state.p.shot=false;state.p.flight=0;state.p.vx=vx;state.p.vy=vy;state.p.lock=.042;state.p.loose=0;state.p.origin=null;
  s.lock=delay;s.intent=null;s.contact=null;state.p.route=null;
  if(s===state.user){keys.held=false;keys.quick=null;keys.queue=0}

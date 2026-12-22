@@ -15,9 +15,7 @@ function challenge(s){
    s.challenge=null;
    // Оставляем видимый замах. Защитник может немного уточнить точку встречи
    // до толчка, но не развернуться за финтом и не броситься через партнёра.
-   const d=dist(s,h);
-   const intercept=d<79&&abs(diff(plan.angle,angle(s,h)))<.52?
-    Rink.defense.intercept(s,h,d):null;
+   const intercept=Rink.discipline.finish(s,h,plan);
    if(intercept!==null){
     const limit=rookie?.12:.29;
     actions.check(s,plan.angle+clamp(diff(intercept,plan.angle),-limit,limit))
@@ -69,6 +67,12 @@ function closeDown(s,h,rookie){
 
 function ai(s){
  if(state.rules){
+  if(state.p.holder===s&&Rink.discipline.waitForLine(s)){
+   const stop=[0,0,false,null,true];
+   if(state.collecting)s.motion=stop;else skating.move(s,...stop);
+   return
+  }
+  if(state.p.holder!==s||Rink.official.depth(s.t,state.p.y)<-70)s.waitBlue=undefined;
   const motion=Rink.official.support(s);
   if(motion){if(state.collecting)s.motion=motion;else skating.move(s,...motion);return}
  }
@@ -246,9 +250,8 @@ function ai(s){
      s.think=(rookie ? .37 : pro ? .189 : .252)+(systems?.03:s.i*.03);
      const facing=abs(diff(s.face,angle(s,state.p))),l=dist(s,state.p),lane=gap(s,state.p,h);
      if(l<34&&l>12&&lane>10&&facing<1.16)actions.jab(s);
-     else if(state.mode==='match'&&speed(s)>(rookie?135:107)&&dist(s,h)>54&&dist(s,h)<(rookie?88:107)&&
-       abs(diff(s.face,angle(s,h)))<(rookie ? .47 : .72)&&(lane<21||abs(h.x)>112)&&!(systems?Rink.visibleWind(h)>.15:h.intent)){
-      s.challenge={carrier:h,at:state.age+skill.challenge,angle:angle(s,h)}
+     else if(state.mode==='match'&&Rink.discipline.wantsBody(s,h,rookie,lane)){
+      s.challenge={carrier:h,at:state.age+skill.challenge,angle:angle(s,h),deke:h.deke}
      }
     }
    }

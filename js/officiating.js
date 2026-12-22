@@ -7,16 +7,17 @@ Rink.official=(()=>{
  const hints=['Минимум','Краткие','Обучение'];
  const reasons={offside:'Вне игры',icing:'Проброс',cover:'Вратарь прижал шайбу',period:'Конец периода'};
  function config(v={}){
-  const rulesetId=Object.hasOwn(profiles,v.rulesetId)?v.rulesetId:'simple';
+  const rulesetId=typeof v.rulesetId==='string'&&Object.hasOwn(profiles,v.rulesetId)?v.rulesetId:'khl';
+  const discipline=Rink.discipline.normalize(v.discipline);
   const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
-  return {rulesetId,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'03.11b',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover']}
+  return {rulesetId,discipline,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
+   season:'2026/27',revision:'03.11c',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover']}
  }
  function init(settings){
   s.rules=null;
   if(!settings)return;
-  const cfg=config(settings);
+  const cfg=config(s.skaterCount===3?{...settings,rulesetId:'simple'}:settings);
   s.time=cfg.length*60;
   s.rules={...cfg,period:1,history:[],last:null,sequence:0,goals:[],side:-1}
  }
@@ -293,8 +294,10 @@ Rink.official=(()=>{
    const v=Math.max(0,m.vy*d);
    // При быстрой передаче отпускаем партнёра, если шайба точно пройдёт линию раньше него.
    const eta=(FT/2+puckR-depth(m.t,p.y))/Math.max(1,p.vy*d);
-   const beatsPuck=p.vy*d<370||z+v*eta>-6;
-   if(beatsPuck&&z+v*v/1800>-14)return [0,z>-9?-d:0,false,p,z<=-9||v>38]
+   const cfg=Rink.discipline.current();
+   const beatsPuck=p.vy*d<370||z+v*eta>-cfg.buffer*.6;
+   if(beatsPuck&&z+v*v/cfg.stop>-cfg.brake)
+    return [0,z>-cfg.buffer?-d:0,false,p,z<=-cfg.buffer||v>38]
   }
   return null
  }

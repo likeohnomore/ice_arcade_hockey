@@ -22,7 +22,7 @@ function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null
  state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
  Rink.official.init(type==='match'&&practiceSpot===null?settings:null);
  state.resultText=state.shotStyle='';state.resultUntil=0;
- state.stats={rough:[0,0],draws:[0,0],activeBlocks:[0,0],clears:[0,0],boxes:[0,0],secondSaves:[0,0],pins:[0,0],scrums:[0,0],lead:[0,0],stick:[0,0],catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],dislodged:[0,0],falls:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
+ state.stats={checks:[0,0],late:[0,0],rough:[0,0],draws:[0,0],activeBlocks:[0,0],clears:[0,0],boxes:[0,0],secondSaves:[0,0],pins:[0,0],scrums:[0,0],lead:[0,0],stick:[0,0],catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],dislodged:[0,0],falls:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
  state.marks=[];state.dust=[];
  if(type==='match'&&Number.isInteger(practiceSpot)&&Rink.faceoff.spots[practiceSpot])resetRound(practiceSpot,'practice',true);
  else resetRound()
@@ -155,6 +155,7 @@ function step(){
  for(const s of state.men){
   for(const k of ['block','box','pinWait','lock','poke','stun','cool','down','rush','follow','glide','think','aiDelay','impactTime','startBurst','deke','dekeWait'])s[k]=Math.max(0,s[k]-dt);
   if(state.rules?.delay?.team===s.t)s.challenge=null;
+  if(s.rush&&s.cpuCheck&&s.checkCarrier!==state.p.holder)Rink.discipline.pullUp(s);
   if(s.challenge){
    if(s===state.user&&!state.aiOnly)s.challenge=null;
    else teams.challenge(s)

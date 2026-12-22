@@ -44,7 +44,7 @@ Rink.boards=(()=>{
  function engage(a,b,l,closing,force){
   const h=state.p.holder,d=h===a?b:h===b?a:null;
   if(!d||!l||l>span||state.pin||h.t===d.t||h.pinWait||d.pinWait||h.stun||d.stun||
-     h.down||d.down||d.poke||h.rush||closing<14||force>=315)return false;
+     h.down||d.down||d.poke||h.rush||closing<14||force>=Rink.tune.fallForce)return false;
   const {x,y,gap}=edge(h);
   if(gap>9)return false;
   const square=((h.x-d.x)*x+(h.y-d.y)*y)/l;

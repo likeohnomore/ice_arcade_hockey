@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {boot,storage}=require('./fixture.cjs');
+storage.set('led.match.rules.v1',JSON.stringify({rulesetId:'simple'}));
 const {game:g,items,el,key,poll}=boot(393,724,true);
 const {state:s,ruleDrills:c,ruleSchool:school,match,actions:a,controls,ui}=g;
 const choose=label=>{

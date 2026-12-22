@@ -9,11 +9,12 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
   const page=await b.newPage({offline:true,viewport:{width:w,height:h},hasTouch:touch,isMobile:touch});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
+   localStorage.setItem('led.match.rules.v1',JSON.stringify({rulesetId:'simple'}));
    window.requestAnimationFrame=f=>window.frame=f;
    window.pad={connected:true,mapping:'standard',index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};
    Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})
   });
-  const url=pathToFileURL(path.resolve(__dirname,'..',w===1280||w===390?'index.html':'Led_Rev_03.11b.html')).href;
+  const url=pathToFileURL(path.resolve(__dirname,'..',w===1280||w===390?'index.html':'Led_Rev_03.11c.html')).href;
   await page.goto(url);
   const check=await page.evaluate(touch=>{
    const {view:v,ui,scene,profiles:P,camera:C,actions:A,keys,state:s,match,geo,dt,physics}=Rink;

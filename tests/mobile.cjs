@@ -38,6 +38,10 @@ const server=http.createServer((req,res)=>{
    assert.ok(box,name);
    await page.touchscreen.tap(box.x+box.width*.5,box.y+box.height*.5)
   };
+  const three=async()=>{
+   await tap('play');
+   await page.locator('#panel button').filter({hasText:'3×3 · упрощённые'}).tap()
+  };
   await tap('teamPlan');
   assert.equal(await page.locator('.planChoice').count(),4);
   await page.locator('[data-plan="control"]').tap();
@@ -79,7 +83,7 @@ const server=http.createServer((req,res)=>{
   assert.ok(await page.evaluate(()=>Rink.state.user.deke>0));
   await tap('pause');await page.locator('#panel button').filter({hasText:'Управление'}).tap();
   await option('off').tap();await page.locator('#panel .list button').tap();
-  await page.evaluate(()=>Rink.ui.lobby());await tap('rookie');await tap('play');
+  await page.evaluate(()=>Rink.ui.lobby());await tap('rookie');await three();
   assert.equal(await page.evaluate(()=>Rink.state.difficulty),'rookie');
   await tap('pause');
   await page.locator('#panel button').filter({hasText:'Сложность · Новичок'}).tap();
@@ -135,9 +139,9 @@ const server=http.createServer((req,res)=>{
   await page.evaluate(()=>{Rink.ui.lobby();Rink.camera.resize();Rink.camera.render()});
   await page.context().setOffline(true);
   await page.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}));
-  await page.reload();assert.ok(await page.locator('#install').isHidden());await tap('play');
+  await page.reload();assert.ok(await page.locator('#install').isHidden());await three();
   assert.equal(await page.evaluate(()=>Rink.view.screen),'play');
-  await page.goto(base+'index.html');await tap('play');
+  await page.goto(base+'index.html');await three();
   assert.equal(await page.evaluate(()=>Rink.view.screen),'play');
   assert.deepEqual(errors,[]);
   console.log(root,'OK. Manifest, service worker, offline, touch, pass assists and shots.')

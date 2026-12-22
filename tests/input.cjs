@@ -1,7 +1,12 @@
 // Проверка реальных обработчиков ввода без браузера. Подменяем события, устройство и DOM.
 'use strict';
 const assert=require('node:assert/strict');
-const {boot,storage}=require('./fixture.cjs');
+const fixture=require('./fixture.cjs'),{storage}=fixture;
+// В этой серии отдельно проверяется прямой старт 3×3 с сохранённым профилем.
+function boot(){
+ storage.set('led.match.rules.v1',JSON.stringify({rulesetId:'simple'}));
+ return fixture.boot()
+}
 const {game,key,poll,el,pad}=boot();
 const {ui,keys:k,view:v,state:s,bind,controls,actions,match}=game;
 const step=n=>{while(n-->0)match.tick()};

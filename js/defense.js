@@ -131,7 +131,8 @@ Rink.defense=(()=>{
    const keep=q===last;
    const limit=pad?(active||keep?padRange.wing:padRange.neutral):(active?88:52);
    if(d>limit+(keep?26:0)||err>(active?1.06:1.55)+(keep?.20:0))continue;
-   if(hd<=reach&&(ha<.55||err+.24>=ha)&&hd<d+38)continue;
+   if(active&&hd<=reach&&ha<.55)continue;
+   if(hd<=reach&&err+.24>=ha&&hd<d+38)continue;
    if(hd<=reach&&ha<.75&&gap(s,h,q)<diameter)continue;
    const score=d+err*43-(keep?24:0);
    if(score>=best||blocked(s,q,q,Math.min(.2,d/340)))continue;
@@ -196,7 +197,10 @@ Rink.defense=(()=>{
   }
   keys.defense=null;
   const q=pick(s,pad);
-  keys.contest={s,action,label,pad,button,owner:h,target:q,start:state.age,pressure:false,
+  // При закрытом коридоре не превращаем несостоявшийся захват цели
+  // в слепой удар по заслону. Явное наведение на другого игрока сохраняется.
+  const screened=!q&&helped()&&h&&dist(s,h)<=(pad?275:132)&&blocked(s,h,h,Math.min(.24,dist(s,h)/330));
+  keys.contest={s,action,label,pad,button,owner:h,target:q,screened,start:state.age,pressure:false,
    deke:q?.deke,course:q&&Math.atan2(q.vy,q.vx),pace:q?Rink.speed(q):0,
    bearing:q&&angle(s,q),back:q&&reversing(s,q)};
   Rink.record('defenseDown',{action,number:s.number,target:q?.number})
@@ -227,6 +231,10 @@ Rink.defense=(()=>{
    }
    startTap(s,q,false,c.pad)
   }else if(!s.cool){
+   if(c.screened){
+    Rink.record('checkBlocked',{team:s.t,number:s.number});
+    Rink.accent('ПУТЬ ПЕРЕКРЫТ',.52);result('Путь перекрыт');return
+   }
    // При отсутствии кольца толчок идёт по заданному направлению.
    const a=hyp(keys.x,keys.y)>.25?Math.atan2(keys.y,keys.x):s.face;
    Rink.shoulder.start(s,a)

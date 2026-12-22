@@ -111,7 +111,7 @@ for(const t of [0,1])for(const side of [-1,1])for(const n of [3,5]){
 console.log(sets,'зеркальных серий · вход, выход, гол, проброс, борт, гонка, ловушка, отскок и возобновление OK');
 // Сравниваем конец последнего шага с моментом прохождения задней кромки шайбы.
 for(const t of [0,1])for(const goal of [true,false]){
- setup();const d=dir(t);s.score=[0,0];s.time=.004;s.keepers=[];
+ setup();s.rules.period=s.rules.periods;const d=dir(t);s.score=[0,0];s.time=.004;s.keepers=[];
  Object.assign(s.p,{x:0,y:opp(t)-d*(goal?1:4),vy:800*d,vx:0,shot:true,lock:1});
  m.tick();assert.equal(s.score[t],goal?1:0);
  if(goal){assert.equal(s.phase,'goal');assert.ok(s.time>0)}
