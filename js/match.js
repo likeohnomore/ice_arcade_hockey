@@ -16,7 +16,7 @@ function goalie(t){return Rink.goalies.create(t)}
 function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null){
  state.dekeDrill=null;state.lesson=null;state.ruleDrill=null;
  state.skaterCount=type==='match'?(skaters===5?5:3):0;
- state.tick=0;state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
+ state.tick=0;state.clockStep=dt;state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
  state.trial=type==='stop'?Rink.stops.create():null;
  if(state.trial)type='free';
  state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
@@ -70,7 +70,10 @@ function resetRound(index=0,reason=state.serial?'goal':'start',practice=false){
  if(state.waiting)Rink.tactics.plan()
 }
 
-function tick(){
+// Период измеряется в реальном времени чистой игры. Скорость коньков,
+// решения ИИ и окна команд всегда рассчитываются с постоянным dt.
+function tick(clockStep=dt){
+ state.clockStep=clockStep;
  const practice=state.dekeDrill;
  if(practice){
   if(!Rink.dekeDrills.advance(practice))return;
@@ -142,7 +145,7 @@ function step(){
  }
  if(state.rules){if(!Rink.official.before())return}
  else if(state.mode==='match'&&!state.ot&&!state.draw?.practice){
-  state.time=Math.max(0,state.time-dt);
+  state.time=Math.max(0,state.time-state.clockStep);
   if(state.time<=0){
    Rink.boards.finish('end');
    if(state.score[0]!==state.score[1]){state.phase='end';playSound('whistle');hooks.finish();return}
@@ -211,7 +214,7 @@ function step(){
   // Решение вратаря приходится на конец шага. При равенстве времени звучит сирена.
   if(state.rules){
    state.rules.fraction=1;
-   if(!state.ot&&state.time<=dt+1e-8){Rink.official.after();return}
+   if(!state.ot&&state.time<=state.clockStep+1e-8){Rink.official.after();return}
   }
   Rink.goalies.outlet(state.p.frozen)
  }

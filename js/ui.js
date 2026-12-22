@@ -28,9 +28,38 @@ function readPreference(key,options,alt){
 function remember(key,value){
  try{localStorage.setItem(key,value);return true}catch{return false}
 }
-let temporaryPlan=false,temporaryLevel=false;
+let temporaryPlan=false,temporaryLevel=false,temporaryPace=false;
+const paces={
+ slow:{name:'Медленная',rate:.5,tag:'0,5×',hint:'Вдвое больше времени на движение стиком.'},
+ regular:{name:'Обычная',rate:.75,tag:'0,75×',hint:'На треть больше времени для решения.'},
+ turbo:{name:'Турбо',rate:1,tag:'1×',hint:'Исходная скорость игры из 03.12b.'}
+};
+const paceKey='led.pace.v1';
+let pacePaused=false;
+function setPace(id,save=true){
+ if(!Object.hasOwn(paces,id))id='regular';
+ const p=paces[id];
+ view.pace=id;view.playRate=p.rate;
+ $('paceName').textContent=p.name+' · '+p.tag;
+ if(save){temporaryPace=!remember(paceKey,id);preferenceHint()}
+}
+function closePace(){
+ if(pacePaused){pauseGame();$('panel').querySelector?.('.pausePace')?.focus?.()}
+ else{view.screen='home';$('shade').hidden=true;$('home').hidden=false;$('pace').focus?.()}
+}
+function paceMenu(){
+ pacePaused=view.screen==='pause';view.screen='pace';$('home').hidden=true;
+ panels('Скорость игры','В матче и тренировке темп меняется для обеих команд и шайбы. Длительность периода и сложность сохраняются.',[
+  ...Object.entries(paces).map(([id,p])=>[p.name+' · '+p.tag+(id===view.pace?'  ✓':''),
+   ()=>{setPace(id);closePace()},id===view.pace?'activeLevel':'',p.hint]),
+  ['Назад',closePace,'muted']
+ ]);
+ $('panel').querySelector?.('.activeLevel')?.focus?.()
+}
+setPace(readPreference(paceKey,paces,'regular'),false);
+$('pace').onclick=paceMenu;
 function preferenceHint(){
- $('levelTip').textContent=levelHints[state.difficulty]+(temporaryPlan||temporaryLevel?' Настройки действуют до закрытия страницы.':'')
+ $('levelTip').textContent=levelHints[state.difficulty]+(temporaryPlan||temporaryLevel||temporaryPace?' Настройки действуют до закрытия страницы.':'')
 }
 function setLevel(level,save=true){
  if(!Object.hasOwn(levels,level))level='normal';
@@ -114,7 +143,7 @@ function teamMenu(pause=false){
 $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
- if(!['dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','strategy','difficulty','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!['dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','strategy','difficulty','pace','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
  const step=({ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,Tab:e.shiftKey?-1:1})[e.code];
  if(!step)return;
  const buttons=Array.from($('panel').querySelectorAll('button'));
@@ -129,7 +158,7 @@ function clearInput(){
  // Траектория уже выпущенной шайбы сохраняется в паузе.
  view.padFeedback=null;view.mouse=null;view.mouseButton=null;
  view.heldKeys.clear();clearKeys();view.buttonID=view.stickID=view.passID=null;
- view.shotGesture=null;view.rawMove=null;view.boost=view.padBoost=false;
+ view.shotGesture=null;view.rawMove=null;view.stickDistance=0;view.boost=view.padBoost=false;
  $('joy').classList.remove('boost');$('joy').style.cssText='';$('knob').style.transform=''
 }
 hooks.resetInput=clearInput;
@@ -347,6 +376,10 @@ function panels(title,blurb,options,tag=document.title){
  $('shade').hidden=false;
  const panel=$('panel');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['dekeList','dekeLesson','dekeCard','dekeResult','school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',['school','dekeList'].includes(view.screen));panel.classList.toggle('strategy',view.screen==='strategy');panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
  const list=panel.lastChild;
+ if(view.screen==='pause'&&!view.demonstrating&&!state.dekeDrill?.demo){
+  const p=paces[view.pace];
+  options.splice(1,0,['Скорость · '+p.name+' · '+p.tag,paceMenu,'pausePace'])
+ }
  options.forEach(([text,fn,style='',hint=''])=>{
   const b=document.createElement('button');b.className='btn '+style;
   b.innerHTML='<span>'+text+(hint?'<span class="hint">'+hint+'</span>':'')+'</span><i>›</i>';b.onclick=fn;list.append(b)
@@ -411,7 +444,7 @@ function help(fromPause=false){
   '<p><b>На пятаке.</b> Пока шайба летит, нажми «Добить» у чужих ворот или «Вынос» у своих. Команду выполнит первый игрок твоей команды, если он выиграет подбор. После подбора в защите можно сыграть в пас или нажать красную кнопку для выноса.</p>';
  const defense='<b>Помощь в защите</b><div class="bindOptions"><div id="mobileAssist" role="group" aria-label="Помощь в защите">'+
   '<button data-mode="on">Вкл</button><button data-mode="off">Выкл</button></div></div><p id="assistTip"></p>';
- const tips='<p><b>Финты на ходу.</b> Для обмана плечом при движении вверх быстро качни стик ↖ ↗ и верни ↑. Веди одним пальцем без отрыва. Связки и настройка прокидки доступны в «Тренировка → Школа финтов».</p><b>Дополнительный ввод</b><div class="bindOptions"><div id="mobileDeke" role="group" aria-label="Финт с шайбой">'+
+ const tips='<p><b>Финты на ходу.</b> Для обмана плечом при движении вверх быстро качни стик ↖ ↗ и верни ↑. Движение поперёк курса работает и за кругом во время рывка. Целиться точно в стрелки не нужно. Связки и настройка прокидки доступны в «Тренировка → Школа финтов».</p><b>Дополнительный ввод</b><div class="bindOptions"><div id="mobileDeke" role="group" aria-label="Финт с шайбой">'+
   '<button data-mode="off">Выкл</button><button data-mode="button">Кнопка</button><button data-mode="swipe">Свайп</button></div></div><p id="dekeTip"></p>';
  panels('Управление',phone+defense+tips,[['Понятно',fromPause?pauseGame:lobby,'hot']]);
  const assistButtons=$('mobileAssist').querySelectorAll('button');
@@ -499,5 +532,5 @@ function teachPass(){
  }
 }
 
-Object.assign(Rink.ui, { clearInput, write, showHUD, panels, startGame, lobby, practices, toggleSound, help, pauseGame, resumeGame, redo, teachPass, closePlan });
+Object.assign(Rink.ui, { clearInput, write, showHUD, panels, startGame, lobby, practices, toggleSound, help, pauseGame, resumeGame, redo, teachPass, closePlan, closePace });
 })();

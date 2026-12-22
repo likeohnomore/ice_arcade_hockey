@@ -397,10 +397,17 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
 .drawRead{display:block;color:#ffda8b;font-size:.94em;margin-top:3px}
 
 /* Выбор матча и пауза */
-#rules{display:flex;align-items:center;gap:7px;min-height:40px;width:100%;margin-top:8px;padding:4px 11px;background:#0b2945;border:1px solid #39678a;border-radius:9px;color:#eaf7ff;font-size:clamp(12px,3.8cqw,15px)}
-#ruleName{margin-left:auto;color:#99e7dd;font-weight:650;font-size:.92em}
-#rules i{color:#93bedd;font:600 19px/1 Arial}
-#rules:hover,#rules:focus-visible{border-color:#9ae6fa;background:#154463}
+.gameSetup{display:grid;grid-template-columns:1.13fr 1fr;gap:7px;margin-top:8px}
+.gameSetup button{display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;text-align:left;gap:2px 3px;min-height:50px;min-width:0;padding:5px 10px;background:#0b2945;border:1px solid #39678a;border-radius:9px;color:#eaf7ff;font-size:clamp(12px,3.8cqw,15px)}
+.gameSetup b,.gameSetup span{white-space:nowrap;line-height:1.2}
+.gameSetup span{grid-row:2;color:#99e7dd;font-weight:650;font-size:.92em}
+.gameSetup i{grid-row:1/3;grid-column:2;color:#93bedd;font:600 19px/1 Arial}
+.gameSetup button:hover,.gameSetup button:focus-visible{border-color:#9ae6fa;background:#154463}
+@container(max-width:310px){
+ .gameSetup button{padding:4px 6px;font-size:11.5px}
+ .gameSetup i{display:none}
+}
+@container(max-width:249px){.gameSetup button{font-size:10px;padding:4px}}
 #clock[data-period]:not([data-period=""]){display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;letter-spacing:0}
 #clock[data-period]:not([data-period=""])::after{content:attr(data-period);font:800 10px/1 Arial;color:#cce7ff}
 .ruleConfig{width:min(460px,100%);padding:clamp(14px,3vh,24px)}
@@ -428,7 +435,7 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
 .matchStat{display:flex;justify-content:space-between;margin-top:5px}
 .ruleCause{display:block;color:#ffdc81;margin-bottom:3px}
 @media(max-height:690px){
- #rules{min-height:33px;margin-top:6px}
+ .gameSetup{margin-top:6px}.gameSetup button{min-height:43px}
  .ruleConfig h2{margin:3px 0 9px}
  .ruleRow button{min-height:33px}
  .ruleTitle{margin-top:8px}
@@ -439,7 +446,7 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
  .intro .actions{margin-top:2vh;gap:5px}
  .intro .difficulty{margin-top:6px}
  .intro .btm{margin-top:2px}
- .intro #rules{font-size:12px;margin-top:4px;min-height:31px}
+ .gameSetup{margin-top:4px}.gameSetup button{min-height:38px;padding-block:2px}
  .ruleConfig{width:min(670px,100%)}
  .ruleConfig .note{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:center}
  .ruleConfig .ruleRow:first-child,.ruleConfig .ruleLine,.ruleConfig .ruleLine+.ruleRow,.ruleConfig .ruleSub:nth-child(3){grid-column:1}
@@ -461,7 +468,7 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
  .ruleConfig .ruleRow button{font-size:12px;padding:3px 4px}
  .ruleConfig .ruleLine,.ruleConfig .ruleSummary b{font-size:13px}
 }
-@media(max-width:365px){#rules{font-size:11.5px}.ruleConfig .ruleRow button{font-size:11.5px;padding:3px 4px}.ruleConfig .list .btn{font-size:12px}}
+@media(max-width:365px){.ruleConfig .ruleRow button{font-size:11.5px;padding:3px 4px}.ruleConfig .list .btn{font-size:12px}}
 
 /* Школа правил. Иллюстрация и решения находятся на одной карточке. */
 .panel.ruleLesson{width:min(466px,100%);padding:21px}

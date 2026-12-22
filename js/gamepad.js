@@ -46,7 +46,7 @@ function menu(move,press,now,lr){
  }
  // Горизонтальные группы в главном меню. Подтверждение остаётся на A.
  const home=view.screen==='home';
- const groups=home?[[$('playFive'),$('play')],[$('practice'),$('teamPlan')],[$('rookie'),$('normal'),$('pro')]]:[];
+ const groups=home?[[$('playFive'),$('play')],[$('practice'),$('teamPlan')],[$('rookie'),$('normal'),$('pro')],[$('rules'),$('pace')]]:[];
  const group=groups.find(row=>row.includes(selection));
  if(move&&(!nav||nav!==move||now>lastNav)){
   const rows=home?available.filter(b=>!groups.some(row=>row.slice(1).includes(b))):available;
@@ -69,6 +69,7 @@ function menu(move,press,now,lr){
   if(lens)Rink.lensPanel.close();
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='difficulty')ui.pauseGame();
+  else if(view.screen==='pace')ui.closePace();
   else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();
   else if(['ruleSchool','ruleCall','ruleCompare'].includes(view.screen))Rink.ruleSchool.back();
   else if(['rules','ruleGuide','ruleConfirm'].includes(view.screen))Rink.rulePanel.back();

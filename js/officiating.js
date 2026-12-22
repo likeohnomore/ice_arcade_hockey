@@ -1,8 +1,8 @@
-// Судейство читает события физики. Часы живут в секундах симуляции,
+// Судейство читает события физики. Часы считают секунды чистой игры,
 // множитель переводит их в минуты на табло, не меняя шаг катания.
 'use strict';
 Rink.official=(()=>{
- const {state:s,geo:{FT,puckR,modelUnit:u},M,G,H,B,N,dt,dir,opp,dist,clamp,record}=Rink;
+ const {state:s,geo:{FT,puckR,modelUnit:u},M,G,H,B,N,dir,opp,dist,clamp,record}=Rink;
  const minutes=[1,2,3,5,10,20],profiles={khl:'КХЛ',nhl:'NHL',simple:'Упрощённые'};
  const hints=['Минимум','Краткие','Обучение'];
  const reasons={offside:'Вне игры',icing:'Проброс',cover:'Вратарь прижал шайбу',period:'Конец периода'};
@@ -12,7 +12,7 @@ Rink.official=(()=>{
   const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
   return {rulesetId,discipline,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'03.12b',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover']}
+   season:'2026/27',revision:'03.12c',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover']}
  }
  function init(settings){
   s.rules=null;
@@ -98,7 +98,7 @@ Rink.official=(()=>{
   const r=s.rules;
   if(!s.ot){
    const f=s.phase==='live'?1:r.fraction;
-   s.time=Math.max(0,s.time-dt*f);
+   s.time=Math.max(0,s.time-s.clockStep*f);
    if(s.phase==='whistle')r.last.time=s.time;
    if(s.time<1e-8&&s.phase==='live'){horn();return}
   }
@@ -227,7 +227,7 @@ Rink.official=(()=>{
    if(r.zone!==t&&depth(t,y)<=bound&&depth(t,p.y)>bound){
     const a=(line(t)+bound*d-y)/dy;
     r.fraction=frac(a);
-    if(!s.ot&&r.fraction*dt>=s.time-1e-10)return true;
+    if(!s.ot&&r.fraction*s.clockStep>=s.time-1e-10)return true;
     r.zone=t;
     if(enter(r,t,r.fraction,x+dx*a))return true
    }
@@ -239,7 +239,7 @@ Rink.official=(()=>{
    if((y-opp(t))*d<puckR&&(p.y-opp(t))*d>=puckR){
     const a=(opp(t)+puckR*d-y)/dy;
     r.fraction=frac(a);
-    if(!s.ot&&r.fraction*dt>=s.time-1e-10)return true;
+    if(!s.ot&&r.fraction*s.clockStep>=s.time-1e-10)return true;
     if(Math.abs(x+dx*a)<N-Rink.geo.postR-puckR){
      Rink.physics.goalFor(t);return true
     }
@@ -247,14 +247,14 @@ Rink.official=(()=>{
    }
   }
   r.fraction=end;
-  if(!s.ot&&end*dt>=s.time-1e-10)return true;
+  if(!s.ot&&end*s.clockStep>=s.time-1e-10)return true;
   if(r.delay)refresh(r,end);
   if(r.ice&&icing(r,p))return true;
   return false
  }
  function allowGoal(t){
   const r=s.rules;if(!r)return true;
-  if(s.phase!=='live'||!s.ot&&r.fraction*dt>=s.time-1e-10)return false;
+  if(s.phase!=='live'||!s.ot&&r.fraction*s.clockStep>=s.time-1e-10)return false;
   const q=r.delay||r.blocked;
   if(q?.team===t){
    offside(q,q.number,'Заброс из положения вне игры');return false

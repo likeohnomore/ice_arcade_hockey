@@ -5,11 +5,13 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  try{
- for(const file of ['index.html','Led_Rev_03.12b.html']){
+ for(const file of ['index.html','Led_Rev_03.12c.html']){
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.setDefaultTimeout(3000);
  const errors=[];page.on('pageerror',err=>errors.push(err.message));
  await page.addInitScript(()=>{
+  // Здесь один кадр соответствует одному шагу физики. Все три темпа проверяет pace.cjs.
+  localStorage.setItem("led.pace.v1","turbo");
   window.requestAnimationFrame=f=>window.frame=f;window.now=100;
   window.pad={connected:true,index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))};
   Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})

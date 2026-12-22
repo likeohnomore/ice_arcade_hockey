@@ -57,6 +57,7 @@ function press(code,mouse=false){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
   else if(view.screen==='difficulty')ui.pauseGame();
+  else if(view.screen==='pace')ui.closePace();
   else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();
   else if(['ruleSchool','ruleCall','ruleCompare'].includes(view.screen))Rink.ruleSchool.back();
   else if(['rules','ruleGuide','ruleConfirm'].includes(view.screen))Rink.rulePanel.back();
@@ -161,18 +162,27 @@ can.onpointerdown=e=>{
   can.setPointerCapture(e.pointerId);press('Mouse'+e.button,true);return
  }
  can.setPointerCapture(e.pointerId);view.stickID=e.pointerId;
- view.boost=false;view.rawMove=[0,0];view.origin=[e.clientX,e.clientY];$('joy').style.cssText='left:'+(view.origin[0]-54)+'px;top:'+(view.origin[1]-54)+'px;bottom:auto'
+ view.boost=false;view.stickDistance=0;view.rawMove=[0,0];view.origin=[e.clientX,e.clientY];$('joy').style.cssText='left:'+(view.origin[0]-54)+'px;top:'+(view.origin[1]-54)+'px;bottom:auto'
 };
+function readStick(e){
+ const x=e.clientX-view.origin[0],y=e.clientY-view.origin[1],l=hyp(x,y);
+ const radius=l/54,m=Rink.clamp((radius-.09)/.65,0,1);
+ // Катание ограничено единичным вектором. Для жеста сохраняем реальный радиус.
+ view.stickDistance=l;view.rawMove=l?[x/l*m,y/l*m]:[0,0];
+ view.boost=boostAt(radius,view.boost);
+ stickMove();Rink.dekes.finger()
+}
 can.onpointermove=e=>{
  if(e.pointerType!=='touch'&&view.screen==='play'&&view.device==='keyboard'&&!view.demonstrating){
   view.mouse={x:e.clientX,y:e.clientY};mouseAim();return
  }
- if(view.stickID!==e.pointerId)return;let x=e.clientX-view.origin[0],y=e.clientY-view.origin[1],l=hyp(x,y);
- const radius=l/54,m=Rink.clamp((radius-.09)/.65,0,1);
- view.rawMove=l?[x/l*m,y/l*m]:[0,0];
- view.boost=boostAt(radius,view.boost);$('joy').classList.toggle('boost',view.boost);
- stickMove();Rink.dekes.finger();
- const draw=34/Math.max(54*.85,l);
+ if(view.stickID!==e.pointerId)return;
+ // Браузер может объединить оба отклонения в одно событие на медленном кадре.
+ const path=e.getCoalescedEvents?.();
+ if(path)for(const p of path)readStick(p);
+ readStick(e);
+ $('joy').classList.toggle('boost',view.boost);
+ const x=e.clientX-view.origin[0],y=e.clientY-view.origin[1],draw=34/Math.max(54*.85,view.stickDistance);
  $('knob').style.transform='translate('+x*draw+'px,'+y*draw+'px)'
 };
 can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
@@ -182,7 +192,7 @@ can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
   return
  }
  if(view.stickID!==e.pointerId)return;
- Rink.dekes.lift(e.type==='pointerup');view.stickID=null;view.boost=false;dirKeys();$('joy').classList.remove('boost');$('joy').style.cssText='';$('knob').style.transform=''
+ Rink.dekes.lift(e.type==='pointerup');view.stickID=null;view.boost=false;view.stickDistance=0;dirKeys();$('joy').classList.remove('boost');$('joy').style.cssText='';$('knob').style.transform=''
 };
 // Один источник для подписей и действий сенсорных кнопок.
 const layouts={

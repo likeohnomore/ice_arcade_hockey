@@ -97,7 +97,7 @@ Rink.dekeDrills=(()=>{
   if(q.done)return false;
   if(q.demo)demo(q);
   if(!q.started){
-   if(!k.x&&!k.y&&!k.held&&!k.dekeButton&&!q.u.intent&&!q.u.deke&&s.p.holder===q.u)return false;
+   if(!k.x&&!k.y&&!k.held&&!k.dekeButton&&!k.samples?.some(([x,y])=>x||y)&&!q.u.intent&&!q.u.deke&&s.p.holder===q.u)return false;
    q.started=true
   }
   q.tick++;return true

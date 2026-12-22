@@ -19,7 +19,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
    window.frame(window.now+=9)
   },ticks);
   const shot=async label=>{if(process.env.LED_SHOTS)await page.screenshot({path:path.join(process.env.LED_SHOTS,label+w+'.png')})};
-  const go=()=>page.goto(pathToFileURL(path.resolve(__dirname,'..',w===390?'index.html':'Led_Rev_03.12b.html')).href);
+  const go=()=>page.goto(pathToFileURL(path.resolve(__dirname,'..',w===390?'index.html':'Led_Rev_03.12c.html')).href);
   await go();await draw();await shot('home');
   await click('#rules');await shot('rules');assert.equal(await screen(),'rules');
   assert.match(await page.locator('#panel').innerText(),/20:00/);

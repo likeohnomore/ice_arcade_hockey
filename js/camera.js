@@ -29,6 +29,15 @@ function vector(x,y,s=state.user){
  const clean=n=>Math.abs(n)<1e-10?0:n;
  return [clean((u*a+v*b)*norm),clean((-u*b+v*a)*norm)]
 }
+// Тот же локальный базис, что в vector(), но из координат льда на экран.
+// Направление движения на диагонали отличается от простого поворота на yaw.
+function screenHeading(a,s=state.user){
+ const yaw=Math.atan2(f.sinY,f.cosY),b=a+yaw;
+ if(!s||f.Y<.015)return b;
+ const [l,,d]=scene.camSpace(s.x/FT,s.y/FT);
+ const y=Math.sin(b)/Math.max(.16,1-d*f.invD);
+ return Math.atan2(y*f.Y,Math.cos(b)+l*f.Z*f.invD*y)
+}
 function axes(){
  const yaw=(f.sideCam?90-(f.wide?0:f.diag*clamp((100-f.worldY)/56,-1,1)):0)*rad;
  f.cosY=Math.cos(yaw);f.sinY=Math.sin(yaw);
@@ -218,5 +227,5 @@ function render(){
  if(puck)scene.drawPuckAndMarker(pk,true);
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}
 }
-Object.assign(Rink.camera,{resize,updateCam,render,vector,mouse,project})
+Object.assign(Rink.camera,{resize,updateCam,render,vector,screenHeading,mouse,project})
 })();

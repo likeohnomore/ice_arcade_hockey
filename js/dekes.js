@@ -14,7 +14,7 @@ Rink.dekes=(()=>{
  const valid=m=>m&&s.p.holder===m&&s.phase==='live'&&!s.pin&&!s.p.frozen&&!m.down&&!m.stun&&!m.intent&&
   !m.rush&&!m.block&&!m.drawLock&&(!manual(m)||!k.held);
  const round=a=>Math.round(a/(PI/4));
- // Телевизионный наклон сжимает изображение. Для связок используем восемь направлений на экране.
+ // Восемь направлений для подсказок, кнопочных связок и клавиатуры.
  function axis(a){
   const screen=k.screenX!=null&&view.optics;
   const yaw=screen?Math.atan2(view.optics.sinY,view.optics.cosY):0;
@@ -124,8 +124,8 @@ Rink.dekes=(()=>{
   if(!view.touch||!valid(s.user)||s.aiOnly||s.dekeDrill?.demo||k.dekeButton)return;
   if(k.samples?.released)lift();
   const samples=k.samples??=[];
-  if(samples.length>=24)samples.shift();
-  samples.push([k.screenX,k.screenY])
+  if(samples.length>=48)samples.shift();
+  samples.push([k.screenX,k.screenY,view.stickDistance])
  }
  function lift(up=false){
   // События move и up могут прийти в одном кадре. Доигрываем только
@@ -136,60 +136,76 @@ Rink.dekes=(()=>{
   k.samples=null;
   if(!k.combo?.button){k.combo=null;k.gesture=null}
  }
- function touchPoint(m,x,y){
-  const mag=hyp(x,y);
+ // Для касания и казуального стика опорная ось непрерывна.
+ // Если палец уже вытянут, поперечный ход измеряем в пикселях,
+ // иначе взмах в 25 пикселей на длинном рывке выглядел бы как дрожание.
+ function analogAxis(m,wait=false){
+  const a=course(m),screen=k.screenX!=null&&!!view.optics;
+  // В учебном заходе без разгона ориентиром служит нарисованная стрелка.
+  // Как только игрок задаёт собственный курс, берём его без округления.
+  const lesson=s.dekeDrill;
+  const guide=lesson&&!lesson.duel&&!lesson.challenge&&!lesson.actual&&names[lesson.id];
+  const base=guide?axis(a).base:screen?Rink.camera.screenHeading(a,m):a;
+  return {a,screen,base,m,touch:true,at:s.age,wait}
+ }
+ function touchPoint(m,x,y,radius){
+  const mag=hyp(x,y),dir=Math.atan2(y,x);
   let b=k.combo;
   const coach=s.dekeDrill&&!s.dekeDrill.challenge&&names[s.dekeDrill.id];
   if(!b){
    if(m.dekeWait>0||m.deke)return;
-   // Запоминаем ход ДО того, как палец начал уходить с продольной оси.
    let g=k.gesture;
-   if(g?.m!==m||!g.touch||!g.screen&&k.screenX!=null)g=k.gesture={...axis(course(m)),m,touch:true,at:s.age};
+   if(g?.m!==m||!g.touch||!g.screen&&k.screenX!=null)g=k.gesture=analogAxis(m);
    if(mag<.34){
-    if(!g.neutral)g.neutral=s.age;
+    g.neutral??=s.age;
     if(s.age-g.neutral>.08)k.gesture=null;
     return
    }
    g.neutral=null;
-   const a=diff(Math.atan2(y,x),g.base),angle=abs(a);
-   if(angle<.21){
-    if(!g.diag||s.age-g.diag.at>.42){
-     const ref=axis(course(m));
-     // На границе секторов плавный вираж не должен выглядеть как
-     // два встречных отклонения при смене округлённой оси.
-     if(abs(diff(ref.base,g.base))<.01)
-      k.gesture={...ref,m,touch:true,at:s.age}
-    }
+   // После затяжного поворота принимаем новый ход без отпускания стика.
+   if(g.wait||g.diag&&s.age-g.diag.at>.42){
+    if(!g.wait)g=k.gesture=analogAxis(m,true);
+    if(g.steady==null||abs(diff(dir,g.steady))>.075){g.steady=dir;g.at=s.age}
+    if(s.age-g.at<.10)return;
+    g=k.gesture=analogAxis(m);g.base=dir;return
+   }
+   const a=diff(dir,g.base),angle=abs(a),sign=Math.sign(a);
+   const lateral=abs(sin(a))*radius;
+   const limit=clamp(.36*radius,10,14);
+   if(!g.diag&&angle<.31&&lateral<limit){
+    // Прямой разгон задаёт привычное направление пальца даже при ТВ-диагонали.
+    if(g.steady==null||abs(diff(dir,g.steady))>.035){g.steady=dir;g.at=s.age}
+    if(s.age-g.at>=.04){g.base=g.steady;g.a=course(m)}
     return
    }
-   if(g.wait)return;
-   if(speed(m)<36&&!coach)return;
-   // Короткое качание ↖ ↗ тоже означает обман плечом. Запоминаем
-   // первую диагональ, не требуя попасть в край круга или пройти центр.
-   const sign=Math.sign(a);
-   if(g.diag&&s.age-g.diag.at>.42){
-    k.gesture={...axis(course(m)),m,touch:true,at:s.age,wait:true};return
-   }
-   if(g.diag&&g.diag.side!==sign&&angle>.57&&angle<2.1&&mag>=.43){
+   if(speed(m)<36&&!coach&&!g.diag)return;
+   if(g.diag&&g.diag.side!==sign&&angle<2.10&&mag>=.40&&lateral>=limit&&
+      lateral+g.diag.peak>=clamp(.72*Math.min(radius,g.diag.radius),21,38)){
     k.combo={...g,at:s.age,first:-2*sign,window:.24,button:false,v:speed(m),
      next:2*sign,since:s.age,zig:true};
     return
    }
-   if(angle<1.04){
-    if(!g.diag&&angle>.56&&mag>=.4)g.diag={side:sign,at:s.age,v:speed(m)};
+   if(angle<1.13){
+    if(mag>=.4&&lateral>=limit){
+     if(!g.diag)g.diag={side:sign,at:s.age,v:speed(m),peak:lateral,radius};
+     else if(g.diag.side===sign)g.diag.peak=Math.max(g.diag.peak,lateral)
+    }
     return
    }
-   const first=angle>2.54?4:angle<2.15?sign*2:0;
+   const first=angle>2.42?4:angle<2.24?sign*2:0;
    if(!first)return;
-   k.combo={...g,at:s.age,first,window:coach?.46:.37,button:false,v:speed(m)};
+   k.combo={...g,at:s.age,first,window:coach?.46:.39,button:false,v:speed(m)};
    return
   }
+  // Две встречные диагонали уже получены. Возврат на курс в том же
+  // кадре не должен превращать обман плечом в ложный уход.
+  if(b.zig)return;
   if(mag<.32){
    b.middle=true;b.next=null;return
   }
-  const a=diff(Math.atan2(y,x),b.base),n=round(a),absN=abs(n);
-  const sector=absN===4?4:n;
-  if(b.zig&&Math.sign(n)===-Math.sign(b.first)&&absN<=2)return;
+  const a=diff(dir,b.base),angle=abs(a);
+  const n=angle<.37?0:Math.sign(a)*(angle<1.09?1:angle<2.13?2:angle<2.70?3:4);
+  const absN=abs(n),sector=absN===4?4:n;
   if(!b.cut&&sector===b.first){
    b.next=null;b.arc=null;return
   }
@@ -223,12 +239,15 @@ Rink.dekes=(()=>{
   const prior=k.combo;
   if(prior&&s.age-prior.at>prior.window&&!(prior.next!=null&&prior.since-prior.at<=prior.window)){
    if(s.dekeDrill&&!prior.cut)s.dekeDrill.timeout=true;
-   k.combo=null;k.gesture={...axis(course(m)),m,touch:true,at:s.age,wait:true}
+   k.combo=null;k.gesture=analogAxis(m,true)
   }
   const samples=k.samples;
   k.samples=null;
-  if(samples)for(const [x,y] of samples)touchPoint(m,x,y);
-  if(!samples?.released)touchPoint(m,k.screenX??0,k.screenY??0);
+  if(samples)for(const [x,y,r] of samples)touchPoint(m,x,y,r);
+  if(!samples?.released){
+   const x=k.screenX??k.x,y=k.screenY??k.y;
+   touchPoint(m,x,y,view.touch&&view.stickID!=null?view.stickDistance:hyp(x,y)*54)
+  }
   const b=k.combo;
   if(samples?.released)k.combo=k.gesture=null;
   if(!b||b.next==null)return;
@@ -236,8 +255,8 @@ Rink.dekes=(()=>{
   const rolling=b.arc!=null&&!b.middle;
   const settle=n===0?(rolling?.09:.034):abs(n)===1?(rolling?.067:.024):.012;
   if(!samples?.released&&s.age-b.since<settle)return;
-  if(rolling&&b.since-b.arc>.1&&(n===0||n===4)){
-   k.combo=null;k.gesture={...axis(course(m)),m,touch:true,at:s.age,wait:true};return
+  if(rolling&&(b.since-b.arc>.10||n===4&&b.since-b.at>.12)&&(n===0||n===4)){
+   k.combo=null;k.gesture=analogAxis(m,true);return
   }
   let kind,side=Math.sign(b.first);
   if(b.cut)kind='spin';
@@ -263,7 +282,7 @@ Rink.dekes=(()=>{
      s.checkDrill||s.creaseDrill||s.boardDrill||s.ruleDrill||s.lesson){
    k.combo=k.gesture=k.samples=null;return
   }
-  if(view.touch&&!s.dekeDrill?.demo&&!k.combo?.button&&!k.dekeButton)return touchInput(m);
+  if((view.touch||view.device==='pad'&&casual())&&!s.dekeDrill?.demo&&!k.combo?.button&&!k.dekeButton)return touchInput(m);
   let b=k.combo;
   if(b?.button&&b.first===null&&b.m===m){
    if(k.dekeButton&&sector(b))button(m,0,b);
@@ -278,10 +297,15 @@ Rink.dekes=(()=>{
    if(!casual()||m.dekeWait>0||m.deke||k.dekeButton||speed(m)<80){k.gesture=null;return}
    const g=k.gesture;
    const frame=g?.m===m?g:axis(course(m)),held=sector(frame);
+   // На клавиатуре можно удерживать ход и по очереди нажать обе боковые клавиши.
+   if(g?.m===m&&g.diag&&s.age-g.diag.at<=.32&&abs(held)===1&&Math.sign(held)===-g.diag.side){
+    k.gesture=null;start(m,'shoulder',held,frame.a,'stick');return
+   }
    if(g?.wait&&held!==null&&held!==0)return;
    if(g?.last===held&&g.m===m)return;
    const ref=axis(course(m)),n=sector(ref);
-   k.gesture={...ref,m,last:n};
+   const diag=g?.m===m&&g.diag&&s.age-g.diag.at<=.32?g.diag:null;
+   k.gesture=diag&&held===0?{...g,last:held}:{...ref,m,last:n,diag:abs(n)===1?{at:s.age,side:n}:null};
    if(n===4||abs(n)===2)k.combo={...ref,m,at:s.age,first:n,button:false};
    return
   }

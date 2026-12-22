@@ -1,0 +1,94 @@
+{
+  "03.12b": {
+    "boost": {
+      "cases": 120,
+      "correct": 0
+    },
+    "climb": {
+      "cases": 72,
+      "correct": 0
+    },
+    "uneven": {
+      "cases": 72,
+      "correct": 0
+    },
+    "jitter": {
+      "cases": 72,
+      "correct": 72
+    },
+    "curve": {
+      "cases": 72,
+      "correct": 72
+    },
+    "sweep": {
+      "cases": 72,
+      "correct": 72
+    },
+    "arc": {
+      "cases": 72,
+      "correct": 60
+    },
+    "wide": {
+      "cases": 72,
+      "correct": 57
+    },
+    "cross": {
+      "cases": 72,
+      "correct": 60
+    },
+    "angle": {
+      "cases": 48,
+      "correct": 0
+    },
+    "pad": {
+      "cases": 24,
+      "correct": 0
+    }
+  },
+  "03.12c": {
+    "boost": {
+      "cases": 120,
+      "correct": 120
+    },
+    "climb": {
+      "cases": 72,
+      "correct": 72
+    },
+    "uneven": {
+      "cases": 72,
+      "correct": 72
+    },
+    "jitter": {
+      "cases": 72,
+      "correct": 72
+    },
+    "curve": {
+      "cases": 72,
+      "correct": 72
+    },
+    "sweep": {
+      "cases": 72,
+      "correct": 72
+    },
+    "arc": {
+      "cases": 72,
+      "correct": 72
+    },
+    "wide": {
+      "cases": 72,
+      "correct": 72
+    },
+    "cross": {
+      "cases": 72,
+      "correct": 72
+    },
+    "angle": {
+      "cases": 48,
+      "correct": 48
+    },
+    "pad": {
+      "cases": 24,
+      "correct": 24
+    }
+  }
+}
