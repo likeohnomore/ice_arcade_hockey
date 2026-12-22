@@ -32,7 +32,13 @@ const state = {
  kick:0, flash:0, eventText:'', eventUntil:0, goalLabel:'', trial:null
 };
 const keys = {};
+function cancelContest(){
+ const c=keys.contest;
+ if(c?.poking)c.s.poke=0;
+ keys.contest=null
+}
 function clearKeys(){
+ cancelContest();
  Object.assign(keys,{x:0,y:0,screenX:null,screenY:null,across:null,aimX:0,aimY:0,goalX:null,run:false,held:false,start:0,quick:null,queue:0,queuedAim:null,brake:false,followUp:0,crease:null,returnPass:null,earlyUntil:0,defense:null,mark:null});
 }
 clearKeys();
@@ -56,7 +62,7 @@ const tune = Object.freeze({
  reboundTime:.92, reboundWindow:.36, period:90, goalPause:1.75
 });
 return {
- state, keys, hooks, tune, clearKeys, feedback, say, accent, impact, playSound,
+ state, keys, hooks, tune, clearKeys, cancelContest, feedback, say, accent, impact, playSound,
  visibleWind:m=>Math.max(m.wind,m.intent?sin(PI*m.intent.left/m.intent.total):0),
  geo,record,PI,TAU,abs,cos,sin,hyp,B,H,M,G,N,R,dt,clamp,mix,approach,diff,turn,dist,angle,
  opp,own,dir,goal,speed,gap,posts,

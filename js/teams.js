@@ -32,6 +32,11 @@ function challenge(s){
 function closeDown(s,h,rookie){
  const p=state.p,r=dist(s,p)||1,a=angle(h,s),u=angle(h,p);
  const lane=gap(s,p,h),edge=Rink.boards.edge(h);
+ // На короткой дистанции не проталкиваем соперника по льду.
+ // Только открытая шайба и явное движение крюком дают попытку отбора.
+ if(r<27&&lane>7.5&&s.think<=0&&s.cool<=0&&!s.poke&&abs(diff(s.face,angle(s,p)))<.8){
+  actions.jab(s);s.think=rookie?.73:.51
+ }
  const toWall=edge.gap<9&&!h.pinWait&&!s.pinWait;
  if(toWall){
   // Сначала заезжаем со льда. Погоня вдоль стенки толкает соперника
@@ -53,9 +58,6 @@ function closeDown(s,h,rookie){
   const step=a+Math.sign(delta)*Math.min(abs(delta),1.04);
   return {x:h.x+23*Math.cos(step),y:h.y+23*Math.sin(step)}
  }
- if(r<21&&lane>7.15&&s.think<=0&&s.cool<=0&&!s.poke&&abs(diff(s.face,angle(s,p)))<.7){
-  actions.jab(s);s.think=rookie?.73:.51
- }
  if(lane<8.2){
   // Даже при дальнем заходе за спину сначала смещаемся на фланг.
   const entry=a+Math.sign(delta||1)*.86;
@@ -76,7 +78,13 @@ function ai(s){
  const systems=Rink.systems.enabled(),task=systems&&s.task;
  const skill=Rink.tactics.skill(t),pro=Rink.tactics.pro(t);
  const outlet=state.pin&&(!systems||task?.id==='relief')&&Rink.boards.support(s);
- const pressing=h&&h.t!==t&&s===line.pressure&&state.p.still>=skill.stop;
+ // Простое столкновение может сдвинуть даже стоящего владельца. Если
+ // защитник упёрся в него, переходим на обход, не ожидая полной остановки.
+ const marking=h&&h.t!==t&&s===line.pressure;
+ if(marking&&dist(s,h)<31&&speed(h)<155){
+  s.closeTime=s.marking===h.number?s.closeTime+dt:dt;s.marking=h.number
+ }else{s.closeTime=0;s.marking=null}
+ const pressing=marking&&(state.p.still>=skill.stop||s.closeTime>=skill.stop*.5);
  const job=pressing?closeDown(s,h,rookie):!outlet&&Rink.crease.play(s,line);
  if(pressing)alongBoards=true;
  if(job){
@@ -140,7 +148,7 @@ function ai(s){
     (pressure||!laneOpen||distGoal>245||abs(s.x)>99||best>93)&&
     state.age-state.p.lastPass>(!rookie&&candidate===state.run?.runner?Math.min(passGap,.39):passGap))actions.arm(s,'pass',0,candidate);
    else if(g&&distGoal>36&&hyp(s.x,distGoal)<209&&(laneOpen||distGoal<145)&&abs(s.x)<143){
-    const target=(g.x>0?-1:1)*(13+2.4*Math.sin(s.number+state.age*7));
+    const target=(g.x>0?-1:1)*(13+2.4*Math.sin(Rink.tactics.aimPhase(s)+state.age*7));
     actions.arm(s,'shot',clamp(distGoal/300,.22,.85),null,false,target)
    }
   }
@@ -245,7 +253,7 @@ function ai(s){
     }
    }
    focus=task?.close&&fast&&(ty-s.y)*d>0?null:state.p;
-   if(t===0&&!state.aiOnly&&h&&(s.y-h.y)*d>26){
+   if(state.difficulty!=='normal'&&t===0&&!state.aiOnly&&h&&(s.y-h.y)*d>26){
     // Возврат после потери. Сначала догоняем, затем разворачиваемся к шайбе.
     tx=mix(tx,0,.18);ty-=d*34;fast=true;focus=null
    }

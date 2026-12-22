@@ -147,29 +147,30 @@ assert.ok(bind.mobileAssist);
 for(const side of [true,false]){
  game.profiles.switchTo(side);defend(50);game.camera.updateCam(1);
  assert.equal(pass.dataset.label,'СИЛОВОЙ');assert.equal(main.dataset.label,'СМЕНА');
- pass.onpointerdown(ptr());assert.ok(s.user.rush>0&&s.user.vy<0);
- pass.onpointerup(ptr());assert.ok(!k.defense);
- defend();assert.equal(pass.dataset.label,'ОТБОР');
+ pass.onpointerdown(ptr());assert.ok(k.contest&&!s.user.rush);
+ pass.onpointerup(ptr());assert.ok(s.user.rush>0&&s.user.vy<0&&!k.contest);
+ defend(102);assert.equal(pass.dataset.label,'СИЛОВОЙ');
  pass.onpointerdown(ptr());step(3);
- assert.ok(k.defense?.held&&s.user.vy<0&&!k.x&&!k.y);
- pass.onpointercancel({...ptr(),type:'pointercancel'});assert.equal(k.defense,null);
+ assert.ok(k.contest&&!k.contest.pressure&&s.user.vy<0&&!k.x&&!k.y);
+ pass.onpointercancel({...ptr(),type:'pointercancel'});assert.ok(!k.contest&&!k.defense&&!s.user.rush);
  defend();pass.onpointerdown(ptr());
  const prev=s.user;main.onpointerdown(ptr(0,0,2));main.onpointerup(ptr(0,0,2));
  assert.notEqual(s.user,prev);assert.ok(!k.defense&&!s.user.rush);
  pass.onpointerup(ptr());
- defend();pass.onpointerdown(ptr());ui.pauseGame();assert.ok(!k.defense&&v.passID===null);
- defend();pass.onpointerdown(ptr());controls.device('keyboard');assert.ok(!k.defense&&!game.defense.enabled());
+ defend();pass.onpointerdown(ptr());ui.pauseGame();assert.ok(!k.contest&&!k.defense&&v.passID===null);
+ defend();pass.onpointerdown(ptr());controls.device('keyboard');assert.ok(!k.contest&&!k.defense&&!game.defense.enabled());
  controls.device('touch');
  defend(36);assert.equal(pass.dataset.defense,'hit');pass.onpointerdown(ptr());
- assert.ok(s.user.rush>0&&!s.user.poke);pass.onpointerup(ptr());
+ assert.ok(!s.user.rush&&!s.user.poke);pass.onpointerup(ptr());assert.ok(s.user.rush>0);
  defend();stick.onpointerdown(ptr(100,300));stick.onpointermove(side?ptr(151,300):ptr(100,249));
- pass.onpointerdown(ptr(0,0,2));assert.ok(k.defense?.held);
- pass.onpointerup(ptr(0,0,2));assert.equal(k.defense?.held,false);
+ pass.onpointerdown(ptr(0,0,2));assert.ok(k.contest);
+ step(23);ui.showHUD();assert.ok(k.contest?.pressure);assert.equal(pass.dataset.label,'ПРЕССИНГ');
+ pass.onpointerup(ptr(0,0,2));assert.ok(!k.contest&&!s.user.rush&&!s.user.poke);
  stick.onpointerup(ptr());step(1);assert.equal(k.defense,null)
 }
 bind.setMobileAssist(false);assert.equal(boot().game.bind.mobileAssist,false);
 defend();assert.equal(pass.dataset.label,'СИЛОВОЙ');pass.onpointerdown(ptr());
-assert.ok(s.user.rush>0&&!k.defense);pass.onpointerup(ptr());
+assert.ok(!s.user.rush&&k.contest);pass.onpointerup(ptr());assert.ok(s.user.rush>0&&!k.defense);
 bind.setMobileAssist(true);assert.ok(boot().game.bind.mobileAssist);
 // Упражнение не меняет назначения и не расходует попытку до команды игрока.
 for(const side of [false,true])for(const assist of [true,false]){
@@ -410,7 +411,7 @@ boot().game.bind.select('casual');
 const cfg=JSON.parse(storage.get('led.input.v2'));
 Object.assign(cfg.profiles.casual.pad,{pass:[0,5],shoot:[1,4],trick:[2]});
 cfg.glyph='ps';storage.set('led.input.v2',JSON.stringify(cfg));
-const {game:g,poll,el,pad,pads}=boot();
+const {game:g,poll,el,pad,pads,key:pressKey}=boot();
 const {state:s,keys:k,actions:a,ui,match:m,bind}=g;
 assert.equal(bind.hint('pass','pad'),'✕');assert.equal(bind.lookupCode('pad',5),'pass');
 function scene(d,n=5){
@@ -431,11 +432,18 @@ for(const n of [3,5])for(const side of [false,true]){
   const {u}=scene(d,n);u.cool=c;
   const press=()=>poll(0,0,...(b===50?[5,0]:[b]));
   press();ui.showHUD();assert.ok(el('keys').textContent.startsWith(b===5?'R1':'✕'));
-  if(c){assert.ok(!u.rush);assert.ok(k.defense?.tap)}
+  assert.ok(k.contest&&!u.rush);
   if(!hold)poll(0,0);
+  if(c)assert.ok(k.defense?.tap);
   for(let i=0;i<120;i++){if(hold)press();m.tick()}
   const msg=[n,side,d,c,b,hold].join('/');
-  assert.equal(s.stats.hits[0],1,msg);assert.equal(checks(),1,msg);
+  poll(0,0);
+  if(hold){
+   assert.ok(s.stats.pokes[0]>0,msg);
+   assert.equal(s.events.filter(e=>e.type==='pressureStart').length,1,msg);
+   assert.ok(!k.contest&&!u.rush&&!k.defense,msg)
+  }
+  assert.equal(s.stats.hits[0],hold?0:1,msg);assert.equal(checks(),hold?0:1,msg);
  }
 }
 g.profiles.switchTo(false);
@@ -451,7 +459,7 @@ for(const puck of [true,false]){
  place(range+16);s.age+=.18;move();assert.equal(k.mark.target,target);
  s.age+=.08;move();assert.ok(!k.mark);
  place(range);move();place(range+12);s.age+=.14;poll(puck?0:1,0,0);
- assert.equal(k.defense.h,target);assert.equal(checks(),0)
+ assert.equal(k.contest.target,target);poll(puck?0:1,0);assert.equal(k.defense.h,target);assert.equal(checks(),0)
 }
 // Сближение с движущимся соперником после потери шайбы, в том числе при ходе назад.
 for(const d of [40,110,152,198,235]){
@@ -468,7 +476,7 @@ for(const d of [40,110,152,198,235]){
 for(const cancel of ['deke','turn','pass','switch','pause','reverse']){
  poll(0,0);
  const {h}=scene(185);
- poll(0,0,0);assert.ok(k.defense?.held);
+ poll(0,0,0);assert.ok(k.contest);poll(0,0);assert.ok(k.defense?.tap);
  if(cancel==='deke')h.deke=.24;
  if(cancel==='turn'){k.defense.pace=145;k.defense.course=0;h.vx=-125}
  if(cancel==='pass')a.release(h,320,0);
@@ -479,14 +487,14 @@ for(const cancel of ['deke','turn','pass','switch','pause','reverse']){
 }
 poll(0,0);
 {
- const {u}=scene(38);u.cool=.6;poll(0,0,0);ui.showHUD();
+ const {u}=scene(38);u.cool=.6;poll(0,0,0);poll(0,0);ui.showHUD();
  assert.match(el('keys').textContent,/Восстановление/);assert.ok(!k.defense&&!u.rush)
 }
 poll(0,0);
 {
  const {u,h}=scene(120),other=s.lines[1].all[1];
  Object.assign(other,{x:34,y:u.y});
- poll(1,0,0);assert.equal(u.closeTarget,other);poll(0,0);
+ poll(1,0,0);assert.equal(k.contest.target,other);poll(0,0);assert.equal(u.closeTarget,other);
  for(let i=0;i<17;i++)m.tick();
  assert.equal(s.stats.rough[0],1);assert.equal(s.p.holder,h)
 }
@@ -499,9 +507,45 @@ poll(0,0);
  const {u}=scene(48);
  const second=JSON.parse(JSON.stringify(pad));second.index=1;
  pads.push(second);poll(0,0);second.buttons[0].pressed=true;poll(0,0);
- assert.ok(u.rush);assert.equal(checks(),1);
- second.buttons[0].pressed=false;poll(0,0);pads.pop();poll(0,0);
+ assert.ok(k.contest&&!u.rush);
+ second.buttons[0].pressed=false;poll(0,0);assert.ok(u.rush);assert.equal(checks(),1);
+ pads.pop();poll(0,0);
  assert.equal(g.view.screen,'pause')
 }
-console.log('OK · Казуал, PlayStation, 28 выходов на корпус, отмена, контакт без шайбы, пас, второй геймпад')
+g.profiles.switchTo(false);
+for(const [device,scheme,code] of [['touch','casual'],['pc','casual','Space'],['pc','standard','KeyC'],['pad','standard',4],['pad','casual',0],['pad','casual',5]]){
+ bind.select(scheme);g.controls.device(device);
+ for(const ticks of [21,22,44,140]){
+  const msg=[device,scheme,code,ticks].join('/');
+  const {u}=scene(ticks===44?160:72);
+  const event={pointerId:201,preventDefault(){}};
+  const action=on=>device==='pad'?poll(0,0,...on?[code]:[]):device==='pc'?pressKey(code,on):
+   on?el('pass').onpointerdown(event):el('pass').onpointerup({...event,type:'pointerup'});
+  action(true);assert.ok(k.contest,msg);
+  for(let i=0;i<ticks;i++){if(device!=='touch')action(true);m.tick()}
+  action(false);assert.ok(!k.contest,msg);
+  for(let i=0;i<60;i++)m.tick();
+  assert.equal(checks(),ticks===21?1:0,msg);
+  assert.equal(s.events.filter(e=>e.type==='pressureStart').length,ticks===21?0:1,msg);
+  if(ticks===140)assert.equal(s.stats.steals[0],1,msg)
+ }
+}
+poll(0,0);poll(0,0,5);
+{
+ const {u}=scene(48);
+ poll(0,0,5,0);poll(0,0,5);assert.ok(!k.contest&&u.rush);
+ poll(0,0);assert.equal(checks(),1)
+}
+for(const cancel of ['pause','switch','pass','up']){
+ const {u,h}=scene(160);
+ poll(0,0,0);for(let i=0;i<25;i++)m.tick();
+ assert.ok(k.contest.pressure);k.contest.poking=true;u.poke=.09;
+ if(cancel==='pause'){ui.pauseGame();ui.resumeGame()}
+ if(cancel==='switch')a.selectDefender();
+ if(cancel==='pass')a.release(h,250,0);
+ poll(0,0);assert.equal(u.poke,0,cancel);assert.ok(!k.contest&&!u.rush&&!k.defense,cancel);
+ assert.equal(checks(),0,cancel)
+}
+console.log('OK · граница 21/22 шага, 24 варианта на трёх устройствах, дубль, 4 прерывания прессинга');
+console.log('OK · Казуал, PlayStation, 20 силовых и 8 удержаний, отмена, контакт без шайбы, пас, второй геймпад')
 }

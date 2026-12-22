@@ -13,6 +13,8 @@ const levels={
 };
 const skill=t=>t===1&&(!state.aiOnly||state.boardLevels)&&Object.hasOwn(levels,state.difficulty)?
  levels[state.difficulty]:levels.normal;
+// На обычном уровне номер на свитере не определяет точность броска.
+const aimPhase=s=>state.difficulty==='normal'?s.i*2.4:s.number;
 const rookie=t=>skill(t)===levels.rookie;
 const pro=t=>skill(t)===levels.pro;
 function reset(){
@@ -219,7 +221,10 @@ function opening(s,line,x,y){
  let best=-Infinity,choice;
  const choices=[[0,0],[0,62],[0,-58],[48,24],[-48,22],[55,-38],[-55,-35],[85,0],[-85,0]];
  if(state.mode==='match')choices.push([74,62],[-74,62],[72,-80],[-72,-80]);
- for(const [across,up] of choices){
+ // У смещений есть продольная составляющая. Разворачиваем всю
+ // сетку вариантов вместе с направлением атаки, включая порядок выбора.
+ for(const [lateral,up] of choices){
+  const across=state.difficulty==='normal'?lateral*d:lateral;
   const pos={x:clamp(x+across,-205,205),y:net-d*clamp((net-y)*d-up,wing?50:184,937)};
   const spread=dist(pos,owner);
   if(wing&&pos.x*line.side<18&&line.side*owner.x<58&&!rush)continue;
@@ -381,7 +386,7 @@ function defend(s,line){
   const threat=Math.min(depth,...line.rivals.filter(available).map(m=>(m.y-net)*d));
   if(line.all.length>=3){
    const rival=line.danger;
-   if(t===0&&!state.aiOnly&&rival&&p.holder&&depth>50&&depth<612){
+   if(state.difficulty!=='normal'&&t===0&&!state.aiOnly&&rival&&p.holder&&depth>50&&depth<612){
     const user=state.user;
     const wide=(rival.y-net)*d<depth+45&&abs(rival.x-p.x)>90;
     if(wide&&line.pressure!==user&&dist(user,rival)>125){
@@ -430,5 +435,5 @@ function yieldLane(s,line,dx,dy){
  }
  return [dx,dy]
 }
-Object.assign(Rink.tactics,{reset,plan,support,defend,yieldLane,nearPuck,afterPass,rookie,pro,skill});
+Object.assign(Rink.tactics,{reset,plan,support,defend,yieldLane,nearPuck,afterPass,rookie,pro,skill,aimPhase});
 })();

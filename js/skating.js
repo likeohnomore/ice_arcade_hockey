@@ -11,7 +11,7 @@ function stickPos(s){
  const drawBack=Math.max(s.wind,drag);
  const stride=carry||state.p.target===s?Math.sin(s.step)*s.drive:0;
  const reach=Rink.geo.modelUnit;
- let side=s.side*(carry?21+sin(state.age*7.7+s.i)*3.1+drawBack*4:19+sin(state.age*3+s.number));
+ let side=s.side*(carry?21+sin(state.age*7.7+s.i)*3.1+drawBack*4:19+sin(state.age*3+Rink.tactics.aimPhase(s)));
  side-=carry?s.lean*5:stride*3;
  if(carry&&s.shelter&&!s.deke)side=mix(side,Math.sign(s.shelter)*29,abs(s.shelter));
  if(carry&&s.deke>0)side=mix(side,s.cutSide*36,sin(PI*s.deke/.36));

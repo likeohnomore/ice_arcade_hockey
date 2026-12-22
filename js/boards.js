@@ -61,7 +61,7 @@ Rink.boards=(()=>{
    s.impactTime=.13;s.balance=Math.max(s.balance,.23)
   }
   d.cool=Math.max(d.cool,.52);
-  if(human(d))keys.defense=null;
+  if(human(d)){keys.defense=null;Rink.cancelContest();keys.mark=null}
   // Один партнёр с каждой стороны читает выход. Решение принимается в момент
   // контакта, чтобы игроки не менялись ролями на каждом шаге.
   pin.chase=[h,d].map(u=>state.men.filter(m=>m!==u&&m.t===u.t&&!m.stun&&!m.down&&

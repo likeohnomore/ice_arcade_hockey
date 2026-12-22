@@ -91,15 +91,14 @@ function battle(){
   if(state.rules&&Rink.official.segment(oldX,oldY))return;
   for(const s of state.men){
    if(s===state.pin?.d||s.t===h.t||s.down>0||s.stun>0||s.cool>.01&&s.poke<=0)continue;
-   let reach=dist(s.stick,state.p),body=dist(s,state.p);
+   // Шайба на крюке. Само пересечение коньком не считается отбором.
+   const reach=dist(s.stick,state.p);
    if(s.poke>0&&reach<9&&abs(diff(s.face,angle(s,state.p)))<.9&&gap(s,state.p,h)>7){
     if(state.rules&&Rink.official.touch(s,'poke'))return;
+    Rink.record('pokeSteal',{team:s.t,number:s.number,target:h.number});
     state.stats.steals[s.t]++;actions.release(h,cos(s.face)*181+h.vx*.32,sin(s.face)*181+h.vy*.32,.38);
     if(s===state.user&&!state.aiOnly){accent('ОТБОР',.5);impact(.34)}
     s.poke=0;s.cool=1.08;s.lock=.062;playSound('pass');return
-   }
-   if(body<6.9&&hyp(s.vx-h.vx,s.vy-h.vy)>79){
-    actions.release(h,(state.p.x-s.x)*8+s.vx*.5,(state.p.y-s.y)*8+s.vy*.5,.21);playSound('nudge');return
    }
   }
   for(const g of state.keepers){

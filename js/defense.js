@@ -144,6 +144,7 @@ Rink.defense=(()=>{
   const buffer=pad?padBuffer:.18;
   const forget=()=>{if(track)keys.mark=null;return null};
   if(!available(s,buffer)||!helped())return forget();
+  if(keys.contest?.s===s)return keys.contest.pressure?keys.contest.owner:keys.contest.target;
   const req=keys.defense;
   if(req?.tap&&req.s===s)return req.h;
   const h=carrier(s),mark=pad&&keys.mark;
@@ -183,26 +184,92 @@ Rink.defense=(()=>{
   keys.defense={s,h,held,pad,tap:true,back:pad&&reversing(s,h),start:state.age,owner:state.p.holder,angle:angle(s,h),
    course:Math.atan2(h.vy,h.vx),pace:Rink.speed(h),deke:h.deke}
  }
- // Помощь геймпада только по команде. Держим одну цель до броска
- // корпусом, смены владения, финта или явной отмены стиком.
- function padPress(){
-  const s=state.user;
-  if(s.down||s.stun)return 'Игрок сбит с ног или оглушён';
-  if(s.rush)return 'Силовой уже начат';
-  if(state.pin?.d===s)return 'Прижим у борта';
-  if(s.block||s.poke||s.cool>padBuffer){
-   const seconds=(Math.ceil(10*Math.max(s.cool,s.block,s.poke))/10).toFixed(1);
-   return 'Восстановление · '+seconds.replace('.',',')+' с'
+ // Матч. От нажатия до отпускания есть только один владелец команды.
+ // Порог измеряется временем симуляции, независимо от частоты экрана.
+ const holdTime=.18;
+ function begin(action,label,pad,button=-1){
+  const s=state.user,h=state.p.holder;
+  if(keys.contest||!s||state.aiOnly||state.mode!=='match'||state.phase!=='live'||
+     state.p.frozen||state.pin||h?.keeper||h?.t===s.t||state.p.target?.t===s.t)return;
+  if(s.down||s.stun||s.block||s.rush){
+   Rink.accent(s.rush?'СИЛОВОЙ УЖЕ НАЧАТ':'ВОССТАНОВЛЕНИЕ',.38);return
   }
-  const q=pick(s,true);
+  keys.defense=null;
+  const q=pick(s,pad);
+  keys.contest={s,action,label,pad,button,owner:h,target:q,start:state.age,pressure:false,
+   deke:q?.deke,course:q&&Math.atan2(q.vy,q.vx),pace:q?Rink.speed(q):0,
+   bearing:q&&angle(s,q),back:q&&reversing(s,q)};
+  Rink.record('defenseDown',{action,number:s.number,target:q?.number})
+ }
+ function valid(c){
+  return c.s===state.user&&state.phase==='live'&&state.mode==='match'&&!state.aiOnly&&
+   !state.p.frozen&&!state.pin&&state.p.holder===c.owner&&!c.s.down&&!c.s.stun&&!c.s.rush&&!c.s.block
+ }
+ function finish(action,cancel=false){
+  const c=keys.contest;
+  if(!c||action!==c.action)return;
+  Rink.cancelContest();
+  const s=c.s;
+  if(c.pressure||cancel||!valid(c)||state.age-c.start>=holdTime){
+   // Отпускание уже начатого прессинга никогда не запускает удар.
+   return
+  }
+  const q=c.target;
+  const result=text=>{if(c.label)hooks.defenseNote?.(c.label,text)};
+  if(s.cool>(c.pad?padBuffer:.18)||s.poke){
+   result('Восстановление');return
+  }
   if(q){
-   startTap(s,q,true,true);
-   return s.rush?'Рывок плечом':s.cool>0?'Силовой после восстановления':'Сближение'
+   const turned=c.pace>100&&Rink.speed(q)>84&&abs(diff(Math.atan2(q.vy,q.vx),c.course))>1.04;
+   if(q.down||q.stun||q.deke>c.deke+.01||turned||abs(diff(angle(s,q),c.bearing))>1.38||
+     (!c.back&&reversing(s,q))||!state.men.includes(q)){
+    result('Цель ушла');return
+   }
+   startTap(s,q,false,c.pad)
+  }else if(!s.cool){
+   // При отсутствии кольца толчок идёт по заданному направлению.
+   const a=hyp(keys.x,keys.y)>.25?Math.atan2(keys.y,keys.x):s.face;
+   Rink.shoulder.start(s,a)
   }
-  if(state.p.target===s)return 'Приём паса';
-  if(s.cool>0)return 'Восстановление';
-  actions.check(s);
-  return s.rush?'Рывок по направлению':s.block?'Блок':'Нет цели'
+  Rink.record('checkTap',{team:s.t,number:s.number,target:q?.number});
+  result(s.rush?'Рывок плечом':s.cool?'Восстановление':'Сближение')
+ }
+ function pressureMove(s,c){
+  if(!valid(c)){Rink.cancelContest();return null}
+  const h=c.owner,p=state.p;
+  if(!c.pressure&&state.age-c.start>=holdTime){
+   c.pressure=true;keys.mark=null;
+   Rink.record('pressureStart',{team:s.t,number:s.number,target:h?.number})
+  }
+  // Пока кнопка нажата, не расходуем ни силовой, ни время восстановления.
+  if(!c.pressure){
+   const q=c.target;
+   if(!q||!helped()||keys.brake||q.down||q.stun||q.deke>c.deke+.01||dist(s,q)<43)return null;
+   const a=angle(s,q);
+   if(!c.back&&reversing(s,q))return null;
+   return {x:cos(a),y:sin(a),fast:true}
+  }
+  if(!h||h.keeper||h.down||h.stun||keys.brake)return null;
+  const r=dist(s,p),lane=gap(s,p,h),facing=abs(diff(s.face,angle(s,p)));
+  // Движение клюшки проверяет та же физика, что и у ИИ.
+  if(!s.poke&&!s.cool&&r<29&&lane>7.5&&facing<.88){
+   actions.jab(s);c.poking=true
+  }
+  if(!helped())return null;
+  // Если шайба за корпусом, заходим со стороны крюка. В открытом
+  // коридоре подходим на рабочую дистанцию и гасим скорость.
+  const a=angle(h,s),side=Math.sign(diff(angle(h,p),a))||s.side;
+  const lead=clamp((r-19)/tune.sprint,0,.19);
+  const closed=lane<8.2&&dist(s,h)<53;
+  const dx=closed?h.x+cos(a+side*.96)*27-s.x:p.x+h.vx*lead-s.x;
+  const dy=closed?h.y+sin(a+side*.96)*27-s.y:p.y+h.vy*lead-s.y;
+  const len=hyp(dx,dy)||1;
+  const path=Math.min(len,45),end={x:s.x+dx*path/len,y:s.y+dy*path/len};
+  if(blocked(s,end,h,path/tune.sprint)){c.blocked=true;return null}
+  c.blocked=false;
+  const closing=((s.vx-h.vx)*dx+(s.vy-h.vy)*dy)/len;
+  const pace=closed?.66:clamp((len-17)/35+Math.max(0,(h.vx*dx+h.vy*dy)/len)/tune.speed,0,1);
+  return {x:dx/len*pace,y:dy/len*pace,fast:len>76,brake:!closed&&closing>50&&len<18+closing*closing/(2*tune.brake)}
  }
  function guide(s,req){
   const h=req.h,elapsed=state.age-req.start;
@@ -287,6 +354,7 @@ Rink.defense=(()=>{
   else req.held=false
  }
  function steer(s){
+  if(keys.contest)return pressureMove(s,keys.contest);
   if(keys.defense?.tap)return guide(s,keys.defense);
   const h=carrier(s),m=hyp(keys.x,keys.y);
   if(!h||reversing(s,h)){keys.defense=null;return null}
@@ -317,5 +385,5 @@ Rink.defense=(()=>{
   const a=raw+clamp(err*.8,-.52,.52)*align;
   return {x:m*cos(a),y:m*sin(a)}
  }
- return {enabled,hint,press,padPress,release,steer,intercept,closeAngle,marked,pick,startTap}
+ return {enabled,hint,press,begin,finish,holdTime,release,steer,intercept,closeAngle,marked,pick,startTap}
 })();

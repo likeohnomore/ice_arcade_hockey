@@ -175,7 +175,7 @@ function tick(){
    const focus=state.p.holder===s?null:state.p;
    if(state.handOff===s&&(keys.x||keys.y)){Rink.record('steer',{number:s.number});state.handOff=null}
    const bank=Rink.bank.skate(s);
-   const move=bank||(Rink.defense.enabled()||keys.defense?.tap?Rink.defense.steer(s):null);
+   const move=bank||(keys.contest||Rink.defense.enabled()||keys.defense?.tap?Rink.defense.steer(s):null);
    skating.move(s,move?.x??keys.x,move?.y??keys.y,(keys.run||move?.fast)&&!bank,state.mode==='free'?null:focus,keys.brake||move?.brake)
   }else if(state.creaseDrill){
    skating.move(s,0,0,false,null)

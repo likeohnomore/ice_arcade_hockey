@@ -93,12 +93,12 @@ const server=http.createServer((req,res)=>{
    const {actions:A,state:s}=Rink;s.phase='live';s.age=4;A.take(s.men[3])
   });
   await page.evaluate(()=>{Rink.state.men[3].y-=140});
-  await labels('ОТБОР','СМЕНА');
+  await labels('СИЛОВОЙ','СМЕНА');
   const pos=await page.locator('#pass').boundingBox();
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pos.x+35,y:pos.y+35}]});
-  assert.ok(await page.evaluate(()=>{for(let i=0;i<4;i++)Rink.match.tick();return Rink.keys.defense?.held&&Rink.state.user.vy<0}));
+  assert.ok(await page.evaluate(()=>{for(let i=0;i<24;i++)Rink.match.tick();return Rink.keys.contest?.pressure&&Rink.state.user.vy<0&&!Rink.state.user.rush}));
   await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
-  assert.equal(await page.evaluate(()=>Rink.keys.defense),null);
+  assert.ok(await page.evaluate(()=>!Rink.keys.contest&&!Rink.keys.defense&&!Rink.state.user.rush));
   await page.evaluate(()=>{Rink.state.men[3].y+=140});
   await labels('СИЛОВОЙ','СМЕНА');await tap('pass');
   assert.ok(await page.evaluate(()=>Rink.state.user.rush>0&&Rink.state.user.i===0));

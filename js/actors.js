@@ -16,8 +16,8 @@ function draw(s){
   ring(s,1.58,null,1,'#0d284533');
   if(s===state.user&&!state.aiOnly&&state.phase!=='goal'){
    const own=state.p.holder===s;
-   const padCheck=view.device==='pad'&&Rink.bind.casual&&state.mode==='match'&&state.phase==='live'&&!own;
-   const color=padCheck&&s.rush?'#ce5100':padCheck&&keys.defense?.pad?'#075bb7':own?'#e83325':s.block>0?'#0063bb':keys.crease?'#ea7700':keys.defense?.held?'#075bb7':state.p.rebound>0?'#ea7700':'#007764';
+   const padCheck=state.mode==='match'&&state.phase==='live'&&!own;
+   const color=keys.contest?.pressure?'#047e69':keys.contest?'#075bb7':padCheck&&s.rush?'#ce5100':padCheck&&keys.defense?.pad?'#075bb7':own?'#e83325':s.block>0?'#0063bb':keys.crease?'#ea7700':keys.defense?.held?'#075bb7':state.p.rebound>0?'#ea7700':'#007764';
    const lw=clamp(.14*f.k*pt.sp,2.4,5.5);
    ring(s,2.06,'#fff',lw*2.35,'#ffffff8a');ring(s,2.06,color,lw);
    if(padCheck&&s.rush>0){
@@ -78,9 +78,9 @@ function surface(){
    if(r.delay)for(const m of state.men)if(m.t===q.team&&q.numbers.includes(m.number))ring(m,2.7,'#ad5300',3)
   }
  }
- const target=Rink.crease.window()===-1&&Rink.defense.pick(state.user,view.device==='pad'&&Rink.bind.casual);
+ const target=Rink.crease.window()===-1&&(keys.contest?.pressure?keys.contest.owner:Rink.defense.pick(state.user,view.device==='pad'&&Rink.bind.casual));
  if(target){
-  const ink=target===p.holder?'#bf4800':'#7041ac';
+  const ink=keys.contest?.pressure?'#047e69':target===p.holder?'#bf4800':'#7041ac';
   const r=keys.defense?.tap?3.12:2.86;
   ring(target,r,'#fff',6);ring(target,r,ink,3.4)
  }

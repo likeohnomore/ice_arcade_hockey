@@ -202,7 +202,9 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
 #pad #pass[data-defense="poke"]{border-color:#77ffce}
 #pad #pass.pursuit{border-color:#b1eaff;box-shadow:0 0 0 3px #40cfff73,inset 0 0 14px #4ccaffac}
 #pad #pass[data-defense="wait"]{opacity:.64}
-#pad #pass[data-defense="close"]:not(.pursuit)::after,#pad #pass[data-defense="poke"]::after{content:"держи";font-size:10px;font-weight:700;color:#e3f5ff;margin-top:2px}
+#pad #pass[data-label="ПРЕССИНГ"]{background:#087365;border-color:#94f9d5;font-size:11px;letter-spacing:-.4px}
+#pad #pass.checkChoice::after{content:"↓ прессинг";font-size:9px;line-height:1.15;font-weight:700;color:#e3f5ff;margin-top:3px}
+#pad #pass[data-defense="close"]:not(.pursuit):not(.checkChoice)::after,#pad #pass[data-defense="poke"]:not(.checkChoice):not(.pursuit)::after{content:"держи";font-size:10px;font-weight:700;color:#e3f5ff;margin-top:2px}
 #pad #pass[data-defense="poke"]::after{content:"клюшкой";color:#acfadd}
 #install{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));pointer-events:auto;
  display:flex;gap:8px;align-items:center;padding:0 15px;min-height:43px;font-weight:730;font-size:14px;

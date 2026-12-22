@@ -145,8 +145,9 @@ function poll(now){
     const fresh=casual?b.findIndex((v,i)=>press(i)&&Rink.bind.lookupCode('pad',i)==='pass'):-1;
     const second=fresh>=0&&was('pass')&&state.phase==='live'&&state.p.holder?.t===1&&controls.touchMode()==='defend';
     if(fire('pass')||fire('cut')||second)controls.playAction(fire('cut')?'cut':'pass',fresh);
-    if(keys.defense?.pad&&was('pass')&&!down('pass'))Rink.defense.release(false);
-    for(const action of ['slap','trick','shoot'])if(fire(action))controls.playAction(action);
+    const pending=keys.contest;
+    if(pending&&pending.button>=0&&!b[pending.button])Rink.defense.finish(pending.action);
+    for(const action of ['slap','trick','shoot'])if(fire(action))controls.playAction(action,b.findIndex((v,i)=>press(i)&&Rink.bind.lookupCode('pad',i)===action));
     if(was('shoot')&&!down('shoot'))controls.releaseShot()
    }
   }

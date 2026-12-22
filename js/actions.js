@@ -9,7 +9,7 @@ function take(s){
  if(state.pin)Rink.boards.finish('take');
  if(state.p.holder&&state.p.holder!==s)state.p.holder.shield=state.p.holder.shelter=0;
  state.p.contacts.clear();state.p.deflected=false;state.p.bounce=null;state.p.putBack=false;
- keys.defense=null;keys.mark=null;
+ keys.defense=null;keys.mark=null;Rink.cancelContest();
  const puck=state.p;
  puck.chip=null;
  if(state.bank?.stage==='back')state.bank.stage='finish';
@@ -74,7 +74,7 @@ function release(s,vx,vy,delay=.2){
  s.shield=s.shelter=0;
  state.p.contacts.clear();state.p.deflected=false;state.p.blockedAttempt=undefined;
  state.p.bounce=null;state.p.putBack=false;state.p.trail.length=0;
- keys.defense=null;keys.mark=null;
+ keys.defense=null;keys.mark=null;Rink.cancelContest();
  state.p.holder=null;state.p.target=null;state.p.last=s;state.p.shot=false;state.p.flight=0;state.p.vx=vx;state.p.vy=vy;state.p.lock=.042;state.p.loose=0;state.p.origin=null;
  s.lock=delay;s.intent=null;s.contact=null;state.p.route=null;
  if(s===state.user){keys.held=false;keys.quick=null;keys.queue=0}
@@ -83,7 +83,7 @@ function release(s,vx,vy,delay=.2){
 function selectDefender(){
  if(state.creaseDrill)return;
  keys.crease=null;
- keys.defense=null;keys.mark=null;
+ keys.defense=null;keys.mark=null;Rink.cancelContest();
  const list=state.men.filter(m=>m.t===0&&m!==state.user&&m.down<=0&&m.stun<=0&&m.rush<=0&&!m.block);
  const value=m=>{
   if(Rink.systems.enabled()){
@@ -306,12 +306,13 @@ function actionUp(){
  let h=state.age-keys.start;
  if(state.p.holder===state.user)arm(state.user,'shot',clamp(h/tune.releaseTime,0,1));
  else if(state.p.target===state.user)keys.queue=.38;
- else if(h>=.26)check(state.user);else jab(state.user);
+ else if(h>=.26&&state.mode!=='match')check(state.user);else jab(state.user);
 }
 
 function jab(s){
  if(state.boardDrill?.finished||state.pin?.d===s)return;
  if(s.cool>0||s.down>0||s.stun>0||state.p.holder===s)return;
+ Rink.record('pokeStart',{team:s.t,number:s.number});
  s.poke=.23;s.cool=.48;s.rush=0;state.stats.pokes[s.t]++;playSound('swish')
 }
 

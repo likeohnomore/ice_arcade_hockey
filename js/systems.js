@@ -205,7 +205,8 @@ function openLane(line,m,spot,occupied){
  const small=along(line.t,spot)>987?.65:1;
  const base=spot,prior=m.lastSpot?.id===spot.id?m.lastSpot:null;
  let best=-Infinity,choice=spot;
- for(const [x,y] of [[0,0],[42,0],[-42,0],[0,54],[0,-54],[38,40],[-38,40]]){
+ for(const [lateral,y] of [[0,0],[42,0],[-42,0],[0,54],[0,-54],[38,40],[-38,40]]){
+  const x=state.difficulty==='normal'?lateral*dir(line.t):lateral;
   const q=point(line.t,base.x+x*small,along(line.t,base)+y*small);
   if(occupied.some(a=>dist(a,q)<49)||dist(h,q)<50||Rink.passing.netBetween(source,q))continue;
   const corridor=Rink.passing.corridor(m.t,source,q,dist(source,q)/650);
@@ -391,6 +392,13 @@ function covering(s,q){
 }
 function involved(m,pos){
  const x=pos.x-m.x,y=pos.y-m.y,l=hyp(x,y)||1;
+ // Участие в отборе определяется по действию и сближению. Неподвижный
+ // игрок рядом с владельцем не снимает задачу с ближайшего партнёра.
+ if(state.difficulty==='normal'&&state.p.holder&&state.p.holder.t!==m.t){
+  if(keys.contest?.s===m&&keys.contest.pressure||keys.defense?.s===m)return l<175;
+  return l<158&&(m.poke>0||m.rush>0||!keys.brake&&
+   ((keys.x*x+keys.y*y)/l>.51||(m.vx*x+m.vy*y)/l>103))
+ }
  return l<26||l<158&&(m.poke>0||m.rush>0||((keys.x*x+keys.y*y)/l>.51&&!keys.brake)||
   (m.vx*x+m.vy*y)/l>103&&!keys.brake)
 }
@@ -687,7 +695,7 @@ function carry(s,line,rookie){
  if(s.think>0||s.aiDelay>0)return drive;
  const pro=Rink.tactics.pro(t);
  s.think=Rink.tactics.skill(t).think;
- const corner=(g?.x>0?-1:1)*(13+2*Math.sin(s.number+state.age*7));
+ const corner=(g?.x>0?-1:1)*(13+2*Math.sin(Rink.tactics.aimPhase(s)+state.age*7));
  const clean=direct&&depth>33&&abs(s.x)<119;
  const second=s.secondChance>state.age&&depth>13&&range<195;
  const fire=power=>Rink.actions.arm(s,'shot',power,null,false,corner);

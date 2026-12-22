@@ -68,10 +68,21 @@ function press(code,mouse=false){
  if(action==='repeat')ui.redo();
  if(state.mode!=='free')playAction(action);
 }
+Rink.hooks.defenseNote=(label,message)=>{
+ view.padFeedback={label,message,until:state.age+.58,request:keys.defense,user:state.user}
+};
+function beginDefense(action,button){
+ const pad=view.device==='pad';
+ const label=button>=0?Rink.bind.label(button,'pad'):view.touch?'':Rink.bind.hint(action);
+ view.padFeedback=null;
+ Rink.defense.begin(action,label,pad&&Rink.bind.casual,button)
+}
 function playAction(action,button=-1){
  if(state.phase==='whistle')return;
  if(state.draw?.practice&&state.draw.done)return;
  if(Rink.bind.casual&&(action==='pass'||action==='shoot'))return casualAction(action,button);
+ if(['hit','trick','slap'].includes(action)&&state.mode==='match'&&state.phase==='live'&&
+    state.p.holder!==state.user&&touchMode()==='defend')return beginDefense(action,button);
  if((action==='pass'||action==='cut')&&state.mode!=='duel')actions.passKey(action==='cut');
  if(action==='shoot')actions.actionDown();
  if(action==='slap'){
@@ -88,7 +99,9 @@ function playAction(action,button=-1){
 function release(code,cancel=false){
  if(view.demonstrating||!view.heldKeys.delete(code))return;
  dirKeys();
- if(view.screen==='play'&&lookupCode('pc',code)==='shoot'&&!down('shoot')){
+ const action=lookupCode('pc',code);
+ if(keys.contest&&action===keys.contest.action&&!down(action))Rink.defense.finish(action,cancel);
+ if(view.screen==='play'&&action==='shoot'&&!down('shoot')){
   releaseShot(cancel)
  }
 }
@@ -196,12 +209,9 @@ function casualAction(action,button=-1){
   if(action==='pass')actions.passKey();else actions.actionDown();return
  }
  if(action==='pass'){
-  if(button>=0&&state.mode==='match'&&state.phase==='live'&&['defend','block','clear','rebound'].includes(mode)){
-   const label=Rink.bind.label(button,'pad');
-   const message=mode==='defend'?Rink.defense.padPress():layouts[mode][0];
-   view.padFeedback={label,message,until:state.age+.75,request:keys.defense,user:state.user};
-   if(mode==='defend')return
-  }
+  if(state.mode==='match'&&mode==='defend')return beginDefense(action,button);
+  if(button>=0&&state.mode==='match'&&['block','clear'].includes(mode))
+   Rink.hooks.defenseNote(Rink.bind.label(button,'pad'),layouts[mode][0]);
   if(mode==='free')keys.brake=true;
   else if(mode==='block')Rink.crease.start(state.user);
   else if(mode==='clear')Rink.crease.queue();
@@ -221,7 +231,9 @@ $('pass').onpointerdown=e=>{
 $('pass').onpointerup=$('pass').onpointercancel=$('pass').onlostpointercapture=e=>{
  if(view.passID!==e.pointerId)return;
  if(e.type==='pointercancel'&&keys.crease?.team===1)keys.crease=null;
- Rink.defense.release(e.type==='pointercancel'||e.type==='lostpointercapture');
+ const cancel=e.type==='pointercancel'||e.type==='lostpointercapture';
+ if(state.mode==='match')Rink.defense.finish('pass',cancel);
+ else Rink.defense.release(cancel);
  view.passID=null;keys.brake=false;dirKeys()
 };
 $('main').onpointerdown=e=>{

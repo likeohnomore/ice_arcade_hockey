@@ -5,7 +5,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  try{
- for(const file of ['index.html','Led_Rev_03.11a.2.html']){
+ for(const file of ['index.html','Led_Rev_03.11a.3.html']){
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.setDefaultTimeout(3000);
  const errors=[];page.on('pageerror',err=>errors.push(err.message));
@@ -108,9 +108,20 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
   Rink.camera.updateCam(1)
  });
  await tick(2,[0]);
- assert.match(await page.locator('#keys').textContent(),/✕ +· +Сближение/);
+ assert.match(await page.locator('#keys').textContent(),/✕ +· +Отпусти для силового/);
  await tick(95);
  assert.equal(await page.evaluate(()=>Rink.state.stats.hits[0]),1);
+ await page.evaluate(()=>{
+  const {ui,state:s,actions:a,skating}=Rink;
+  ui.startGame('match',false,5);s.phase='live';s.draw.done=true;s.age=3;
+  const u=s.user,h=s.lines[1].all[0];
+  for(const [i,q] of s.men.entries())Object.assign(q,{x:180,y:300+i*58,drawLock:2,vx:0,vy:0});
+  Object.assign(u,{drawLock:0,x:0,y:660,face:-Math.PI/2,course:-Math.PI/2});
+  Object.assign(h,{x:0,y:478});a.take(h);skating.stickPos(h);Object.assign(s.p,h.stick)
+ });
+ await tick(28,[0]);assert.match(await page.locator('#keys').textContent(),/✕ +· +Прессинг/);
+ await tick(92,[0]);await tick(10);
+ assert.deepEqual(await page.evaluate(()=>[Rink.state.stats.steals[0],Rink.state.stats.hits[0],!!Rink.keys.contest]),[1,0,false]);
  await page.reload();await tick(2);await click('help');await tab('pad');
  await page.locator('[data-scheme="standard"]').click();
  await tab('pc');
