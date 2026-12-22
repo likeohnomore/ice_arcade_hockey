@@ -5,7 +5,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  try{
- for(const [w,h,file] of [[390,844,'Led_Rev_03.12e.html'],[844,390,'index.html'],[1280,720,'Led_Rev_03.12e.html']]){
+ for(const [w,h,file] of [[390,844,'Led_Rev_03.13.html'],[844,390,'index.html'],[1280,720,'Led_Rev_03.13.html']]){
   const phone=w<1000,errors=[];
   const page=await browser.newPage({offline:true,viewport:{width:w,height:h},hasTouch:phone,isMobile:phone});
   page.on('pageerror',err=>errors.push(err.message));
@@ -13,6 +13,11 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
    // Здесь один кадр соответствует одному шагу физики. Все три темпа проверяет pace.cjs.
   localStorage.setItem("led.pace.v1","turbo");
   window.requestAnimationFrame=f=>{window.frame=f};window.gameTime=200;
+   // Воспроизводим одни часы для искусственных кадров и нажатий.
+   // Реальные события Playwright могут прийти в течение одного кадра.
+   for(const name of ['keydown','keyup','pointerdown','pointerup','pointermove','pointercancel']){
+    window.addEventListener(name,e=>Object.defineProperty(e,'timeStamp',{value:window.gameTime}),true)
+   }
    window.pad={index:1,connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
    Object.defineProperty(navigator,'getGamepads',{value:()=>[null,window.pad]})
   });

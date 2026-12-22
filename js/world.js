@@ -25,12 +25,21 @@ function gap(a,b,p){
 const posts=[{x:N,y:G},{x:-N,y:G},{x:N,y:H-G},{x:-N,y:H-G}];
 
 const state = {
- mode:'match', difficulty:'normal', phase:'ready', age:0, serial:0, stageTime:0, time:90, ot:false,
+ mode:'match', difficulty:'normal', phase:'ready', age:0, inputTime:0, inputStamp:null, serial:0, stageTime:0, time:90, ot:false,
  score:[0,0], shots:[0,0], saves:[0,0], stats:{}, men:[], keepers:[], p:null, user:null,
  notice:null, noticeT:0, marks:[], dust:[], aiOnly:false,
  resultText:'', resultUntil:0, shotStyle:'', goalTeam:-1, scorer:null,
  kick:0, flash:0, eventText:'', eventUntil:0, goalLabel:'', trial:null
 };
+// Время кнопки в секундах. События касания и клавиатуры сохраняют
+// свой интервал даже между двумя кадрами. Без меток (тесты, демонстрация)
+// используем часы ввода, идущие независимо от скорости шайбы и коньков.
+const startHold=stamp=>({since:state.inputTime,stamp});
+function heldFor(hold,stamp=state.inputStamp){
+ if(!hold)return 0;
+ if(Number.isFinite(stamp)&&Number.isFinite(hold.stamp))return Math.max(0,(stamp-hold.stamp)/1000);
+ return Math.max(0,state.inputTime-hold.since)
+}
 const keys = {};
 function cancelContest(){
  const c=keys.contest;
@@ -39,7 +48,7 @@ function cancelContest(){
 }
 function clearKeys(){
  cancelContest();
- Object.assign(keys,{samples:null,combo:null,dekeButton:false,gesture:null,x:0,y:0,screenX:null,screenY:null,across:null,aimX:0,aimY:0,goalX:null,run:false,held:false,start:0,quick:null,queue:0,queuedAim:null,brake:false,followUp:0,crease:null,returnPass:null,earlyUntil:0,defense:null,mark:null});
+ Object.assign(keys,{samples:null,combo:null,dekeButton:false,gesture:null,x:0,y:0,screenX:null,screenY:null,across:null,aimX:0,aimY:0,goalX:null,run:false,held:false,charge:null,quick:null,queue:0,queuedAim:null,brake:false,followUp:0,crease:null,returnPass:null,earlyUntil:0,defense:null,mark:null});
 }
 clearKeys();
 function feedback(message){
@@ -62,7 +71,7 @@ const tune = Object.freeze({
  reboundTime:.92, reboundWindow:.36, period:90, goalPause:1.75
 });
 return {
- state, keys, hooks, tune, clearKeys, cancelContest, feedback, say, accent, impact, playSound,
+ state, keys, hooks, tune, startHold, heldFor, clearKeys, cancelContest, feedback, say, accent, impact, playSound,
  visibleWind:m=>Math.max(m.wind,m.intent?sin(PI*m.intent.left/m.intent.total):0),
  geo,record,PI,TAU,abs,cos,sin,hyp,B,H,M,G,N,R,dt,clamp,mix,approach,diff,turn,dist,angle,
  opp,own,dir,goal,speed,gap,posts,

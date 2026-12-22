@@ -28,7 +28,7 @@ for(const n of [3,5])for(const phone of [true,false]){
   if(mode==='cancel')Rink.clearKeys();
   if(mode==='cross')s.p.y=719;
   if(mode==='neutral')k.x=0;
-  s.age+=mode==='hold'?.32:.08;
+  s.inputTime+=mode==='hold'?.32:.08;
   a.actionUp();
   if(mode==='outside'||mode==='hold'){
    assert.equal(u.intent.kind,'shot');assert.equal(s.stats.clears[0],0);continue
@@ -44,7 +44,7 @@ for(const n of [3,5])for(const phone of [true,false]){
  for(const [x,y] of [[1,0],[-1,0],[0,-1],[0,1],[.6,-.8]]){
   const r=setup(n),u=s.user;
   Object.assign(u,{x:52,y:713});Object.assign(s.p,{x:52,y:713});
-  a.take(u);Object.assign(k,{x,y});a.actionDown();s.age+=.25;
+  a.take(u);Object.assign(k,{x,y});a.actionDown();s.inputTime+=.25;
   a.passKey();
   a.actionUp();assert.equal(u.intent.kind,'dump');
   for(let i=0;i<32&&s.p.holder===u;i++)m.tick();

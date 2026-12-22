@@ -16,7 +16,7 @@ function goalie(t){return Rink.goalies.create(t)}
 function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null){
  state.dekeDrill=null;state.lesson=null;state.ruleDrill=null;
  state.skaterCount=type==='match'?(skaters===5?5:3):0;
- state.tick=0;state.clockStep=dt;state.inputTime=0;state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
+ state.tick=0;state.clockStep=dt;state.inputTime=0;state.inputStamp=null;state.events=[];state.sequence=0;state.bank=null;state.checkDrill=null;state.possession=0;
  state.trial=type==='stop'?Rink.stops.create():null;
  if(state.trial)type='free';
  state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
@@ -72,7 +72,8 @@ function resetRound(index=0,reason=state.serial?'goal':'start',practice=false){
 
 // Период измеряется в реальном времени чистой игры. Скорость коньков,
 // решения ИИ всегда рассчитываются с постоянным dt. Ввод идёт в темпе руки.
-function tick(clockStep=dt,inputStep=clockStep){
+function tick(clockStep=dt,inputStep=clockStep,stamp=null){
+ state.inputStamp=stamp;
  state.clockStep=clockStep;
  state.inputTime+=inputStep;
  const practice=state.dekeDrill;

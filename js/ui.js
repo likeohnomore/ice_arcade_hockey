@@ -30,7 +30,7 @@ function remember(key,value){
 }
 let temporaryPlan=false,temporaryLevel=false,temporaryPace=false;
 const paces={
- slow:{name:'Медленная',rate:.5,tag:'0,5×',hint:'Вдвое больше времени на движение стиком.'},
+ slow:{name:'Медленная',rate:.5,tag:'0,5×',hint:'Вдвое больше времени на выбор действия.'},
  regular:{name:'Обычная',rate:.75,tag:'0,75×',hint:'На треть больше времени для решения.'},
  turbo:{name:'Турбо',rate:1,tag:'1×',hint:'Исходная скорость игры из 03.12b.'}
 };
@@ -47,9 +47,19 @@ function closePace(){
  if(pacePaused){pauseGame();$('panel').querySelector?.('.pausePace')?.focus?.()}
  else{view.screen='home';$('shade').hidden=true;$('home').hidden=false;$('pace').focus?.()}
 }
+function frameNote(){
+ if(!pacePaused||state.mode!=='match'||state.lesson||state.ruleDrill||state.draw?.practice)return '';
+ const q=Rink.main.frameStats?.();
+ if(!q||q.ms<999)return '';
+ const num=v=>v.toFixed(1).replace('.',',');
+ return '<div class="frameNote"><b>За '+num(q.ms/1000)+' с игры · '+Math.round(q.fps)+' кадр/с</b>'+
+  '<br>Без шага физики · '+q.zero+' из '+q.frames+' кадров'+
+  '<br>95% интервалов до '+num(q.p95)+' мс · 99% до '+num(q.p99)+' мс'+
+  '<small>Экран может обновляться чаще, чем позиции игроков.</small></div>'
+}
 function paceMenu(){
  pacePaused=view.screen==='pause';view.screen='pace';$('home').hidden=true;
- panels('Скорость игры','В матче и тренировке темп меняется для обеих команд и шайбы. Длительность периода и сложность сохраняются.',[
+ panels('Скорость игры','Меняется скорость хоккеистов и шайбы. Время нажатий и длина периода сохраняются.'+frameNote(),[
   ...Object.entries(paces).map(([id,p])=>[p.name+' · '+p.tag+(id===view.pace?'  ✓':''),
    ()=>{setPace(id);closePace()},id===view.pace?'activeLevel':'',p.hint]),
   ['Назад',closePace,'muted']
@@ -284,12 +294,15 @@ function showHUD(){
  const [baseLabel,normalShot]=Rink.controls.layouts[touchMode];
  const aiming=keys.held&&!!Rink.actions.clearVector();
  const shotLabel=normalShot,quick=touchMode==='quick'||touchMode==='quickBank';
- const contest=keys.contest,pressing=contest?.pressure;
+ const contest=keys.contest,pressing=contest&&Rink.defense.wantsPressure(contest);
  const helpDefense=touchMode==='defend'&&Rink.defense.enabled();
  const defense=helpDefense?Rink.defense.hint():'';
  const passLabel=aiming?(quick?'ТОЧНО':'ВЫНОС'):pressing?'ПРЕССИНГ':defense==='rough'?'ПЛЕЧО':state.mode==='match'&&touchMode==='defend'?'СИЛОВОЙ':helpDefense?(defense==='hit'?'СИЛОВОЙ':'ОТБОР'):baseLabel;
  if($('pass').dataset.defense!==defense)$('pass').dataset.defense=defense;
  $('pass').classList.toggle('pursuit',!!contest||!!keys.defense?.held);
+ const holding=!!contest&&!pressing;
+ $('pass').classList.toggle('holding',holding);
+ if(holding)$('pass').style.setProperty('--hold',Math.min(1,Rink.heldFor(contest.hold)/Rink.defense.holdTime)*360+'deg');
  $('pass').classList.toggle('checkChoice',state.mode==='match'&&touchMode==='defend'&&!pressing);
  $('pad').classList.toggle('waiting',touchMode==='wait');
  $('pass').classList.toggle('armed',keys.crease?.team===1);
@@ -300,7 +313,7 @@ function showHUD(){
   $('main').innerHTML=shotLabel+(quick?'<small>держи · бросок</small>':mine&&touchMode!=='relief'?'<small>держи · сила</small>':'')
  }
  $('main').classList.toggle('charge',keys.held&&mine);
- if(keys.held&&mine)$('main').style.setProperty('--power',Math.min(1,(state.age-keys.start)/tune.releaseTime)*360+'deg');
+ if(keys.held&&mine)$('main').style.setProperty('--power',actions.shotPower()*360+'deg');
  const done=!!state.boardDrill?.finished||!!state.creaseDrill?.done;
  $('pass').hidden=done||state.creaseDrill?.index===2||state.pin?.d===state.user||!!state.checkDrill?.kind||state.mode==='duel'||!!state.bank&&touchMode!=='bank'&&touchMode!=='bankAim';
  $('main').hidden=done||!!state.creaseDrill&&state.creaseDrill.index!==2||!!state.checkDrill||!!state.bank&&touchMode!=='attack';
@@ -434,13 +447,13 @@ function help(fromPause=false){
  view.screen='help';
  if(!view.touch){Rink.bind.show(fromPause);return}
  const phone='<p><b>Казуал · атака '+(Rink.profiles.side?'вправо':'вверх')+'.</b> Веди пальцем слева. Золотой край стика означает рывок. Нажми «Бросок» для кистевого или удерживай для щелчка.</p>'+
-  '<p><b>Вынос в матче.</b> В своей зоне коротко нажми красную кнопку. Без стика игрок ищет свободный борт, стик в сторону выбирает фланг. Для броска по воротам удерживай до надписи «Бросок». После сейва остаётся быстрый вынос.</p>'+
+  '<p><b>Вынос в матче.</b> В своей зоне коротко нажми красную кнопку. Без стика игрок ищет свободный борт, стик в сторону выбирает фланг. Для броска по воротам удерживай до надписи «Бросок» (0,23 с). После сейва остаётся быстрый вынос.</p>'+
   '<p><b>Вбрасывание.</b> По сигналу «Сейчас!» нажми «Пас» для оттяжки назад. Чтобы сыграть на фланг, отклони стик поперёк площадки и нажми «Пас». Красная кнопка «Борьба» связывает клюшку соперника. Шайбу подбирает партнёр.</p>'+
   '<p><b>Умный пас.</b> Направь стик на партнёра и нажми «Пас». Если впереди свободно, движущийся партнёр получит пас на ход. Отпусти стик для автоматического выбора адресата.</p>'+
   '<p>'+drillHelp.trio+' Пока шайба в пути, смени направление для поправки или нажми бросок либо пас для игры в касание.</p>'+
   '<p><b>Проброс себе.</b> На фланге направь движение прямо к боковому борту. Как только появится ломаный пунктир, нажми пас. На телефоне кнопка сменит подпись на «Проброс». Держи направление до подбора. Отпусти стик или поверни к центру, чтобы прервать помощь. Вдоль борта и при выборе партнёра останется пас.</p>'+
   '<p><b>У борта.</b> Подставь плечо или спину сопернику, шайба уйдёт подальше от него. Прижали? Веди стик вдоль борта или отдай пас. В защите зайди со стороны центра и отведи стик от борта, чтобы отпустить соперника.</p>'+
-  '<p><b>В защите.</b> Коротко нажми синюю кнопку для силового. Удерживай для прессинга и отбора клюшкой. Отпустишь — прессинг закончится. Красная кнопка меняет игрока. При броске у своих ворот синяя кнопка может включить блок.</p>'+
+  '<p><b>В защите.</b> Коротко нажми синюю кнопку для силового. Удерживай 0,18 с для прессинга и продолжай держать для отбора клюшкой. Отпустишь — прессинг закончится. Красная кнопка меняет игрока. При броске у своих ворот синяя кнопка может включить блок.</p>'+
   '<p><b>На пятаке.</b> Пока шайба летит, нажми «Добить» у чужих ворот или «Вынос» у своих. Команду выполнит первый игрок твоей команды, если он выиграет подбор. После подбора в защите можно сыграть в пас или нажать красную кнопку для выноса.</p>';
  const defense='<b>Помощь в защите</b><div class="bindOptions"><div id="mobileAssist" role="group" aria-label="Помощь в защите">'+
   '<button data-mode="on">Вкл</button><button data-mode="off">Выкл</button></div></div><p id="assistTip"></p>';

@@ -1,0 +1,130 @@
+{
+  "version": "03.13",
+  "simulated": true,
+  "devices": [
+    [
+      "touch",
+      "casual"
+    ],
+    [
+      "keyboard",
+      "casual"
+    ],
+    [
+      "keyboard",
+      "standard"
+    ],
+    [
+      "pad",
+      "casual"
+    ],
+    [
+      "pad",
+      "standard"
+    ]
+  ],
+  "counts": {
+    "defense": 450,
+    "clearOrShot": 525,
+    "charge": 225,
+    "directedClear": 75,
+    "cancel": 150,
+    "changePlayer": 45,
+    "pass": 75,
+    "buttonDeke": 12
+  },
+  "examples": [
+    {
+      "rate": 0.5,
+      "defense": "pressureStart",
+      "clear": "shot"
+    },
+    {
+      "rate": 0.75,
+      "defense": "pressureStart",
+      "clear": "shot"
+    },
+    {
+      "rate": 1,
+      "defense": "pressureStart",
+      "clear": "shot"
+    }
+  ],
+  "frameStats": [
+    {
+      "rate": 0.5,
+      "hz": 30,
+      "zeroPerSecond": 0
+    },
+    {
+      "rate": 0.5,
+      "hz": 60,
+      "zeroPerSecond": 0
+    },
+    {
+      "rate": 0.5,
+      "hz": 90,
+      "zeroPerSecond": 30
+    },
+    {
+      "rate": 0.5,
+      "hz": 120,
+      "zeroPerSecond": 60
+    },
+    {
+      "rate": 0.5,
+      "hz": 144,
+      "zeroPerSecond": 84
+    },
+    {
+      "rate": 0.75,
+      "hz": 30,
+      "zeroPerSecond": 0
+    },
+    {
+      "rate": 0.75,
+      "hz": 60,
+      "zeroPerSecond": 0
+    },
+    {
+      "rate": 0.75,
+      "hz": 90,
+      "zeroPerSecond": 0
+    },
+    {
+      "rate": 0.75,
+      "hz": 120,
+      "zeroPerSecond": 30
+    },
+    {
+      "rate": 0.75,
+      "hz": 144,
+      "zeroPerSecond": 54
+    },
+    {
+      "rate": 1,
+      "hz": 30,
+      "zeroPerSecond": 0
+    },
+    {
+      "rate": 1,
+      "hz": 60,
+      "zeroPerSecond": 0
+    },
+    {
+      "rate": 1,
+      "hz": 90,
+      "zeroPerSecond": 0
+    },
+    {
+      "rate": 1,
+      "hz": 120,
+      "zeroPerSecond": 0
+    },
+    {
+      "rate": 1,
+      "hz": 144,
+      "zeroPerSecond": 24
+    }
+  ]
+}

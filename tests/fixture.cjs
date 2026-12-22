@@ -32,9 +32,9 @@ function boot(w=1280,h=720,touch=false){
  panel.querySelectorAll=sel=>sel==='button'||sel==='.list button'?items:[];
  const game=vm.runInContext('Rink',ctx);
  game.view.muted=true;game.camera.resize();
- const key=(code,down=true)=>events[down?'keydown':'keyup'].forEach(f=>f({code,preventDefault(){}}));
+ const key=(code,down=true,timeStamp)=>events[down?'keydown':'keyup'].forEach(f=>f({code,timeStamp,preventDefault(){}}));
  function poll(x,y,...b){
-  pad.axes[0]=x;pad.axes[1]=y;pad.buttons.forEach((v,i)=>v.pressed=b.includes(i));game.pad.poll(0)
+  pad.axes[0]=x;pad.axes[1]=y;pad.buttons.forEach((v,i)=>v.pressed=b.includes(i));game.pad.poll(game.state.inputTime*1000)
  }
  return {game,key,poll,el,pad,pads,ctx,items}
 }

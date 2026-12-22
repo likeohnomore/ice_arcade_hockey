@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {state,keys,geo:{FT,modelUnit,keeperUnit,aimLimit},view,scene,actions,clamp,tune}=Rink;
+const {state,keys,geo:{FT,modelUnit,keeperUnit,aimLimit},view,scene,actions,clamp}=Rink;
 const {c}=view;
 const pos=(s,z=0)=>Rink.camera.project(s,z);
 function ring(s,r,ink,w=3,fill=null){
@@ -37,7 +37,7 @@ function draw(s){
     }
    }
    if(keys.held&&own){
-    const load=clamp((state.age-keys.start)/tune.releaseTime,0,1);
+    const load=Rink.actions.shotPower();
     const x=s.x/FT,y=s.y/FT;
     for(let i=0;i<load*40;i++){
      const a=i*Math.PI/20-Math.PI/2,b=a+Math.PI/20;

@@ -12,7 +12,7 @@ Rink.official=(()=>{
   const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
   return {rulesetId,discipline,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'03.12e',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover']}
+   season:'2026/27',revision:'03.13',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover']}
  }
  function init(settings){
   s.rules=null;

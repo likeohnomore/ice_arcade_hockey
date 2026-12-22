@@ -5,8 +5,38 @@ const { camera: lens, controls, dt, match, state, ui, view } = Rink;
 
 let acc=0,last=null;
 let lastScreen='';
+// Небольшой локальный буфер. Сортируем только при открытии меню в паузе.
+// Считаем интервалы браузера до ограничения elapsed при долгом кадре.
+const capacity=1440,intervals=new Float64Array(capacity),idle=new Uint8Array(capacity);
+let count=0,head=0,prevMatch=null,prevRate=0,live=false;
+function sample(ms,steps,pace){
+ if(prevMatch!==state.events||prevRate!==pace){
+  count=head=0;prevMatch=state.events;prevRate=pace;live=false
+ }
+ if(live&&ms>0){
+  intervals[head]=ms;idle[head]=steps===0?1:0;
+  count=Math.min(count+1,capacity);head=(head+1)%capacity
+ }
+ live=true
+}
+Rink.main.frameStats=()=>{
+ if(!count||prevMatch!==state.events||prevRate!==view.playRate)return null;
+ const times=[];
+ let ms=0,zero=0;
+ for(let j=1;j<=count&&ms<5000-1e-6;j++){
+  const i=(head+capacity-j)%capacity;
+  times.push(intervals[i]);ms+=intervals[i];zero+=idle[i]
+ }
+ times.sort((a,b)=>a-b);
+ const frames=times.length,percentile=q=>times[Math.ceil(q*frames)-1];
+ return {ms,frames,zero,fps:frames*1000/ms,p95:percentile(.95),p99:percentile(.99)}
+};
 function loop(now){
- const elapsed=Math.min(.08,(now-(last??now))/1000);last=now;
+ const ms=now-(last??now),elapsed=Math.min(.08,ms/1000);last=now;
+ const measuring=view.screen==='play'&&state.mode==='match'&&state.phase==='live'&&
+  !state.lesson&&!state.ruleDrill&&!state.draw?.practice&&!view.demonstrating;
+ if(!measuring)live=false;
+ if(view.screen==='home')prevMatch=null;
  Rink.pad.poll(now);
  if(view.screen==='play'||view.screen==='home'){
   if(view.screen==='play'&&view.stickID===null&&!view.demonstrating&&view.device!=='pad'&&state.phase!=='goal')controls.dirKeys();
@@ -17,13 +47,23 @@ function loop(now){
   // Отрисовка и опрос ввода идут с частотой экрана. Реже выполняем
   // только полные шаги физики. У учебных повторов отдельная скорость.
   const pace=view.screen==='play'&&!view.demonstrating&&!drill?.demo?view.playRate:1;
-  acc+=elapsed*pace*(view.screen==='home' ? .7 : view.demonstrating ? .275 : drill ? rate :
+  const scale=pace*(view.screen==='home' ? .7 : view.demonstrating ? .275 : drill ? rate :
    state.creaseDrill&&!view.reduce ? .29 : slowContact ? .48 : 1);
+  acc+=elapsed*scale;
+  let steps=0;
   // При 60 Гц два полных шага иногда отличаются от dt*2 на машинный эпсилон.
   while(acc+1e-10>=dt){
    if(view.demonstrating){ui.teachPass();if(view.screen==='example'){acc=0;break}}
-   match.tick(dt/pace,dt/(pace*rate));acc=Math.max(0,acc-dt);if(view.screen==='end'){acc=0;break}
+   acc=Math.max(0,acc-dt);steps++;
+   // В одном кадре бывает несколько тактов. Для каждого берём момент
+   // его окончания, чтобы не включить прессинг раньше порога.
+   match.tick(dt/pace,dt/scale,now-acc*1000/scale);
+   if(view.screen==='end'){acc=0;break}
   }
+  // Подсказки и шкала замаха обновляются даже на кадре без такта.
+  state.inputStamp=now;
+  if(measuring&&view.screen==='play'&&state.phase==='live')sample(ms,steps,pace);
+  else live=false;
   lens.updateCam(elapsed);ui.showHUD()
  }
  if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();

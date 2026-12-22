@@ -193,11 +193,12 @@ function clearVector(){
 }
 // За своей синей короткий бросок отправляет шайбу в свободный фланг.
 const tapLimit=.23;
-function canQuickClear(){
+const shotPower=stamp=>clamp(Rink.heldFor(keys.charge,stamp)/tune.releaseTime,0,1);
+function canQuickClear(stamp){
  const s=state.user;
  if(state.mode!=='match'||state.phase!=='live'||state.aiOnly||!s||state.p.holder!==s||
     state.pin||s.down||s.stun||s.intent||state.p.frozen||Rink.crease.canClear(s))return false;
- if(keys.held)return keys.quick?.s===s&&state.age-keys.start<tapLimit;
+ if(keys.held)return keys.quick?.s===s&&Rink.heldFor(keys.charge,stamp)+1e-9<tapLimit;
  return Rink.official.depth(1-s.t,state.p.y)>Rink.geo.FT/2+Rink.geo.puckR
 }
 function quickVector(s){
@@ -233,14 +234,14 @@ function quickClear(s){
  keys.held=false;keys.quick=null;keys.queue=0;keys.returnPass=null;
  fire(s)
 }
-function manualClear(v){
+function manualClear(v,stamp){
  const s=state.user,{dx,dy}=v;
- const power=clamp((state.age-keys.start)/tune.releaseTime,0,1);
+ const power=shotPower(stamp);
  const wait=.046+.036*power+.043*abs(diff(Math.atan2(dy,dx),s.face));
  s.intent={kind:'dump',dx,dy,x:s.x+dx*200,y:s.y+dy*200,left:wait,total:wait,power};
  keys.held=false;keys.quick=null;keys.returnPass=null;keys.queue=0;s.poke=0
 }
-function passKey(cut=false){
+function passKey(cut=false,stamp){
  if(state.boardDrill?.finished)return;
  Rink.record("input",{action:cut?"cut":"pass",phase:state.phase});
  if(Rink.faceoff.press())return;
@@ -248,7 +249,7 @@ function passKey(cut=false){
  if(state.p.holder===state.user){
   if(state.user.intent?.kind==='dump')return;
   const v=!cut&&clearVector();
-  if(v){manualClear(v);return}
+  if(v){manualClear(v,stamp);return}
   const bank=!cut&&Rink.bank.plan();
   if(bank?.aimed){Rink.bank.send(bank);return}
   if(state.bank)return;
@@ -276,7 +277,7 @@ function feint(s,side,kind='shoulder'){
  return Rink.dekes.start(s,kind,side,s.face,'ai')
 }
 
-function actionDown(){
+function actionDown(stamp){
  Rink.record("input",{action:"shoot"});
  if(Rink.faceoff.press(true))return;
  if(state.creaseDrill?.done||state.boardDrill?.finished||state.phase!=='live'||state.p.frozen||keys.held||state.user.down>0||state.user.stun>0||state.checkDrill?.kind)return;
@@ -295,18 +296,17 @@ function actionDown(){
   keys.followUp=tune.reboundWindow;return
  }
  keys.quick=canQuickClear()?{s:state.user,aim:quickVector(state.user)}:null;
- keys.held=true;keys.start=state.age;
+ keys.held=true;keys.charge=Rink.startHold(stamp);
 }
 
-function actionUp(){
+function actionUp(stamp){
  if(!keys.held)return;
- if(canQuickClear()){quickClear(state.user);return}
+ if(canQuickClear(stamp)){quickClear(state.user);return}
  keys.held=false;keys.quick=null;
  if(state.phase!=='live'||state.user.down>0||state.user.stun>0)return;
- let h=state.age-keys.start;
- if(state.p.holder===state.user)arm(state.user,'shot',clamp(h/tune.releaseTime,0,1));
+ if(state.p.holder===state.user)arm(state.user,'shot',shotPower(stamp));
  else if(state.p.target===state.user)keys.queue=.38;
- else if(h>=.26&&state.mode!=='match')check(state.user);else jab(state.user);
+ else if(Rink.heldFor(keys.charge,stamp)>=.26&&state.mode!=='match')check(state.user);else jab(state.user);
 }
 
 function jab(s){
@@ -399,5 +399,5 @@ function fire(s){
  s.follow=a.kind==='pass'?.13:.245;
 }
 
-Object.assign(Rink.actions, { canQuickClear, clearVector, feint, take, release, selectDefender, bestMate, routeTo, sendPass, laneClear, passVector, passKey, trick, actionDown, actionUp, jab, check, aimBias, arm, fire });
+Object.assign(Rink.actions, { shotPower, canQuickClear, clearVector, feint, take, release, selectDefender, bestMate, routeTo, sendPass, laneClear, passVector, passKey, trick, actionDown, actionUp, jab, check, aimBias, arm, fire });
 })();

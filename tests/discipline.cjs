@@ -73,7 +73,7 @@ for(const n of [3,5])for(const style of ['careful','medium','rough'])for(const t
 for(const behind of [true,false])for(const cross of [true,false])for(const hold of [.1,.32]){
  g.profiles.switchTo(tv);start(n,style,false);const u=s.user;
  const line=o.line(1),off=behind?8:-8;Object.assign(u,{x:20,y:line+off});
- a.take(u);Object.assign(s.p,{x:u.x,y:u.y});a.actionDown();s.age+=hold;
+ a.take(u);Object.assign(s.p,{x:u.x,y:u.y});a.actionDown();s.inputTime+=hold;
  if(cross)s.p.y=line-off;
  a.actionUp();assert.equal(s.stats.clears[0],Number(behind&&hold<.23));
  if(s.stats.clears[0])assert.equal(s.p.holder,null);else assert.equal(u.intent?.kind,'shot');

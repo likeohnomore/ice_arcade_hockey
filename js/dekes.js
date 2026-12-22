@@ -125,13 +125,13 @@ Rink.dekes=(()=>{
   const b=initial||axis(course(m)),n=sector(b);
   k.samples=k.gesture=k.combo=null;
   if(!initial&&!forced&&!n&&!casual()&&k.dekeButton&&speed(m)>52){
-   k.combo={...b,m,first:null,at:s.age,button:true};return
+   k.combo={...b,m,first:null,at:s.inputTime,button:true};return
   }
   const side=forced||(abs(n)===2||abs(n)===1?Math.sign(n):-m.side);
-  if(!forced&&n===4){k.combo={...b,m,first:4,at:s.age,button:true};return}
+  if(!forced&&n===4){k.combo={...b,m,first:4,at:s.inputTime,button:true};return}
   const id=!forced&&abs(n)===1?'wide':'shoulder';
   if(start(m,id,side,b.a,'button')&&!forced&&abs(n)===2&&k.dekeButton)
-   k.combo={...b,m,first:n,at:s.age,button:true}
+   k.combo={...b,m,first:n,at:s.inputTime,button:true}
  }
  // На телефоне события стика могут приходить чаще кадров. Учитываем и
  // промежуточные точки. Команда всегда исполняется на шаге матча.
@@ -167,7 +167,7 @@ Rink.dekes=(()=>{
  // Удержанный стик задаёт ход, даже если коньки ещё довершают вираж.
  // Храним наблюдение внутри текущего жеста, чтобы отрыв пальца, смена
  // владельца шайбы и пауза сбрасывали в том числе и историю разгона.
- function cruising(m,b,x,y,radius,now=s.age){
+ function cruising(m,b,x,y,radius,now=s.inputTime){
   if(!b||b.m!==m||b.button||b.cut||b.zig||b.next!=null||b.wait)return false;
   const dir=Math.atan2(y,x),h=b.hold;
   if(hyp(x,y)<.4){b.hold=null;return false}
@@ -350,10 +350,10 @@ Rink.dekes=(()=>{
   let b=k.combo;
   if(b?.button&&b.first===null&&b.m===m){
    if(k.dekeButton&&sector(b))button(m,0,b);
-   else if(!k.dekeButton||s.age-b.at>.15)button(m,-m.side,b);
+   else if(!k.dekeButton||s.inputTime-b.at>.15)button(m,-m.side,b);
    return
   }
-  const now=b?.button||s.dekeDrill?.demo ? s.age : s.inputTime;
+  const now=s.dekeDrill?.demo ? s.age : s.inputTime;
   const limit=b?.button ? .32 : b?.first===4&&b.cruise ? reverseWindow : .23;
   if(b&&(m!==b.m||b.button&&!k.dekeButton||now-b.at>limit+1e-8)){
    k.combo=null;k.gesture={...axis(course(m)),m,last:null,wait:true};return

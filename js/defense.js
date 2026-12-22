@@ -186,9 +186,9 @@ Rink.defense=(()=>{
    course:Math.atan2(h.vy,h.vx),pace:Rink.speed(h),deke:h.deke}
  }
  // Матч. От нажатия до отпускания есть только один владелец команды.
- // Порог измеряется временем симуляции, независимо от частоты экрана.
+ // Время удержания не зависит от скорости игры. Сближение и удар идут по физике.
  const holdTime=.18;
- function begin(action,label,pad,button=-1){
+ function begin(action,label,pad,button=-1,stamp){
   const s=state.user,h=state.p.holder;
   if(keys.contest||!s||state.aiOnly||state.mode!=='match'||state.phase!=='live'||
      state.p.frozen||state.pin||h?.keeper||h?.t===s.t||state.p.target?.t===s.t)return;
@@ -200,7 +200,7 @@ Rink.defense=(()=>{
   // При закрытом коридоре не превращаем несостоявшийся захват цели
   // в слепой удар по заслону. Явное наведение на другого игрока сохраняется.
   const screened=!q&&helped()&&h&&dist(s,h)<=(pad?275:132)&&blocked(s,h,h,Math.min(.24,dist(s,h)/330));
-  keys.contest={s,action,label,pad,button,owner:h,target:q,screened,start:state.age,pressure:false,
+  keys.contest={s,action,label,pad,button,owner:h,target:q,screened,hold:Rink.startHold(stamp),pressure:false,
    deke:q?.deke,course:q&&Math.atan2(q.vy,q.vx),pace:q?Rink.speed(q):0,
    bearing:q&&angle(s,q),back:q&&reversing(s,q)};
   Rink.record('defenseDown',{action,number:s.number,target:q?.number})
@@ -209,15 +209,23 @@ Rink.defense=(()=>{
   return c.s===state.user&&state.phase==='live'&&state.mode==='match'&&!state.aiOnly&&
    !state.p.frozen&&!state.pin&&state.p.holder===c.owner&&!c.s.down&&!c.s.stun&&!c.s.rush&&!c.s.block
  }
- function finish(action,cancel=false){
+ const wantsPressure=(c,stamp)=>c.pressure||Rink.heldFor(c.hold,stamp)+1e-9>=holdTime;
+ function pressureReady(c,stamp){
+  if(!c.pressure&&wantsPressure(c,stamp)){
+   c.pressure=true;keys.mark=null;
+   Rink.record('pressureStart',{team:c.s.t,number:c.s.number,target:c.owner?.number})
+  }
+  return c.pressure
+ }
+ function finish(action,cancel=false,stamp){
   const c=keys.contest;
   if(!c||action!==c.action)return;
+  // Отпускание может прийти до первого такта за порогом. В этом
+  // случае не наносим удар и не доигрываем отбор после отпускания.
+  const tap=!cancel&&valid(c)&&!pressureReady(c,stamp);
   Rink.cancelContest();
+  if(!tap)return;
   const s=c.s;
-  if(c.pressure||cancel||!valid(c)||state.age-c.start>=holdTime){
-   // Отпускание уже начатого прессинга никогда не запускает удар.
-   return
-  }
   const q=c.target;
   const result=text=>{if(c.label)hooks.defenseNote?.(c.label,text)};
   if(s.cool>(c.pad?padBuffer:.18)||s.poke){
@@ -245,12 +253,8 @@ Rink.defense=(()=>{
  function pressureMove(s,c){
   if(!valid(c)){Rink.cancelContest();return null}
   const h=c.owner,p=state.p;
-  if(!c.pressure&&state.age-c.start>=holdTime){
-   c.pressure=true;keys.mark=null;
-   Rink.record('pressureStart',{team:s.t,number:s.number,target:h?.number})
-  }
   // Пока кнопка нажата, не расходуем ни силовой, ни время восстановления.
-  if(!c.pressure){
+  if(!pressureReady(c)){
    const q=c.target;
    if(!q||!helped()||keys.brake||q.down||q.stun||q.deke>c.deke+.01||dist(s,q)<43)return null;
    const a=angle(s,q);
@@ -393,5 +397,5 @@ Rink.defense=(()=>{
   const a=raw+clamp(err*.8,-.52,.52)*align;
   return {x:m*cos(a),y:m*sin(a)}
  }
- return {enabled,hint,press,begin,finish,holdTime,release,steer,intercept,closeAngle,marked,pick,startTap}
+ return {enabled,hint,press,begin,finish,holdTime,wantsPressure,release,steer,intercept,closeAngle,marked,pick,startTap}
 })();

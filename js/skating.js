@@ -167,7 +167,7 @@ function move(s,x,y,fast,focus,brake=false){
   if(s===state.user)playSound('edge')
  }
  const loaded=s===state.user&&keys.held&&state.p.holder===s;
- const load=loaded?clamp((state.age-keys.start)/tune.releaseTime,0,1):0;
+ const load=loaded?Rink.actions.shotPower():0;
  s.wind=approach(s.wind,load,dt*10);
  s.transfer=mix(s.transfer,s.drive*sin(s.step),dt*22);
  s.reachForPass=approach(s.reachForPass,state.p.target===s?1:0,dt*8);

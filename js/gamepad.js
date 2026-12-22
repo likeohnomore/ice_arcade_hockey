@@ -147,12 +147,12 @@ function poll(now){
     else keys.mark=null;
     const fresh=casual?b.findIndex((v,i)=>press(i)&&Rink.bind.lookupCode('pad',i)==='pass'):-1;
     const second=fresh>=0&&was('pass')&&state.phase==='live'&&state.p.holder?.t===1&&controls.touchMode()==='defend';
-    if(fire('pass')||fire('cut')||second)controls.playAction(fire('cut')?'cut':'pass',fresh);
+    if(fire('pass')||fire('cut')||second)controls.playAction(fire('cut')?'cut':'pass',fresh,now);
     const pending=keys.contest;
-    if(pending&&pending.button>=0&&!b[pending.button])Rink.defense.finish(pending.action);
-    for(const action of ['slap','trick','shoot'])if(fire(action))controls.playAction(action,b.findIndex((v,i)=>press(i)&&Rink.bind.lookupCode('pad',i)===action));
+    if(pending&&pending.button>=0&&!b[pending.button])Rink.defense.finish(pending.action,false,now);
+    for(const action of ['slap','trick','shoot'])if(fire(action))controls.playAction(action,b.findIndex((v,i)=>press(i)&&Rink.bind.lookupCode('pad',i)===action),now);
     if(!down('trick'))keys.dekeButton=false;
-    if(was('shoot')&&!down('shoot'))controls.releaseShot()
+    if(was('shoot')&&!down('shoot'))controls.releaseShot(false,false,now)
    }
   }
  }
