@@ -1,0 +1,330 @@
+{
+  "test": "tests/cruise-dekes.cjs",
+  "fixture": "5v5, synthetic inputs, simulation steps at 120 Hz",
+  "03.12c": {
+    "touch": {
+      "hold": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "straight": {
+        "cases": 72,
+        "correct": 0,
+        "premature": 0
+      },
+      "turn": {
+        "cases": 24,
+        "correct": 0,
+        "premature": 24
+      },
+      "single": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "singleTurn": {
+        "cases": 24,
+        "correct": 0,
+        "premature": 24
+      },
+      "slow": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "center": {
+        "cases": 24,
+        "correct": 0,
+        "premature": 0
+      },
+      "lost": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "slant": {
+        "cases": 24,
+        "correct": 0,
+        "premature": 0
+      },
+      "cancel": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "batch": {
+        "cases": 24,
+        "correct": 0,
+        "premature": 0
+      },
+      "path": {
+        "cases": 24,
+        "correct": 0,
+        "premature": 12
+      },
+      "veer": {
+        "cases": 24,
+        "correct": 12,
+        "premature": 12
+      }
+    },
+    "pad": {
+      "hold": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "straight": {
+        "cases": 8,
+        "correct": 0,
+        "premature": 0
+      },
+      "turn": {
+        "cases": 8,
+        "correct": 0,
+        "premature": 8
+      },
+      "single": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "singleTurn": {
+        "cases": 8,
+        "correct": 0,
+        "premature": 8
+      },
+      "slow": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "center": {
+        "cases": 8,
+        "correct": 0,
+        "premature": 0
+      },
+      "lost": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "standard": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      }
+    },
+    "keyboard": {
+      "hold": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "straight": {
+        "cases": 8,
+        "correct": 0,
+        "premature": 0
+      },
+      "turn": {
+        "cases": 8,
+        "correct": 0,
+        "premature": 0
+      },
+      "single": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "singleTurn": {
+        "cases": 8,
+        "correct": 0,
+        "premature": 0
+      },
+      "slow": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "center": {
+        "cases": 8,
+        "correct": 0,
+        "premature": 0
+      },
+      "lost": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "standard": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      }
+    }
+  },
+  "03.12d": {
+    "touch": {
+      "hold": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "straight": {
+        "cases": 72,
+        "correct": 72,
+        "premature": 0
+      },
+      "turn": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "single": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "singleTurn": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "slow": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "center": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "lost": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "slant": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "cancel": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "batch": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "path": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      },
+      "veer": {
+        "cases": 24,
+        "correct": 24,
+        "premature": 0
+      }
+    },
+    "pad": {
+      "hold": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "straight": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "turn": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "single": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "singleTurn": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "slow": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "center": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "lost": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "standard": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      }
+    },
+    "keyboard": {
+      "hold": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "straight": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "turn": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "single": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "singleTurn": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "slow": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "center": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "lost": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      },
+      "standard": {
+        "cases": 8,
+        "correct": 8,
+        "premature": 0
+      }
+    }
+  }
+}

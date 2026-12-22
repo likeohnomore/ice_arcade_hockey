@@ -148,14 +148,56 @@ Rink.dekes=(()=>{
   const base=guide?axis(a).base:screen?Rink.camera.screenHeading(a,m):a;
   return {a,screen,base,m,touch:true,at:s.age,wait}
  }
+ // Удержанный стик задаёт ход, даже если коньки ещё довершают вираж.
+ // Храним наблюдение внутри текущего жеста, чтобы отрыв пальца, смена
+ // владельца шайбы и пауза сбрасывали в том числе и историю разгона.
+ function cruising(m,b,x,y,radius){
+  if(!b||b.m!==m||b.button||b.cut||b.zig||b.next!=null||b.wait)return false;
+  const dir=Math.atan2(y,x),h=b.hold;
+  if(hyp(x,y)<.4){b.hold=null;return false}
+  if(!h||abs(diff(dir,h.dir))>.105||radius<h.peak-7){
+   b.hold={dir,at:s.age,peak:radius};return false
+  }
+  h.peak=Math.max(h.peak,radius);
+  // Короткое отклонение остаётся командой. Для нового курса при
+  // поперечном ходе ждём дольше, чем при прямом разгоне.
+  const turning=b.first||b.diag||abs(diff(dir,b.base))>.32;
+  const minHold=turning ? .18 : .08;
+  if(s.age-h.at<minHold||speed(m)<36)return false;
+  if(!turning&&b.cruise&&b.base===h.dir){
+   // Пока стик неподвижен, подстраиваем направление на льду под поворот ТВ-камеры.
+   if(b.screen&&abs(diff(Rink.camera.screenHeading(course(m),m),b.base))<.12)b.a=course(m);
+   return false
+  }
+  let a=course(m);
+  if(turning){
+   const [vx,vy]=b.screen?Rink.camera.vector(cos(h.dir),sin(h.dir),m):[x,y];
+   a=Math.atan2(vy,vx)
+  }
+  k.combo=null;
+  k.gesture={a,screen:b.screen,base:h.dir,m,touch:b.touch,at:s.age,
+   steady:h.dir,last:0,cruise:true,hold:h};
+  return true
+ }
+ function backForward(m,b){
+  k.combo=k.gesture=null;
+  const loose=s.dekeDrill?.loose;
+  const allow=b.button||loose||Rink.dekeSchool?.allowLoose&&s.dekeDrill?.id!=='shoulder';
+  if(allow&&release(m,b.a,b.button?'button':'stick'))return;
+  // Свободный прокат, торможение и возврат из нейтрали сами по себе
+  // не дают финт. Нужны установившийся ход и быстрый обратный жест.
+  if(b.button||loose||!b.cruise||b.since-b.at>.24)return;
+  start(m,'shoulder',b.exitSide||-m.side,b.a,'stick')
+ }
  function touchPoint(m,x,y,radius){
   const mag=hyp(x,y),dir=Math.atan2(y,x);
   let b=k.combo;
   const coach=s.dekeDrill&&!s.dekeDrill.challenge&&names[s.dekeDrill.id];
+  if(!b&&(m.dekeWait>0||m.deke))return;
+  let g=k.gesture;
+  if(!b&&(g?.m!==m||!g.touch||!g.screen&&k.screenX!=null))g=k.gesture=analogAxis(m);
+  if(cruising(m,b||g,x,y,radius))return;
   if(!b){
-   if(m.dekeWait>0||m.deke)return;
-   let g=k.gesture;
-   if(g?.m!==m||!g.touch||!g.screen&&k.screenX!=null)g=k.gesture=analogAxis(m);
    if(mag<.34){
     g.neutral??=s.age;
     if(s.age-g.neutral>.08)k.gesture=null;
@@ -174,6 +216,7 @@ Rink.dekes=(()=>{
    const limit=clamp(.36*radius,10,14);
    if(!g.diag&&angle<.31&&lateral<limit){
     // Прямой разгон задаёт привычное направление пальца даже при ТВ-диагонали.
+    if(g.cruise)return;
     if(g.steady==null||abs(diff(dir,g.steady))>.035){g.steady=dir;g.at=s.age}
     if(s.age-g.at>=.04){g.base=g.steady;g.a=course(m)}
     return
@@ -204,8 +247,15 @@ Rink.dekes=(()=>{
    b.middle=true;b.next=null;return
   }
   const a=diff(dir,b.base),angle=abs(a);
-  const n=angle<.37?0:Math.sign(a)*(angle<1.09?1:angle<2.13?2:angle<2.70?3:4);
+  const back=b.first===4&&b.cruise;
+  const n=angle<(back ? .65 : .37)?0:Math.sign(a)*(angle<1.09?1:angle<2.13?2:angle<2.70?3:4);
+  if(back&&n===0)b.exitSide=angle>.15?Math.sign(a):0;
   const absN=abs(n),sector=absN===4?4:n;
+  // Проход через середину круга немного по дуге на один-два кадра
+  // попадает в боковой сектор. Это ещё часть одного взмаха назад.
+  if(b.cruise&&!b.cut&&abs(b.first)===2&&angle>2.42&&s.age-b.at<.04){
+   b.first=4;b.at=s.age;b.next=b.arc=b.diag=null;b.middle=false;return
+  }
   if(!b.cut&&sector===b.first){
    b.next=null;b.arc=null;return
   }
@@ -224,10 +274,11 @@ Rink.dekes=(()=>{
   const b=k.combo||k.gesture;
   if(!b?.touch||b.m!==m||b.cut||m.deke||s.p.holder!==m||b.wait)return null;
   const coach=s.dekeDrill&&!s.dekeDrill.challenge&&names[s.dekeDrill.id];
-  if(!b.first&&(!coach||!b.diag)||b.first===4&&!coach)return null;
+  if(!b.first&&(!coach||!b.diag)||b.first===4&&!coach&&!b.cruise)return null;
   const near=abs(cos(b.a))>.77&&abs(m.y-opp(m.t))<32;
   const age=s.age-(b.first?b.at:b.diag.at);
-  const w=ease((age-(coach?.27:.10))/.09);
+  const glide=coach ? .27 : b.first===4 ? .045 : .10;
+  const w=ease((age-glide)/.09);
   if(w>=1)return null;
   const dx=cos(b.a),dy=sin(b.a);
   const forward=clamp((b.v??b.diag.v)/Rink.tune.speed,.32,1);
@@ -253,7 +304,8 @@ Rink.dekes=(()=>{
   if(!b||b.next==null)return;
   const n=b.next;
   const rolling=b.arc!=null&&!b.middle;
-  const settle=n===0?(rolling?.09:.034):abs(n)===1?(rolling?.067:.024):.012;
+  const settle=n===0?(rolling?.09:.034):abs(n)===1?(rolling?.067:.024):
+   b.first===4&&b.cruise ? .033 : .012;
   if(!samples?.released&&s.age-b.since<settle)return;
   if(rolling&&(b.since-b.arc>.10||n===4&&b.since-b.at>.12)&&(n===0||n===4)){
    k.combo=null;k.gesture=analogAxis(m,true);return
@@ -261,11 +313,7 @@ Rink.dekes=(()=>{
   let kind,side=Math.sign(b.first);
   if(b.cut)kind='spin';
   else if(b.first===4){
-   if(!n){
-    k.combo=k.gesture=null;
-    if(s.dekeDrill?.loose||Rink.dekeSchool?.allowLoose)release(m,b.a,'stick');
-    return
-   }
+   if(!n)return backForward(m,b);
    kind='drag';side=Math.sign(n)
   }else if(!n)kind='return';
   else if(n===4)kind='cut';
@@ -293,6 +341,8 @@ Rink.dekes=(()=>{
    k.combo=null;k.gesture={...axis(course(m)),m,last:null,wait:true};return
   }
   if(s.dekeDrill?.demo&&!b)return;
+  if(casual()&&!s.dekeDrill?.demo&&!k.dekeButton&&!m.deke&&m.dekeWait<=0&&
+     cruising(m,b||k.gesture,k.screenX??k.x,k.screenY??k.y,54))return;
   if(!b){
    if(!casual()||m.dekeWait>0||m.deke||k.dekeButton||speed(m)<80){k.gesture=null;return}
    const g=k.gesture;
@@ -301,9 +351,15 @@ Rink.dekes=(()=>{
    if(g?.m===m&&g.diag&&s.age-g.diag.at<=.32&&abs(held)===1&&Math.sign(held)===-g.diag.side){
     k.gesture=null;start(m,'shoulder',held,frame.a,'stick');return
    }
+   if(g?.cruise&&held===null){
+    g.neutral??=s.age;
+    if(s.age-g.neutral>.08)k.gesture=null;
+    return
+   }
+   if(g)g.neutral=null;
    if(g?.wait&&held!==null&&held!==0)return;
    if(g?.last===held&&g.m===m)return;
-   const ref=axis(course(m)),n=sector(ref);
+   const ref=g?.cruise?g:axis(course(m)),n=sector(ref);
    const diag=g?.m===m&&g.diag&&s.age-g.diag.at<=.32?g.diag:null;
    k.gesture=diag&&held===0?{...g,last:held}:{...ref,m,last:n,diag:abs(n)===1?{at:s.age,side:n}:null};
    if(n===4||abs(n)===2)k.combo={...ref,m,at:s.age,first:n,button:false};
@@ -326,11 +382,7 @@ Rink.dekes=(()=>{
    kind='spin'
   }else if(first===4){
    if(abs(n)===2){kind='drag';side=Math.sign(n)}
-   else if(n===0){
-    k.combo=null;k.gesture=null;
-    if(b.button||s.dekeDrill?.loose||Rink.dekeSchool?.allowLoose)release(m,b.a,b.button?'button':'stick');
-    return
-   }
+   else if(n===0)return backForward(m,b);
   }else if(n===0)kind='return';
   else if(n===4)kind='cut';
   else if(!b.button&&Math.sign(n)===-side&&abs(n)<=2){kind=abs(n)===1?'wide':'shoulder';side=-side}

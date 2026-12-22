@@ -72,7 +72,7 @@ Rink.dekeSchool=(()=>{
  const rule=()=>Rink.dekes.casual()?'На ходу быстро смени направление. Достаточно одного стика или стрелок.':'Удерживай «Финт» вместе с первым направлением до конца связки.';
  function phoneTip(side){
   const n=profiles.side?2:0,arrow=i=>arrows[(8+n+i*side)%8];
-  return 'Веди стик '+arrow(0)+'. Даже на рывке за кругом качни '+arrow(-1)+' '+arrow(1)+' и верни '+arrow(0)+'. Точно попадать в стрелки не нужно. '+
+  return 'Держи '+arrow(0)+' для разгона. Затем быстро '+arrow(4)+' '+arrow(0)+' одним пальцем. Для выбора стороны качни '+arrow(-1)+' '+arrow(1)+' даже за кругом. '+
    (bind.mobileDeke==='button'?'Или на прямом ходу нажми «Финт».':'Галочка над стиком отмечает первое движение.')
  }
  function lesson(i,side=1){
@@ -156,7 +156,9 @@ Rink.dekeSchool=(()=>{
    const diag=k.gesture?.diag;
    if(b?.touch&&(!q.actual||b.cut&&id==='spin')){
     const i=b.cut?1:0,seen=firstArrow(b);
-    if(steps[i+1])line=seen===steps[i]?'✓ '+seen+'  ·  теперь '+steps[i+1]:'Вижу '+seen+'  ·  нужно '+label
+    if(id==='shoulder'&&b.cruise&&b.first===4)
+     line='✓ '+seen+'  ·  теперь '+arrows[(Math.round(b.base*4/Math.PI)+10)%8];
+    else if(steps[i+1])line=seen===steps[i]?'✓ '+seen+'  ·  теперь '+steps[i+1]:'Вижу '+seen+'  ·  нужно '+label
    }else if(!q.actual&&id==='shoulder'&&diag&&diag.side===-side){
     line='✓ '+firstArrow(k.gesture)+'  ·  теперь '+arrows[(Math.round(k.gesture.base*4/Math.PI)+10+side)%8]
    }else if(q.actual===id){

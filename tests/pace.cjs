@@ -52,6 +52,16 @@ for(const [name,rate] of speeds)for(const hz of [30,60,120,144]){
  stick.onpointermove(ptr(24,-101));frames(Math.ceil(hz*.05));
  assert.equal(s.dekeDrill.actual,'shoulder');assert.equal(s.dekeDrill.actualSide,1);
  stick.onpointerup({...ptr(0,0),type:'pointerup'});
+ // Тот же темп, левая рука на экране. Разгон вправо под ТВ-камерой.
+ g.profiles.switchTo(true);g.dekeSchool.start('duel');
+ stick.onpointerdown(ptr(0,0));stick.onpointermove(ptr(84,0));frames(Math.ceil(hz*.28));
+ assert.ok(!g.keys.combo&&!s.dekeDrill.actual);
+ stick.onpointermove(ptr(-71,5));frames(Math.ceil(hz*.10));
+ assert.equal(g.keys.combo?.first,4);assert.ok(!s.dekeDrill.actual);
+ stick.onpointermove(ptr(68,4));frames(Math.ceil(hz*.105));
+ assert.equal(s.dekeDrill.actual,'shoulder');
+ assert.equal(s.events.filter(e=>e.type==='deke').length,1);
+ stick.onpointerup({...ptr(0,0),type:'pointerup'});
 }
 for(const [name,rate] of speeds){
  const {game:g,el,click,live,key,frames}=setup(),{state:s,view:v}=g;
