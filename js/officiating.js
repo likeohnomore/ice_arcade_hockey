@@ -5,14 +5,14 @@ Rink.official=(()=>{
  const {state:s,geo:{FT,puckR,modelUnit:u},M,G,H,B,N,dir,opp,dist,clamp,record}=Rink;
  const minutes=[1,2,3,5,10,20],profiles={khl:'КХЛ',nhl:'NHL',simple:'Упрощённые'};
  const hints=['Минимум','Краткие','Обучение'];
- const reasons={offside:'Вне игры',icing:'Проброс',cover:'Вратарь прижал шайбу',period:'Конец периода'};
+ const reasons={offside:'Вне игры',icing:'Проброс',cover:'Вратарь прижал шайбу',out:'Шайба вне площадки',high:'Высокая клюшка',highGoal:'Гол отменён',period:'Конец периода'};
  function config(v={}){
   const rulesetId=typeof v.rulesetId==='string'&&Object.hasOwn(profiles,v.rulesetId)?v.rulesetId:'khl';
   const discipline=Rink.discipline.normalize(v.discipline);
   const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
   return {rulesetId,discipline,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'03.13',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover']}
+   season:'2026/27',revision:'04.01',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high']}
  }
  function init(settings){
   s.rules=null;
@@ -23,7 +23,7 @@ Rink.official=(()=>{
  }
  function clear(){
   const r=s.rules;if(!r)return;
-  Object.assign(r,{delay:null,blocked:null,zone:null,ice:null,source:null,fraction:0,control:null,side:-1,
+  Object.assign(r,{delay:null,blocked:null,high:null,zone:null,ice:null,source:null,fraction:0,control:null,side:-1,
    note:null,noticeUntil:0,coverSide:null});
  }
  const line=t=>M+dir(t)*25*FT;
@@ -144,11 +144,30 @@ Rink.official=(()=>{
    tag(r,'onside',q.team,{reason:'clear'});r.delay=null;tell('Играем · все вышли из зоны')
   }
  }
+ // Вне площадки и игра высокой клюшкой. До удалений только остановка.
+ function airStop(reason,t,why,number){
+  const side=flank(s.p.x),y=s.p.y;
+  const index=reason!=='out'&&depth(t,y)>0?pair(t?5:3,side):
+   y<line(0)?pair(1,side):y>line(1)?pair(7,side):pair(y<M?3:5,side);
+  return blow(reason,t,index,why,number)
+ }
+ function raised(m,z,shoulders){
+  const r=s.rules;
+  if(!r||s.phase!=='live'||z<=Math.min(shoulders,Rink.geo.goalH))return;
+  r.high={team:m.t,number:m.number,above:z>shoulders,bar:z>Rink.geo.goalH};
+  tag(r,'highContact',m.t,{z,shoulders,number:m.number});
+  if(r.high.above)tell('Клюшка выше плеч · ждём касания')
+ }
  function touch(m,kind){
   const r=s.rules;if(!r||s.phase!=='live')return false;
   if(r.delay){
    refresh(r,r.fraction);
    if(r.delay?.team===m.t)return offside(r.delay,r.delay.number,kind==='pressure'?'Помеха выходу из зоны':'Касание до выхода из зоны')
+  }
+  const h=r.high;
+  if(h&&kind!=='pressure'){
+   if(h.team===m.t&&h.above)return airStop('high',h.team,'Свои сыграли после касания выше плеч',h.number);
+   if(m.t===h.team||kind==='control'||kind==='cover')r.high=null
   }
   cancelIce(m.keeper?'вратарь сыграл шайбой':'касание игрока');
   if(kind==='control'||kind==='cover'){r.source=null;r.blocked=null}
@@ -202,18 +221,18 @@ Rink.official=(()=>{
      g.mode==='poke'&&g.poke>0&&Math.abs(p.x)>N)){
    cancelIce('вратарь вышел за шайбой');return
   }
-  if(s.men.some(m=>m.t!==t&&!m.down&&!m.stun&&!m.block&&dist(m.stick,p)<13&&
+  if(p.z<=Rink.flight.bladeTop&&s.men.some(m=>m.t!==t&&!m.down&&!m.stun&&!m.block&&dist(m.stick,p)<13&&
    Math.hypot(m.vx-p.vx,m.vy-p.vy)<285&&p.lock<=0)){
    cancelIce('соперник мог сыграть');return
   }
   if(r.hybrid&&!q.race&&(p.y-opp(t))*d>=-20*FT&&race(q)){
    cancelIce('атака первой успевает к шайбе');return
   }
-  if((p.y-opp(t))*d>=puckR&&Math.abs(p.x)>N)
+  if((p.y-opp(t))*d>=Rink.geo.goalEdge&&(Math.abs(p.x)>N||p.z>=Rink.geo.goalH))
    return blow('icing',t,endSpot(t,q.side),r.hybrid?'Защита успела к шайбе':'Вынос со своей половины',q.number)
  }
  // Вызывается после каждого перемещения, до приёма шайбы, в обеих ветках физики.
- function segment(x,y,start=0,end=1){
+ function segment(x,y,start=0,end=1,z=s.p.z){
   const r=s.rules,p=s.p;
   if(!r||s.phase!=='live')return false;
   const dy=p.y-y,dx=p.x-x;
@@ -236,11 +255,12 @@ Rink.official=(()=>{
     if(r.delay){tag(r,'onside',q.team,{reason:'exit'});tell('Играем · шайба вышла')}
     r.delay=r.blocked=null
    }
-   if((y-opp(t))*d<puckR&&(p.y-opp(t))*d>=puckR){
-    const a=(opp(t)+puckR*d-y)/dy;
+   const edge=Rink.geo.goalEdge;
+   if((y-opp(t))*d<edge&&(p.y-opp(t))*d>=edge){
+    const a=(opp(t)+edge*d-y)/dy;
     r.fraction=frac(a);
     if(!s.ot&&r.fraction*s.clockStep>=s.time-1e-10)return true;
-    if(Math.abs(x+dx*a)<N-Rink.geo.postR-puckR){
+    if(Rink.flight.inside(x+dx*a,z+(p.z-z)*a)){
      Rink.physics.goalFor(t);return true
     }
     if(icing(r,p))return true
@@ -259,7 +279,10 @@ Rink.official=(()=>{
   if(q?.team===t){
    offside(q,q.number,'Заброс из положения вне игры');return false
   }
-  r.ice=r.delay=r.blocked=null;return true
+  if(r.high?.team===t&&r.high.bar){
+   airStop('highGoal',t,'Касание клюшкой выше перекладины',r.high.number);return false
+  }
+  r.ice=r.delay=r.blocked=r.high=null;return true
  }
  function cover(g,best){
   const r=s.rules;if(!r)return false;
@@ -302,5 +325,5 @@ Rink.official=(()=>{
   return null
  }
  return {config,minutes,profiles,hints,reasons,init,clear,before,after,blow,restart,horn,touch,segment,directed,allowGoal,
-  cover,support,line,depth,blade,endSpot,cancelIce}
+  cover,support,line,depth,blade,endSpot,cancelIce,airStop,raised}
 })();

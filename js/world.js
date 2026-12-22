@@ -7,7 +7,8 @@ const PI=Math.PI,TAU=2*PI,abs=Math.abs,cos=Math.cos,sin=Math.sin,hyp=Math.hypot;
 const FT=6,B=42.5*FT,H=200*FT,M=H/2,G=11*FT,N=(3+1/12)*FT,R=28*FT,dt=1/120;
 const puckR=FT/8,postR=FT/12,netDepth=FT*40/12,aimLimit=N-postR-puckR-1.25;
 const bodyR=FT*1.14,modelUnit=(1.85/.3048)*FT/68,keeperUnit=(1.91/.3048)*FT/69;
-const geo=Object.freeze({FT,puckR,postR,netDepth,aimLimit,bodyR,modelUnit,keeperUnit});
+const puckH=FT/12,goalH=4*FT,goalEdge=puckR+FT/12;
+const geo=Object.freeze({FT,puckR,puckH,postR,goalH,goalEdge,netDepth,aimLimit,bodyR,modelUnit,keeperUnit});
 const record=(type,data={})=>{
  if(!state.events)return;
  if(state.events.length>=2400)state.events.splice(0,200);

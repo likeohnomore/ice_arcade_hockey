@@ -47,7 +47,7 @@ function stickPos(s){
  for(const d of [1,-1]){
   const y=d===1?G:H-G,off=(k.y-y)*d,edge=N+postR+puckR;
   if(abs(k.x)<edge&&off<puckR&&off> -netDepth-puckR){
-   if((s.y-y)*d>0)k.y=y+d*(carry&&abs(k.x)<N-postR-puckR?-1:puckR);
+   if((s.y-y)*d>0)k.y=y+d*(carry&&abs(k.x)<N-postR-puckR?-Rink.geo.goalEdge-.25:puckR);
    else if(abs(s.x)>N)k.x=Math.sign(s.x)*edge;
    else k.y=y-d*(netDepth+puckR)
   }

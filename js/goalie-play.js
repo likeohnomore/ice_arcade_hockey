@@ -9,7 +9,7 @@ const every=5/60;
 function init(g){
  Object.assign(g,{seen:null,vision:'clear',eye:0,peek:0,post:0,body:g.glance,
   head:g.glance,brace:0,coolPush:0,after:-1,sideLoad:0,transfer:null,
-  move:'set',screen:false,shooting:false,depth:14,choice:'set',lostAt:null});
+  move:'set',screen:false,shooting:false,handZ:18,highSide:0,handReach:0,highUntil:-1,depth:14,choice:'set',lostAt:null});
  return g
 }
 // Маска может перемещаться относительно корпуса. Знание, с какой стороны
@@ -22,6 +22,8 @@ function ray(g,p,shift){
   const u=((m.x-x)*dx+(m.y-y)*dy)/r2;
   if(u<=0||u>=1||r2*(1-u)*(1-u)<8*8)continue;
   const a=m.x-x-u*dx,b=m.y-y-u*dy;
+  const eyeZ=27-g.drop*7;
+  if(eyeZ+(p.z-eyeZ)*u>(m.block?18:33))continue;
   const width=m.block?4.7:7.15;
   if(a*a+b*b<width*width)return false
  }
@@ -39,7 +41,7 @@ function observe(g){
  const visible=clear&&!mesh||p.frozen===g;
  if(visible){
   const rival=p.holder&&p.holder.t!==g.t;
-  const q={x:p.x,y:p.y,vx:p.vx,vy:p.vy,at:now,held:!!p.holder,rival:!!rival,
+  const q={x:p.x,y:p.y,vx:p.vx,vy:p.vy,z:p.z,vz:p.vz,at:now,held:!!p.holder,rival:!!rival,
    exposed:rival&&dist(p.holder,p)>13&&dist(g,p)+6<dist(g,p.holder),
    player:rival?p.holder:null,frozen:!!p.frozen};
   g.seen=q;g.lostAt=null;g.vision=middle?'clear':'peek';
@@ -59,6 +61,7 @@ function observe(g){
  const age=Math.max(0,now-q.at),time=.14*(1-Math.exp(-age/.14));
  const decay=clamp(1-age/.23,0,1);
  return {x:q.x+q.vx*time,y:q.y+q.vy*time,vx:q.vx*decay,vy:q.vy*decay,
+  z:Rink.flight.height(q,time),vz:(q.vz||0)-time*Rink.flight.gravity,
   held:q.held,obscured:true}
 }
 // Ищем адресата с реальной линией на другой фланг. Чужие намерения,
@@ -140,6 +143,12 @@ function decide(g,p){
  const crossing=p.held?null:Rink.goalies.forecast(g,p);
  const fast=!p.held&&hyp(p.vx,p.vy)>245;
  if(g.poke>0||g.lunge>0||p.frozen)return;
+ if(!p.obscured&&crossing&&fast&&crossing.time<.33){
+  if(crossing.z>9){
+   g.highSide=Math.sign(crossing.block-g.x);
+   g.handZ=clamp(crossing.z,11,24);g.highUntil=now+Math.min(.33,crossing.time+.075)
+  }else g.highUntil=-1
+ }
  // Следующий толчок требует опоры. Остаточное движение помогает в свою
  // сторону, а при смене направления часть времени уходит на торможение.
  const since=now-g.lastTouch,after=g.lastTouch>=0&&since<.62&&g.outletAt==null;
@@ -183,7 +192,7 @@ function decide(g,p){
  if(z>25)g.post=0;
  position(g,p);
  if(after&&!rush&&z>93&&p.vy*d>0){g.dive=Math.min(g.dive,.06);g.glove=Math.min(g.glove,.08)}
- if(p.obscured||z>107||z<7||g.readyAt>now||g.recover>0&&!smother)return;
+ if(p.obscured||p.z>Rink.flight.bladeTop||z>107||z<7||g.readyAt>now||g.recover>0&&!smother)return;
  const r=dist(g,p),v=hyp(p.vx,p.vy);
  const approachSpeed=((g.x-p.x)*p.vx+(g.y-p.y)*p.vy)/(r||1);
  const bladeDistance=dist(g,{x:p.x+p.vx*.068,y:p.y+p.vy*.068});
@@ -217,7 +226,9 @@ function guard(g){
  g.body=turn(g.body,d*PI/2+clamp(diff(g.glance,d*PI/2),-.78,.78),dt*(g.drop>.5?3.9:6.4));
  const dx=g.tx-g.x,dy=g.ty-g.y;
  const pushing=g.mode==='push'&&g.dive>0;
- const down=g.dive>0||g.glove>0||fixed,base=abs(dx)<6;
+ const high=state.age<g.highUntil&&!fixed;
+ g.handReach=approach(g.handReach,high&&g.plant<=0?1:0,dt*10);
+ const down=g.dive>0&&!high||g.glove>0||fixed,base=abs(dx)<6;
  g.move=fixed?'hold':g.plant>0?'plant':pushing?'push':g.brace>0?'poke':down?'slide':base?'shuffle':'stride';
  const cap=fixed?34:g.brace>0?36:g.plant>0?0:pushing?104:g.recover>0?44:down?163:base?74:151;
  const accel=g.plant>0?880:pushing?1150:g.recover>0?710:down?1100:1460;

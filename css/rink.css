@@ -508,3 +508,11 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
 .dekeLegend span:before{content:'';display:inline-block;width:14px;height:4px;margin:0 6px 3px 0;border-radius:5px;background:#ff745c}
 .dekeLegend span:nth-child(2):before{background:#40d5ab}.dekeLegend span:nth-child(3):before{background:#5caeff}
 @media(max-height:520px){.comboLine{font-size:21px;padding:6px;margin:8px 0}.dekeTrack{max-height:80px}}
+
+/* В замедленном показе две команды видны рядом, движение не требуется. */
+#pad.airLesson .joy{display:none}
+#pad.airLesson button{width:clamp(110px,35vw,158px);height:48px;bottom:var(--base);border-radius:15px;letter-spacing:.04em}
+#pad.airLesson #pass{right:calc(50% + 6px)}
+#pad.airLesson #main{right:auto;left:calc(50% + 6px)}
+#pad #pass[data-label="НАВЕС"]{border:3px solid #a2edff}
+#pad #main.charge[data-high="true"]{border-color:#ffdf8a;text-shadow:0 1px 3px #642902;background:radial-gradient(#9c331df2 56%,transparent 58%),conic-gradient(#ffb735 var(--power),#bd2629ee 0deg)}

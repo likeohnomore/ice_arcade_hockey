@@ -5,7 +5,9 @@ const { B, H, N, abs, accent, angle, clamp, cos, diff, dir, dist, feedback, gap,
 
 const {aimLimit}=Rink.geo;
 function take(s){
+ if(state.p.z>Rink.flight.bladeTop)return;
  if(state.rules&&Rink.official.touch(s,'control'))return;
+ Rink.flight.floor(state.p);
  if(state.pin)Rink.boards.finish('take');
  if(state.p.holder&&state.p.holder!==s)state.p.holder.shield=state.p.holder.shelter=0;
  state.p.contacts.clear();state.p.deflected=false;state.p.bounce=null;state.p.putBack=false;
@@ -70,6 +72,7 @@ function take(s){
 }
 
 function release(s,vx,vy,delay=.2){
+ Rink.flight.floor(state.p);state.p.touchedBy=null;
  if(state.pin?.h===s)Rink.boards.finish(s.intent?.kind||'lost');
  state.p.chip=null;keys.crease=null;s.clearUntil=0;
  s.shield=s.shelter=0;
@@ -108,6 +111,7 @@ const routeTo=Rink.passing.classic;
 function laneClear(s,f){
  const from=s.keeper?s:state.p.holder===s?state.p:s;
  const aim=Rink.passing.route(s,f,from);
+ if(Rink.flight.passPlan(s,f,aim,from))return true;
  if(aim.safe!==undefined)return aim.safe;
  const point={x:aim.tipX,y:aim.tipY};
  const len=dist(from,point);
@@ -150,14 +154,17 @@ function bestMate(s,x=0,y=0){
  }
  return best
 }
-function sendPass(s,f,cut=false){
+function sendPass(s,f,cut=false,flat=false){
  const p=state.p,route=Rink.passing.route(s,f,p);
+ const lift=!flat&&Rink.flight.passPlan(s,f,route,p);
+ if(lift)route.speed=lift.speed;
  Rink.tactics.afterPass(s,f,route,cut);
  if(state.run?.manual)accent('ПАС И ВЫХОД',.7);
  const dx=route.tipX-p.x,dy=route.tipY-p.y;
  const len=hyp(dx,dy)||1;
  const vx=dx/len*route.speed,vy=dy/len*route.speed;
  if(s.keeper){
+  Rink.flight.floor(p);p.touchedBy=null;
   Object.assign(p,{vx,vy,frozen:null,holder:null,last:s,shot:false,lock:.055,loose:0});
   state.stats.outlets[s.t]++
  }else{
@@ -170,6 +177,7 @@ function sendPass(s,f,cut=false){
   if(state.mode!=='match')feedback(route.kind==='lead'?'Пас на ход':'Пас под крюк')
  }
  p.route=route;p.target=f;p.flight=len/route.speed+.24;
+ if(lift)Rink.flight.saucer(s,lift);
  p.trail.length=0;keys.queuedAim=null;keys.queue=0;keys.returnPass=null;
  if(!state.aiOnly&&s.t===0){
   state.user=f===state.dekeDrill?.mate?state.dekeDrill.u:f;state.handOff=state.user;Rink.record("marker",{number:f.number});f.challenge=null;keys.held=false;
@@ -351,6 +359,13 @@ function arm(s,kind,power=0,to=null,one=false,aim=null){
  if(state.p.holder!==s||s.down>0||s.stun>0||s.intent&&kind!=='pass')return;
  if(state.boardDrill?.finished||state.checkDrill||state.bank&&state.bank.stage!=='finish')return;
  const isPass=kind==='pass',y=isPass?to.y:opp(s.t);
+ // Обе команды читают положение щитков. Открытый верх важнее дальней дистанции.
+ if(!isPass&&!one&&s.secondChance<=state.age&&(state.aiOnly||s!==state.user)&&state.mode==='match'){
+  const g=state.keepers.find(k=>k.t!==s.t);
+  if(g&&dist(s,g)>56&&(g.drop>.58||!Rink.tactics.rookie(s.t)&&
+    Math.sin(state.age*2.7+Rink.tactics.aimPhase(s))>.48))
+   power=Math.max(power,g.drop>.58?.92:.82)
+ }
  const bias=aimBias(s);
  const x=isPass?to.x:clamp(aim??bias*aimLimit,-aimLimit,aimLimit);
  const a=Math.atan2(y-s.y,x-s.x),delta=abs(diff(a,s.face));
@@ -365,6 +380,9 @@ function fire(s){
  if(a.kind==='dump'){
   const speed=mix(575,894,a.power);
   release(s,a.dx*speed,a.dy*speed,.21);
+  if(!a.quick&&a.power>.76){
+   state.p.air='clear';state.p.vz=60+90*(a.power-.76)/.24
+  }
   Object.assign(state.p,{attempt:null,attackSide:-1,rebound:0,lastShot:''});
   if(state.rules)Rink.official.directed(s,'clear');
   state.stats.clears[s.t]++;s.follow=.16;s.wind=0;
@@ -385,15 +403,17 @@ function fire(s){
   if(state.rules)Rink.official.directed(s,'shot');
   state.p.origin={x:state.p.x,y:state.p.y};state.shots[s.t]++;
   state.p.attempt=++state.sequence;state.p.putBack=!!a.putBack;
+  Rink.flight.shoot(s,a);
   Rink.record('shot',{id:state.sequence,team:s.t,number:s.number,x:s.x,y:s.y,aim:a.x,power:a.power,one:a.one});
   if(a.one)state.stats.one[s.t]++;
   if(a.putBack)state.stats.followShots[s.t]++;
   state.p.lastShot=a.one?'С ХОДУ':a.putBack?'ДОБИВАНИЕ':a.power>.55?'ЩЕЛЧОК':'КИСТЕВОЙ';
   state.p.deflected=false;
-  if(a.one||a.putBack)accent(state.p.lastShot,.6);
+  if(state.p.air==='high')state.p.lastShot='ВЕРХОМ';
+  if(a.one||a.putBack||state.p.air==='high')accent(state.p.lastShot,.6);
   if(a.one||a.power>.6)impact(.6);
   s.wind=0;
-  if(s.t===0){state.shotStyle=a.one?'С ходу':a.putBack?'Добивание':a.power>.55?'Щелчок':'Кистевой';feedback(state.shotStyle)}
+  if(s.t===0){state.shotStyle=state.p.air==='high'?'Бросок верхом':a.one?'С ходу':a.putBack?'Добивание':a.power>.55?'Щелчок':'Кистевой';feedback(state.shotStyle)}
   playSound(a.one||a.power>.55?'slap':'shot')
  }
  s.follow=a.kind==='pass'?.13:.245;

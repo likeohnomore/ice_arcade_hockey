@@ -48,7 +48,7 @@ function loop(now){
   // только полные шаги физики. У учебных повторов отдельная скорость.
   const pace=view.screen==='play'&&!view.demonstrating&&!drill?.demo?view.playRate:1;
   const scale=pace*(view.screen==='home' ? .7 : view.demonstrating ? .275 : drill ? rate :
-   state.creaseDrill&&!view.reduce ? .29 : slowContact ? .48 : 1);
+   state.airDrill ? .21 : state.creaseDrill&&!view.reduce ? .29 : slowContact ? .48 : 1);
   acc+=elapsed*scale;
   let steps=0;
   // При 60 Гц два полных шага иногда отличаются от dt*2 на машинный эпсилон.

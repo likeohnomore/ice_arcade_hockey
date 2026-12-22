@@ -16,7 +16,9 @@ function forecast(g,p){
  const time=(net-p.y)/p.vy,x=p.x+p.vx*time;
  if(time>.64||abs(x)>N+1)return null;
  const intercept=clamp((g.y-p.y)/p.vy,0,time);
- return {time,x,block:p.x+p.vx*intercept}
+ const z=Rink.flight.height(p,intercept),lineZ=Rink.flight.height(p,time);
+ if(lineZ>Rink.flight.barZ+Rink.geo.postR&&z>32)return null;
+ return {time,x,block:p.x+p.vx*intercept,z,lineZ}
 }
 function guard(g){Rink.goaliePlay.guard(g)}
 function blade(g){
@@ -29,8 +31,22 @@ function touch(g,p){
  if(p.frozen||!p.shot&&state.age-g.lastTouch<.14)return null;
  const dx=p.x-g.x,dy=(p.y-g.y)*dir(g.t);
  if(dy<-14||abs(dx)>51||dy>53)return null;
- if(g.poke>0&&dist(blade(g),p)<5)return 'poke';
+ const z=p.z||0;
+ if(z<=Rink.flight.bladeTop&&g.poke>0&&dist(blade(g),p)<5)return 'poke';
  const side=Math.sign(dx),stretch=side===g.slide?g.reach*1.3+g.secondReach*2.35:0;
+ // Щитки складываются в «бабочку». Над ними остаются корпус, ловушка и блин.
+ const padTop=10.6-4.1*g.drop;
+ if(z>padTop){
+  const reach=side===g.highSide?g.handReach:0;
+  const handZ=18-6*g.drop+(g.handZ-18+6*g.drop)*reach;
+  const handX=side*(9.4+3.45*reach)+g.lean*1.6;
+  if(side&&hyp((dx-handX)/4.3,(dy-4)/4.6,(z-handZ)/4.85)<=1)
+   return side===dir(g.t)?'glove':'blocker';
+  const chestX=2.4*g.lean+1.6*g.slide*g.drop;
+  const head=z>23-6*g.drop;
+  if(z>32-7*g.drop||hyp((dx-chestX)/(head?4.7:7.55),dy/(head?6:8))>1)return null;
+  return head?'mask':'body'
+ }
  const width=7.3+g.drop*5+stretch;
  if(hyp(dx/width,dy/(g.lunge>0?14:8))>1)return null;
  return abs(dx)<5?'body':'pad'
@@ -45,13 +61,15 @@ function stop(g,part){
  const square=clamp(1-abs(diff(g.body??d*PI/2,Math.atan2(g.vy-p.vy,g.vx-p.vx)))/1.57,0,1);
  const cushion=g.drop*clamp(1-abs(offset)*.88,0,1)*clamp(1-abs(g.vx)/200,0,1);
  const pocket=threshold+240*cushion-35*(1-square)-(g.vision==='screen'?44:0);
- const catchable=!carrier&&part!=='poke'&&(g.recover<=0||g.lunge>0&&relative<154)&&
-  relative<=pocket&&(abs(offset)<.66||v<285);
+ const glove=part==='glove',high=(p.z||0)>Rink.flight.bladeTop;
+ const catchable=!carrier&&part!=='poke'&&part!=='mask'&&part!=='blocker'&&(g.recover<=0||g.lunge>0&&relative<154)&&
+  relative<=(glove?pocket+154*g.handReach:pocket)&&(glove||abs(offset)<.66||v<285);
  if(state.rules&&Rink.official.touch(g,catchable?'cover':'save'))return;
  if(carrier)actions.release(carrier,0,0,.32);
  // Касание щитка вне створа само по себе не даёт зачёт за точность.
- const onTarget=(state.lesson||state.dekeDrill)&&shot&&abs(forecast(g,p)?.x??Infinity)<N-Rink.geo.postR-Rink.geo.puckR;
- Rink.record('keeper',{team:g.t,part,attempt:p.attempt,shot,catchable,vision:g.vision,move:g.move,...(state.lesson||state.dekeDrill?{onTarget}:{})});
+ const trace=(state.lesson||state.dekeDrill)&&shot&&forecast(g,p);
+ const onTarget=!!trace&&Rink.flight.inside(trace.x,trace.lineZ);
+ Rink.record('keeper',{team:g.t,part,z:p.z,attempt:p.attempt,shot,catchable,vision:g.vision,move:g.move,...(state.lesson||state.dekeDrill?{onTarget}:{})});
  const attempt=p.attempt;
  const repeat=shot&&p.putBack&&p.last?.t!==g.t&&p.savedAttempt!==attempt;
  if(repeat){state.stats.secondSaves[g.t]++;Rink.record('secondSave',{team:g.t,attempt})}
@@ -62,11 +80,12 @@ function stop(g,part){
  g.secondReach=0;g.lastTouch=state.age;g.cover=0;g.lunge=0;
  p.chip=null;p.shot=false;p.target=null;p.route=null;p.flight=0;p.trail.length=0;
  p.rebound=0;keys.queue=0;keys.followUp=0;keys.queuedAim=null;
- g.glove=.25;g.dive=.32;g.slide=Math.sign(offset);g.tx=g.x;g.ty=g.y;
+ g.glove=.25;g.dive=high?.09:.32;g.slide=Math.sign(offset);g.tx=g.x;g.ty=g.y;
  playSound('save');
  if(catchable){
   keys.crease=null;g.mode='hold';g.poke=0;g.hold=state.mode==='match'?.68:.85;
   state.stats.catches[g.t]++;p.frozen=g;
+  Rink.flight.floor(p);p.touchedBy=null;
   p.contacts.clear();p.deflected=false;p.putBack=false;
   p.vx=p.vy=p.loose=0;p.last=null;p.attempt=null;p.bounce=null;p.lastShot='';p.origin=null;
   keys.held=false;g.vx*=.3;g.vy*=.3;
@@ -115,6 +134,9 @@ function stop(g,part){
   p.x+=dx*1.25;
   p.y=g.y+(front?d:-d)*Math.max(9,abs(p.y-g.y)+1)
  }
+ p.touchedBy=g;
+ if(high)p.vz=-Math.max(31,abs(p.vz)*.5);
+ else if(p.z>0)p.vz=abs(p.vz)*.32;
  Rink.contacts.note(part,v,g);
  p.lock=.047;p.loose=0;p.contacts.clear();p.deflected=true;
  g.recover=part==='poke'?.15:.255;g.mode=part==='poke'?'poke':'recovery';
@@ -122,7 +144,7 @@ function stop(g,part){
  p.rebound=tune.reboundTime;p.attackSide=1-g.t;
  if(keys.crease?.id===attempt)keys.crease.until=state.age+.52;
  if(p.last)p.last.lock=Math.min(.058,p.last.lock);
- feedback('Отскок от щитка');
+ feedback(part==='blocker'?'Отскок от блина':glove?'Отскок от ловушки':part==='mask'?'Отскок от маски':part==='body'?'Вратарь отбил корпусом':'Отскок от щитка');
  if(!state.aiOnly&&dist(state.user,p)<220){
   if(repeat)accent('ВТОРОЙ СЕЙВ',.56);
   else if(!keys.crease)accent(p.attackSide?'ВЫНЕСИ ШАЙБУ':'ДОБИВАЙ!',.5)

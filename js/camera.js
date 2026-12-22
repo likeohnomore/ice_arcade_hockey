@@ -125,9 +125,29 @@ function updateCam(elapsed){
    if(phone&&h<=530)f.cy=H*.54
   }
  }else{x=0;y=100}
+ if(state.airDrill&&!wide&&!home&&view.screen!=='lens'){
+  const q=state.airDrill;
+  x=0;y=Rink.opp(q.t)/FT-Rink.dir(q.t)*(q.index===2?23:14);
+  f.k=Math.min(W/(side?56:33),room/((side?27:52)*Math.max(.42,Y)+11));
+ }
  const smooth=snap||wide||spot?1:1-Math.exp(-elapsed*(state.phase==='goal'?8:10));
  f.worldX=mix(f.worldX,x,smooth);f.worldY=mix(f.worldY,y,smooth);
  axes();
+ // При сравнении траекторий кадр не следует за шайбой. Оставляем весь
+ // створ ниже подсказки, даже когда телефон повёрнут горизонтально.
+ if(state.airDrill&&!wide&&!home&&view.screen!=='lens'){
+  const q=state.airDrill,gy=Rink.opp(q.t)/FT;
+  const near=gy-Rink.dir(q.t)*(q.index===2?44:33);
+  const ceiling=Math.min(h*.305,h<=500?93:108)*H/h;
+  const bottom=H-Math.min(h*.23,phone?80:55)*H/h;
+  let lo=Infinity,hi=-Infinity;
+  for(const x of [-4,4])for(const y of [gy,near])for(const z of [0,6]){
+   const dy=scene.project(x,y,z).sy-f.cy;
+   lo=Math.min(lo,dy);hi=Math.max(hi,dy)
+  }
+  const fit=Math.min(1,(bottom-ceiling)/Math.max(1,hi-lo));
+  f.k*=fit;f.cy=(ceiling+bottom-(lo+hi)*fit)/2;scene.frame(f)
+ }
  if(wide){
   // В перспективе ближняя торцевая линия крупнее дальней. Учитываем реальный контур.
   let fit=Infinity;
@@ -145,7 +165,7 @@ function updateCam(elapsed){
  if(spot){
   // Стик выбирает фланг, его касание не должно сдвигать лед под игроком.
   sx=call?transfer.sx*(1-pan):0;sy=call?transfer.sy*(1-pan):0
- }else if(!home&&!wide&&!a.clipped){
+ }else if(!home&&!wide&&!a.clipped&&!state.airDrill){
   const margin=Math.min(75,W*.12);
   tx=clamp(a.sx,margin,W-margin)-a.sx;
   const ease=snap?1:1-Math.exp(-elapsed*16);

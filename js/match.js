@@ -22,18 +22,21 @@ function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null
  state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
  Rink.official.init(type==='match'&&practiceSpot===null?settings:null);
  state.resultText=state.shotStyle='';state.resultUntil=0;
- state.stats={checks:[0,0],late:[0,0],rough:[0,0],draws:[0,0],activeBlocks:[0,0],clears:[0,0],boxes:[0,0],secondSaves:[0,0],pins:[0,0],scrums:[0,0],lead:[0,0],stick:[0,0],catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],dislodged:[0,0],falls:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
+ state.stats={highShots:[0,0],saucers:[0,0],checks:[0,0],late:[0,0],rough:[0,0],draws:[0,0],activeBlocks:[0,0],clears:[0,0],boxes:[0,0],secondSaves:[0,0],pins:[0,0],scrums:[0,0],lead:[0,0],stick:[0,0],catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],dislodged:[0,0],falls:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
  state.marks=[];state.dust=[];
  if(type==='match'&&Number.isInteger(practiceSpot)&&Rink.faceoff.spots[practiceSpot])resetRound(practiceSpot,'practice',true);
  else resetRound()
 }
 
-function resetRound(index=0,reason=state.serial?'goal':'start',practice=false){
+function resetRound(index=0,reason=state.serial?'goal':'start',practice=false,replay=null){
+ state.airDrill=null;
  Rink.official.clear();state.draw=null;
  state.slot=null;state.creaseDrill=null;state.pin=null;state.boardDrill=null;state.handOff=null;state.run=null;
  clearKeys();state.goalTeam=-1;state.scorer=null;state.goalLabel='';state.kick=state.flash=0;state.eventUntil=0;state.men=[];state.keepers=[];state.noticeT=0;state.serial++;state.dust=[];
  state.p={z:0,vz:0,attempt:null,frozen:null,route:null,rebound:0,attackSide:-1,deflected:false,contacts:new Map(),bounce:null,putBack:false,lastPass:-10,passTeam:-1,lastShot:'',x:0,y:M,vx:0,vy:0,holder:null,last:null,shot:false,target:null,flight:0,lock:0,loose:0,trail:[],origin:null};
- if(state.mode==='crease'){
+ if(state.mode==='height'){
+  Rink.flightDrill.setup(replay?.t,replay?.index)
+ }else if(state.mode==='crease'){
   state.phase='live';state.creaseDrill=Rink.crease.drill()
  }else if(state.mode==='boards'){
   state.phase='live';state.boardDrill=Rink.boards.drill()
@@ -60,7 +63,8 @@ function resetRound(index=0,reason=state.serial?'goal':'start',practice=false){
  Rink.tactics.reset();
  for(const s of state.men)skating.stickPos(s);
  if(state.trial)Rink.stops.setRoute();
- if(state.mode!=='match'&&state.mode!=='free'&&!state.creaseDrill){
+ if(state.airDrill)Rink.flightDrill.ready(state.airDrill);
+ else if(state.mode!=='match'&&state.mode!=='free'&&!state.creaseDrill){
   const first=state.boardDrill?.h||state.checkDrill?.carrier||state.user;
   actions.take(first);skating.stickPos(first);Object.assign(state.p,first.stick)
  }
@@ -76,6 +80,7 @@ function tick(clockStep=dt,inputStep=clockStep,stamp=null){
  state.inputStamp=stamp;
  state.clockStep=clockStep;
  state.inputTime+=inputStep;
+ if(state.airDrill)return Rink.flightDrill.advance(state.airDrill);
  const practice=state.dekeDrill;
  if(practice){
   if(!Rink.dekeDrills.advance(practice))return;
@@ -251,6 +256,7 @@ function updateParticles(){
 function celebrate(){
  // После сирены тела продолжают скользить, автор гола поворачивается к трибунам.
  const passed=tune.goalPause-state.stageTime;
+ Rink.flight.step(state.p,dt);
  state.p.y=approach(state.p.y,opp(state.goalTeam)+dir(state.goalTeam)*12,dt*167);
  state.p.x=clamp(state.p.x,-15,15);
  for(const s of state.men){

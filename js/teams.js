@@ -178,7 +178,7 @@ function ai(s){
    if(b?.owner===s&&state.age<b.until){tx=b.target.x;ty=b.target.y}
    else{
     const eta=state.draw?.tied>0?clamp(dist(s,state.p)/640,.014,.135):clamp(dist(s,state.p)/450,.018,.29);
-    tx=state.p.x+state.p.vx*eta;ty=state.p.y+state.p.vy*eta
+    ({x:tx,y:ty}=Rink.flight.chase(state.p,eta))
    }
   }
  }else if(state.p.frozen){
@@ -209,7 +209,7 @@ function ai(s){
     tx=line.release.x;ty=line.release.y-d*34
    }else if(open){
     const eta=clamp(dist(s,state.p)/450,.02,state.p.rebound>0?.19:.33);
-    tx=state.p.x+state.p.vx*eta;ty=state.p.y+state.p.vy*eta;fast=state.p.rebound>0||dist(s,state.p)>75
+    ({x:tx,y:ty}=Rink.flight.chase(state.p,eta));fast=state.p.rebound>0||dist(s,state.p)>75
    }else{
     const deep=(state.p.y-own(t))*d;
     const lead=pro?clamp(dist(s,h)/760,.075,.165):.094;

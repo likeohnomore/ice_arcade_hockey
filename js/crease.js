@@ -12,6 +12,7 @@ Rink.crease=(()=>{
   const p=state.p,who=p.holder||(p.shot?p.last:null);
   if(!live()||!who||who.t===s.t||!ready(s)||s.block||s.poke||s.cool||s.follow||state.pin)return false;
   const z=depth(s,s.t),from=depth(p,s.t);
+  if(p.shot&&Rink.flight.height(p,clamp((s.y-p.y)/p.vy,0,.4))>18)return false;
   if(z<17||from<z+8||from>275||abs(p.x)>183||dist(s,p)>196)return false;
   return (p.shot||dist(s,who)>45)&&abs(s.x-p.x*z/from)<(manual(s)&&!p.shot&&!(Rink.systems.enabled()?Rink.visibleWind(who)>.18:who.intent)?24:41)
  }
@@ -65,7 +66,7 @@ Rink.crease=(()=>{
   const post={x:side*32,y:own(t)+d*47};
   const line=state.lines[attack],back=state.lines[t];
   const nearest=(list,spot,except)=>list.filter(s=>ready(s)&&s!==except).sort((a,b)=>dist(a,spot)-dist(b,spot))[0];
-  const target={x:p.x+p.vx*.12,y:p.y+p.vy*.12};
+  const target=Rink.flight.chase(p,.12);
   // Когда игрок стоит в стороне, напарник продолжает погоню сам.
   const hunt=list=>{
    const first=nearest(list,target);
@@ -106,7 +107,7 @@ Rink.crease=(()=>{
   }
   if((s===c.chase||s===c.carrier)&&!c.flight){
    const t=clamp(dist(s,p)/440,.018,.225);
-   return {x:p.x+p.vx*t,y:p.y+p.vy*t,fast:true}
+   return {...Rink.flight.chase(p,t),fast:true}
   }
   if(s===c.runner&&s!==p.last)return {...c.post,fast:true};
   if(s===c.marker&&c.runner){

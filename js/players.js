@@ -155,7 +155,7 @@ Rink.players=(()=>{
   rod(chest,head,3.68,k.dark);
   helmet(head,s.glance+shoulder*.50+Rink.diff(axisAngle,s.glance)*fall,k);
   let grip=pos(chest,f,9.83-5*block+check*3.5+6*jab,r,-i*4+deke*7+guard*5+i*6*block,-10.65-4*block+wind*6+follow*7);
-  const h=1.83+follow*21;
+  const h=1.83+follow*21+(s.bladeZ||0)/Rink.geo.modelUnit;
   let tip=[(s.stick.x-s.x)/Rink.geo.modelUnit,(s.stick.y-s.y)/Rink.geo.modelUnit,h];
   const back=Rink.contacts.heel(s);
   let heel=[(back.x-s.x)/Rink.geo.modelUnit,(back.y-s.y)/Rink.geo.modelUnit,h];
@@ -209,6 +209,10 @@ Rink.players=(()=>{
   helmet(head,g.glance,k,true);
   for(const j of [-1,1]){
    let hand=pos(chest,r,j*(18.5+g.reach*5.2),f,8.4,-9+(g.slide===j*d?g.reach*12:0));
+   if(g.highSide===j*d&&g.handReach>0&&!holding){
+    const target=[j*d*12.85+1.6*g.lean,4*d,g.handZ];
+    hand=at(hand,target.map(n=>n/Rink.geo.keeperUnit),g.handReach)
+   }
    if(j===1&&holding)hand=pos(chest,r,11.5,f,10,-4);
    arm(add(chest,r,j*10.4),hand,j,f,r,k,true);
    if(j===1){

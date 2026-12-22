@@ -3,8 +3,8 @@
 (() => {
 const { B, G, H, M, N, R, abs, accent, actions, angle, clamp, clearKeys, cos, diff, dir, dist, dt, feedback, gap, hyp, impact, keys, match, mix, playSound, posts, say, sin, skating, speed, state, tune } = Rink;
 
-const {bodyR,puckR,postR,netDepth}=Rink.geo;
-const open=N-postR-puckR;
+const {bodyR,puckR,postR,netDepth,goalH,FT,goalEdge}=Rink.geo;
+const air=Rink.flight;
 const contacts=Rink.contacts;
 function wall(s,r,e){
  const u=clamp(s.x,-B+R,B-R),v=clamp(s.y,R,H-R);
@@ -15,10 +15,19 @@ function wall(s,r,e){
  const k=s.vx*x+s.vy*y;
  if(k>0&&s===state.p&&!s.holder){
   const before=speed(s);
+  const glass=s.z>3.5*FT,top=(abs(s.y-M)>25*FT?11.5:8.5)*FT;
+  if(s.z>top){
+   const team=s.touchedBy?.t??s.last?.t??(s.y<M?0:1);
+   const detail=s.deflected?'Вылет после рикошета':'Прямой вылет за стекло';
+   Rink.record('out',{team,direct:!s.deflected,z:s.z,x:s.x,y:s.y});
+   if(state.rules){Rink.official.airStop('out',team,detail);return}
+   if(state.mode!=='match'){match.resetRound();feedback(detail);return}
+  }
   contacts.reflect(s,'board',-x,-y);
+  if(glass)s.vz*=.76;
   contacts.loose(s);s.deflected=true;s.shot=false;
   if(state.bank?.stage==='out')state.bank.stage='back';
-  if(k>30)contacts.note('board',before);
+  if(k>30)contacts.note(glass?'glass':'board',before);
   if(k>115)playSound('wall');
   if(k>480)impact(.38);
   return
@@ -78,7 +87,7 @@ function collide(){
    a.vx-=nx*jolt*share;a.vy-=ny*jolt*share;b.vx+=nx*jolt*(2-share);b.vy+=ny*jolt*(2-share);
   }
   for(const g of state.keepers)if(separate(a,g.x,g.y,bodyR+8))a.rush=0;
-  wall(a,bodyR,.07);netSolid(a,bodyR);skating.stickPos(a)
+  wall(a,bodyR,.07);netSolid(a,bodyR);skating.stickPos(a);contacts.lift(a)
  }
 }
 
@@ -106,13 +115,11 @@ function battle(){
    const part=Rink.goalies.touch(g,state.p);
    if(part){Rink.goalies.stop(g,part);return}
   }
-  if(!state.rules&&abs(state.p.x)<open&&((oldY>=G&&state.p.y<G)||(oldY<=H-G&&state.p.y>H-G))){
-   feedback('Завёз шайбу за линию');goalFor(state.p.y<M?0:1);return
-  }
+  if(!state.rules&&air.crossed(state.p,oldX,oldY,0))return;
   if(h.intent&&(h.intent.left-=dt)<=0){
    const x=state.p.x,y=state.p.y;state.p.x=k.x;state.p.y=k.y;
    if(oldY>=G&&oldY<=H-G)state.p.y=clamp(state.p.y,G,H-G);
-   if(state.rules&&Rink.official.segment(x,y,1,1))return;
+   if(state.rules?Rink.official.segment(x,y,1,1):air.crossed(state.p,x,y,0))return;
    actions.fire(h)}
   return
  }
@@ -123,15 +130,17 @@ function goalFor(t){
  if(state.rules&&!Rink.official.allowGoal(t))return;
  Rink.boards.finish('goal');
  if(state.p.holder)state.p.holder.shield=state.p.holder.shelter=0;
- if(state.mode!=='match'&&!state.creaseDrill&&t===1){match.resetRound();return}
- Rink.record('goal',{team:t,attempt:state.p.attempt,last:state.p.last?.number||null,x:state.p.x,y:state.p.y});
+ if(state.mode!=='match'&&!state.creaseDrill&&!state.airDrill&&t===1){match.resetRound();return}
+ Rink.record('goal',{team:t,z:state.p.z,attempt:state.p.attempt,last:state.p.last?.number||null,x:state.p.x,y:state.p.y});
  state.score[t]++;state.phase='goal';state.stageTime=tune.goalPause;state.goalTeam=t;
  state.scorer=state.p.last?.t===t?state.p.last:null;
  if(state.scorer&&!state.p.holder&&state.p.putBack)state.stats.followGoals[t]++;
  state.goalLabel=state.scorer?.number?'№ '+state.scorer.number+'   ·   '+(state.p.holder?'ПРОХОД':state.p.putBack?'ДОБИВАНИЕ':state.p.deflected?'РИКОШЕТ':state.p.lastShot||'ГОЛ'):
   state.p.holder&&state.p.holder.t!==t?'АВТОГОЛ':'ШАЙБА В ВОРОТАХ';
  state.flash=.48;impact(1.4);
- state.p.vx=state.p.vy=0;state.p.holder=null;state.p.target=null;state.p.shot=false;state.p.trail.length=0;
+ // Сетка гасит скорость даже после резкого рикошета вниз от планки.
+ state.p.vz=clamp(state.p.vz,-62,0);state.p.vx=state.p.vy=0;state.p.holder=null;state.p.target=null;state.p.shot=false;
+ if(!state.airDrill)state.p.trail.length=0;
  for(const s of state.men){s.intent=null;s.challenge=null;s.poke=s.rush=0}
  state.eventUntil=0;
  say(t===0?'ГОЛ!':'ГОЛ СОПЕРНИКА',state.mode==='match'?state.goalLabel:'Ещё одна попытка',tune.goalPause-.15);
@@ -140,7 +149,8 @@ function goalFor(t){
 
 // Для тонкой круглой стойки находим точное первое касание на отрезке.
 // Проекция изнутри круга давала разные рикошеты при разных скоростях.
-function frame(p,x0,y0,part){
+function frame(p,x0,y0,z0,part){
+ if(Math.min(z0,p.z)>goalH+2*postR)return;
  const r=postR+puckR,dx=p.x-x0,dy=p.y-y0;
  if(abs(abs(p.x)-N)>r+abs(dx)||Math.min(abs(p.y-G),abs(p.y-H+G))>r+abs(dy))return;
  for(const pt of posts){
@@ -148,7 +158,7 @@ function frame(p,x0,y0,part){
   const c=x*x+y*y-r*r,b=x*dx+y*dy,disc=b*b-d2*c;
   if(b>=0||disc<0||!d2)continue;
   const t=Math.max(0,(-b-Math.sqrt(disc))/d2);
-  if(t>1)continue;
+  if(t>1||z0+(p.z-z0)*t>goalH+2*postR)continue;
   const len=hyp(x+dx*t,y+dy*t);
   if(!len)continue;
   const before=speed(p),nx=(x+dx*t)/len,ny=(y+dy*t)/len;
@@ -168,25 +178,26 @@ function puckStep(){
  p.lock-=dt;p.loose+=dt;p.flight-=dt;
  if(p.target&&(p.flight<=0||p.target.down>0||p.target.stun>0))contacts.loose(p);
  if(p.bounce&&state.age-p.bounce.at>.155){p.bounce=null;if(!p.shot&&!p.target)p.trail.length=0}
- if((p.shot||p.target||p.bounce||p.chip||p.thread)&&state.age-(p.trail.at(-1)?.time??-1)>.014){
-  p.trail.push({x:p.x,y:p.y,time:state.age});if(p.trail.length>8)p.trail.shift()
+ if((p.z||p.shot||p.target||p.bounce||p.chip||p.thread)&&state.age-(p.trail.at(-1)?.time??-1)>.014){
+  p.trail.push({x:p.x,y:p.y,z:p.z,time:state.age});if(p.trail.length>8)p.trail.shift()
  }
  const near=contacts.nearby(p);
  // Даже при встречном движении за подшаг проходим не больше радиуса шайбы.
- const steps=Math.max(1,Math.ceil((speed(p)+(near.length?tune.checkSpeed:0))*dt/puckR));
+ const steps=Math.max(1,Math.ceil((Math.max(speed(p),2*abs(p.vz))+(near.length?tune.checkSpeed:0))*dt/puckR));
  const part=dt/steps;
  for(let step=0;step<steps;step++){
-  const oldX=p.x,old=p.y;p.x+=p.vx*part;p.y+=p.vy*part;
-  frame(p,oldX,old,part);
-  if(state.rules&&Rink.official.segment(oldX,old,step/steps,(step+1)/steps))return;
+  const oldX=p.x,old=p.y,z=p.z;p.x+=p.vx*part;p.y+=p.vy*part;
+  air.step(p,part);
+  if(!air.bar(p,oldX,old,z,part))frame(p,oldX,old,z,part);
+  if(state.rules?Rink.official.segment(oldX,old,step/steps,(step+1)/steps,z):air.crossed(p,oldX,old,z))return;
   for(const g of state.keepers){
    const which=Rink.goalies.touch(g,p);
    if(which){Rink.goalies.stop(g,which);return}
   }
-  if(!state.rules&&abs(p.x)<open&&((old>=G&&p.y<G)||(old<=H-G&&p.y>H-G))){goalFor(p.y<M?0:1);return}
-  // Переднюю кромку у проёма перекрывают только круглые штанги.
-  if(abs(p.x)>N||old<G||old>H-G)netSolid(p,puckR);
+  // Открытый створ до задней кромки линии. Над крышей можно пролететь.
+  if((abs(p.x)>N||old<G-goalEdge||old>H-G+goalEdge)&&!air.overNet(p,z))netSolid(p,puckR);
   wall(p,puckR,.82);
+  if(state.phase!=='live'||state.p!==p)return;
   if(!near.length)continue;
   const v=speed(p),remaining=(steps-1-step)*part;
   let closest=null,best=Infinity;
@@ -197,7 +208,7 @@ function puckStep(){
    const threaded=p.thread&&!p.deflected&&s===p.thread.f&&v>153;
    const pending=p.thread&&!p.deflected&&s===p.thread.owner&&
     (p.x-p.thread.f.x)*cos(p.thread.a)+(p.y-p.thread.f.y)*sin(p.thread.a)<7;
-   const mayTake=!pending&&(!threaded||s.poke>0)&&s.block<=.08&&p.lock<=0&&s.down<=0&&s.stun<=0&&s.lock<=0&&!((p.shot||p.deflected&&p.attempt!=null)&&v>335);
+   const mayTake=!(s.bladeZ>.5)&&p.z<=air.bladeTop&&!(p.vz>0&&p.z>.05)&&!pending&&(!threaded||s.poke>0)&&s.block<=.08&&p.lock<=0&&s.down<=0&&s.stun<=0&&s.lock<=0&&!((p.shot||p.deflected&&p.attempt!=null)&&v>335);
    if(mayTake){
     const reach=s===p.target?12:11;
     const fast=p.target&&p.target.t!==s.t&&v>382&&s.poke<=0;
@@ -217,6 +228,7 @@ function puckStep(){
   if(state.phase==='whistle')return;
   if(closest){actions.take(closest);return}
  }
+ if(p.z>0)return;
  const v=speed(p),f=v?Math.max(0,1-(37+.28*v)*dt/v):0;
  p.vx*=f;p.vy*=f;if(speed(p)<335)p.shot=false;
 }

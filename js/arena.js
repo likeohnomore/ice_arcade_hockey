@@ -432,7 +432,7 @@ function drawNetShadow(t){
 }
 function netPart(t,part){
   const sy=Rink.dir(t),gy=Rink.own(t)/FT;
-  const a=Rink.N/FT,h=4+postR/FT;
+  const a=Rink.N/FT,h=Rink.flight.barZ/FT;
   const wAt=(x,y,z)=>[x,gy+y*sy,z];
   const pRef=project(0,gy,2);
   const wS=size=>Math.max(1,size*k*pRef.sp);
@@ -497,7 +497,7 @@ function drawPuckAndMarker(pk,overlay=false){
   // Тень на льду всегда в точке (x, y, 0), даже если шайба летит!
   if(!overlay&&pk.z>0.02&&Y>0.02){
     fillPoly3D(iceCirclePts(pk.x,pk.y,0.22,14).map(([x,y])=>[x,y,0]),'rgba(6,20,38,0.38)');
-    strokeLine3D(pk.x,pk.y,0,pk.x,pk.y,pk.z,'rgba(255,158,27,0.45)',1.2);
+    if(showRing)strokeLine3D(pk.x,pk.y,0,pk.x,pk.y,pk.z,'rgba(255,158,27,0.65)',1.6);
   }
   if(showRing&&overlay){
     if(Y>0.03){
@@ -509,6 +509,10 @@ function drawPuckAndMarker(pk,overlay=false){
       c.strokeStyle='#051626';c.lineWidth=4;c.stroke();
       c.strokeStyle=col;c.lineWidth=2;c.stroke();
     }
+    if(pk.z>.16){
+      c.beginPath();c.arc(topPt.sx,topPt.sy,Math.max(4.4,r+2.6),0,pi*2);
+      c.strokeStyle='#ffae27';c.lineWidth=2.2;c.stroke()
+    }
     const ay=topPt.sy-Math.max(10,r*2.4);
     c.beginPath();c.moveTo(topPt.sx-6.5,ay-10);c.lineTo(topPt.sx+6.5,ay-10);c.lineTo(topPt.sx,ay);c.closePath();
     c.lineWidth=2.3;c.strokeStyle='#051626';c.stroke();c.fillStyle=col;c.fill();
@@ -516,7 +520,7 @@ function drawPuckAndMarker(pk,overlay=false){
   if(overlay)return;
   // Две окружности и стенка цилиндра, без увеличения диаметра.
   const ring=iceCirclePts(pk.x,pk.y,puckR/FT,16);
-  const a=ring.map(([x,y])=>[x,y,pk.z]),b=ring.map(([x,y])=>[x,y,pk.z+1/12]);
+  const a=ring.map(([x,y])=>[x,y,pk.z]),b=ring.map(([x,y])=>[x,y,pk.z+Rink.geo.puckH/FT]);
   fillPoly3D(a,'#060d18');
   for(let i=0;i<16;i++){const j=(i+1)%16;fillPoly3D([a[i],b[i],b[j],a[j]],'#08111d','#08111d',.3)}
   fillPoly3D(b,'#172335','#030911',.65);

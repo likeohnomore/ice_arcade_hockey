@@ -162,27 +162,35 @@ function surface(){
    scene.fillPoly3D([[x-f.cosY*.7,y+f.sinY*.7,0],[x+f.cosY*.7,y-f.sinY*.7,0],[x,y,1.95]],'#ff761e','#8b4324',1.2)
   }
  }
- if(!dump&&!state.aiOnly&&p.holder===state.user&&state.mode!=='free'&&state.phase!=='whistle'){
+ if(!dump&&!state.airDrill&&!state.aiOnly&&p.holder===state.user&&state.mode!=='free'&&state.phase!=='whistle'){
   const target=!bank&&actions.bestMate(state.user,...actions.passVector());
   if(target){
    const safe=actions.laneClear(state.user,target);
+   const route=Rink.passing.route(state.user,target,p);
+   const loft=Rink.flight.passPlan(state.user,target,route);
    ring(target,1.95,'#fff',6);c.setLineDash([9,6]);
-   const color=safe?'#007557':'#c74c0d';ring(target,1.95,color,3);
+   const color=loft?'#1762ba':safe?'#007557':'#c74c0d';ring(target,1.95,color,3);
    const from=pos(p),to=pos(target);
-   if(!from.clipped&&!to.clipped){
+   if(loft){
+    const time=loft.vz*2/Rink.flight.gravity;
+    const at=u=>[(p.x+.9*u*(route.tipX-p.x))/FT,(p.y+.9*u*(route.tipY-p.y))/FT,
+     Rink.flight.height({vz:loft.vz},u*time)/FT];
+    c.setLineDash([]);
+    for(let i=0;i<24;i+=2)scene.strokeLine3D(...at(i/24),...at((i+1)/24),color,2.4)
+   }else if(!from.clipped&&!to.clipped){
     c.globalAlpha=.6;c.lineWidth=2;c.strokeStyle=color;c.beginPath();c.moveTo(from.sx,from.sy);c.lineTo(to.sx,to.sy);c.stroke();c.globalAlpha=1
    }
    c.setLineDash([]);
   }
   if(keys.held||keys.goalX!==null)ring({x:actions.aimBias(state.user)*aimLimit,y:Rink.G},.45,'#bc2d19',3,'#ff613599')
  }
- if(p.trail.length&&(p.shot||p.target||p.bounce||chip||p.thread)){
+ if(p.trail.length&&(p.z||p.shot||p.target||p.bounce||chip||p.thread)){
   let prev=p.trail[0];
   for(let i=1;i<=p.trail.length;i++){
    const a=p.trail[i]||p;
    const opacity=p.bounce ? .72*clamp(1-(state.age-p.bounce.at)/.155,0,1) : .44;
    c.globalAlpha=i/p.trail.length*opacity;
-   scene.strokeLine3D(prev.x/FT,prev.y/FT,0,a.x/FT,a.y/FT,0,p.bounce?'#bc510d':'#14283c',p.bounce?3.5:2.4);prev=a
+   scene.strokeLine3D(prev.x/FT,prev.y/FT,(prev.z||0)/FT,a.x/FT,a.y/FT,(a.z||0)/FT,p.bounce?'#bc510d':p.z?'#cf7004':'#14283c',p.bounce?3.5:2.4);prev=a
   }c.globalAlpha=1
  }
 }
@@ -191,7 +199,7 @@ function overlay(){
  for(const a of state.dust){
   const q=pos(a,.1);if(!q.clipped)scene.oval(c,q.sx,q.sy,2,2,'#ffffffbf')
  }
- if(state.aiOnly||state.phase==='goal')return;
+ if(state.aiOnly||state.phase==='goal'||state.airDrill)return;
  for(const s of state.men){
   if(s.t)continue;
   const {sx:x,sy:y,clipped}=pos(s);

@@ -89,6 +89,10 @@ function beginDefense(action,button,stamp){
 }
 function playAction(action,button=-1,stamp){
  if(state.phase==='whistle'||state.dekeDrill?.demo)return;
+ if(state.airDrill){
+  if(['pass','shoot','slap'].includes(action))Rink.flightDrill.choose(action!=='pass');
+  return
+ }
  if(state.draw?.practice&&state.draw.done)return;
  if(Rink.bind.casual&&(action==='pass'||action==='shoot'))return casualAction(action,button,stamp);
  if(['hit','trick','slap'].includes(action)&&state.mode==='match'&&state.phase==='live'&&
@@ -156,7 +160,7 @@ function boostAt(radius,previous){
  return radius>=(previous ? .77 : .85)
 }
 can.onpointerdown=e=>{
- if(e.pointerType==='mouse'||state.dekeDrill?.demo||view.demonstrating||view.screen!=='play'||view.stickID!==null||e.clientX>view.w*.7&&view.touch)return;
+ if(e.pointerType==='mouse'||state.airDrill||state.dekeDrill?.demo||view.demonstrating||view.screen!=='play'||view.stickID!==null||e.clientX>view.w*.7&&view.touch)return;
  if(e.pointerType!=='touch'){
   e.preventDefault();view.mouse={x:e.clientX,y:e.clientY};mouseAim();
   can.setPointerCapture(e.pointerId);press('Mouse'+e.button,true,e.timeStamp);return
@@ -226,6 +230,7 @@ function touchMode(){
  return 'defend'
 }
 function casualAction(action,button=-1,stamp){
+ if(state.airDrill){Rink.flightDrill.choose(action==='shoot');return}
  const mode=touchMode();
  if(mode==='ready'||state.draw?.released&&!state.draw.done&&state.age-state.draw.at<=.19){
   if(action==='pass')actions.passKey(false,stamp);else actions.actionDown(stamp);return

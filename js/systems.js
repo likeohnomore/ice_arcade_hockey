@@ -538,7 +538,7 @@ function race(line,pool,user,mode){
  const close=mode==='rebound'&&Math.min(u,H-u)<244&&abs(p.x)<165;
  line.card=shot?'S01':mode==='rebound'?(close?'S02':'S03'):mode==='draw'?'S04':'T01';
  const chip=p.chip?.owner?.t===t&&state.age<p.chip.until?p.chip:null;
- const at=chip?chip.target:ahead(p,clamp(speed(p)/2600,.025,.18));
+ const at=chip?chip.target:Rink.flight.chase(p,clamp(speed(p)/2600,.025,.18));
  Rink.physics.wall(at,12,0);
  const post=point(t,-Math.sign(p.origin?.x||p.x||side)*38,K-48);
  const official=shot&&attacking;

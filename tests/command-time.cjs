@@ -173,4 +173,4 @@ for(const rate of rates)for(const hz of fps){
  assert.equal(g.main.frameStats(),null);
  place('attack');assert.equal(g.main.frameStats(),null)
 }
-console.log(JSON.stringify({version:'03.13',simulated:true,devices,counts,examples,frameStats},null,2))
+console.log(JSON.stringify({version:'04.01',simulated:true,devices,counts,examples,frameStats},null,2))
