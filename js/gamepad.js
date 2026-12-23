@@ -46,18 +46,18 @@ function menu(move,press,now,lr){
  }
  // Горизонтальные группы в главном меню. Подтверждение остаётся на A.
  const home=view.screen==='home';
- const groups=home?[[$('playFive'),$('play')],[$('practice'),$('teamPlan')],[$('rookie'),$('normal'),$('pro')],[$('rules'),$('pace')]]:[];
+ const groups=home?[[$('clubs'),$('cup')],[$('playFive'),$('play')],[$('practice'),$('teamPlan')],[$('rookie'),$('normal'),$('pro')],[$('rules'),$('pace')]]:[];
  const group=groups.find(row=>row.includes(selection));
  if(move&&(!nav||nav!==move||now>lastNav)){
   const rows=home?available.filter(b=>!groups.some(row=>row.slice(1).includes(b))):available;
   const from=group?.[0]||selection;
-  const offset=view.screen==='bench'?Rink.benchPanel.step(rows,from,0,move):view.screen==='roster'?Rink.rosterPanel.step(rows,from,0,move):move;
+  const offset=view.screen==='bench'?Rink.benchPanel.step(rows,from,0,move):['roster','cup'].includes(view.screen)?Rink.rosterPanel.step(rows,from,0,move):move;
   selection=rows[(rows.indexOf(from)+offset+rows.length)%rows.length];
   if(selection===$('rookie'))selection=$(state.difficulty);
   lastNav=now+(nav===move?165:360)
  }
  nav=move;
- if(['bench','roster'].includes(view.screen)&&!move&&lr&&lr!==horizontal){
+ if(['bench','roster','cup'].includes(view.screen)&&!move&&lr&&lr!==horizontal){
   const offset=(view.screen==='bench'?Rink.benchPanel:Rink.rosterPanel).step(available,selection,lr,0);
   selection=available[(available.indexOf(selection)+offset+available.length)%available.length]
  }
@@ -76,6 +76,7 @@ function menu(move,press,now,lr){
   else if(['scrum','scrumMenu'].includes(view.screen))Rink.scrumPanel.back();
   else if(['bench','benchDrills'].includes(view.screen))Rink.benchPanel.back();
   else if(view.screen==='roster')Rink.rosterPanel.back();
+  else if(view.screen==='cup')Rink.cupPanel.back();
   else if(view.screen==='difficulty')ui.pauseGame();
   else if(view.screen==='pace')ui.closePace();
   else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();

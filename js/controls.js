@@ -59,6 +59,7 @@ function press(code,mouse=false,stamp){
   else if(['scrum','scrumMenu'].includes(view.screen))Rink.scrumPanel.back();
   else if(['bench','benchDrills'].includes(view.screen))Rink.benchPanel.back();
   else if(view.screen==='roster')Rink.rosterPanel.back();
+  else if(view.screen==='cup')Rink.cupPanel.back();
   else if(view.screen==='difficulty')ui.pauseGame();
   else if(view.screen==='pace')ui.closePace();
   else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();

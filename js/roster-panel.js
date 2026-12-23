@@ -5,10 +5,10 @@ Rink.rosterPanel=(()=>{
  const round=c=>c.average.toFixed(1).replace('.',','),grade=m=>Math.round(m.grade);
  const pos=['Крайний','Центр','Защитник','Вратарь'],short=['КР','Ц','ЗЩ','ВР'];
  const tag=t=>t?'Синие · соперник':'Красные · твоя команда';
- let choice,paused=false,side=0,cursor=0,page='list';
+ let choice,context,paused=false,side=0,cursor=0,page='list';
  try{choice=JSON.parse(localStorage.getItem(key))}catch{}
  const selected=()=>r.pair(choice),ids=()=>selected().map(c=>c.id);
- const teams=()=>paused?s.clubs:selected();
+ const teams=()=>context?context.clubs:paused?s.clubs:selected();
  function home(){
   const [a,b]=selected(),button=$('clubs');
   button.innerHTML='<b>'+a.abbr+' '+round(a)+'</b><span>×</span><b>'+b.abbr+' '+round(b)+'</b><em>Составы ›</em>';
@@ -22,10 +22,19 @@ Rink.rosterPanel=(()=>{
   if(focus>1)el?.scrollIntoView?.({block:'nearest'})
  }
  function open(inGame=false){
-  paused=inGame;side=0;cursor=0;
+  context=null;paused=inGame;side=0;cursor=0;
   $('home').hidden=true;list()
  }
+ // Коллекция Кубка изолирована от быстрых матчей.
+ function browse(clubs,done,choose){
+  paused=false;side=0;cursor=0;context={clubs,done,choose};
+  if(choose)pick();else list()
+ }
+ function closeContext(c){
+  const done=context.done;context=null;done(c)
+ }
  function back(){
+  if(context&&page!=='card'){closeContext();return}
   if(page==='preview'){returnToPicker();return}
   if(page!=='list'){list(page==='card');return}
   if(paused)ui.pauseGame();
@@ -41,7 +50,7 @@ Rink.rosterPanel=(()=>{
   const rows=field.map((c,i)=>'<div'+(user===c?' class="mine"':'')+'><small>'+(i+1)+'</small><span>'+c.name+
    (user===c?' ✓':'')+'</span><b>'+round(c)+'</b></div>').join('');
   const note='<b>Предпросмотр участников</b> · '+(size===16?'По одному клубу из каждой пары соседей в рейтинге.':'Все клубы в порядке силы.')+
-   ' Твой клуб отмечен галочкой. Сетка появится в 05.02.<div class="cupPool">'+rows+'</div>';
+   ' Твой клуб отмечен галочкой. Чтобы начать турнир, открой «Кубок» в главном меню.<div class="cupPool">'+rows+'</div>';
   show('Кубок',note,[
    ...[16,32].map((n,i)=>[n===16?'16 клубов':'32 клуба',()=>preview(n,i),n===size?'activeLevel':'muted']),
    ...(size===16?[['Другой состав',()=>{drawSeed++;preview(16,2)},'pickClub']]:[]),
@@ -50,7 +59,7 @@ Rink.rosterPanel=(()=>{
  }
  function pick(close=false,part,focus){
   page='pick';
-  const current=selected()[side],other=selected()[1-side],gap=c=>Math.abs(other.average-c.average);
+  const current=teams()[side],other=context?current:teams()[1-side],gap=c=>Math.abs(other.average-c.average);
   const pool=close?r.ranked.filter(c=>c!==other).sort((a,b)=>gap(a)-gap(b)).slice(0,8):r.ranked;
   const pages=pool.length/8,index=part??Math.max(0,Math.floor(pool.indexOf(current)/8));
   const options=[
@@ -62,29 +71,31 @@ Rink.rosterPanel=(()=>{
    options.push(['‹ Предыдущие',()=>turn(-1),'muted'],['Следующие ›',()=>turn(1),'muted'])
   }
   const visible=pool.slice(index*8,index*8+8);
-  const note='Сравнение с '+(side?'красными':'синими')+' · <b>'+other.name+' · '+round(other)+'</b><br>'+
+  const note=(context?'Твой клуб':'Сравнение с '+(side?'красными':'синими'))+' · <b>'+other.name+' · '+round(other)+'</b><br>'+
    (close?'8 ближайших соперников по среднему рейтингу.':'По рейтингу · страница '+(index+1)+' из '+pages)+
    '<br>АТК — атака, ЗЩ — защита, ВР — вратари.';
   const first=options.length;
   for(const c of visible)options.push([
    '<b class="teamName">'+c.name+(current===c?' ✓':'')+'</b>'+score(c),()=>{
+    if(context){closeContext(c);return}
     choice=ids();choice[side]=c.id;
     try{localStorage.setItem(key,JSON.stringify(choice))}catch{}
     home();cursor=0;list()
    },'teamPick'+(current===c?' activeLevel':''),lines(c)
   ]);
   const cupIndex=options.length;
-  options.push(['Участники Кубка',()=>{
+  if(context)options.push(['Назад',back,'muted full']);
+  else options.push(['Участники Кубка',()=>{
    returnToPicker=()=>pick(close,index,cupIndex);preview()
   },'pickClub'],['Назад',back,'muted']);
-  show('Выбор клуба',note,options,tag(side),focus??first+Math.max(0,visible.indexOf(current)))
+  show('Выбор клуба',note,options,context?'Кубок  /  Твоя команда':tag(side),focus??first+Math.max(0,visible.indexOf(current)))
  }
  function list(focus=false){
   page='list';
   const c=teams()[side],a=teams()[0],b=teams()[1];
   const options=[...[a,b].map((club,i)=>[
    club.abbr+' · '+round(club),()=>{side=i;cursor=0;list()},'clubTab t'+i+(side===i?' current':''),i?'Соперник':'Твоя команда'
-  ]),...(!paused?[['Выбрать клуб',()=>pick(),'pickClub']]:[]),[paused?'К паузе':'Готово',back,'muted'+(paused?' full':'')]];
+  ]),...(!paused&&!context?[['Выбрать клуб',()=>pick(),'pickClub']]:[]),[context?'К Кубку':paused?'К паузе':'Готово',back,'muted'+(paused||context?' full':'')]];
   const start=options.length;
   c.cards.forEach((m,i)=>{
    const ice=paused&&[...s.men,...s.keepers].some(x=>x.t===side&&x.card===m);
@@ -130,5 +141,5 @@ Rink.rosterPanel=(()=>{
   const next=group.find(b=>b.offsetLeft===from.offsetLeft)||group[0];
   return buttons.indexOf(next)-i
  }
- return {open,back,selected,ids,brief,step,round}
+ return {open,browse,back,selected,ids,brief,step,round}
 })();

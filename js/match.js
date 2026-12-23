@@ -75,7 +75,8 @@ function resetRound(index=0,reason=state.serial?'goal':'start',practice=false,re
  // Для отработки паса ставим игру на ожидание прямо в контакте.
  if(state.boardDrill?.index===1)physics.collide();
  state.waiting=state.mode==='trio';
- if(state.waiting)Rink.tactics.plan()
+ if(state.waiting)Rink.tactics.plan();
+ if(state.rules?.stage==='cup'&&!['start','load','attempt'].includes(reason))Rink.cupPanel?.checkpoint()
 }
 
 // Период измеряется в реальном времени чистой игры. Скорость коньков,
@@ -233,7 +234,7 @@ function step(){
   // Решение вратаря приходится на конец шага. При равенстве времени звучит сирена.
   if(state.rules){
    state.rules.fraction=1;
-   if(!state.ot&&state.time<=state.clockStep+1e-8){Rink.official.after();return}
+   if((!state.ot||state.rules.stage==='cup')&&state.time<=state.clockStep+1e-8){Rink.official.after();return}
   }
   Rink.goalies.outlet(state.p.frozen)
  }

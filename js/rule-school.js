@@ -164,7 +164,7 @@ Rink.ruleSchool=(()=>{
   const r=s.rules,q=r.last,card=rules.guide[q?.reason];
   const title=q?rules.caption(q):'Свистков пока нет';
   const note=q?'<div class="ruleQuestion">'+(q.detail||'Время периода истекло')+'</div>'+
-   (q.reason==='period'?'Далее · '+(q.period+1)+'-й период':q.reason==='penaltyShot'?'Одна попытка':'Вбрасывание · '+rules.point(q.index))+
+   (q.reason==='period'?(q.ot?'Далее · овертайм '+(q.ot+1):'Далее · '+(q.period+1)+'-й период'):q.reason==='penaltyShot'?'Одна попытка':'Вбрасывание · '+rules.point(q.index))+
    '<div class="ruleCue">'+rules.advice(q)+'</div>'+(card?card[1]:''):
    'После остановки здесь появятся причина, место вбрасывания и совет по следующему розыгрышу.';
   panel('ruleCall',title,note,[['Продолжить матч',ui.resumeGame,'hot'],['Сравнить правила',compare],['К паузе',ui.pauseGame,'muted']],

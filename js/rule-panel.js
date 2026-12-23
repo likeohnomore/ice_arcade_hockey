@@ -33,7 +33,7 @@ Rink.rulePanel=(()=>{
   return (i<=2?'Атака':i>=7?'Защита':'Средняя зона')+' '+(Rink.profiles.side?(i%2?'↑':'↓'):(i%2?'←':'→'))
  }
  function caption(q){
-  if(q.reason==='period')return q.period+'-й период завершён';
+  if(q.reason==='period')return q.ot?'Овертайм '+q.ot+' завершён':q.period+'-й период завершён';
   if(q.reason==='miss')return 'Штрафной не реализован';
   if(q.reason==='penaltyShot')return 'Штрафной бросок';
   if(q.reason==='penalty')return (q.team?'Синие':'Красные')+' №'+q.number+' · удаление';
@@ -98,7 +98,8 @@ Rink.rulePanel=(()=>{
        Rink.record('disciplineChanged',{from:s.rules.discipline,to:discipline})
       }
       Object.assign(s.rules,{helpLevel,discipline,reactions,enabledFeatures:draft.enabledFeatures});
-      if(!s.contactLab)persist({...saved,helpLevel,discipline,reactions})
+      if(s.rules.stage==='cup')Rink.cupPanel.updateRules();
+      else if(!s.contactLab)persist({...saved,helpLevel,discipline,reactions})
      }else persist(draft);
      back()
     },'hot'],
@@ -207,7 +208,7 @@ Rink.rulePanel=(()=>{
   if(s.phase==='whistle'){
    $('pad').hidden=true;status.hidden=true;
    const title=caption(q);
-   const detail=q.reason==='period'?(q.detail?q.detail+'<br>':'')+'Далее · '+(q.period+1)+'-й период':
+   const detail=q.reason==='period'?(q.detail?q.detail+'<br>':'')+(q.ot?'Далее · овертайм '+(q.ot+1):'Далее · '+(q.period+1)+'-й период'):
     q.reason==='penaltyShot'?q.detail+'<br>'+advice(q):
     q.reason==='miss'&&s.penaltyPractice?q.detail+'<br>Ещё одна попытка':
     q.reason==='penalty'||q.reason==='miss'?q.detail+'<br>Вбрасывание · '+point(q.index):
@@ -232,6 +233,7 @@ Rink.rulePanel=(()=>{
  function heading(){
   const r=s.rules,q=r?.last;
   if(!r)return '';
+  if(s.ot&&r.stage==='cup'&&['period','overtime'].includes(s.draw.reason))return 'ОТ '+r.otNumber+' · до гола';
   if(s.draw.reason==='period')return r.period+'-й период';
   if(q&&q.reason===s.draw.reason)return o.reasons[q.reason]+' · '+point(q.index);
   return ''
@@ -243,7 +245,7 @@ Rink.rulePanel=(()=>{
   let prev=[0,0],out=row('Дисциплина ИИ',Rink.discipline.profiles[r.discipline].label);
   if(r.reactions||s.stats.responses.some(Boolean))out+=row('Ответы ИИ',s.stats.responses.join(' — '));
   r.goals.forEach((g,i)=>{out+=row((i+1)+'-й период',g.map((n,t)=>n-prev[t]).join(' — '));prev=g});
-  if(s.ot)out+=row('Овертайм',s.score.map((n,t)=>n-prev[t]).join(' — '));
+  if(s.ot)out+=row('Овертайм'+(r.otNumber>1?' '+r.otNumber:''),s.score.map((n,t)=>n-prev[t]).join(' — '));
   for(const id of ['offside','icing','cover']){
    out+=row(id==='cover'?'Фиксации':o.reasons[id],[0,1].map(t=>r.history.filter(q=>q.reason===id&&q.team===t).length).join(' — '))
   }

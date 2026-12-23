@@ -83,7 +83,7 @@ Rink.penalties=(()=>{
  }
  function sync(f,live){
   const b=box();if(!b||s.penaltyShot)return;
-  const used=Math.min(s.ot?Infinity:s.time,s.clockStep*f);
+  const used=Math.min(s.ot&&s.rules.stage!=='cup'?Infinity:s.time,s.clockStep*f);
   if(used>b.advanced)advance((used-b.advanced)*s.rules.clockScale,live);
   b.advanced=Math.max(b.advanced,used)
  }
@@ -159,7 +159,7 @@ Rink.penalties=(()=>{
   const b=box(),r=s.rules;
   if(!b||kind==='fight'||!Object.hasOwn(names,kind)||s.phase!=='live'||s.penaltyShot||s.ruleDrill||s.lesson||s.draw?.practice||
    !m||m.keeper||!s.men.includes(m)||b.pending.some(q=>q.t===m.t&&q.number===m.number)||
-   (!s.ot&&r.fraction*s.clockStep>=s.time-1e-10))return false;
+   ((!s.ot||r.stage==='cup')&&r.fraction*s.clockStep>=s.time-1e-10))return false;
   const minutes=r.rulesetId==='simple'?2:options.major?5:options.double?4:2;
   const award=(kind==='trip'||kind==='hook'||kind==='slash')&&options.lost&&breakaway(m,h);
   const e={t:m.t,number:m.number,kind,minutes,side:s.p.x>0?1:-1,award:!!award,
