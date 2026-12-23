@@ -13,7 +13,7 @@ Rink.rosterPanel=(()=>{
   const [a,b]=selected(),button=$('clubs');
   const pair=K.resolve([a,b]);
   if(s.aiOnly)s.uniform=pair;
-  button.innerHTML=[a,b].map((c,t)=>'<b style="--cloth:'+K.hex(pair.sets[t].main)+'">'+kit.badge(c,true)+c.abbr+'<small>'+round(c)+'</small></b>').join('<span>×</span>')+'<em>Составы ›</em>';
+  Rink.interface.home([a,b],pair);
   button.setAttribute('aria-label','Составы · '+a.name+' против команды «'+b.name+'»')
  }
  function show(title,note,options,label,focus=0){
@@ -142,14 +142,14 @@ Rink.rosterPanel=(()=>{
   else options.push(['Участники Кубка',()=>{
    returnToPicker=()=>pick(close,index,cupIndex);preview()
   },'pickClub'],['Назад',back,'muted']);
-  show('Выбор клуба',note,options,context?'Кубок  /  Твоя команда':tag(side),focus??first+Math.max(0,visible.indexOf(current)))
+  show('Выбор клуба',note,options,context?'Кубок  /  Твой клуб':tag(side),focus??first+Math.max(0,visible.indexOf(current)))
  }
  function list(focus=false){
   page='list';
   const [a,b]=teams(),c=teams()[side];
   const pair=paused?s.uniform:K.resolve([a,b],context?.host,context?.uniform);
   const options=[...[a,b].map((club,i)=>[
-   kit.badge(club,true)+club.abbr+' · '+round(club),()=>{side=i;cursor=0;list()},'clubTab t'+i+(side===i?' current':''),i?'Соперник':'Твоя команда'
+   kit.badge(club,true)+club.abbr+' · '+round(club),()=>{side=i;cursor=0;list()},'clubTab t'+i+(side===i?' current':''),i?'Соперник':'Твой клуб'
   ]),...(!paused&&!context?[['Выбрать клуб',()=>pick(),'pickClub']]:[]),[context?'К Кубку':paused?'К паузе':'Готово',back,'muted'+(paused||context?' full':'')]];
   const start=options.length;
   c.cards.forEach((m,i)=>{

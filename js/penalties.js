@@ -115,7 +115,7 @@ Rink.penalties=(()=>{
   const b=box();sync(s.rules.fraction,false);
   b.calls=b.calls.filter(q=>!q.wait);
   if(!b.pending.length)return {reason,team,index,detail,number};
-  const e=b.pending.find(q=>q.award)||b.pending[0],texts=b.pending.map(q=>b.pending.length>1?(q.t?'Син.':'Кр.')+' №'+q.number+' · '+explain(q):explain(q));
+  const e=b.pending.find(q=>q.award)||b.pending[0],texts=b.pending.map(q=>b.pending.length>1?(s.clubs?Rink.kits.label(q.t):q.t?'Син.':'Кр.')+' №'+q.number+' · '+explain(q):explain(q));
   const both=b.pending.some(q=>q.t!==e.t);
   commit();
   if(reason==='period')return {reason,team,index,detail:texts.join(' · '),number};
@@ -193,7 +193,7 @@ Rink.penalties=(()=>{
   if(pair&&b.calls.every(q=>q.offset))return a+'×'+c+' · Обоюдный штраф · '+(pair.wait?'до свистка':time(pair.left));
   const next=t=>b.calls.filter(q=>q.t===t&&serving(q)).sort((i,j)=>i.left-j.left)[0];
   const red=next(0),blue=next(1),title=a>c?'Большинство':a<c?'Меньшинство':'Равные составы';
-  return [a+'×'+c,title,red?'Кр. '+time(red.left):'',blue?'Син. '+time(blue.left):''].filter(Boolean).join(' · ')
+  return [a+'×'+c,title,red?(s.clubs?Rink.kits.label(0):'Кр.')+' '+time(red.left):'',blue?(s.clubs?Rink.kits.label(1):'Син.')+' '+time(blue.left):''].filter(Boolean).join(' · ')
  }
  function report(){
   const b=box();if(!b)return '';

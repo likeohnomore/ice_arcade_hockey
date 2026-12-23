@@ -69,13 +69,13 @@ Rink.checkpoint=(()=>{
   if(s.rules?.stage==='cup')return [];
   if(!s.rules||s.contactLab||s.benchPractice||s.penaltyPractice||s.penaltyShot||s.rules.box.pending.length||!['live','ready'].includes(s.phase))return [];
   return [[read()?'Обновить сохранение':'Сохранить матч',function(){
-   this.textContent=save()?'Сохранено · загрузка в «Правила и время»':'Браузер запретил сохранение'
+   this.textContent=save()?'Сохранено · продолжить из меню':'Браузер запретил сохранение'
   },'saveMatch','Один слот на этом устройстве. После загрузки начнём с вбрасывания'+(s.phase==='live'?' в центре.':'.')]]
  }
- function loadOption(){
-  const v=read();if(!v||v.cfg.stage==='cup')return [];
+ function loadOption(v=read()){
+  if(!v||v.cfg.stage==='cup')return [];
   return [['Загрузить матч · '+v.score.join(' — '),()=>restore(v),'loadMatch',
    (v.clubs?Rink.rosters.pair(v.clubs).map(c=>c.abbr).join(' — ')+' · ':'')+o.profiles[v.cfg.rulesetId]+' · '+v.n+'×'+v.n+' · '+(v.ot?'ОТ':v.period+'-й период')+' · штрафы сохраняются']]
  }
- return {saveOption,loadOption,snapshot,decode,restore}
+ return {read,saveOption,loadOption,snapshot,decode,restore}
 })();

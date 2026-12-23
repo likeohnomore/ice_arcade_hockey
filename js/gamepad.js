@@ -51,15 +51,14 @@ function menu(move,press,now,lr){
   if(!move&&!lr)reserveNeutral=false;
   move=lr=0
  }
- const home=view.screen==='home';
- const groups=home?[[$('clubs'),$('cup')],[$('playFive'),$('play')],[$('practice'),$('teamPlan')],[$('rookie'),$('normal'),$('pro')],[$('rules'),$('pace')]]:[];
- const group=groups.find(row=>row.includes(selection));
+ const spatial=['home','drills','pause','end'].includes(view.screen);
+ if(spatial&&view.screen==='home')ui.write($('device'),Rink.bind.label(0,'pad')+' Выбрать   ·   '+Rink.bind.label(1,'pad')+' Назад');
  if(move&&(!nav||nav!==move||now>lastNav)){
-  const rows=home?available.filter(b=>!groups.some(row=>row.slice(1).includes(b))):available;
-  const from=group?.[0]||selection;
-  const offset=view.screen==='bench'?Rink.benchPanel.step(rows,from,0,move):['roster','cup','injury'].includes(view.screen)?Rink.rosterPanel.step(rows,from,0,move):move;
-  selection=rows[(rows.indexOf(from)+offset+rows.length)%rows.length];
-  if(selection===$('rookie'))selection=$(state.difficulty);
+  if(spatial)selection=Rink.interface.navigate(available,selection,0,move);
+  else{
+   const offset=view.screen==='bench'?Rink.benchPanel.step(available,selection,0,move):['roster','cup','injury'].includes(view.screen)?Rink.rosterPanel.step(available,selection,0,move):move;
+   selection=available[(available.indexOf(selection)+offset+available.length)%available.length]
+  }
   lastNav=now+(nav===move?165:360)
  }
  nav=move;
@@ -67,9 +66,7 @@ function menu(move,press,now,lr){
   const offset=(view.screen==='bench'?Rink.benchPanel:Rink.rosterPanel).step(available,selection,lr,0);
   selection=available[(available.indexOf(selection)+offset+available.length)%available.length]
  }
- if(group&&!move&&lr&&lr!==horizontal){
-  selection=group[clamp(group.indexOf(selection)+lr,0,group.length-1)]
- }
+ if(spatial&&!move&&lr&&lr!==horizontal)selection=Rink.interface.navigate(available,selection,lr,0);
  horizontal=lr;
  if(document.activeElement!==selection){
   selection.focus({preventScroll:true});

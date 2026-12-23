@@ -11,7 +11,7 @@ Rink.cupPanel=(()=>{
  const result=g=>g.join(' : ');
  const fmt=r=>o.profiles[r.rulesetId]+' · '+r.periods+' × '+r.length+' мин';
  function refresh(){
-  $('cupStage').textContent=!cup?'16 / 32':C.champion(cup)?C.champion(cup)===cup.user?'Чемпион':'Итоги':'Продолжить'
+  $('cupStage').textContent=!cup?'16 или 32 клуба':C.champion(cup)?C.champion(cup)===cup.user?'Чемпион':'Итоги':'Продолжить · '+stage(cup)
  }
  function load(){
   try{
@@ -69,7 +69,7 @@ Rink.cupPanel=(()=>{
   const d=draft,r=d.cfg,n=d.size;
   const change=(patch,i)=>{d.cfg=o.config({...r,...patch});configure(i)};
   const cycle=(list,v)=>list[(list.indexOf(v)+1)%list.length];
-  const note='<div class="cupHero" style="border-top-color:'+Rink.kits.hex(Rink.kits.get(club(d.user)).main)+'">'+Rink.kitPanel.badge(club(d.user))+'<div><small>Твоя команда</small><b>'+club(d.user).name+'</b></div><strong>'+rank(d.user)+'</strong></div>'+
+  const note='<div class="cupHero" style="border-top-color:'+Rink.kits.hex(Rink.kits.get(club(d.user)).main)+'">'+Rink.kitPanel.badge(club(d.user))+'<div><small>Твой клуб</small><b>'+club(d.user).name+'</b></div><strong>'+rank(d.user)+'</strong></div>'+
    '<div class="cupFacts"><b>5×5</b> · '+(n===16?'4 победы':'5 побед')+' до трофея · один матч на вылет<br>'+
    (r.periods===1?'Сокращённый матч · ':'')+r.periods+' × '+r.length+' мин чистого времени. Каждый период на табло длится 20 минут. При ничьей играем дополнительные периоды до гола.</div>';
   const cancel=cup?()=>hub():home;
@@ -102,7 +102,7 @@ Rink.cupPanel=(()=>{
   const team=(id,t)=>{
    const c=event?actual(event,id,t):club(id);
    const k=kits.sets[t];
-   return '<div class="cupSide t'+t+'" style="--cloth:'+Rink.kits.hex(k.main)+'"><small>'+(t?'Соперник':'Твой клуб')+' · '+Rink.kits.venue(kits,t)+'</small>'+Rink.kitPanel.shirt(k)+'<b>'+c.name+'</b><strong>'+cards.round(c)+'</strong>'+
+   return '<div class="cupSide t'+t+'" style="--cloth:'+Rink.kits.hex(k.main)+'"><small>'+(t?'Соперник':'Твой клуб')+' · '+Rink.kits.venue(kits,t)+'</small>'+Rink.kitPanel.shirt(k)+'<b>'+Rink.kitPanel.badge(c,true)+c.name+'</b><strong>'+cards.round(c)+'</strong>'+
     '<span>'+k.label+' · '+k.color.toLowerCase()+'</span><span>'+c.units.map((n,j)=>['АТК','ЗЩ','ВР'][j]+' '+Math.round(n)).join(' · ')+'</span></div>'
   };
   return '<div class="cupVersus">'+team(ids[0],0)+team(ids[1],1)+'</div>'+Rink.kitPanel.notice(kits)
@@ -173,7 +173,7 @@ Rink.cupPanel=(()=>{
   const title=win?'Кубок твой!':champ?'Вылет из Кубка':stage(c);
   const info=champ?'<div class="cupHero trophy">'+($('cup').querySelector?.('svg')?.outerHTML||'')+
    Rink.kitPanel.badge(club(champ))+'<div><small>Обладатель Кубка</small><b>'+club(champ).name+'</b></div></div>'+
-   '<p>'+club(c.user).name+' · '+(win?'Победа в финале':'Последний раунд — '+stage(c,k))+'</p>':versus(ids,c)+
+   '<p class="cupOutcome">'+Rink.kitPanel.badge(club(c.user),true)+club(c.user).name+' · '+(win?'Победа в финале':'Последний раунд — '+stage(c,k))+'</p><p class="finalPair">'+club(c.user).abbr+' '+result(last.goals)+' '+club(last.rival).abbr+suffix(last.ot)+'</p>':versus(ids,c)+
    '<p>'+fmt(c.cfg)+' · '+ui.levels[c.difficulty]+(v?'<br>Сохранено · '+(v.ot?'ОТ '+v.otNumber:v.period+'-й период')+' · '+result(v.score):'')+'</p>';
   const left=Math.log2(c.field.length)-k;
   const caption=champ?'Итоги':('До трофея · '+left+(left===1?' победа':left===5?' побед':' победы'));
@@ -205,7 +205,8 @@ Rink.cupPanel=(()=>{
    rows.push('<div class="cupGame'+(mine?' mine':'')+'"><small>№'+(i+1)+'</small>'+name(0)+
     '<b>'+(game?result(game.score)+(game.ot?'<small>'+(game.ot>1?game.ot+' ':'')+'ОТ'+'</small>':''):'×')+'</b>'+name(1)+'</div>')
   }
-  const note='<div class="cupSheet">'+rows.join('')+'</div>'+(n>1?'<p>Победители соседних матчей встречаются в следующем раунде.</p>':'');
+  const routeBar='<div class="rounds">'+Array.from({length:max+1},(_,i)=>'<span class="'+(i===k?'now':i<c.rounds.length?'passed':'')+'">'+stage(c,i)+'</span>').join('')+'</div>';
+  const note=routeBar+'<div class="cupSheet">'+rows.join('')+'</div>'+(n>1?'<p>Победители соседних матчей встречаются в следующем раунде.</p>':'');
   show(stage(c,k),note,[
    ['‹ '+stage(c,k===0?max:k-1),()=>bracket(c,k===0?max:k-1,done),'muted'],
    [stage(c,k===max?0:k+1)+' ›',()=>bracket(c,k===max?0:k+1,done),'muted'],

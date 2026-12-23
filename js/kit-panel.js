@@ -59,7 +59,7 @@ Rink.kitPanel=(()=>{
   return '<div class="kitPreview">'+clubs.map((c,t)=>{
    const k=pair.sets[t];
    return '<div class="'+(t===active?'featured':'')+'" style="--cloth:'+hex(k.main)+'">'+shirt(k)+
-    '<div><small>'+K.venue(pair,t)+'</small><b>'+c.abbr+'</b><span>'+k.label+'</span></div></div>'
+    '<div><small>'+role(t)+' · '+K.venue(pair,t)+'</small><b>'+badge(c,true)+c.name+'</b><span>'+k.label+'</span><span class="attributes">'+Rink.interface.lines(c)+'</span></div></div>'
   }).join('')+'</div>'+notice(pair)
  }
  function summary(){

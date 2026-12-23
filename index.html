@@ -12,15 +12,16 @@
 <meta name="description" content="Аркадный хоккей 5 на 5 и 3 на 3. Выбери команды из 32 клубов, изучи составы и выходи на лёд.">
 <meta name="theme-color" content="#06162d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23071730'/%3E%3Cg transform='translate(12 4) skewX(-12)'%3E%3Cpath fill='%23ff4838' d='M3 0h7v6H3zM14 0h7v6h-7z'/%3E%3Cpath fill='%23effcff' d='M0 9h23v6H8v3h12v5H8v3h15v6H0z'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="version" content="Rev 05.05">
+<meta name="version" content="Rev 05.06">
 <link href="css/rink.css" rel="stylesheet">
 <link href="css/lens.css" rel="stylesheet">
 <link href="css/kits.css" rel="stylesheet">
+<link href="css/interface.css" rel="stylesheet">
 </head>
 <body>
 <canvas id="rink" aria-label="Хоккейная площадка"></canvas>
 <section id="home"><div class="intro">
-<h1 class="name" aria-label="Лёд">
+<div class="opening"><div class="brand"><h1 class="name" aria-label="Лёд">
  <svg viewBox="0 0 360 152" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
    <linearGradient id="frost" x1="0" x2=".07" y1="0" y2="1">
@@ -39,26 +40,27 @@
   </g>
  </svg>
 </h1>
-<div class="genre">Аркадный хоккей</div>
-<span class="revision">Rev 05.05</span>
-<div id="device" aria-live="polite" hidden></div>
+<div class="genre">Аркадный<br>хоккей</div>
+<span class="revision">Rev 05.06</span></div>
 <div class="clubBar">
  <button class="teams" id="clubs" aria-haspopup="dialog">Составы</button>
- <button id="cup" aria-haspopup="dialog">
-  <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M8 4h16v6c0 8-4 12-8 12s-8-4-8-12V4Z" fill="currentColor"/><path d="M8 7H3c0 6 2 9 7 9m14-9h5c0 6-2 9-7 9m-6 5v6m-5 1h10" stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round"/><path d="M11 7h3v7l-3-3Z" fill="#fff5c8"/></svg>
-  <span>Кубок<small id="cupStage">16 / 32</small></span>
- </button>
+</div>
+<button id="resumeQuick" hidden></button>
 </div>
 <div class="actions">
  <div class="formats" role="group" aria-label="Формат матча">
   <button id="playFive" class="btn hot">Играть 5×5<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3Q5 1 7 2L22 11Q23 12 22 13L7 22Q5 23 5 21Z"/></svg></button>
   <button id="play" class="btn">Играть 3×3<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3Q5 1 7 2L22 11Q23 12 22 13L7 22Q5 23 5 21Z"/></svg></button>
  </div>
- <div class="formats extras">
+<div class="formats extras">
+ <button id="cup" aria-haspopup="dialog">
+  <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M8 4h16v6c0 8-4 12-8 12s-8-4-8-12V4Z" fill="currentColor"/><path d="M8 7H3c0 6 2 9 7 9m14-9h5c0 6-2 9-7 9m-6 5v6m-5 1h10" stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round"/><path d="M11 7h3v7l-3-3Z" fill="#fff5c8"/></svg>
+  <span>Кубок<small id="cupStage">16 / 32</small></span>
+ </button>
    <button id="practice" class="btn">Тренировка<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M8 3L17 12 8 21"/></svg></button>
-  <button id="teamPlan" class="btn" aria-haspopup="dialog"><span>Тактика<small id="planName">Баланс</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="17" r="3"/><path d="M6 13Q7 6 19 6M15 2L20 6L15 10M14 15L20 21M20 15L14 21"/></svg></button>
- </div>
 </div>
+</div>
+<div class="options">
 <div class="difficulty" role="group" aria-label="Сложность соперника">
  <span>Сложность</span>
  <button id="rookie" aria-pressed="false" title="Свободнее фланги, больше времени на пас и возврат в защиту">Новичок</button>
@@ -68,6 +70,7 @@
 <div class="gameSetup">
  <button id="rules" aria-haspopup="dialog"><b>Правила и время</b><span id="ruleName"></span><i aria-hidden="true">›</i></button>
  <button id="pace" aria-haspopup="dialog"><b>Скорость</b><span id="paceName"></span><i aria-hidden="true">›</i></button>
+  <button id="teamPlan" class="btn" aria-haspopup="dialog"><b>Тактика</b><span id="planName">Баланс</span><i aria-hidden="true">›</i></button>
 </div>
 <div id="levelTip" aria-live="polite"></div>
 <div class="btm">
@@ -76,11 +79,13 @@
  <button class="textbtn" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="on" d="M15.5 8.5a5 5 0 010 7M18.5 5a10 10 0 010 14"/><path class="off" d="M16 9l6 6m-6 0 6-6"/></svg><span id="soundLabel">Звук включён</span></button>
 </div>
 </div>
+</div>
+<div id="device" aria-live="polite" hidden></div>
 <button id="install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Установить</button>
 </section>
 <div id="hud" hidden>
 <button class="icon" id="again" aria-label="Повторить атаку" hidden>↻</button>
-<div class="scorebox"><div class="side" id="homeScore"><i id="mark0"></i><span id="red">МЕД</span><strong id="scoreR">0</strong></div><div id="clock">20:00</div><div class="side b" id="awayScore"><strong id="scoreB">0</strong><span id="blue">ВОЛ</span><i id="mark1"></i></div></div>
+<div class="scorebox"><div class="side" id="homeScore"><i id="mark0"></i><span id="red">МЕД</span><strong id="scoreR">0</strong><div class="heat" id="heat0" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="heatTrack"><span></span></span><b id="temp0">0</b></div></div><div class="matchClock"><div id="clock">20:00</div><span id="numbers"></span></div><div class="side b" id="awayScore"><i id="mark1"></i><span id="blue">ВОЛ</span><strong id="scoreB">0</strong><div class="heat" id="heat1" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="heatTrack"><span></span></span><b id="temp1">0</b></div></div></div>
 <button class="icon" id="pause" aria-label="Пауза">Ⅱ</button>
 <span id="energy" hidden></span>
 <div id="strength" hidden></div>
@@ -142,6 +147,7 @@
 <script src="js/lessons.js"></script>
 <script src="js/draw-panel.js"></script>
 <script src="js/kit-panel.js"></script>
+<script src="js/interface.js"></script>
 <script src="js/roster-panel.js"></script>
 <script src="js/bench-panel.js"></script>
 <script src="js/scrum-panel.js"></script>

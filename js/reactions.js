@@ -7,19 +7,33 @@ Rink.reactions=(()=>{
  const causes={board:'Толчок у борта',cross:'Толчок клюшкой',interference:'Блокировка',
   late:'Поздний силовой',offPuck:'Атака без шайбы',high:'Высокая клюшка',slash:'Удар по рукам'};
  function init(){
-  s.reactions={pairs:[],time:0,next:[0,0],active:[null,null],last:null};
+  s.reactions={pairs:[],time:0,next:[0,0],active:[null,null],last:null,changes:[null,null]};
   s.contactLab=null
  }
- const enabled=()=>!!s.rules?.reactions&&!s.lesson&&!s.ruleDrill&&!s.penaltyShot&&!s.draw?.practice&&
+ // Полосы отражают контактную игру и при отключённых ответах ИИ.
+ const tracking=()=>!!s.rules&&(!!s.clubs||!!s.rules.reactions)&&!s.lesson&&!s.ruleDrill&&!s.penaltyShot&&!s.draw?.practice&&
   !s.benchPractice&&!s.penaltyPractice;
+ const enabled=()=>!!s.rules?.reactions&&tracking();
+ function peak(t){
+  let top=null;
+  for(const q of s.reactions.pairs)if(q.t===t&&q.value>0&&(!top||q.value>top.value||q.value===top.value&&q.at>top.at))top=q;
+  return top
+ }
+ const tension=t=>Math.ceil(peak(t)?.value||0);
+ function change(a,b,kind,before){
+  const delta=tension(b.t)-before;
+  if(delta)s.reactions.changes[b.t]={kind,delta,target:a.number,victim:b.number}
+ }
  const pair=(a,b)=>s.reactions.pairs.find(q=>q.t===b.t&&q.target===a.number&&q.victim===b.number);
  function contact(a,b,kind){
-  if(!enabled()||s.phase!=='live'||!a||!b||a.t===b.t||a.keeper||b.keeper||a.changing||b.changing)return;
-  const r=s.reactions,old=pair(a,b);
+  if(!tracking()||s.phase!=='live'||!a||!b||a.t===b.t||a.keeper||b.keeper||a.changing||b.changing)return;
+  const r=s.reactions,old=pair(a,b),before=tension(b.t);
   if(kind==='clean'){
    // Удар с зафиксированным нарушением не считается чистым вторым контактом.
-   for(const q of r.pairs)if(r.time-q.at>.35&&q.target===a.number&&q.t===b.t)
-    q.value=Math.max(0,q.value-(q===old?24:7));
+   if(s.rules.box?.pending.some(q=>q.t===a.t&&q.number===a.number&&q.victim===b.number))return;
+   for(const q of r.pairs)if(r.time-q.at>.35&&q.t===b.t)
+    q.value=Math.max(0,q.value-(q===old?24:q.target===a.number?7:3));
+   change(a,b,kind,before);
    return
   }
   if(!Object.hasOwn(causes,kind)||old&&r.time-old.at<.5)return;
@@ -29,12 +43,12 @@ Rink.reactions=(()=>{
   if(!old)r.pairs.push(q);
   const gain=kind==='board'?60:kind==='late'?34:kind==='offPuck'||kind==='interference'?48:39;
   q.value=clamp(q.value+gain,0,100);q.at=r.time;q.kind=kind;
-  r.last=q;record('provocation',{team:q.t,number:q.victim,target:q.target,kind,level:Math.round(q.value)});
+  change(a,b,kind,before);r.last=q;record('provocation',{team:q.t,number:q.victim,target:q.target,kind,level:Math.round(q.value)});
   const lab=s.contactLab;
   if(lab?.mode==='match'&&lab.count<2&&lab.next<=r.time&&q.value>=42)lab.pending={...q}
  }
  function tick(){
-  if(!enabled()||s.phase!=='live')return;
+  if(!tracking()||s.phase!=='live')return;
   const r=s.reactions;
   r.time+=s.clockStep;
   for(let i=r.pairs.length-1;i>=0;i--){
@@ -99,6 +113,7 @@ Rink.reactions=(()=>{
   return x?(s.clubs?Rink.kits.label(x.m.t):x.m.t?'Синие':'Красные')+' №'+x.m.number+' · '+names[x.kind]+' против №'+x.h.number:''
  }
  function report(){
+  if(s.clubs&&s.rules)return Rink.interface.heatReport();
   if(!enabled())return '';
   const q=s.reactions.pairs.filter(x=>x.value>0).sort((a,b)=>b.value-a.value)[0];
   return '<div class="ruleCard"><b>Реакции ИИ · '+s.stats.responses.join(' — ')+'</b>'+
@@ -108,7 +123,7 @@ Rink.reactions=(()=>{
  function clear(forget=false){
   const r=s.reactions;
   if(forget){
-   r.pairs=[];r.last=null;r.next=[0,0];
+   r.pairs=[];r.changes=[null,null];r.last=null;r.next=[0,0];
    if(s.contactLab)s.contactLab.pending=null;
    for(const m of s.men)m.replyUntil=0
   }
@@ -117,17 +132,25 @@ Rink.reactions=(()=>{
  }
  function save(){
   const r=s.reactions;
-  return {pairs:r.pairs.map(q=>({...q,at:r.time-q.at})),next:r.next.map(v=>Math.max(0,v-r.time))}
+  return {changes:r.changes.map(q=>q&&{...q}),pairs:r.pairs.map(q=>({...q,at:r.time-q.at})),next:r.next.map(v=>Math.max(0,v-r.time))}
  }
  function restore(v){
   if(!Array.isArray(v?.pairs)||!Array.isArray(v.next))return;
   const r=s.reactions;
+  // Запасной мог выйти после травмы участника контакта.
+  const known=(t,n)=>s.clubs?Rink.squad.pool(s.clubs[t]).get(n)?.pos<3:Rink.penalties.roster(t).includes(n);
+  for(const t of [0,1]){
+   const q=v.changes?.[t];
+   if(q&&known(t,q.victim)&&known(1-t,q.target)&&Number.isInteger(q.delta)&&Math.abs(q.delta)<=100&&
+      typeof q.kind==='string'&&(q.kind==='clean'||Object.hasOwn(causes,q.kind)))
+    r.changes[t]={kind:q.kind,delta:q.delta,target:q.target,victim:q.victim}
+  }
   for(const {t,victim,target,value,at,kind} of v.pairs.slice(0,450).filter(q=>q&&typeof q==='object')){
-   if(![0,1].includes(t)||!Rink.penalties.roster(t).includes(victim)||!Rink.penalties.roster(1-t).includes(target)||
+   if(![0,1].includes(t)||!known(t,victim)||!known(1-t,target)||
      !Number.isFinite(value)||!Number.isFinite(at)||typeof kind!=='string'||!Object.hasOwn(causes,kind))continue;
    r.pairs.push({t,victim,target,value:clamp(value,0,100),at:-clamp(at,0,300),kind})
   }
   r.next=[0,1].map(t=>Number.isFinite(v.next[t])?clamp(v.next[t],0,5):0)
  }
- return {init,enabled,contact,tick,level,risk,bias,response,label,report,clear,save,restore}
+ return {init,enabled,tension,peak,causes,contact,tick,level,risk,bias,response,label,report,clear,save,restore}
 })();

@@ -383,7 +383,7 @@ Rink.bench=(()=>{
   const count=s.lines.map(l=>l.all.length).join('×');
   const absent=[0,1].filter(t=>!goalie(t)||goalie(t).transit);
   if(absent.length){
-   const side=absent.length===2?'Оба':absent[0]?'Син.':'Кр.';
+   const side=absent.length===2?'Оба':s.clubs?Rink.kits.label(absent[0]):absent[0]?'Син.':'Кр.';
    const g=goalie(absent[0]);
    text.push(side+' '+(absent.length===2?(s.keepers.length?'меняют ВР':'без вратарей'):g?(entry(g.t).pull?'снимают ВР':'возврат ВР'):'без вратаря'))
   }else if(c.pull)text.push('Снимаем вратаря');
@@ -397,7 +397,7 @@ Rink.bench=(()=>{
   else if(s.age<c.until)text.push(c.note);
   if(!text.length)return '';
   const clocks=[0,1].map(t=>Rink.penalties.active(t).sort((a,b)=>a.left-b.left)[0]).filter(Boolean);
-  for(const q of clocks)text.push((q.t?'С':'К')+' '+Math.floor(Math.ceil(q.left)/60)+':'+String(Math.ceil(q.left)%60).padStart(2,'0'));
+  for(const q of clocks)text.push((s.clubs?Rink.kits.label(q.t):q.t?'С':'К')+' '+Math.floor(Math.ceil(q.left)/60)+':'+String(Math.ceil(q.left)%60).padStart(2,'0'));
   return count+' · '+text.join(' · ')
  }
  return {init,reset,save,restore,open,eligible,blocked,base,extra,goalie,goalName,line,gate,entry,reserve,

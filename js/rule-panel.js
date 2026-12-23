@@ -83,9 +83,9 @@ Rink.rulePanel=(()=>{
   const discipline='<div class="fairPlay"><div class="ruleTitle">Дисциплина ИИ · обе команды</div>'+
    row('discipline',Object.entries(optionsAI).map(([id,c])=>[id,c.label]),'Дисциплина ИИ','playStyle')+
    '<div class="ruleSub">'+optionsAI[r.discipline].note+'</div>'+
-   '<div class="ruleTitle">Реакции на грубость · тест</div>'+
+   '<div class="ruleTitle">Ответы ИИ на грубость</div>'+
    row('reactions',[[0,'Выкл'],[1,'Вкл']],'Реакции ИИ')+
-   '<div class="ruleSub">Игроки запоминают обидчика. Стычки и драки доступны отдельно в тренировке.</div>'+
+   '<div class="ruleSub">Шкалы напряжения работают всегда. Включи реакции, чтобы ИИ учитывал грубость соперника. Драки доступны только в тренировке.</div>'+
    '<div class="ruleTitle">Замена при травме</div>'+
    row('injuryAuto',[[0,'Выбрать самому'],[1,'Авто']],'Замена при травме')+'</div>';
   const body=settings+summary(r)+discipline+
@@ -95,7 +95,7 @@ Rink.rulePanel=(()=>{
      Rink.squad.setAuto(injuryAuto===1);
      if(fromPause){
       const {helpLevel,discipline,reactions}=draft;
-      if(reactions!==s.rules.reactions||s.rules.discipline!==discipline)Rink.reactions.clear(!reactions);
+      if(reactions!==s.rules.reactions||s.rules.discipline!==discipline)Rink.reactions.clear(!reactions&&!s.clubs);
       if(s.rules.discipline!==discipline){
        for(const m of s.men)m.challenge=null;
        Rink.record('disciplineChanged',{from:s.rules.discipline,to:discipline})

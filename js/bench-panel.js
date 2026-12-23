@@ -22,7 +22,7 @@ Rink.benchPanel=(()=>{
  }
  function panel(name,copy,buttons,tag=(s.clubs?.[0].name??'Красные')+'  /  '+teams()){
   view.screen='bench';
-  ui.panels(name,copy,buttons,tag);
+  ui.panels(name,(s.clubs?Rink.interface.clubLine(s.clubs[0]):'')+copy,buttons,tag);
   $('panel').querySelector?.('button')?.focus?.({preventScroll:true})
  }
  function back(){
@@ -123,7 +123,7 @@ Rink.benchPanel=(()=>{
     $('hud').hidden=false;view.lastUi='';Rink.camera.updateCam(1);ui.resumeGame()
    },i===0?'replacement preferred':'replacement',hint]
   });
-  ui.panels('Травма',note,buttons,(s.benchPractice?'Тренировка':club.name)+'  /  Пауза');
+  ui.panels('Травма',Rink.interface.clubLine(club)+note,buttons,(s.benchPractice?'Тренировка':club.name)+'  /  Пауза');
   $('panel').querySelector?.('button')?.focus?.({preventScroll:true})
  };
  function drills(){

@@ -283,18 +283,19 @@ console.log('OK · проброс в матче, 24 сочетания каме�
  const {game,el,poll}=boot(),{ui,view,state:s,controls}=game;
  const list=[];
  el('panel').lastChild.append=b=>list.push({label:b.innerHTML,click:b.onclick});
- const menu=['playFive','play','practice'].map(id=>Object.assign(el(id),{
+ const menu=['playFive','play','practice'].map((id,i)=>Object.assign(el(id),{
+  getBoundingClientRect:()=>({left:i%2*100,top:i<2?0:60,width:90,height:50}),
   offsetHeight:50,focus(){},scrollIntoView(){},click(){this.onclick()}
  }));
  el('home').querySelectorAll=()=>menu;
  const press=i=>{poll(0,0,i);poll(0,0)};
  ui.lobby();press(15);press(0);assert.equal(view.screen,'play');assert.equal(s.men.length,6);
- ui.lobby();press(14);press(0);assert.equal(view.screen,'play');assert.equal(s.men.length,10);
+ ui.lobby();press(15);press(14);press(0);assert.equal(view.screen,'play');assert.equal(s.men.length,10);
  for(const [id,n] of [['playFive',5],['play',3]]){
   ui.lobby();controls.device('touch');el(id).onclick();assert.equal(s.men.length,n*2);
   assert.equal(el('pad').hidden,false);ui.pauseGame();
   const format='Матч '+n+'×'+n;assert.ok(el('panel').innerHTML.includes(format));
-  ui.resumeGame();list.length=0;s.phase='live';s.time=.001;s.score=[1,0];game.match.tick();
+  ui.resumeGame();list.length=0;s.phase='live';s.rules.period=s.rules.periods;s.time=.001;s.score=[1,0];game.match.tick();
   assert.equal(view.screen,'end');assert.ok(el('panel').innerHTML.includes(format));
   list.find(b=>b.label.includes('Реванш')).click();assert.equal(s.men.length,n*2);
   assert.equal(s.phase,'ready');assert.equal(s.score[0],0);
@@ -310,12 +311,14 @@ console.log('OK · проброс в матче, 24 сочетания каме�
  assert.equal(s.difficulty,'normal');assert.equal(s.profilesAI[0],'balance');
  let menu=[];
  const panel=el('panel');
- panel.lastChild.append=b=>menu.push({label:b.innerHTML,click:b.onclick,offsetHeight:55,focus(){},scrollIntoView(){}});
+ panel.lastChild.append=b=>menu.push({label:b.innerHTML,click:b.onclick,offsetHeight:55,focus(){},scrollIntoView(){},
+  getBoundingClientRect(){return {left:0,top:menu.indexOf(this)*60,width:200,height:55}}});
  panel.querySelectorAll=q=>q==='button'?menu:[];
  const hit=label=>{
   const item=menu.find(b=>b.label.includes(label));assert.ok(item,label);menu=[];item.click()
  };
- const home=['playFive','play','practice','teamPlan','rookie','normal','pro'].map(id=>Object.assign(el(id),{
+ const home=['playFive','play','practice','teamPlan','rookie','normal','pro'].map((id,i)=>Object.assign(el(id),{
+  getBoundingClientRect:()=>({left:i%2*100,top:Math.floor(i/2)*60,width:90,height:50}),
   offsetHeight:50,focus(){},scrollIntoView(){},click(){this.onclick()}
  }));
  el('home').querySelectorAll=()=>home;

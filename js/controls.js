@@ -69,7 +69,7 @@ function press(code,mouse=false,stamp){
   else if(['drawMenu','drawReport'].includes(view.screen))Rink.drawPanel.back();
   else if(['school','lessonCard','report'].includes(view.screen))Rink.lessons.back();
   else if(view.screen==='penaltyMenu'){ui.lobby();ui.practices()}
-  else if(view.screen==='drills'||view.screen==='install')ui.lobby();
+  else if(view.screen==='drills'||view.screen==='end'||view.screen==='install')ui.lobby();
   else if(view.screen==='help')$('panel').querySelector('.list button').click();
   return
  }
