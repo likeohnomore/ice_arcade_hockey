@@ -1,0 +1,317 @@
+'use strict';
+// Калибровка 05.01. Порядок чисел один и тот же в карточке, CSV и тестах.
+const Lab=(()=>{
+ const R=Rink,{state:s,clamp,dt,match,skating,actions,physics,goalies,tune,geo}=R;
+ const metre=geo.FT/.3048, ms=v=>v*1000;
+ const scene=(label,title,what,unit,help,extra,scale=1,lower=false)=>({label,title,what,unit,help,extra,scale,lower});
+ const modes=[
+  [
+   scene('Катание','Спринт на 20 м','До финиша','с','Старт с места. На первых метрах важен разгон, затем предельная скорость.','С рывком',2,true),
+   scene('Техника','Приём шайбы','Принято','%','Быстрая передача идёт с разным отклонением от крюка. Оба принимают одни и те же пасы.','Сложный пас'),
+   scene('Бросок','Бросок в угол','В мишень','%','Цель в 10 м. Считаем попадания в отмеченную полосу у штанги. Чем выше навык, тем сильнее бросок и меньше разброс.','С ходу'),
+   scene('Пас','Передача партнёру','Точно','%','Партнёр с техникой 80 ждёт пас в 11 м. Прессинг увеличивает ошибку при выпуске.','Под давлением'),
+   scene('Физика','Силовой приём','Шайба выбита','%','Встречаем одного и того же соперника. Скорость сближения и угол контакта меняются от попытки к попытке.','Соперник сильнее'),
+   scene('Защита','Отбор клюшкой','Выбито','%','Защитник делает один выпад по открытой шайбе. Задержка и точность выпада зависят от защиты.','В быстром темпе'),
+   scene('Хват','Бросок с фланга','В мишень','%','На левом фланге правый хват разворачивает крюк к центру. Сравни одинаковые броски, затем смени фланг.','Левый фланг')
+  ],[
+   scene('Реакция','Бросок в упор','До движения','мс','Время от броска до первого движения в сторону шайбы. Если вратарь не сдвинулся, учитываем время до исхода броска.','Ближний бросок',0,true),
+   scene('Позиция','Перекрытие угла','Ошибка позиции','см','Измеряем отклонение от линии перекрытия угла перед броском с фланга.','Острый угол',1,true),
+   scene('Подвижность','Перевод на дальнюю','До точки','мс','После перевода вратарь смещается на другой край ворот. Время до попадания в коридор шириной 20 см.','Широкий перевод',0,true),
+   scene('Отскоки','Контроль отскока','Поймано','%','Проверяем, сколько бросков в корпус и щитки вратарь зафиксировал без отскока.','Сильный бросок'),
+   scene('Восстановление','Повторный бросок','До толчка','мс','После сейва нужно перенести вес и оттолкнуться к добиванию. Замер от первого контакта со щитком. Если толчка нет, учитываем время до исхода броска.','Смена стороны',0,true),
+   scene('Клюшка','Первый пас','Точно','%','Вратарь выводит шайбу из зоны пасом под крюк. Под давлением меньше времени на подготовку.','Под давлением')
+  ],[
+   scene('Агрессивность','Встреча в средней зоне','Силовой','%','Как часто игрок выбирает силовой вместо сдерживания. Высокое значение меняет выбор, но не усиливает удар.','Есть страховка'),
+   scene('Дисциплина','Риск у борта','Отменил силовой','%','Защитник видит риск позднего контакта и решает, успеет ли затормозить.','Поздний пас'),
+   scene('Командная игра','Два в одного','Выбран пас','%','Нападающий сравнивает бросок и передачу партнёру на дальней штанге.','Партнёр открыт'),
+   scene('Риск','Выбор коридора','Острый пас','%','Выбор между передачей через центр и коротким пасом вдоль борта.','Центр прикрыт'),
+   scene('Самообладание','После грубого приёма','Сохранил позицию','%','Выбор между удержанием позиции и ответным прессингом после контакта. Драк нет.','Повторный контакт')
+  ]
+ ];
+ const field=['Катание','Техника','Бросок','Пас','Физика','Защита'],goal=['Реакция','Позиция','Подвижность','Отскоки','Восстановление','Игра клюшкой'],mind=['Агрессивность','Дисциплина','Командная игра','Склонность к риску','Самообладание'];
+ const weights=[[20,20,30,15,10,5],[20,20,15,25,10,10],[15,10,10,15,20,30],[22,20,16,20,14,8]];
+ const profiles=[
+  [['База',80,80,80,80,80,80],['Снайпер',92,91,97,79,69,65],['Плеймейкер',86,94,79,98,68,75],['Силовик',78,78,89,75,97,83],['Защитник',77,73,85,82,93,97],['Универсал',83,83,83,83,83,83]],
+  [['База',80,80,80,80,80,80],['Реактивный',95,77,93,73,91,75],['Позиционный',78,96,79,94,78,84],['Универсал',85,85,85,85,85,85]],
+  [['База',80,80,80,80,80],['Задира',95,40,52,84,35],['Тактик',45,90,90,45,90],['Солист',68,75,35,94,63]]
+ ];
+ const blank=()=>({field:field.map(()=>80),goal:goal.map(()=>80),mind:mind.map(()=>80),hand:-1,pos:0});
+ function grade(v,pos){return v.reduce((sum,n,i)=>sum+n*weights[pos][i],0)/100}
+ function role(v,pos){
+  const [sk,tech,shot,pass,body,def]=v;
+  if(pos===3){
+   const t=(sk+shot+body)/3-(tech+pass)/2;
+   return t>5?'Реактивный':t<-5?'Позиционный':'Универсальный'
+  }
+  if(pos===2){
+   const d=(body+def)/2-(pass+shot+tech)/3;
+   return d>7?'Домосед':d<-4?'Атакующий':'Двусторонний'
+  }
+  const scores=[shot,.65*pass+.35*tech,body],best=Math.max(...scores);
+  return best-Math.min(...scores)<6||def>=best-3?'Двусторонний':['Снайпер','Плеймейкер','Силовой'][scores.indexOf(best)]
+ }
+ // Все множители нейтральны при 80. Дальняя нижняя часть шкалы сжата.
+ const rel=v=>v>=60?v-80:-20+(v-60)*.35;
+ function factors(c){
+  const [sk,tech,shot,pass,strength,def]=c.field.map(rel);
+  const [read,pos,slide,soft,reset,stick]=c.goal.map(rel);
+  return {speed:1+.004*sk,accel:1+.008*sk,turn:1+.007*sk,catch:1+.013*tech,shot:1+.007*shot,
+   spread:Math.exp(-shot*.024),pass:Math.exp(-pass*.026),strength:1+.01*strength,poke:1+.01*def,delay:.1-.0017*def,
+   read:1-read*.015,position:1-pos*.018,slide:1+slide*.015,soft:1+soft*.006,reset:1-reset*.022,outlet:Math.exp(-stick*.026)}
+ }
+ // Ни цвет, ни номер, ни сила игрока не участвуют в выборе условий.
+ function noise(seed,n){
+  let x=(seed*1640531527+n*2654435761)>>>0;
+  return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}
+ }
+ function shotList(seed,n){
+  const f=noise(seed,n),center=()=>f()+f()-1;
+  return {a:f(),b:f(),c:f(),d:f(),err:center(),aim:center(),height:center(),side:f()>.5?1:-1}
+ }
+ function unit(t,x,y,a=0,side=1){
+  const u=match.player(t,1,x,y);
+  Object.assign(u,{number:t?97:91,side,face:a,course:a,glance:a,step:0});
+  return u
+ }
+ function run(c,group,id,hard,e,film=false){
+  match.begin('free',true);s.phase='live';s.events=[];s.user=null;s.age=0;
+  const p=s.p,F=factors(c),frames=film?[]:null;
+  const vec=(x,y)=>({x,y});
+  let actors=[],goal=false,guide=null,metric=0,time=0;
+  function setup(men,g){
+   actors=g?[...men,g]:men;
+   s.men=men;s.keepers=g?[g]:[];R.tactics.reset();
+   for(const a of men)skating.stickPos(a)
+  }
+  const tick=()=>{s.age+=dt;s.tick++;time=s.age};
+  function save(show=true,force=false){
+   if(!film||(!force&&s.tick%2))return;
+   const pts=actors.map(m=>({...m,stick:m.stick&&{...m.stick},intent:m.intent&&{...m.intent},lab:null,edges:null,checkCarrier:null,closeTarget:null,seen:null}));
+   frames.push({time,pts,p:show?{x:p.x,y:p.y,z:p.z,held:p.frozen?true:false}:null})
+  }
+  function carry(u){p.holder=u;skating.stickPos(u);Object.assign(p,u.stick)}
+  function motion(u){
+   u.step+=dt*(6.8+R.speed(u)*.033);u.drive=Math.min(1,R.speed(u)/168);u.transfer=Math.sin(u.step)*u.drive;
+   u.x+=dt*u.vx;u.y+=dt*u.vy;
+   u.wind=Math.max(0,u.wind-dt*6);u.follow=Math.max(0,u.follow-dt);u.poke=Math.max(0,u.poke-dt);
+   u.down=Math.max(0,u.down-dt);u.stun=Math.max(0,u.stun-dt);
+   skating.stickPos(u)
+  }
+  const end=(value,caption,secondary=0)=>({value,caption,secondary,frames,time,goal,guide});
+  if(group===0&&id===0){
+   const u=unit(0,0,800,-Math.PI/2,c.hand);u.lab=F;setup([u]);save(false);
+   const finish=20*metre;
+   let first=0;
+   for(let i=0;i<500;i++){
+    const prev=u.y;tick();u.startBurst=Math.max(0,u.startBurst-dt);u.glide-=dt;
+    skating.move(u,0,-1,hard);skating.stickPos(u);save(false);
+    if(800-u.y>=5*metre&&!first)first=time;
+    if(800-u.y>=finish){
+     const result=time-dt*(800-u.y-finish)/(prev-u.y);
+     save(false,true);return end(result,'Финиш',first)
+    }
+   }
+   throw Error('Нет финиша')
+  }
+  if(group===0&&(id===2||id===6)){
+   const flank=id===6?(hard?-1:1):0,handicap=flank&&flank===c.hand?1:0;
+   const one=id===2&&hard,side=flank||e.side;
+   const u=unit(0,flank*86,R.G+10*metre,-Math.PI/2,c.hand);setup([u]);
+   const target=-side*11,rad=5.8;
+   guide={x:target,y:R.G,r:rad};goal=true;
+   u.face=u.glance=u.course=Math.atan2(R.G-u.y,target-u.x);
+   u.lab={...F,shot:F.shot*(1-.09*handicap)};u.wind=1;
+   carry(u);save();
+   const spread=(one?15:11)*(1+.58*handicap)*F.spread;
+   const x=target+e.aim*spread*(flank||1);
+   u.intent={kind:'shot',power:.62,one,putBack:false,directed:false,x,y:R.G,total:.1,left:0};
+   actions.fire(u);
+   const v=R.speed(p)/metre*3.6;
+   p.vz+=e.height*spread*.46/((p.y-R.G)/-p.vy);
+   let best=Infinity;
+   for(let j=0;j<90;j++){
+    tick();motion(u);physics.puckStep();save();
+    if(s.phase==='goal'||p.y<R.G+4)best=Math.min(best,Math.abs(p.x-target));
+    if(s.phase==='goal'||p.vy>=0)break
+   }
+   const ok=s.phase==='goal'&&best<=rad;
+   save(true,true);return end(+ok,ok?'В мишень':s.phase==='goal'?'В створ':s.events.some(a=>a.type==='post')?'Штанга':'Мимо',v)
+  }
+  if((group===0&&[1,3].includes(id))||(group===1&&id===5)){
+   const keeper=group===1,receiving=group===0&&id===1;
+   const passer=keeper?goalies.create(1):unit(0,0,710,-Math.PI/2,receiving?-1:c.hand);
+   if(keeper){passer.x=0;passer.y=R.G+16;goal=true}
+   const d=keeper?1:-1;
+   const target=unit(keeper?1:0,0,passer.y+d*11*metre,-d*Math.PI/2,receiving?c.hand:1);
+   if(receiving)target.lab=F;
+   if(!keeper)passer.side=receiving?-1:c.hand;
+   setup(keeper?[target]:[passer,target],keeper?passer:null);
+   if(!keeper){passer.wind=.85;carry(passer)}
+   else {Object.assign(p,{x:passer.x,y:passer.y+13});p.frozen=passer}
+   target.reachForPass=1;
+   const startX=p.x,startY=p.y;
+   let error=e.err*(hard?51:36)*(keeper?F.outlet:receiving?1:F.pass);
+   const backhand=receiving?c.hand*error>0:false;
+   if(backhand)error*=1.14;
+   const distance=Math.abs(startY-target.y);
+   save();
+   const path=R.passing.classic(p,target);
+   actions.release(passer,0,0);p.frozen=null;p.target=target;p.flight=1;
+   const angle=Math.atan2(path.tipY-startY,path.tipX+error-startX);
+   p.vx=Math.cos(angle)*path.speed;p.vy=Math.sin(angle)*path.speed;passer.follow=.15;
+   for(let i=0;i<90;i++){
+    tick();if(!keeper)motion(passer);
+    skating.stickPos(target);physics.puckStep();save();
+    if(p.holder||p.deflected||(p.y-target.y)*d>18)break
+   }
+   const ok=p.holder===target;
+   save(true,true);return end(+ok,ok?'Приём':p.deflected?'Рикошет':'Мимо',Math.abs(error)*distance/Math.abs(path.tipY-startY)/metre*100)
+  }
+  if(group===0&&id===4){
+   const u=unit(0,0,674,-Math.PI/2,c.hand),h=unit(1,(e.b-.5)*12,610,0,-1);
+   u.lab=F;h.lab={strength:hard?1.12:1};
+   u.vy=-90-e.c*108;h.vx=40+e.d*67;h.x-=h.vx*.19;
+   h.vy=30-e.a*186;h.braking=e.d*.35;u.drive=h.drive=.8;
+   setup([u,h]);carry(h);save();R.shoulder.start(u,-Math.PI/2);
+   for(let i=0;i<79;i++){
+    tick();if(u.rush>0)R.shoulder.stride(u);
+    motion(u);motion(h);u.rush=Math.max(0,u.rush-dt);
+    physics.collide();
+    if(p.holder)Object.assign(p,h.stick);else {p.vx*=.99;p.vy*=.99;p.x+=p.vx*dt;p.y+=p.vy*dt}
+    save()
+   }
+   const x=s.events.find(v=>v.type==='shoulder');
+   return end(+!p.holder,x?{knock:'Потеря',fall:'Сбит с ног',hold:'Устоял',brush:'Касание'}[x.kind]:'Мимо',x?.force||0)
+  }
+  if(group===0&&id===5){
+   const u=unit(0,0,620,-Math.PI/2,c.hand),h=unit(1,-37,581,0,1);
+   u.lab=F;h.vx=(hard?170:128)+e.b*47;h.y+=e.c*11;
+   setup([u,h]);carry(h);save();
+   const when=F.delay+(e.a-.5)*.084;
+   let hit=false;
+   for(let i=0;i<52;i++){
+    tick();motion(h);u.tipX=u.stick.x;u.tipY=u.stick.y;
+    if(!u.cool&&time>=when)actions.jab(u);
+    motion(u);
+    if(p.holder){physics.battle();hit=!p.holder}
+    else {p.x+=p.vx*dt;p.y+=p.vy*dt}
+    save()
+   }
+   return end(+hit,hit?'Отбор':'Ушёл',ms(when))
+  }
+  if(group===1){
+   goal=true;
+   const g=goalies.create(1),side=e.side;
+   Object.assign(g,{number:1,lab:{...F,offset:0}});
+   setup([],g);
+   const from=(x,d,at,v)=>{
+    const a=Math.atan2(-d,at-x);
+    Object.assign(p,{x,y:R.G+d,z:0,vz:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,shot:true,holder:null,
+     last:null,target:null,attempt:1,deflected:false,frozen:null,putBack:false})
+   };
+   if(id===1){
+    const x=side*((hard?110:52)+e.a*40),z=82+e.b*74;
+    g.lab.offset=e.aim*9*F.position;
+    p.x=x;p.y=R.G+z;p.holder={t:0,x,y:p.y+14};
+    R.goaliePlay.position(g,{...p,held:true});
+    const ideal=clamp(R.goaliePlay.bisect(x,z,g.depth),-R.N+4,R.N-4);
+    guide={x:ideal,y:g.ty,from:vec(x,p.y)};
+    save();
+    for(let i=0;i<94;i++){tick();goalies.guard(g);save()}
+    return end(Math.abs(g.x-ideal)/metre*100,'До линии угла')
+   }
+   if(id===2){
+    const x=(hard?13:8)+e.a*1.35;
+    g.x=-x*side;g.tx=x*side;g.ty=g.y;g.read=4;g.dive=.27;g.slide=side;
+    p.x=g.x*4;p.y=R.G+50;
+    guide={x:g.tx,y:g.ty};
+    save();
+    for(let i=0;i<150;i++){
+     tick();p.x=clamp(time/.18,0,1)*8*g.tx-4*g.tx;goalies.guard(g);save();
+     if(Math.abs(g.tx-g.x)<.1*metre)break
+    }
+    save(true,true);return end(ms(time),'У штанги')
+   }
+   if(id===4){
+    // Исходная поза сразу после сэйва. Замер до второго толчка, без ожидания подбора.
+    const dest=side*12;
+    g.x=g.tx=-dest*.67;g.dive=.32;g.drop=.87;g.lastTouch=0;g.sideLoad=hard?-side:side;
+    g.recover=.255*F.reset;g.read=e.a*.083;
+    from(dest,80,dest,342);
+    guide={x:dest,y:g.y};save();
+    for(let i=0;i<55;i++){
+     tick();goalies.guard(g);
+     if(!metric&&g.mode==='push')metric=ms(time);
+     physics.puckStep();save();
+     if(s.phase==='goal'||p.frozen||g.lastTouch>0)break
+    }
+    save(true,true);return end(metric||ms(time),metric?'Толчок':'Не успел',+!!s.saves[1])
+   }
+   const reaction=id===0;
+   const v=reaction?(hard?710+e.c*162:595+e.c*135):(hard?684:569)+e.b*255;
+   const target=reaction?side*(hard?13+e.b*3.5:11+e.b*5.5):e.aim*13;
+   from(reaction?e.err*24:e.err*7,reaction?(hard?115:202):(151+e.c*42),target,v);
+   g.read=e.a*.083*F.read;
+   if(!reaction){g.cover=.3;g.shooting=true;g.tx=target*.48;g.slide=Math.sign(target);g.dive=.26;g.drop=.36}
+   save();
+   for(let i=0;i<94;i++){
+    tick();goalies.guard(g);
+    if(!metric&&Math.abs(g.vx)>.2)metric=ms(time);
+    physics.puckStep();save();
+    if(s.phase==='goal'||g.lastTouch>=0||p.frozen||p.vy>=0)break
+   }
+   const captured=!!p.frozen,saveMade=+!!s.saves[1];
+   const outcome=captured?'Поймал':saveMade?'Отбил':s.phase==='goal'?'Гол':'Мимо';
+   if(!reaction&&saveMade&&!captured){
+    for(let i=0;i<19&&s.phase==='live';i++){tick();physics.puckStep();save()}
+   }
+   save(true,true);
+   return end(reaction?metric||ms(time):+captured,outcome,saveMade)
+  }
+  // Склонность к решению и результат действия — независимые величины.
+  // Фиксированный набор контекстов для обеих сторон. Никакого подыгрывания по цвету.
+  const rating=(c.mind[id]-50)/49;
+  const [offset,slope]=[[hard?.53:.27,.4],[hard?.48:.29,.47],[hard?.61:.3,.39],[hard?.28:.5,.45],[hard?.27:.49,.48]][id];
+  const choice=e.a<clamp(offset+slope*rating,.02,.98);
+  const attack=id===2||id===3;
+  const u=unit(0,0,660,-Math.PI/2,c.hand);
+  const rival=unit(1,attack?8:4,567,Math.PI/2,-1);
+  const mate=unit(0,93,522,-Math.PI/2);
+  if(attack){
+   const safe=unit(0,-95,642,Math.PI/2);
+   setup(id===2?[u,rival,mate]:[u,rival,mate,safe]);carry(u);save();
+   const dest=id===3&&!choice?safe:mate;
+   if(id===2&&!choice){u.intent={kind:'shot',power:.4,x:-110,y:310,one:false};actions.fire(u)}
+   else {actions.sendPass(u,dest,false,true);u.follow=.18}
+   for(let i=0;i<45;i++){tick();motion(u);if(!p.holder)physics.puckStep();save()}
+  }else{
+   const go=id===0?choice:!choice;
+   setup([u,rival]);rival.vy=64;carry(rival);save();
+   u.vy=-107;
+   if(go&&id===0)R.shoulder.start(u,-Math.PI/2);
+   for(let i=0;i<44;i++){
+    tick();u.rush=Math.max(0,u.rush-dt);
+    if(id===1&&i===5){actions.release(rival,320,0);rival.follow=.16}
+    skating.move(u,go?.23:0,go?-1:0,false,null,!go);skating.stickPos(u);
+    motion(rival);
+    if(p.holder)Object.assign(p,rival.stick);else {p.x+=p.vx*dt;p.y+=p.vy*dt}
+    if(R.dist(u,rival)<geo.bodyR*2){physics.collide();save(true,true);break}
+    save()
+   }
+  }
+  const descriptions=[['Держит зону','Силовой'],['Продолжил','Отменил'],['Бросок','Пас'],['Короткий пас','Через центр'],['Прессинг','Держит зону']];
+  return end(+choice,descriptions[id][+choice])
+ }
+ function compare(pair,group,id,hard,seed,count=40){
+  const n=group===0&&id===0?1:count;
+  const rows=Array.from({length:n},(_,i)=>{
+   const e=shotList(seed,i);
+   return pair.map(c=>run(c,group,id,hard,e))
+  });
+  const volume=modes[group][id].unit==='%'?100:1;
+  const values=pair.map((_,j)=>rows.reduce((v,r)=>v+r[j].value,0)*volume/n);
+  const aux=pair.map((_,j)=>rows.reduce((v,r)=>v+r[j].secondary,0)/n);
+  return {rows,values,aux}
+ }
+ return {field,goal,mind,weights,modes,profiles,blank,role,grade,factors,shotList,run,compare,metre}
+})();

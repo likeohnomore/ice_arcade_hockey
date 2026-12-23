@@ -1,0 +1,245 @@
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id),L=Lab;
+ const key='led.ratings.0501.lab1',fields=['field','goal','mind'],titles=[L.field,L.goal,L.mind];
+ const nums=[91,97],opts=['Крайний','Центр','Защитник'];
+ const round=(n,k=0)=>n.toFixed(k).replace('.',',');
+ const word=(v,k)=>round(v,k.scale)+(k.unit==='%'?'':' ')+k.unit;
+ const start=()=>{
+  const pair=[L.blank(),L.blank()];
+  pair[0].field[0]=70;pair[1].field[0]=90;
+  return {pair,group:0,id:0,seed:17,hard:true,attempt:0,rate:.5}
+ };
+ function read(){
+  try{
+   const q=JSON.parse(localStorage.getItem(key));
+   if(q&&Array.isArray(q.pair)&&q.pair.length===2&&Number.isInteger(q.group)&&Number.isInteger(q.id)&&L.modes[q.group]?.[q.id]&&
+    typeof q.hard==='boolean'&&Number.isSafeInteger(q.seed)&&q.seed>=0&&q.seed<10000&&Number.isInteger(q.attempt)&&q.attempt>=0&&q.attempt<40&&[.125,.25,.5,1].includes(q.rate)&&
+    q.pair.every(p=>[0,1,2].includes(p.pos)&&[1,-1].includes(p.hand)&&fields.every((name,i)=>Array.isArray(p[name])&&p[name].length===titles[i].length&&p[name].every(n=>Number.isInteger(n)&&n>=1&&n<=99))))return q
+  }catch{}
+  return start()
+ }
+ let cfg=read(),now=0,duration=0,playing=false,stamp=0,films,report,raf,queued;
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(cfg))}catch{}};
+ const mode=()=>L.modes[cfg.group][cfg.id];
+ const isRace=()=>!cfg.group&&!cfg.id;
+ const isHand=()=>cfg.group===0&&cfg.id===6;
+ const skill=()=>fields[cfg.group];
+ const control=(name,attr,selected)=>'<button type="button" '+attr+' aria-pressed="'+selected+'">'+name+'</button>';
+ function nav(){
+  $('groups').innerHTML=['Полевые','Вратари','Характер'].map((l,i)=>control(l,'data-g="'+i+'"',cfg.group===i)).join('');
+  $('modes').className=cfg.group?'':'seven';
+  $('modes').innerHTML=L.modes[cfg.group].map((k,i)=>control(k.label,'data-i="'+i+'"',cfg.id===i)).join('');
+  $('title').textContent=mode().title;$('option').textContent=isHand()?(cfg.hard?'Левый фланг':'Правый фланг'):mode().extra;
+  $('quick').textContent=isHand()?'Левый и правый':'70 и 90';
+  $('hard').checked=cfg.hard;$('speed').value=String(cfg.rate).replace(/^0\./,'.');
+  $('help').textContent=mode().help+(cfg.group===2?' Пробная модель выбора. Частота действия не равна его успешности.':'');
+  $('explain').textContent=cfg.group===2?'Как ИИ выбирает действие':'Что измеряем';
+  $('series').hidden=isRace();$('metric').textContent=mode().what;
+  $('single').textContent=isHand()?'Равные навыки':'Только этот навык'
+ }
+ function row(i,focus){
+  const pair=cfg.pair;
+  const title=titles[cfg.group][i];
+  return '<div class="name">'+title+(focus?'<small>1–99 · база 80</small>':'')+'</div><div class="fields">'+pair.map((p,j)=>{
+   const v=p[skill()][i],a=title+' №'+nums[j],b=' data-p="'+j+'" data-k="'+i+'"';
+   const input=' min="1" max="99" step="1" value="'+v+'"'+b;
+   return '<div class="field '+(j?'b':'a')+'">'+
+    (focus?'<button aria-label="Уменьшить '+a+'" data-d="-1"'+b+'>−</button>':'')+
+    '<input aria-label="'+a+'" inputmode="numeric" type="number"'+input+'>'+
+    (focus?'<button aria-label="Увеличить '+a+'" data-d="1"'+b+'>+</button>':'')+
+    '<input type="range" aria-label="'+a+' · шкала"'+input+'></div>'
+  }).join('')+'</div>'
+ }
+ function cards(){
+  const keeper=cfg.group===1,behavior=cfg.group===2;
+  $('cards').innerHTML=cfg.pair.map((p,j)=>{
+   const n=nums[j],a=' data-j="'+j+'"';
+   return '<div class="card '+(j?'b':'a')+'"><div class="cardHead"><span class="num">№'+n+'</span><strong id="rate'+j+'"></strong></div>'+
+    '<div class="role" id="role'+j+'"></div>'+
+    '<select aria-label="Профиль №'+n+'" data-preset'+a+'><option value="-1" disabled>Свой профиль</option>'+
+    L.profiles[cfg.group].map(([l],i)=>'<option value="'+i+'">'+l+'</option>').join('')+'</select>'+
+    (keeper||behavior?'':'<select aria-label="Позиция №'+n+'" data-pos'+a+'>'+opts.map((t,i)=>'<option value="'+i+'" '+(i===p.pos?'selected':'')+'>'+t+'</option>').join('')+'</select>'+
+    '<div class="hand" role="group" aria-label="Хват №'+n+'">'+[-1,1].map((h,i)=>control(i?'Правый':'Левый','data-h="'+h+'"'+a,p.hand===h)).join('')+'</div>')+'</div>'
+  }).join('');
+  $('focus').innerHTML=isHand()?'<div class="name">Хват клюшки</div><div class="legend">Поменяй хват в карточке и проверь оба фланга.</div>':row(cfg.id,true);
+  $('all').innerHTML=titles[cfg.group].map((_,i)=>i===cfg.id?'':row(i,false)).join('');
+  $('other').querySelector('summary').textContent=behavior?'Все черты характера':keeper?'Все навыки вратаря':'Все характеристики';
+  cardLabels()
+ }
+ function cardLabels(){
+  cfg.pair.forEach((p,j)=>{
+   const pos=cfg.group===1?3:p.pos,v=cfg.group===1?p.goal:p.field;
+   const index=L.profiles[cfg.group].findIndex(x=>x.slice(1).every((n,i)=>n===p[skill()][i]));
+   $('rate'+j).textContent=round(L.grade(v,pos));$('rate'+j).title='Общий рейтинг по позиции';
+   $('role'+j).textContent=L.role(v,pos);
+   document.querySelector('[data-preset][data-j="'+j+'"]').value=index;
+  })
+ }
+ function numberAux(v,j){
+  const {group:g,id:i}=cfg;
+  if(g===0){
+   if(i===0)return 'Первые 5 м · '+round(v,2)+' с';
+   if(i===2||i===6)return 'Скорость · '+round(v,1)+' км/ч';
+   if(i===4)return 'Сила контакта · '+round(v)+' ед.';
+   if(i===5)return 'До выпада · '+round(v)+' мс';
+   if(i===3)return 'Отклонение · '+round(v)+' см'
+  }
+  if(g===1){
+   if(i===0||i===4)return 'Сейвы · '+round(v*100,1)+'%';
+   if(i===5)return 'Отклонение · '+round(v)+' см';
+   if(i===1||i===2)return 'Среднее за серию'
+  }
+  return report.rows.reduce((n,r)=>n+r[j].value,0)+' из '+report.rows.length
+ }
+ function result(){
+  const k=mode(),v=report.values,scale=k.unit==='%'?100:Math.max(...v,.0001);
+  $('count').textContent=isRace()?'Один старт · 20 м':'40 попыток · серия '+cfg.seed;
+  $('numbers').innerHTML=v.map((n,j)=>'<div class="'+(j?'b':'a')+'"><div class="reading"><span class="num">№'+nums[j]+'</span><strong>'+word(n,k)+'</strong></div><div class="track"><i style="width:'+100*n/scale+'%"></i></div><div class="aux">'+numberAux(report.aux[j],j)+'</div></div>').join('');
+  // Вычитаем значения с точностью табло, оставляя исходные замеры для CSV.
+  const delta=Math.abs(+v[1].toFixed(k.scale)- +v[0].toFixed(k.scale)),unit=k.unit==='%'?' п. п.':' '+k.unit;
+  const winner=(v[0]>v[1])!==!!k.lower?0:1;
+  let diff=delta.toFixed(k.scale)*1===0?'Одинаковый результат':isRace()?'№'+nums[winner]+' быстрее на '+round(delta,2)+' с':'Разница · '+round(delta,k.scale)+unit;
+  if(k.lower&&!isRace())diff+=' · меньше лучше';
+  if(isHand()){
+   const who=cfg.pair.map((p,j)=>p.hand===(cfg.hard?1:-1)?'№'+nums[j]:'').filter(Boolean);
+   diff+=' · '+(who.length?'крюк к центру у '+who.join(' и '):'оба крюка к борту')
+  }
+  $('distinct').hidden=!report.rows.some(r=>r[0].caption!==r[1].caption);
+  $('difference').innerHTML='<b>'+diff+'</b>';
+  $('attempt').innerHTML=report.rows.map((v,i)=>'<option value="'+i+'">№'+(i+1)+' · '+v[0].caption+' / '+v[1].caption+'</option>').join('')
+ }
+ function video(){
+  const t=now/duration||0;
+  $('time').value=Math.round(t*1000);
+  $('clock').textContent=round(now,2)+' / '+round(duration,2)+' с';
+  Replay.paint(films,now,cfg.group,cfg.id)
+ }
+ function pause(){
+  playing=false;cancelAnimationFrame(raf);
+  $('play').setAttribute('aria-label','Воспроизвести');$('play').querySelector('use').setAttribute('href','#go')
+ }
+ function frame(st){
+  if(!playing)return;
+  now=Math.min(duration,now+Math.max(0,st-stamp)*cfg.rate/1000);stamp=st;
+  video();if(now>=duration)pause();else raf=requestAnimationFrame(frame)
+ }
+ function play(){
+  pause();if(now>=duration)now=0;stamp=performance.now();playing=true;
+  $('play').setAttribute('aria-label','Пауза');$('play').querySelector('use').setAttribute('href','#hold');
+  raf=requestAnimationFrame(frame)
+ }
+ function replay(autoplay=true){
+  pause();now=0;
+  const e=L.shotList(cfg.seed,cfg.attempt);
+  films=cfg.pair.map(p=>L.run(p,cfg.group,cfg.id,cfg.hard,e,true));
+  duration=Math.max(...films.map(r=>r.time));
+  $('attempt').value=cfg.attempt;video();
+  if(autoplay&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
+  save()
+ }
+ function update(){
+  clearTimeout(queued);pause();
+  report=L.compare(cfg.pair,cfg.group,cfg.id,cfg.hard,cfg.seed);
+  if(isRace())cfg.attempt=0;
+  result();replay()
+ }
+ function redraw(){nav();cards();update()}
+ function choose(g,i){
+  if(cfg.group===g&&cfg.id===i)return;
+  cfg.group=g;cfg.id=i;cfg.attempt=0;cfg.hard=true;
+  cfg.rate=isRace()?.5:.125;
+  redraw()
+ }
+ $('groups').onclick=e=>{const b=e.target.closest('[data-g]');if(b)choose(+b.dataset.g,0)};
+ $('modes').onclick=e=>{const b=e.target.closest('[data-i]');if(b)choose(cfg.group,+b.dataset.i)};
+ $('hard').onchange=e=>{cfg.hard=e.target.checked;if(isHand())nav();update()};
+ $('cards').onchange=e=>{
+  const el=e.target,j=+el.dataset.j,p=cfg.pair[j],n=+el.value;
+  if(el.hasAttribute('data-pos'))p.pos=n;
+  else if(n>=0){
+   p[skill()]=L.profiles[cfg.group][n].slice(1);
+   if(!cfg.group&&n)p.pos=n===4?2:n===2?1:0
+  }
+  cards();update()
+ };
+ $('cards').onclick=e=>{
+  const {h,j}=e.target.dataset;
+  if(h){cfg.pair[j].hand=+h;cards();update()}
+ };
+ function adjust(node,v,commit){
+  const {p,k}=node.dataset;
+  v=Math.max(1,Math.min(99,Math.round(v||1)));
+  cfg.pair[+p][skill()][+k]=v;
+  for(const a of document.querySelectorAll('input[data-p="'+p+'"][data-k="'+k+'"]'))if(a!==node||commit)a.value=v;
+  cardLabels();clearTimeout(queued);pause();save();
+  if(commit)update();else queued=setTimeout(update,95)
+ }
+ const areas=[$('all'),$('focus')],narrow=matchMedia('(max-width: 940px)');
+ function layout(){
+  const anchor=narrow.matches?document.querySelector('.controls'):$('cards');
+  anchor.after($('focus'))
+ }
+ narrow.addEventListener('change',layout);layout();
+ areas[0].oninput=areas[1].oninput=e=>{
+  const el=e.target;if(el.dataset.k===undefined||!el.value)return;
+  adjust(el,+el.value,false)
+ };
+ areas[0].onchange=areas[1].onchange=e=>{const el=e.target;if(el.dataset.k!==undefined)adjust(el,+el.value,true)};
+ areas[0].onclick=areas[1].onclick=e=>{
+  const b=e.target;if(!b.dataset.d)return;
+  const {p,k,d}=b.dataset;adjust(b,cfg.pair[p][skill()][k]+ +d,true)
+ };
+ $('reset').onclick=()=>{cfg=start();$('other').open=false;redraw()};
+ $('swap').onclick=()=>{cfg.pair.reverse();cards();update()};
+ $('same').onclick=()=>{cfg.pair[1]=JSON.parse(JSON.stringify(cfg.pair[0]));cards();update()};
+ $('single').onclick=()=>{
+  cfg.pair.forEach(p=>{
+   const original=p[skill()][cfg.id],hand=p.hand;
+   Object.assign(p,L.blank());
+   if(isHand())p.hand=hand;else p[skill()][cfg.id]=original
+  });cards();update()
+ };
+ $('time').oninput=e=>{pause();now=duration*(+e.target.value/1000);video()};
+ $('play').onclick=()=>playing?pause():play();
+ $('restart').onclick=()=>{now=0;video();play()};
+ $('speed').onchange=e=>{cfg.rate=+e.target.value;save()};
+ $('attempt').onchange=e=>{cfg.attempt=+e.target.value;replay()};
+ $('prev').onclick=()=>{cfg.attempt=(cfg.attempt+39)%40;replay()};
+ $('next').onclick=()=>{cfg.attempt=(cfg.attempt+1)%40;replay()};
+ $('distinct').onclick=()=>{
+  for(let i=1;i<=report.rows.length;i++){
+   const j=(cfg.attempt+i)%report.rows.length,r=report.rows[j];
+   if(r[0].caption!==r[1].caption){cfg.attempt=j;replay();break}
+  }
+ };
+ $('quick').onclick=()=>{
+  cfg.pair=[L.blank(),L.blank()];
+  if(isHand())cfg.pair[1].hand=1;
+  else cfg.pair.forEach((v,j)=>v[skill()][cfg.id]=j?90:70);
+  cfg.attempt=0;cards();update()
+ };
+ $('batch').onclick=()=>{cfg.seed=cfg.seed%9999+1;cfg.attempt=0;update()};
+ $('infoBtn').setAttribute('aria-label','Как сравнивать');
+ $('infoBtn').onclick=()=>{pause();$('about').showModal()};
+ $('done').onclick=()=>$('about').close();
+ document.addEventListener('keydown',e=>{
+  if($('about').open||e.target.matches('input,select,summary')||e.target.matches('button')&&e.code==='Space')return;
+  if(e.code==='Space'){e.preventDefault();$('play').click()}
+  else if(['ArrowLeft','ArrowRight'].includes(e.code)){
+   e.preventDefault();pause();now=Math.max(0,Math.min(duration,now+(e.code==='ArrowLeft'?-1:1)/60));video()
+  }
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+ $('download').onclick=$('csv').onclick=()=>{
+  const k=mode(),rows=[['Серия','Попытка','Номер','Тест','Условие','Включено','Амплуа','Хват','Рейтинг',...L.field,...L.goal,...L.mind,k.what+' ('+k.unit+')','Эпизод']];
+  report.rows.forEach((r,i)=>r.forEach((x,j)=>{
+   const p=cfg.pair[j],pos=cfg.group===1?3:p.pos,v=pos===3?p.goal:p.field;
+   rows.push([cfg.seed,i+1,nums[j],k.title,isHand()?(cfg.hard?'Левый фланг':'Правый фланг'):k.extra,isHand()?'да':cfg.hard?'да':'нет',L.role(v,pos),pos===3?'—':p.hand===1?'правый':'левый',round(L.grade(v,pos),2),...p.field,...p.goal,...p.mind,round(x.value*(k.unit==='%'?100:1),3),x.caption])
+  }));
+  const file=new Blob(['\uFEFF'+rows.map(row=>row.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Led_05.01_'+cfg.group+'_'+cfg.id+'_'+cfg.seed+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ };
+ new ResizeObserver(()=>{Replay.resize();if(films)video()}).observe($('ice'));
+ Replay.resize();redraw()
+})();
