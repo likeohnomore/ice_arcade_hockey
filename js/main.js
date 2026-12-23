@@ -48,6 +48,7 @@ function loop(now){
   // только полные шаги физики. У учебных повторов отдельная скорость.
   const pace=view.screen==='play'&&!view.demonstrating&&!drill?.demo?view.playRate:1;
   const scale=pace*(view.screen==='home' ? .7 : view.demonstrating ? .275 : drill ? rate :
+   state.contactLab&&['clean','repeat'].includes(state.contactLab.mode)&&state.age<4.2 ? .4 :
    state.airDrill ? .21 : state.creaseDrill&&!view.reduce ? .29 : slowContact ? .48 : 1);
   acc+=elapsed*scale;
   let steps=0;
@@ -58,15 +59,17 @@ function loop(now){
    // В одном кадре бывает несколько тактов. Для каждого берём момент
    // его окончания, чтобы не включить прессинг раньше порога.
    match.tick(dt/pace,dt/scale,now-acc*1000/scale);
-   if(view.screen==='end'){acc=0;break}
+   if(view.screen==='end'||state.contactLab?.duel){acc=0;break}
   }
   // Подсказки и шкала замаха обновляются даже на кадре без такта.
   state.inputStamp=now;
   if(measuring&&view.screen==='play'&&state.phase==='live')sample(ms,steps,pace);
   else live=false;
-  lens.updateCam(elapsed);ui.showHUD()
+  lens.updateCam(elapsed);ui.showHUD();
+  if(view.screen==='play'&&state.contactLab?.duel)Rink.scrumPanel.show()
  }
  if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();
+ if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }
 ui.lobby();lens.resize();requestAnimationFrame(loop)

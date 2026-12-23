@@ -14,7 +14,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
    window.pad={connected:true,mapping:'standard',index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};
    Object.defineProperty(navigator,'getGamepads',{value:()=>[window.pad]})
   });
-  const url=pathToFileURL(path.resolve(__dirname,'..',w===1280||w===390?'index.html':'Led_Rev_04.04.html')).href;
+  const url=pathToFileURL(path.resolve(__dirname,'..',w===1280||w===390?'index.html':'Led_Rev_04.05.html')).href;
   await page.goto(url);
   const check=await page.evaluate(touch=>{
    const {view:v,ui,scene,profiles:P,camera:C,actions:A,keys,state:s,match,geo,dt,physics}=Rink;

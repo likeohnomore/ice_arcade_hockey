@@ -438,6 +438,7 @@ function defense(line,h,pool,user){
    const behind=along(t,m)>u+28&&h.vy*d< -65&&dist(m,h)>50;
    const last=m===line.safety&&turning&&back.length<2&&dist(m,h)>67;
    return eta(m,p)+(behind?clamp(-h.vy*d*.005,.65,1.30):0)+(last?.52:0)-(old===m?.16:0)
+     -(behind||last?0:Rink.reactions.bias(m,h))
   })
  }
  line.pressure=press;line.anchor=null;

@@ -22,8 +22,8 @@ function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null
  state.mode=type;state.aiOnly=auto;state.age=0;state.serial=0;state.time=tune.period;state.ot=false;state.score=[0,0];state.shots=[0,0];state.saves=[0,0];
  Rink.official.init(type==='match'&&practiceSpot===null?settings:null);
  state.resultText=state.shotStyle='';state.resultUntil=0;
- Rink.bench.init();
- state.stats={changes:[0,0],pulls:[0,0],emptyGoals:[0,0],highShots:[0,0],saucers:[0,0],checks:[0,0],late:[0,0],rough:[0,0],draws:[0,0],activeBlocks:[0,0],clears:[0,0],boxes:[0,0],secondSaves:[0,0],pins:[0,0],scrums:[0,0],lead:[0,0],stick:[0,0],catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],dislodged:[0,0],falls:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
+ Rink.bench.init();Rink.reactions.init();
+ state.stats={responses:[0,0],changes:[0,0],pulls:[0,0],emptyGoals:[0,0],highShots:[0,0],saucers:[0,0],checks:[0,0],late:[0,0],rough:[0,0],draws:[0,0],activeBlocks:[0,0],clears:[0,0],boxes:[0,0],secondSaves:[0,0],pins:[0,0],scrums:[0,0],lead:[0,0],stick:[0,0],catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],dislodged:[0,0],falls:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
  state.marks=[];state.dust=[];
  if(type==='match'&&Number.isInteger(practiceSpot)&&Rink.faceoff.spots[practiceSpot])resetRound(practiceSpot,'practice',true);
  else resetRound()
@@ -31,7 +31,8 @@ function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null
 
 function resetRound(index=0,reason=state.serial?'goal':'start',practice=false,replay=null){
  state.airDrill=null;state.penaltyShot=null;
- Rink.bench.reset(reason);
+ Rink.bench.reset(reason);Rink.reactions.clear();
+ if(state.contactLab)state.contactLab.pending=null;
  Rink.official.clear();state.draw=null;
  state.slot=null;state.creaseDrill=null;state.pin=null;state.boardDrill=null;state.handOff=null;state.run=null;
  clearKeys();state.goalTeam=-1;state.scorer=null;state.goalLabel='';state.kick=state.flash=0;state.eventUntil=0;state.men=[];state.keepers=[];state.noticeT=0;state.serial++;state.dust=[];
@@ -79,6 +80,7 @@ function resetRound(index=0,reason=state.serial?'goal':'start',practice=false,re
 // Период измеряется в реальном времени чистой игры. Скорость коньков,
 // решения ИИ всегда рассчитываются с постоянным dt. Ввод идёт в темпе руки.
 function tick(clockStep=dt,inputStep=clockStep,stamp=null){
+ if(state.contactLab?.duel)return;
  state.inputStamp=stamp;
  state.clockStep=clockStep;
  state.inputTime+=inputStep;
@@ -169,7 +171,7 @@ function step(){
  if(!state.dekeDrill&&((state.mode==='pair'||state.mode==='trio')&&state.p.holder?.t===1||state.mode!=='match'&&state.mode!=='free'&&state.p.loose>4&&state.p.y>M+60)){
   const lost=state.p.holder?.t===1;resetRound();feedback(lost?'Защитник забрал шайбу · ещё раз':'Новая попытка');return
  }
- Rink.bench.tick();
+ Rink.bench.tick();Rink.reactions.tick();
  Rink.boards.step();Rink.boards.protect();
  Rink.dekes.input();
  keys.queue=Math.max(0,keys.queue-dt);

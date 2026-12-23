@@ -3,7 +3,7 @@
 'use strict';
 Rink.penalties=(()=>{
  const {state:s,dir,dist,record,geo:{FT},M,B}=Rink;
- const names={trip:'Подножка',hook:'Зацеп',interference:'Блокировка',board:'Опасный толчок у борта',
+ const names={fight:'Драка',trip:'Подножка',hook:'Зацеп',interference:'Блокировка',board:'Опасный толчок у борта',
   slash:'Удар по рукам',cross:'Толчок клюшкой',high:'Высоко поднятая клюшка',glass:'Выброс за стекло'};
  const numbers=[[91,17,88,44,72,19,36,64,23,11,45,77,12,24,52],[97,29,13,55,76,15,28,63,38,10,75,95,21,37,48]];
  const time=n=>Math.floor(Math.ceil(n-1e-8)/60)+':'+String(Math.ceil(n-1e-8)%60).padStart(2,'0');
@@ -58,7 +58,11 @@ Rink.penalties=(()=>{
   startQueued(t);
   record('penaltyEnd',{team:t,id:q.id,number:q.number,goal});
   // В тройках оставляем временные 4×4 или 5×5 до первого свистка.
-  if(live&&s.phase==='live'&&!queued&&!q.offset)admit(t,q.number)
+  if(live&&s.phase==='live'&&!queued&&!q.offset){
+   // Пока игрок отбывает встречный большой, по окончании малого выходит сменщик.
+   const number=b.calls.some(a=>a.t===t&&a.number===q.number)?Rink.bench.reserve(t)[0]:q.number;
+   if(number!==undefined)admit(t,number)
+  }
  }
  function advance(seconds,live=true){
   const b=box();if(!b||!b.calls.length||seconds<=0)return;
@@ -89,6 +93,15 @@ Rink.penalties=(()=>{
   b.calls.push(q);b.count[t]++;b.minutes[t]+=e.minutes;
   record('penalty',{team:t,number,kind,minutes:e.minutes,queued:q.queued,offset,id:q.id});
   return q
+ }
+ function fighting(d){
+  // Экспериментальная пара больших не снимает ранее назначенный малый.
+  if(!d||d!==s.contactLab?.duel||d.phase!=='offer'||!d.agreed||s.phase!=='whistle'||
+     d.stop!==s.rules.last||s.rules.rulesetId!=='nhl'||s.skaterCount!==5||
+     d.ids.some((number,t)=>!s.men.some(m=>m.t===t&&m.number===number)||
+      box().calls.some(q=>q.t===t&&q.number===number&&q.kind==='fight')))return false;
+  for(const [t,number] of d.ids.entries())assess({kind:'fight',t,number,minutes:5},true).paired=true;
+  return true
  }
  function commit(){
   const b=box(),batch=b.pending.splice(0);
@@ -143,7 +156,7 @@ Rink.penalties=(()=>{
  }
  function signal(m,kind,h=null,options={}){
   const b=box(),r=s.rules;
-  if(!b||!Object.hasOwn(names,kind)||s.phase!=='live'||s.penaltyShot||s.ruleDrill||s.lesson||s.draw?.practice||
+  if(!b||kind==='fight'||!Object.hasOwn(names,kind)||s.phase!=='live'||s.penaltyShot||s.ruleDrill||s.lesson||s.draw?.practice||
    !m||m.keeper||!s.men.includes(m)||b.pending.some(q=>q.t===m.t&&q.number===m.number)||
    (!s.ot&&r.fraction*s.clockStep>=s.time-1e-10))return false;
   const minutes=r.rulesetId==='simple'?2:options.major?5:options.double?4:2;
@@ -151,6 +164,7 @@ Rink.penalties=(()=>{
   const e={t:m.t,number:m.number,kind,minutes,side:s.p.x>0?1:-1,award:!!award,
    victim:h?.number,when:s.age,x:m.x,y:m.y};
   b.pending.push(e);
+  if(h)Rink.reactions.contact(m,h,kind);
   record('penaltySignal',{...e,team:m.t,control:s.p.holder?.t,profile:r.rulesetId,contact:options.contact});
   if(h&&options.lost&&s.p.holder===h){
    Rink.actions.release(h,h.vx*.72,h.vy*.72,.25);h.stun=.23;
@@ -174,6 +188,8 @@ Rink.penalties=(()=>{
   }
   const a=s.lines[0].all.length,c=s.lines[1].all.length;
   if(!b.calls.length&&a===c&&a===s.skaterCount)return '';
+  const pair=b.calls.find(q=>q.kind==='fight');
+  if(pair&&b.calls.every(q=>q.offset))return a+'×'+c+' · Обоюдный штраф · '+(pair.wait?'до свистка':time(pair.left));
   const next=t=>b.calls.filter(q=>q.t===t&&serving(q)).sort((i,j)=>i.left-j.left)[0];
   const red=next(0),blue=next(1),title=a>c?'Большинство':a<c?'Меньшинство':'Равные составы';
   return [a+'×'+c,title,red?'Кр. '+time(red.left):'',blue?'Син. '+time(blue.left):''].filter(Boolean).join(' · ')
@@ -184,5 +200,5 @@ Rink.penalties=(()=>{
    (q.queued?'в очереди':q.wait?'до свистка':time(q.left)+(q.parts===2?' + 2:00':''))+
    (q.offset?' · без изменения состава':'')).join('<br>')
  }
- return {init,names,numbers,box,active,sizes,lineup,short,advance,sync,stop,goal,controlled,signal,out,message,report,explain,breakaway}
+ return {init,names,numbers,box,fighting,active,sizes,lineup,short,advance,sync,stop,goal,controlled,signal,out,message,report,explain,breakaway}
 })();

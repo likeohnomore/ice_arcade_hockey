@@ -198,7 +198,7 @@ function teamMenu(pause=false){
 $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
- if(!['dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','bench','benchDrills','strategy','specialPlan','difficulty','pace','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!['dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','scrumMenu','scrum','bench','benchDrills','strategy','specialPlan','difficulty','pace','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
  const step=({ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,Tab:e.shiftKey?-1:1})[e.code];
  if(!step)return;
  const buttons=Array.from($('panel').querySelectorAll('button'));
@@ -301,7 +301,7 @@ function showHUD(){
  const practice=state.draw?.practice,drill=!!practice||!!task||!!lesson||state.mode!=='match',trial=state.trial,pad=view.device==='pad';
  $('hud').classList.toggle('practiceHit',!!(state.dekeDrill||practice||lesson||state.checkDrill||state.boardDrill||state.creaseDrill));
  for(let id of ['scoreR','scoreB','red','blue'])$(id).hidden=state.mode==='free'&&!state.trial;
- $('again').hidden=(!drill&&!state.penaltyPractice&&!state.benchPractice)||view.demonstrating;
+ $('again').hidden=(!drill&&!state.penaltyPractice&&!state.benchPractice&&!state.contactLab)||view.demonstrating;
  write($('red'),trial?'ТОЧНО':drill?'ГОЛЫ':'МЕД');write($('blue'),trial?'ИЗ '+trial.total:drill?'БРОСКИ':'ВОЛ');
  write($('scoreR'),String(trial?trial.hits:state.score[0]));write($('scoreB'),String(trial?trial.index+1:drill?state.shots[0]:state.score[1]));
  let sec=drill?Math.floor(state.age):state.rules?Rink.rulePanel.clock():Math.ceil(state.time);
@@ -460,7 +460,7 @@ function showHUD(){
 
 function panels(title,blurb,options,tag=document.title){
  $('shade').hidden=false;
- const panel=$('panel');panel.classList.toggle('bench',view.screen==='bench');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['dekeList','dekeLesson','dekeCard','dekeResult','school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',['school','dekeList'].includes(view.screen));panel.classList.toggle('strategy',['strategy','specialPlan'].includes(view.screen));panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
+ const panel=$('panel');panel.classList.toggle('scrum',view.screen==='scrum');panel.classList.toggle('bench',view.screen==='bench');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['dekeList','dekeLesson','dekeCard','dekeResult','school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',['school','dekeList'].includes(view.screen));panel.classList.toggle('strategy',['strategy','specialPlan'].includes(view.screen));panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
  const list=panel.lastChild;
  if(view.screen==='pause'&&!view.demonstrating&&!state.dekeDrill?.demo){
   const p=paces[view.pace];
@@ -501,6 +501,7 @@ function practices(){
   ['Удаления и штрафные',()=>Rink.rulePanel.menu(),'','Большинство, меньшинство, отложенный штраф и выход против вратаря'],
   ['На пятаке',()=>startGame('crease'),'','Блок, вынос и добивание. Нажми нужную кнопку до подбора.'],
   ['Трое против двоих',()=>startGame('trio'),'',view.touch||Rink.bind.casual?'Открой фланг или верни шайбу назад':'Пас и выход под ответную передачу'],
+  ['Стычки и драки',()=>Rink.scrumPanel.menu(),'','Эксперимент · сравни реакции ИИ и реши, принимать ли вызов'],
   ['Борьба у борта',()=>startGame('boards'),'', 'Уйди вдоль борта, отдай пас и попробуй прижать соперника.'],
   ['Плечом в плечо',()=>startGame('shoulder'),'', 'Навстречу, сбоку и вдогонку. Сравни три силовых. Повтор меняет эпизод.'],
   ['Отскок от борта',()=>startGame('bank'),'', 'Направь движение к борту и нажми пас. Подбери отскок и брось. Повтор меняет фланг.'],
@@ -571,11 +572,11 @@ function pauseGame(){
  const shape=state.rules&&!state.penaltyShot&&special.scheme(state.lines[0]);
  const empty=state.bench&&!state.penaltyShot&&state.keepers.length<2;
  const scheme=shape?'<br>'+(empty?'Расстановка':situations[Rink.penalties.short(0)?'kill':'power'])+' · '+special.titles[shape]:'';
- panels('Пауза',info+scheme+(penalties?'<div class="ruleCard"><b>На скамейке штрафников</b>'+penalties+'</div>':''),[
+ panels('Пауза',info+scheme+Rink.reactions.report()+(penalties?'<div class="ruleCard"><b>На скамейке штрафников</b>'+penalties+'</div>':''),[
   ['Продолжить',resumeGame,'hot'],
   ...(Rink.bench.open()&&!view.demonstrating?[['Замены · '+Rink.benchPanel.title(),Rink.benchPanel.open,'benchBtn',
     view.touch?'Звенья, отдельные игроки и вратарь':hint('bench')+' · скамейка'+(hint('goalie')?'     '+hint('goalie')+' · снять / вернуть ВР':'')]]:[]),
-  ...(state.benchPractice?[['К тренировкам замен',Rink.benchPanel.drills]]:state.penaltyPractice?[['К штрафным упражнениям',Rink.rulePanel.menu]]:Rink.checkpoint.saveOption()),
+  ...(state.contactLab?[['К тренировкам контакта',Rink.scrumPanel.menu]]:state.benchPractice?[['К тренировкам замен',Rink.benchPanel.drills]]:state.penaltyPractice?[['К штрафным упражнениям',Rink.rulePanel.menu]]:Rink.checkpoint.saveOption()),
   ['Камера · '+(Rink.profiles.side?'С трибуны':'За воротами'),()=>Rink.lensPanel.open()],
   ...(['match','trio','pair'].includes(state.mode)&&!view.demonstrating?[['Сложность · '+levels[state.difficulty],difficultyMenu]]:[]),
   ...(state.mode==='match'&&!view.demonstrating?[['Тактика · '+plans[state.profilesAI[0]][0],()=>teamMenu(true),'pausePlan']]:[]),
@@ -596,6 +597,12 @@ hooks.finish=()=>{
    ['К упражнениям',()=>{lobby();practices()}],['В главное меню',lobby,'muted']],'Точный стоп');
   return
  }
+ if(state.contactLab){
+  view.screen='end';
+  panels('Матч завершён',state.score.join(' — ')+' · Стычки '+state.contactLab.count+Rink.rulePanel.stats(),
+   [['Повторить',()=>Rink.scrumPanel.start(state.contactLab.mode),'hot'],['К тренировкам контакта',Rink.scrumPanel.menu],['В главное меню',lobby,'muted']]);
+  return
+ }
  const table=Rink.rulePanel.stats()+[['Замены игроков',state.stats.changes],['Снятия вратаря',state.stats.pulls],['Голы в пустые ворота',state.stats.emptyGoals],['Выигранные вбрасывания',state.stats.draws],['Броски',state.shots],['Из них верхом',state.stats.highShots],['Подкидки',state.stats.saucers],['Отражённые броски',state.saves],['Поймано шайб',state.stats.catches],['Точные пасы',state.stats.complete],['Броски с ходу',state.stats.one],['Добивания',state.stats.followShots],['Голы на добивании',state.stats.followGoals],['Отборы клюшкой',state.stats.steals],['Попытки силового',state.stats.checks],['Силовые',state.stats.hits],['Силовые без шайбы',state.stats.rough],['Из них поздние',state.stats.late],['Выбили шайбу корпусом',state.stats.dislodged],['Сбили с ног',state.stats.falls],['Прижимы у борта',state.stats.pins],['Шайба вышла из борьбы',state.stats.scrums],['Блоки',state.stats.blocks],['Из них активные',state.stats.activeBlocks],['Борьба на пятаке',state.stats.boxes],['Повторные сейвы',state.stats.secondSaves],['Выносы',state.stats.clears]].map(([k,v])=>'<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+k+'</span><b>'+v[0]+' — '+v[1]+'</b></div>').join('');
  const passes=state.stats.lead[0]+state.stats.stick[0];
  const smart=passes?'<p>Умные пасы красных · на ход '+state.stats.lead[0]+' · под крюк '+state.stats.stick[0]+'</p>':'';
@@ -606,6 +613,7 @@ $('play').onclick=()=>startGame('match');$('practice').onclick=practices;
 $('help').onclick=()=>help();$('sound').onclick=toggleSound;$('pause').onclick=pauseGame;
 function redo(){
  if(view.screen!=='play')return;
+ if(state.contactLab)return Rink.scrumPanel.start(state.contactLab.mode);
  if(state.benchPractice)return Rink.benchPanel.practice(state.benchPractice);
  if(state.penaltyPractice)return Rink.rulePanel.practice(state.penaltyPractice);
  if(state.draw?.practice)return Rink.drawPanel.repeat(state.draw);

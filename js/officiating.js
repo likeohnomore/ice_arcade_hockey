@@ -12,8 +12,8 @@ Rink.official=(()=>{
   const discipline=Rink.discipline.normalize(v.discipline);
   const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
-  return {rulesetId,discipline,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'04.04',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot','substitutions']}
+  return {rulesetId,discipline,reactions:v.reactions===1?1:0,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
+   season:'2026/27',revision:'04.05',stage:'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot','substitutions',...(v.reactions===1?['reactions']:[])]}
  }
  function init(settings){
   s.rules=null;
@@ -49,15 +49,18 @@ Rink.official=(()=>{
    time:s.time,side:flank(s.p.x),x:s.p.x,y:s.p.y,source:r.rulesetId,fraction:r.fraction};
   r.last=stop;r.lastNote=null;r.history.push(stop);
   Rink.bench.stop(reason,t);
+  Rink.reactions.clear();
   r.delay=r.ice=r.blocked=null;
   tag(r,'whistle',t,{decision:stop.id,reason,index,number,detail});
   s.phase='whistle';s.stageTime=reason==='period'?1.9:reason==='penalty'||reason==='penaltyShot'?2.15:r.helpLevel===2?2.05:1.35;
   s.noticeT=0;s.eventUntil=0;s.afterPlan=null;
   Rink.boards.finish('whistle');Rink.clearKeys();Rink.hooks.resetInput();
   for(const m of s.men){m.intent=m.challenge=null;m.wind=0}
+  Rink.scrum.onWhistle(stop);
   Rink.playSound('whistle');return true
  }
  function restart(){
+  if(s.contactLab?.duel)return;
   const r=s.rules,q=r.last;
   if(r.award){Rink.penaltyShot.start(r.award);return}
   if(q.reason==='period'){r.period++;s.time=r.length*60}

@@ -15,7 +15,7 @@ Rink.discipline=(()=>{
  // Считаем страховкой полевого между атакой и своими воротами в пределах одной зоны.
  function supported(m,h){
   const d=dir(m.t);
-  return s.lines[m.t].all.some(f=>f!==m&&!f.down&&!f.stun&&!f.rush&&!f.block&&
+  return s.lines[m.t].all.some(f=>f!==m&&!f.changing&&!f.down&&!f.stun&&!f.rush&&!f.block&&
    (h.y-f.y)*d>20&&abs(h.x-f.x)<200&&dist(f,h)<357)
  }
  // Оценка до выпада. У соперника могут измениться курс и положение ног.
@@ -37,10 +37,11 @@ Rink.discipline=(()=>{
   }
   return true
  }
- function wantsBody(m,h,rookie,lane){
+ function wantsBody(m,h,rookie,lane,response=null){
   if(!h||h.t===m.t||h.keeper||h.down||h.stun||m.rush||m.block||m.drawLock>0||s.pin||s.p.frozen)return false;
-  const cfg=current(),d=dist(m,h);
-  if(speed(m)<cfg.approach+(rookie?28:0)||d<=cfg.near||d>=cfg.far-(rookie?19:0)||
+  if(response&&response.kind!=='body')return false;
+  const cfg=current(),d=dist(m,h),extra=response?.kind==='body';
+  if(speed(m)<cfg.approach-(extra?18:0)+(rookie?28:0)||d<=cfg.near-(extra?5:0)||d>=cfg.far+(extra?7:0)-(rookie?19:0)||
     abs(diff(m.face,angle(m,h)))>=cfg.angle-(rookie?.25:0)||Rink.visibleWind(h)>cfg.wind)return false;
   const deep=(h.y-own(m.t))*dir(m.t);
   const wall=Rink.boards.edge(h).gap;
@@ -52,10 +53,11 @@ Rink.discipline=(()=>{
    if(abs(diff(h.face,angle(m,h)))<.60||s.men.some(f=>f!==m&&f!==h&&gap(m,h,f)<20))return false
   }
   if(!safe&&deep<330&&wall>24)return false;
-  return lane<21||abs(h.x)>112
+  return lane<(extra?28:21)||abs(h.x)>112
  }
  function finish(m,h,plan){
   const cfg=current(),d=dist(m,h);
+  if(plan.response&&(!Rink.reactions.enabled()||Rink.reactions.risk(m,h)!=='body'))return null;
   if(d>=cfg.finish||abs(diff(plan.angle,angle(m,h)))>=cfg.drift||
      (h.movePuck?abs(Rink.dekes.lean(h))>.53&&cfg!==profiles.rough:h.deke>(plan.deke||0)+.01)||s.pin||h.stun||h.down||m.block||s.p.frozen)return null;
   if(cfg!==profiles.rough&&Rink.visibleWind(h)>(cfg===profiles.careful?.08:.36))return null;
@@ -97,5 +99,5 @@ Rink.discipline=(()=>{
   if(m.waitBlue===undefined)m.waitBlue=s.age;
   return s.age-m.waitBlue<(cfg===profiles.careful?.52:.28)
  }
- return {profiles,normalize,current,safePoke,wantsBody,finish,pullUp,waitForLine,relief}
+ return {profiles,normalize,current,supported,safePoke,wantsBody,finish,pullUp,waitForLine,relief}
 })();

@@ -241,6 +241,17 @@ function ai(s){
      tx=task.contain.x;ty=task.contain.y;
      if(task.close)fast=true
     }
+    const response=!regroup&&!(s.plant?.until>state.age)&&state.rules?.reactions?Rink.reactions.response(s,h):null;
+    if(response&&deep>0&&dist(s,h)>41){
+     if(response.kind==='hold'){
+      // Сохраняем дистанцию и закрываем коридор к воротам.
+      tx=h.x*.77;ty=h.y-d*44;fast=false
+     }else{
+      const body=response.kind==='body';
+      tx=h.x+h.vx*.085;ty=h.y+h.vy*.085-d*(body?5:14);
+      if(!body)tx=mix(tx,state.p.x,.65)
+     }
+    }
     if(!regroup&&state.mode==='match'&&dist(s,h)<86&&Rink.boards.edge(h).gap<13&&!h.pinWait){
      const edge=Rink.boards.edge(h);
      const along=(s.y-h.y)*edge.x-(s.x-h.x)*edge.y;
@@ -270,8 +281,8 @@ function ai(s){
      s.think=(rookie ? .37 : pro ? .189 : .252)+(systems?.03:s.i*.03);
      const facing=abs(diff(s.face,angle(s,state.p))),l=dist(s,state.p),lane=gap(s,state.p,h);
      if(l<34&&l>12&&lane>10&&facing<1.16){if(Rink.discipline.safePoke(s,h))actions.jab(s)}
-     else if(state.mode==='match'&&Rink.discipline.wantsBody(s,h,rookie,lane)){
-      s.challenge={carrier:h,at:state.age+skill.challenge,angle:angle(s,h),deke:h.deke}
+     else if(state.mode==='match'&&Rink.discipline.wantsBody(s,h,rookie,lane,response)){
+      s.challenge={carrier:h,at:state.age+skill.challenge,angle:angle(s,h),deke:h.deke,response:!!response}
      }
     }
    }

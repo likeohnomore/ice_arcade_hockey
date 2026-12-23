@@ -67,6 +67,11 @@ Rink.shoulder=(()=>{
   const square=sign*(cos(striker.face)*nx+sin(striker.face)*ny);
   if(closing<(striker.closeTarget===other?64:110)||square<.42||striker.stun||other.stun)return false;
   const kind=striker.checkCarrier===other?'late':'offPuck';
+  // Не считаем неизбежное завершение движения сразу после паса провокацией.
+  const elapsed=state.age-(other.releasedAt??-10);
+  if((kind==='late'&&(elapsed>=.21||striker.checkAt>other.releasedAt))||
+     (kind==='offPuck'&&striker.closeTarget===other&&!(state.p.target===other&&Rink.dist(state.p,other)<22)))
+   Rink.reactions.contact(striker,other,kind);
   Rink.fouls.away(striker,other,closing,square);
   const power=clamp(closing*square/450,.26,.88);
   recoil(other,sign*nx,sign*ny,power);
@@ -127,6 +132,7 @@ Rink.shoulder=(()=>{
   // При устойчивом контакте чаще сохраняем ход. Порог одинаков у обеих сторон.
   const lost=force>=tune.dislodge,fall=force>=tune.fallForce;
   const kind=fall?'fall':lost?'knock':'hold';
+  Rink.reactions.contact(hit,h,'clean');
   state.stats.hits[hit.t]++;
   recoil(hit,-dx,-dy,clamp(force/830,.16,.56));
   recoil(h,dx,dy,clamp(force/310,.39,1));

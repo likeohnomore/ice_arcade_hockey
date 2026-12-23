@@ -239,5 +239,57 @@ Rink.players=(()=>{
   if(s.keeper)keeper(s);else skater(s);
   finish(c,0,0)
  }
- return {draw}
+ // Обе фигуры попадают в один буфер глубины. Опорная нога остаётся на льду,
+ // при сближении корпус поворачивается, свободная нога уходит для страховки.
+ const sideView={Y:.295,Z:Math.sqrt(1-.295*.295),sinY:0,cosY:1,qx:0,qy:0,qz:0,clipLocal:999};
+ function confrontation(ctx,ids,poses,intervention){
+  ({Y,Z,sinY,cosY}=sideView);
+  begin(1,sideView);
+  for(const [t,p] of poses.entries()){
+   const d=t?-1:1,k=kits[t],a=(t?PI:0)+d*.22,f=forward(a),r=right(a);
+   const {strike,block,grab,recoil,step,breathe,rest}=p;
+   const reach=Math.max(strike,grab),handSide=d;
+   const base=[-d*(23+rest*8),0,0],pivot=add(base,f,step*2.7-recoil*2.5);
+   const hip=add(add(pivot,f,-1.7),up,32.4-block*3-grab*2+breathe*.85);
+   const yaw=a+d*(.25-strike*.91-grab*.4+recoil*.53),axis=right(yaw),front=forward(yaw);
+   const pitch=.25+reach*.28-recoil*.5+block*.15-rest*.16;
+   const chest=pos(hip,f,19.5*sin(pitch),r,0,19.5*cos(pitch));
+   const head=pos(chest,f,2.4+block-recoil*2,r,0,6.6);
+   for(const j of [-1,1]){
+    const lead=j===handSide;
+    const foot=pos(base,f,lead?8.5+step*4:-11-recoil*4,r,j*7.7,lead?step*1.35:0);
+    leg(add(hip,r,j*4.2),foot,a+j*.24,j,f,k)
+   }
+   sweater(hip,chest,axis,k,ids[t]);rod(chest,head,3.8,k.dark);
+   helmet(head,a-d*recoil*.45,k);
+   for(const j of [-1,1]){
+    const shoulder=pos(chest,axis,j*9.15,up,-1.6);
+    const lead=j===handSide;
+    const guard=pos(chest,f,lead?12:9,r,j*6.8,(lead?-.5:2)+block*5.2-rest*15+breathe);
+    const extended=pos(shoulder,f,20.2,r,-j*3.2,grab?-4:3.3);
+    const hand=at(guard,extended,lead?reach:grab*.88);
+    arm(shoulder,hand,j,front,axis,k)
+   }
+  }
+  if(intervention){
+   // Посередине остаётся место для партнёра или арбитра, руки разведены в стороны.
+   const ref=intervention==='ref',f=forward(PI/2),axis=right(PI/2);
+   const k=ref?{main:white,dark:carbon,light:0xff7926,pants:black,trim:black,helmet:black}:kits[0];
+   const hip=[0,3,32],chest=[0,5,51],head=[0,6,57.4];
+   for(const j of [-1,1]){
+    leg(add(hip,axis,j*4.2),[-j*11,3+j*5,0],PI/2+j*.25,j,f,k);
+    arm(pos(chest,axis,j*9,up,-1),[-j*25,1,44],j,f,axis,k)
+   }
+   if(ref){
+    form(hip,chest,axis,[[0,9.3,6.6,carbon],[.11,9.18,6.63,white],[.88,10.6,6.7,black],[1,6.4,4.1]],12);
+    for(const i of [-6,-2,2,6]){
+     const y=6.9-.04*i*i;
+     rod(pos(hip,f,y,axis,i,2),pos(chest,f,y,axis,i,-2.5),.95,black)
+    }
+   }else sweater(hip,chest,axis,k,intervention);
+   rod(chest,head,3.8,k.dark);helmet(head,PI/2+.24,k)
+  }
+  finish(ctx,0,0)
+ }
+ return {draw,confrontation}
 })();

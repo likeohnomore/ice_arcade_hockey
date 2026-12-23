@@ -23,8 +23,8 @@ Rink.mesh=(()=>{
  let W,H,scale,frame,pixel,depth,top,left,rightEdge,bottom;
  const points=Array.from({length:64},()=>new Float32Array(4));
  const circles={};
- function begin(zoom){
-  ({Y,Z,sinY,cosY,qx,qy,qz,clipLocal}=Rink.view.optics);
+ function begin(zoom,optics=Rink.view.optics){
+  ({Y,Z,sinY,cosY,qx,qy,qz,clipLocal}=optics);
   const rate=3;
   if(scale!==rate){
    scale=rate;W=canv.width=152*scale;H=canv.height=166*scale;

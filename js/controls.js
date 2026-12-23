@@ -56,6 +56,7 @@ function press(code,mouse=false,stamp){
  if(code==='Escape'||action==='pause'){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
+  else if(['scrum','scrumMenu'].includes(view.screen))Rink.scrumPanel.back();
   else if(['bench','benchDrills'].includes(view.screen))Rink.benchPanel.back();
   else if(view.screen==='difficulty')ui.pauseGame();
   else if(view.screen==='pace')ui.closePace();
@@ -131,6 +132,7 @@ function releaseShot(cancel=false,touch=false,stamp){
 }
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||view.screen==='bindings')return;
+ if(view.screen==='scrum'&&Rink.scrumPanel.key(e))return;
  if(!e.repeat&&Rink.lensPanel.shortcut(e)){e.preventDefault();return}
  if(view.screen==='lens')return;
  if(!lookupCode('pc',e.code)&&e.code!=='Escape')return;

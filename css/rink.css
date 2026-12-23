@@ -575,3 +575,52 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
  .bench .jersey{min-width:25px;height:27px;font-size:12px}
  .bench .netState{font-size:12px}
 }
+/* Эксперимент после свистка. Рядом с игровой площадкой новых кнопок нет. */
+.panel.scrum{width:min(496px,100%);padding:19px}
+.scrum .note{margin:0 0 11px}
+.scrum h2{margin-bottom:13px}
+.duelRink{position:relative;overflow:hidden;border:1px solid #507496;border-radius:12px}
+.duelRink canvas{position:static;width:100%;height:auto;aspect-ratio:912/396}
+.duelNames{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:center;gap:0;line-height:1;font-size:clamp(12px,3.8vw,16px);font-weight:900;color:white;letter-spacing:.03em}
+.duelNames b,.duelNames strong{padding:7px 12px}
+.duelNames strong{background:#07192d;color:var(--sun)}
+.duelNames b:first-child{background:#bb2634;border-radius:0 0 0 10px}
+.duelNames b:last-child{background:#07539f;border-radius:0 0 10px}
+.duelNote{color:#d4e5f2;line-height:1.38;padding-top:12px;text-align:center;min-height:53px}
+.duelNote>b{color:var(--sun);font-size:16px}
+.duelNote .exchange{font-size:13px;display:block;color:#a8c9e6}
+.scrum .list{gap:7px}
+.scrum .list .btn{min-height:44px;padding:10px 14px}
+.scrum .calm{background:#056354;color:#c4fff3;border-color:#1ea991}
+.scrum .duelAccept{background:#60262a;border-color:#de6b49;color:#ffdfbd}
+.scrum .duelAccept .hint{color:#ffd2bc}
+.scrum.duelActive .list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.scrum .list .duelMove{position:relative;text-align:center;padding:11px 6px;justify-content:center;align-items:flex-start}
+.duelMove i{display:none}
+.duelMove .hint{font-size:12px;font-weight:600;line-height:1.3}
+.duelMove.m0{background:#783039}.duelMove.m1{background:#115381}.duelMove.m2{background:#115954}
+.duelMove .hint{color:#dbedff}
+.duelMove:not([data-shortcut=""])::before{content:attr(data-shortcut);background:#051832a8;border-radius:5px;padding:3px;color:var(--sun);font-size:13px;line-height:15px;min-width:24px}
+.scrum .duelMove:not([data-shortcut=""]){flex-direction:column;align-items:center;justify-content:flex-start;gap:5px}
+.scrum .stopFight{grid-column:1/-1}
+.scrum .duelMove:disabled{opacity:.77}
+@media(max-width:415px){
+ .panel.scrum{padding:14px}
+ .scrum h2{font-size:25px}
+ .scrum .duelMove{font-size:14px}
+ .scrum .duelMove .hint{font-size:11.5px}
+}
+@media(min-width:650px) and (max-height:540px){
+ .panel.scrum{width:min(800px,100%);display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);column-gap:15px;padding:12px 16px}
+ .scrum .kicker,.scrum h2,.scrum .note{grid-column:1}
+ .scrum .list{grid-area:1/2/4/3;align-self:center}
+ .scrum h2{margin:5px 0 8px;font-size:23px}
+ .scrum .note{margin:0;font-size:13px}
+ .scrum .duelNote{padding-top:7px;min-height:0}
+ .scrum .duelNote b{font-size:14px}
+ .scrum .list .btn{font-size:14px}
+ .scrum .duelMove .hint{font-size:11.5px}
+ .scrum .list .duelMove{padding:10px 3px}
+ .scrum .duelNames{font-size:13px}
+ .scrum .duelNames b,.scrum .duelNames strong{padding:5px 9px}
+}

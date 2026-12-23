@@ -82,19 +82,23 @@ Rink.rulePanel=(()=>{
   const optionsAI=Rink.discipline.profiles;
   const discipline='<div class="fairPlay"><div class="ruleTitle">Дисциплина ИИ · обе команды</div>'+
    row('discipline',Object.entries(optionsAI).map(([id,c])=>[id,c.label]),'Дисциплина ИИ','playStyle')+
-   '<div class="ruleSub">'+optionsAI[r.discipline].note+'</div></div>';
+   '<div class="ruleSub">'+optionsAI[r.discipline].note+'</div>'+
+   '<div class="ruleTitle">Реакции на грубость · тест</div>'+
+   row('reactions',[[0,'Выкл'],[1,'Вкл']],'Реакции ИИ')+
+   '<div class="ruleSub">Игроки запоминают обидчика. Стычки и драки доступны отдельно в тренировке.</div></div>';
   const body=settings+summary(r)+discipline+
    '<div class="ruleTitle helpTitle">Подсказки</div>'+row('helpLevel',o.hints.map((n,i)=>[i,n]),'Подсказки');
   ui.panels('Правила и время',body,[
     [fromPause?'Готово':'Сохранить',()=>{
      if(fromPause){
-      const {helpLevel,discipline}=draft;
+      const {helpLevel,discipline,reactions}=draft;
+      if(reactions!==s.rules.reactions||s.rules.discipline!==discipline)Rink.reactions.clear(!reactions);
       if(s.rules.discipline!==discipline){
        for(const m of s.men)m.challenge=null;
        Rink.record('disciplineChanged',{from:s.rules.discipline,to:discipline})
       }
-      Object.assign(s.rules,{helpLevel,discipline});
-      persist({...saved,helpLevel,discipline})
+      Object.assign(s.rules,{helpLevel,discipline,reactions,enabledFeatures:draft.enabledFeatures});
+      if(!s.contactLab)persist({...saved,helpLevel,discipline,reactions})
      }else persist(draft);
      back()
     },'hot'],
@@ -222,6 +226,7 @@ Rink.rulePanel=(()=>{
   }else if(r.ice?.visible){
    text='Возможен проброс'+(r.hybrid?' · гонка к шайбе':'')
   }else if(s.age<r.noticeUntil)text=r.note;
+  if(!text&&status.hidden)text=Rink.reactions.label();
   if(text){status.hidden=false;ui.write(status,text)}
  }
  function heading(){
@@ -236,6 +241,7 @@ Rink.rulePanel=(()=>{
   if(!r)return '';
   const row=(label,text)=>'<div class="matchStat"><span>'+label+'</span><b>'+text+'</b></div>';
   let prev=[0,0],out=row('Дисциплина ИИ',Rink.discipline.profiles[r.discipline].label);
+  if(r.reactions||s.stats.responses.some(Boolean))out+=row('Ответы ИИ',s.stats.responses.join(' — '));
   r.goals.forEach((g,i)=>{out+=row((i+1)+'-й период',g.map((n,t)=>n-prev[t]).join(' — '));prev=g});
   if(s.ot)out+=row('Овертайм',s.score.map((n,t)=>n-prev[t]).join(' — '));
   for(const id of ['offside','icing','cover']){

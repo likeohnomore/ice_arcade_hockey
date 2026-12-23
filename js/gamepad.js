@@ -73,6 +73,7 @@ function menu(move,press,now,lr){
  if(press(1)||press(9)&&view.screen==='pause'){
   if(lens)Rink.lensPanel.close();
   else if(view.screen==='pause')ui.resumeGame();
+  else if(['scrum','scrumMenu'].includes(view.screen))Rink.scrumPanel.back();
   else if(['bench','benchDrills'].includes(view.screen))Rink.benchPanel.back();
   else if(view.screen==='difficulty')ui.pauseGame();
   else if(view.screen==='pace')ui.closePace();
@@ -129,12 +130,13 @@ function poll(now){
  }
  if(view.device!=='pad'&&(b.some((v,i)=>press(i))||Math.hypot(lx,ly)>.48||Math.hypot(rx,ry)>.48))controls.device('pad');
  if(view.device==='pad'){
+  if(view.screen==='scrum'&&Rink.scrumPanel.pad(press))return;
   if(view.screen!=='play'){
    const move=b[12]||ly<-.58?-1:b[13]||ly>.58?1:0;
    menu(move,press,now,b[14]||lx<-.6?-1:b[15]||lx>.6?1:0)
   }else if(fire('pause')){ui.pauseGame();screen=''}
   else if(!view.demonstrating&&fire('bench')&&Rink.bench.open()){Rink.benchPanel.open();screen=''}
-  else if(fire('repeat')&&(state.benchPractice||state.penaltyPractice||state.draw?.practice||state.ruleDrill||state.lesson||state.mode!=='match')){ui.redo()}
+  else if(fire('repeat')&&(state.contactLab||state.benchPractice||state.penaltyPractice||state.draw?.practice||state.ruleDrill||state.lesson||state.mode!=='match')){ui.redo()}
   else if(!view.demonstrating&&!state.dekeDrill?.demo&&state.phase!=='whistle'&&state.phase!=='goal'){
    screen='';
    const x=Number(down('right'))-Number(down('left')),y=Number(down('down'))-Number(down('up'));
