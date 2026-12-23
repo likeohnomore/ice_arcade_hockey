@@ -3,6 +3,7 @@
 // Следующие пары всегда выводятся из победителей соседних встреч.
 Rink.cup=(()=>{
  const clubs=new Map(Rink.rosters.clubs.map(c=>[c.id,c]));
+ const Q=Rink.squad;
  const title=n=>({32:'1/16 финала',16:'1/8 финала',8:'Четвертьфинал',4:'Полуфинал',2:'Финал'})[n];
  const club=id=>clubs.get(id);
  function random(seed){
@@ -65,18 +66,42 @@ Rink.cup=(()=>{
   return Array.isArray(v?.score)&&v.score.length===2&&v.score.every(n=>Number.isSafeInteger(n)&&n>=0)&&
    v.score[0]!==v.score[1]&&Number.isSafeInteger(v.ot)&&v.ot>=0&&(!v.ot||Math.abs(v.score[0]-v.score[1])===1)
  }
- function advance(c,ids,score,ot=0){
+ function plan(c,id){
+  const a=c.squads?.[id],base=club(id);
+  return Q.valid(base,a)?Q.copy(a):Q.fresh(base)
+ }
+ const team=(c,id)=>Q.team(club(id),plan(c,id));
+ // У параллельных пар своя выборка. Травма победителя влияет только на следующие матчи.
+ function simulatedPlan(c,id,k){
+  const a=plan(c,id),rand=random(c.seed+Math.imul(k+1,0x1b873593)+Math.imul(c.field.indexOf(id)+1,0x85ebca6b));
+  if(rand()<(c.cfg.periods===1?.12:.29)){
+   const n=a.numbers[Math.floor(rand()*15)],left=rand()<.22?2:1;
+   if(Q.replace(club(id),a,n,left))return Q.next(a,[{n}],club(id)).plan
+  }
+  return Q.next(a,[],club(id)).plan
+ }
+ function advance(c,ids,score,ot=0,medical=null){
   const next=pair(c);
   if(!next||next.some((id,i)=>id!==ids[i])||!validResult({score,ot}))throw Error('Неверный результат Кубка');
-  const out={...c,rounds:c.rounds.slice(),checkpoint:null};
+  const out={...c,rounds:c.rounds.slice(),checkpoint:null,squads:{},back:[]};
   do{
+   const prev=out.rounds.length===c.rounds.length?c:out;
+   const winners={};
    const pool=entrants(out),games=[],rand=random(c.seed+Math.imul(out.rounds.length+1,0x9e3779b9));
    for(let i=0;i<pool.length;i+=2){
     const a=pool[i],b=pool[i+1];
     if(a===c.user||b===c.user)games.push({score:a===c.user?score.slice():[score[1],score[0]],ot});
-    else games.push(simulate(club(a),club(b),rand,c.cfg.periods))
+    else games.push(simulate(team(prev,a),team(prev,b),rand,c.cfg.periods));
+    const goals=games.at(-1).score,win=goals[0]>goals[1]?a:b;
+    if(a===c.user||b===c.user){
+     const t=ids.indexOf(win);
+     const current=medical?.plans[t]||plan(prev,win);
+     const ended=Q.next(current,medical?.log.filter(e=>e.t===t)||[],t?club(win):null);
+     winners[win]=ended.plan;
+     if(!t)out.back=ended.back
+    }else winners[win]=simulatedPlan(prev,win,out.rounds.length)
    }
-   out.rounds.push(games)
+   out.squads=winners;out.rounds.push(games)
   }while(!champion(out)&&!pair(out));
   return out
  }
@@ -91,5 +116,5 @@ Rink.cup=(()=>{
   if(!c.rounds.every((round,k)=>Array.isArray(round)&&round.length===c.field.length/2**(k+1)&&round.every(validResult)))return false;
   return !!(champion(c)||pair(c))
  }
- return {title,club,create,entrants,champion,pair,run,advance,valid}
+ return {random,plan,team,title,club,create,entrants,champion,pair,run,advance,valid}
 })();

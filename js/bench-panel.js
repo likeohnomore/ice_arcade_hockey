@@ -86,7 +86,7 @@ Rink.benchPanel=(()=>{
    },'',s.stamina?'По усталости, при безопасном владении или свистке. Вратарь вручную.':'При владении или на остановке. Вратарь вручную.'])
   }
   choices.push(['Продолжить',ui.resumeGame,'hot'],['Назад',back,'muted']);
-  panel('Замены',ice+note+(s.stamina?'Запас сил в % · у звена показано среднее.<br>':'')+warningText,choices)
+  panel('Замены',ice+(Rink.squad?.report()||'')+note+(s.stamina?'Запас сил в % · у звена показано среднее.<br>':'')+warningText,choices)
  }
  function players(){
   from=0;
@@ -106,15 +106,18 @@ Rink.benchPanel=(()=>{
    ['Смена на ходу',()=>practice('shift'),'','Полный состав. Вызови второе звено и проследи за номерами.'],
    ['Шестой полевой · 6×5',()=>practice('attack'),'hot','Уступаешь одну шайбу. Используй ширину и закрой обзор.'],
    ['Пустые ворота · 5×6',()=>practice('defend'),'','Ты ведёшь. Перехвати шайбу и брось в пустые ворота.'],
+   ['Травма и замена',()=>practice('injury'),'','После учебной остановки открой «Пауза → Замены» и найди сменщика. Кубок не изменится.'],
    ['Снять и вернуть',()=>practice('pull'),'','Последняя минута. Выбери момент для смены вратаря на полевого.'],
    ['Назад',back,'muted']
   ],'Тренировка  /  Скамейка')
  }
  function practice(id){
-  ui.startGame('match',false,5,null,{clubs:null,rulesetId:'khl',length:5});
+  const injury=id==='injury';
+  ui.startGame('match',false,5,null,{clubs:injury?Rink.rosterPanel.ids():null,rulesetId:'khl',length:5});
   s.benchPractice=id;s.rules.period=3;s.rules.goals=[[0,0],[0,0]];
-  s.score=id==='shift'?[0,0]:id==='defend'?[1,0]:[0,1];
-  s.time=id==='shift'?60:15;
+  s.score=injury||id==='shift'?[0,0]:id==='defend'?[1,0]:[0,1];
+  s.time=injury||id==='shift'?60:15;
+  if(injury){b.entry(0).auto=false;Rink.squad.example()}
   if(id==='attack'||id==='defend'){
    const t=id==='attack'?0:1;
    match.resetRound(t===0?2:7,'practiceBench');b.toggle(t,true,'practice')

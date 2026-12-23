@@ -11,7 +11,7 @@ Rink.bench=(()=>{
  const extra=t=>s.men.find(m=>m.t===t&&m.extra);
  const entry=t=>s.bench?.[t];
  const eligible=()=>!!s.bench&&!s.penaltyShot&&!s.ruleDrill&&!s.draw?.practice&&!s.lesson;
- const open=()=>eligible()&&['ready','live','whistle','goal'].includes(s.phase)&&!s.rules.award;
+ const open=()=>eligible()&&!s.medical?.pending&&['ready','live','whistle','goal'].includes(s.phase)&&!s.rules.award;
  const stopped=()=>s.phase!=='live';
  const blocked=t=>!!s.rules?.hybrid&&entry(t)?.locked&&stopped();
  const reserved=(t,n)=>s.rules.box.calls.some(q=>q.t===t&&q.number===n);
@@ -20,7 +20,7 @@ Rink.bench=(()=>{
  function init(){
   s.benchPractice=null;
   s.bench=s.rules?[0,1].map(t=>({
-   index:0,order:line(t,0),auto:automatic(t)||!!s.stamina&&Rink.stamina.preference(),goal:1,pull:false,locked:false,
+   index:0,order:line(t,0),auto:automatic(t)||!!s.stamina&&Rink.stamina.preference(),goal:s.medical?.plans[t].goal??1,pull:false,locked:false,
    age:0,reviewAt:0,queue:[],route:null,next:0,reason:'',note:'',until:0
   })):null
  }

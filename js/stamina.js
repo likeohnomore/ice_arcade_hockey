@@ -4,15 +4,13 @@
 Rink.stamina=(()=>{
  const {state:s,dt,speed,clamp,tune}=Rink;
  const pref='led.lines.auto.0503';
+ function admit(t,n){
+  const trait=(s.clubs[t].byNo.get(n).endurance-80)/16;
+  s.stamina[t][n]={value:100,cost:1-.18*trait,rest:2.15+.35*trait,on:false}
+ }
  function init(){
-  s.stamina=s.rules&&s.clubs?s.clubs.map(c=>{
-   const pool=[];
-   for(const n of c.numbers){
-    const trait=(c.byNo.get(n).endurance-80)/16;
-    pool[n]={value:100,cost:1-.18*trait,rest:2.15+.35*trait,on:false}
-   }
-   return pool
-  }):null
+  s.stamina=s.rules&&s.clubs?[[],[]]:null;
+  if(s.stamina)for(let t=0;t<2;t++)for(const n of s.clubs[t].numbers)admit(t,n)
  }
  function preference(){
   try{return localStorage.getItem(pref)!=='off'}catch{return true}
@@ -64,5 +62,5 @@ Rink.stamina=(()=>{
   if(!s.stamina||s.penaltyShot)return 0;
   return Math.max(0,1-value(m.t,m.number)/60)
  }
- return {init,preference,remember,value,percent,mean,save,restore,interval,tick,fatigue}
+ return {init,admit,preference,remember,value,percent,mean,save,restore,interval,tick,fatigue}
 })();

@@ -6,14 +6,14 @@ Rink.official=(()=>{
  const minutes=[1,2,3,5,10,20],profiles={khl:'КХЛ',nhl:'NHL',simple:'Упрощённые'};
  const hints=['Минимум','Краткие','Обучение'];
  const penalties=Rink.penalties;
- const reasons={penalty:'Удаление',penaltyShot:'Штрафной бросок',miss:'Без гола',offside:'Вне игры',icing:'Проброс',cover:'Вратарь прижал шайбу',out:'Шайба вне площадки',high:'Высокая клюшка',highGoal:'Гол отменён',period:'Конец периода'};
+ const reasons={injury:'Травма',penalty:'Удаление',penaltyShot:'Штрафной бросок',miss:'Без гола',offside:'Вне игры',icing:'Проброс',cover:'Вратарь прижал шайбу',out:'Шайба вне площадки',high:'Высокая клюшка',highGoal:'Гол отменён',period:'Конец периода'};
  function config(v={}){
   const rulesetId=typeof v.rulesetId==='string'&&Object.hasOwn(profiles,v.rulesetId)?v.rulesetId:'khl';
   const discipline=Rink.discipline.normalize(v.discipline);
   const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
   return {rulesetId,discipline,reactions:v.reactions===1?1:0,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'05.03',stage:v.stage==='cup'?'cup':'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot','substitutions',...(v.reactions===1?['reactions']:[])]}
+   season:'2026/27',revision:'05.04',stage:v.stage==='cup'?'cup':'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot','substitutions',...(v.reactions===1?['reactions']:[])]}
  }
  function init(settings){
   s.rules=null;

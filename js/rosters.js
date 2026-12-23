@@ -54,6 +54,12 @@ Rink.rosters=(()=>{
     (pos===3?(i===15?0:-7):adjust[j]),1,99));
    const traits=pos===3?null:styles[code].map((x,j)=>clamp(x+temper[j]+variation(6+j),1,99));
    const hand=pos===3?0:hands[i]==='+'?1:-1;
+   const endurance=pos===3?null:64+mix(seed*65536+number*32+i)%33;
+   return profile(list[i],number,pos,line,endurance,v,traits,hand)
+  });
+  return rated({id,name,abbr,style,numbers},cards)
+ }
+ function profile(name,number,pos,line,endurance,v,traits,hand){
    const base=Array(6).fill(80);
    const skill=factors({field:pos===3?base:v,goal:pos===3?v:base});
    if(pos===3)skill.stickRange=rel(v[5])*.14;
@@ -63,14 +69,14 @@ Rink.rosters=(()=>{
      share:(team-65)/40,risk:(risk-50)/50,calm:(calm-65)/40,
      draw:(v[1]-80)*.003+(v[4]-80)*.002})
    }
-   const endurance=pos===3?null:64+mix(seed*65536+number*32+i)%33;
-   return {name:list[i],number,pos,line,endurance,v,traits,hand,skill,grade:grade(v,pos),role:role(v,pos)}
-  });
+   return {name,number,pos,line,endurance,v,traits,hand,skill,grade:grade(v,pos),role:role(v,pos)}
+ }
+ function rated(club,cards){
   const mean=group=>group.reduce((sum,c)=>sum+c.grade,0)/group.length;
   const average=mean(cards),units=[c=>c.pos<2,c=>c.pos===2,c=>c.pos===3].map(f=>mean(cards.filter(f)));
   // Звёзды только для сравнения в меню. Используем ту же десятую, что видит игрок.
   const stars=1.5+[60,64,68,72,76,80,84].filter(n=>Number(average.toFixed(1))>=n).length/2;
-  return {id,name,abbr,style,numbers,cards,byNo:new Map(cards.map(c=>[c.number,c])),average,units,stars}
+  return {...club,cards,byNo:new Map(cards.map(c=>[c.number,c])),average,units,stars}
  }
  // Профиль меняет шесть навыков и пять черт характера. Уровень по линиям задаётся отдельно.
  const profiles={
@@ -152,5 +158,5 @@ Rink.rosters=(()=>{
   const tight=s.lines[m.t].rivals.some(f=>!f.down&&!f.stun&&Rink.dist(m,f)<54);
   return error()*(tight?.085:.059)*(m.keeper?m.skill.outlet:m.skill.pass)
  }
- return {field,goal,mind,weights,role,grade,factors,clubs,ranked,cupField,valid,pair,init,bind,aim,passError}
+ return {profile,rated,field,goal,mind,weights,role,grade,factors,clubs,ranked,cupField,valid,pair,init,bind,aim,passError}
 })();

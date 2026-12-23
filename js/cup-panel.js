@@ -2,6 +2,7 @@
 // Один независимый слот турнира. До подтверждения новой сетки прежняя остаётся доступной.
 Rink.cupPanel=(()=>{
  const {state:s,view,ui,cup:C,official:o,checkpoint:save,rosterPanel:cards}=Rink,{$}=view;
+ const Q=Rink.squad;
  const key='led.cup.0502',rnd=()=>Math.floor(Math.random()*4294967296);
  let cup=null,draft,playing=false,previousLevel,goBack,warning='',stored,damaged=false,restoring=false;
  const club=C.club,rank=id=>cards.round(club(id)),nTeams=n=>n===16?'16 клубов':'32 клуба';
@@ -19,6 +20,14 @@ Rink.cupPanel=(()=>{
    const data=JSON.parse(stored);
    if(!C.valid(data)){damaged=true;return}
    data.cfg=o.config(data.cfg);
+   if(data.squads){
+    const checked={};
+    for(const id of data.field)if(Object.hasOwn(data.squads,id)){
+     if(Q.valid(club(id),data.squads[id]))checked[id]=Q.copy(data.squads[id]);
+     else warning='Сетка сохранена. Повреждённая заявка заменена базовым составом.'
+    }
+    data.squads=checked
+   }
    if(data.checkpoint){
     const v=save.decode(data.checkpoint),ids=C.pair(data);
     if(!v||!ids||v.n!==5||v.cfg.stage!=='cup'||!ids.every((id,i)=>v.clubs?.[i]===id)||
@@ -84,10 +93,14 @@ Rink.cupPanel=(()=>{
    ['К настройкам',()=>configure(),'muted full']
   ],()=>configure(),stage(temp)+'  /  Жеребьёвка')
  }
- function versus(ids){
+ function actual(c,id,t){
+  const a=c.checkpoint?.medical?.plans?.[t];
+  return a?Q.team(club(id),a):C.team(c,id)
+ }
+ function versus(ids,event){
   const team=(id,t)=>{
-   const c=club(id);
-   return '<div class="cupSide t'+t+'"><small>'+(t?'Соперник':'Твой клуб')+'</small><b>'+c.name+'</b><strong>'+rank(id)+'</strong>'+
+   const c=event?actual(event,id,t):club(id);
+   return '<div class="cupSide t'+t+'"><small>'+(t?'Соперник':'Твой клуб')+'</small><b>'+c.name+'</b><strong>'+cards.round(c)+'</strong>'+
     '<span>'+c.units.map((n,j)=>['АТК','ЗЩ','ВР'][j]+' '+Math.round(n)).join(' · ')+'</span></div>'
   };
   return '<div class="cupVersus">'+team(ids[0],0)+team(ids[1],1)+'</div>'
@@ -97,25 +110,82 @@ Rink.cupPanel=(()=>{
   return history.length?'<div class="cupRoute">'+history.map(m=>'<div><small>'+stage(c,m.round)+'</small><span>'+club(m.rival).name+
    '</span><b class="'+(m.goals[0]>m.goals[1]?'won':'lost')+'">'+result(m.goals)+suffix(m.ot)+'</b></div>').join('')+'</div>':''
  }
- function hub(stats=''){
+ function warningList(c,a){
+  const map=Q.pool(c),entries=a.out.map(q=>{
+   const player=map.get(q.n);
+   return '<div><b>№'+q.n+' '+player.name+'</b><span>'+Q.label(q.left)+'</span></div>'
+  });
+  return entries.length?'<div class="rosterOut"><small>Вне заявки · травмы</small>'+entries.join('')+'</div>':''
+ }
+ function squadNote(c){
+  const base=club(c.user),plan=C.plan(c,c.user),map=Q.pool(base);
+  const back=Array.isArray(c.back)?c.back.filter(n=>map.get(n)?.pos<3&&!plan.numbers.includes(n)).map(n=>'№'+n+' '+map.get(n).name):[];
+  return warningList(base,plan)+(back.length?'<p class="won">Снова доступны в резерве · '+back.join(', ')+'</p>':'')
+ }
+ // Редактируется копия. Переход назад не меняет ни заявку, ни сохранённую сетку.
+ function manage(stats){
+  if(cup.checkpoint||!C.pair(cup))return;
+  const c=club(cup.user),map=Q.pool(c),a=C.plan(cup,cup.user);
+  const back=()=>hub(stats);
+  const tag=stage(cup)+'  /  '+c.name;
+  const name=m=>'№'+m.number+' '+m.name;
+  const spot=i=>['Центр','Левый край','Правый край','Защита слева','Защита справа'][i%5];
+  const info=m=>Q.pos[m.pos]+' · '+Math.round(m.grade)+' · '+(m.hand===1?'правый':'левый')+' хват';
+  function submit(){
+   if(cup.checkpoint||!Q.valid(c,a))return;
+   cup.squads={...cup.squads,[c.id]:Q.copy(a)};
+   persist();hub(stats,true)
+  }
+  function page(k,focus=k){
+   const team=Q.team(c,a),slots=a.numbers.slice(k*5,k*5+5).map(n=>map.get(n));
+   const note='<div class="lineSummary"><span>Сила состава <b>'+cards.round(team)+'</b></span><span>Звено <b>'+
+    Math.round(slots.reduce((sum,m)=>sum+m.grade,0)/5)+'</b></span></div>'+
+    warningList(c,a)+'<p>Выбери полевого для обмена или нажми на вратаря, чтобы сменить стартового.</p>';
+   const goal=map.get(a.goal),second=map.get(a.goal===1?30:1);
+   show('Заявка на матч',note,[
+    ...[0,1,2].map(j=>['Звено '+(j+1),()=>page(j),j===k?'lineTab activeLevel':'lineTab']),
+    ...slots.map((m,j)=>[name(m),()=>pick(5*k+j),'lineSlot full',spot(j+5*k)+' · '+Math.round(m.grade)+(m.youth?' · молодёжка':m.reserve?' · резерв':'')]),
+    [name(goal),()=>{a.goal=second.number;page(k,8)},'lineSlot net full','ВР · '+Math.round(goal.grade)+' → №'+second.number+' '+second.name],
+    ['Сохранить заявку',submit,'hot full'],['Отмена',back,'muted full']
+   ],back,tag,focus)
+  }
+  function pick(i,internal=false){
+   const old=map.get(a.numbers[i]),k=Math.floor(i/5),leave=()=>page(k,3+i%5);
+   const options=internal?a.numbers.filter(n=>n!==old.number).map(n=>map.get(n)):Q.options(c,a,i);
+   const youth=!internal&&options[0]?.youth;
+   const note='<b>'+name(old)+'</b> · '+info(old)+'<br>Звено '+(k+1)+' · '+spot(i)+
+    (youth?'<p class="cupWarn">Свободных запасных нет. Можно вызвать игрока из молодёжки.</p>':'')+
+    '<p>'+(internal?'Выбери, с кем поменяться местами.':'Первым показан подходящий по позиции и рейтингу игрок.')+'</p>';
+   show(internal?'Обмен в составе':'Кого выпустить?',note,[
+    ['Резерв',()=>pick(i),internal?'muted':'activeLevel'],['Из звеньев',()=>pick(i,true),internal?'activeLevel':'muted'],
+    ...options.map(m=>[name(m),()=>{if(Q.exchange(c,a,i,m.number))leave()},'lineSlot full',info(m)+
+     (internal?' · зв. '+(1+Math.floor(a.numbers.indexOf(m.number)/5)):m.youth?' · молодёжка':'')]),
+    ['К заявке',leave,'muted full']
+   ],leave,tag,internal?1:0)
+  }
+  page(0)
+ }
+ function hub(stats='',saved=false){
   const c=cup,ids=C.pair(c),champ=C.champion(c),win=champ===c.user,log=C.run(c),last=log.at(-1),v=c.checkpoint;
   const k=champ?log.length-1:c.rounds.length;
   const title=win?'Кубок твой!':champ?'Вылет из Кубка':stage(c);
   const info=champ?'<div class="cupHero trophy">'+($('cup').querySelector?.('svg')?.outerHTML||'')+
    '<div><small>Обладатель Кубка</small><b>'+club(champ).name+'</b></div></div>'+
-   '<p>'+club(c.user).name+' · '+(win?'Победа в финале':'Последний раунд — '+stage(c,k))+'</p>':versus(ids)+
+   '<p>'+club(c.user).name+' · '+(win?'Победа в финале':'Последний раунд — '+stage(c,k))+'</p>':versus(ids,c)+
    '<p>'+fmt(c.cfg)+' · '+ui.levels[c.difficulty]+(v?'<br>Сохранено · '+(v.ot?'ОТ '+v.otNumber:v.period+'-й период')+' · '+result(v.score):'')+'</p>';
   const left=Math.log2(c.field.length)-k;
   const caption=champ?'Итоги':('До трофея · '+left+(left===1?' победа':left===5?' побед':' победы'));
   const victory=last&&!champ&&!v?'<p class="won">Победа над командой «'+club(last.rival).name+'» · '+result(last.goals)+suffix(last.ot)+'</p>':'';
   const controls=[
    ...(ids?[[v?'Продолжить матч':'Играть 5×5',start,'hot full']]:[]),
+   ...(ids&&!v?[['Управление составом',()=>manage(stats),'full squadEntry','Звенья, резерв и стартовый вратарь']]:[]),
    ['Сетка Кубка',()=>bracket(c,champ?c.rounds.length-1:k,()=>hub(stats)),champ?'hot full':''],
-   ...(ids?[['Составы',()=>cards.browse(ids.map(club),()=>hub(stats))]]:[]),
+   ...(ids?[['Составы',()=>cards.browse(ids.map((id,t)=>actual(c,id,t)),()=>hub(stats))]]:[]),
    ...(stats?[['Статистика матча',()=>show('Статистика',stats,[['К Кубку',()=>hub(stats),'full']],()=>hub(stats),club(c.user).abbr+'  '+result(last.goals)+'  '+club(last.rival).abbr),'full']]:[]),
    ['Новый Кубок',setup,'muted'],['Главное меню',home,'muted']
   ];
-  show(title,victory+info+route(c),controls,home,'Кубок  /  '+c.field.length+'  /  '+caption)
+  const savedNote=saved?'<p class="won">'+(warning?'Заявка применена на этой странице':'Заявка сохранена')+'</p>':'';
+  show(title,savedNote+victory+info+(ids&&!v?squadNote(c):v?.medical?.log.length?'<p>Травмы в матче · '+v.medical.log.length+'</p>':'')+route(c),controls,home,'Кубок  /  '+c.field.length+'  /  '+caption)
  }
  // Соседние строки соединяются в пару следующего раунда. Показываем и будущие связи.
  function bracket(c,k,done,page,focus=0){
@@ -150,7 +220,7 @@ Rink.cupPanel=(()=>{
   previousLevel=s.difficulty;ui.setLevel(cup.difficulty,false);playing=true;
   const v=resumeData();
   if(v){restoring=true;try{save.restore(v)}finally{restoring=false}}
-  else ui.startGame('match',false,5,null,{...cup.cfg,clubs:ids})
+  else ui.startGame('match',false,5,null,{...cup.cfg,clubs:ids,medical:{plans:ids.map(id=>C.plan(cup,id))}})
  }
  function leave(){
   if(!playing)return;
@@ -176,7 +246,7 @@ Rink.cupPanel=(()=>{
  }
  function finish(stats){
   if(!playing||s.phase!=='end')return;
-  cup=C.advance(cup,s.clubs.map(c=>c.id),s.score,s.rules.otNumber);
+  cup=C.advance(cup,s.clubs.map(c=>c.id),s.score,s.rules.otNumber,s.medical);
   leave();persist();hub(stats)
  }
  load();refresh();

@@ -827,3 +827,23 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
 .bench .jersey small{width:100%;padding:3px 2px;background:#05162a;text-align:center;font:800 11px/1 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
 .bench .fit{color:#71f1d0}.bench .mid{color:#ffd47c}.bench .low{color:#ff998b}
 .roster .fitness{font-size:13px;color:#bbdaef;margin:8px 0}.roster .fitness b{color:#71f1d0}
+
+/* Управление заявкой Кубка. В горизонтальном положении список прокручивается вместе с панелью. */
+.cup .list:has(.lineTab){grid-template-columns:repeat(3,minmax(0,1fr))}
+.cup .list .squadEntry{background:linear-gradient(110deg,#124c52,#123753);color:#affbea;border-color:#50ac9c}
+.cup .list .lineSlot{padding-inline:13px;border-left:3px solid #61cab5;justify-content:flex-start;text-align:left}
+.cup .list .lineSlot.net{border-left-color:var(--gold)}
+.cup .lineSlot>span{display:flex;flex-wrap:wrap;width:100%;align-items:center;justify-content:space-between;gap:3px 8px;overflow-wrap:anywhere}
+.cup .lineSlot .hint{margin:0;color:#c5dff2;font-size:12px}
+.lineSummary,.rosterOut>div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lineSummary{padding:9px 12px;color:#c3dfef;border-radius:8px;background:#02152b}
+.lineSummary b{color:#8eefd3;margin-left:4px}
+.rosterOut{margin:10px 0;padding:10px 12px;background:#452631;border-left:3px solid #ff907a;border-radius:7px;color:#ffe7de}
+.rosterOut small{color:#ffb19b;letter-spacing:.07em;text-transform:uppercase;font-weight:800}
+.rosterOut>div{margin-top:5px;font-size:13px}
+.rosterOut span,.hurtText,.ruleCard.injury b{color:#ffc19d}
+@media(max-width:400px),(max-height:490px){
+ .cup .list .lineSlot{padding:6px 9px}
+ .cup .lineSlot .hint{font-size:11px}
+ .cup .list .lineTab{font-size:13px;letter-spacing:0}
+}

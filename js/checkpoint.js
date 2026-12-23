@@ -12,6 +12,8 @@ Rink.checkpoint=(()=>{
    if(r.stage==='cup'&&(!v.time||!Number.isSafeInteger(v.otNumber)||v.otNumber<0||
     v.ot!==(v.otNumber>0)||v.ot&&(v.period!==r.periods||v.score[0]!==v.score[1])))return;
    if(v.clubs!=null&&!Rink.rosters?.valid(v.clubs))return;
+   if(v.medical&&(!Rink.squad.validSave(v.clubs,v.medical)||
+      v.box.calls.some(q=>v.medical.plans[q.t].out.some(e=>e.n===q.number))))return;
    if(![3,5].includes(v.n)||v.n===3&&r.rulesetId!=='simple'||!Number.isFinite(v.time)||
     v.time<0||v.time>r.length*60||typeof v.ot!=='boolean'||(!v.ot&&!v.time)||
     !Number.isInteger(v.period)||v.period<1||v.period>r.periods||!Number.isInteger(v.index)||!Rink.faceoff.spots[v.index]||
@@ -32,7 +34,7 @@ Rink.checkpoint=(()=>{
  }
  function snapshot(){
   const r=s.rules,index=s.phase==='ready'?s.draw.index:0;
-  return {clubs:s.clubs?.map(c=>c.id)??null,n:s.skaterCount,bench:Rink.bench.save(),stamina:Rink.stamina?.save(),reactions:Rink.reactions.save(),index,time:s.time,score:s.score,shots:s.shots,saves:s.saves,stats:s.stats,
+  return {clubs:s.clubs?.map(c=>c.id)??null,n:s.skaterCount,bench:Rink.bench.save(),medical:Rink.squad?.snapshot(),stamina:Rink.stamina?.save(),reactions:Rink.reactions.save(),index,time:s.time,score:s.score,shots:s.shots,saves:s.saves,stats:s.stats,
    ot:s.ot,otNumber:r.otNumber,cfg:o.config(r),box:{...r.box,calls:r.box.calls.filter(q=>!q.wait)},period:r.period,
    goals:r.goals,history:r.history.map(({team,reason})=>({team,reason}))};
  }
@@ -40,7 +42,7 @@ Rink.checkpoint=(()=>{
   try{localStorage.setItem(key,JSON.stringify(snapshot()));return true}catch{return false}
  }
  function restore(v){
-  ui.startGame('match',false,v.n,null,{...v.cfg,clubs:v.clubs??null});
+  ui.startGame('match',false,v.n,null,{...v.cfg,clubs:v.clubs??null,medical:v.medical});
   for(const name of ['score','time','ot','shots','saves'])s[name]=v[name];
   for(const name of Object.keys(s.stats))if(pair(v.stats?.[name]))s.stats[name]=v.stats[name];
   Object.assign(s.rules,{otNumber:v.otNumber||Number(v.ot),period:v.period,box:v.box,goals:v.goals,history:v.history.filter(q=>q&&Object.hasOwn(o.reasons,q.reason))});
@@ -49,7 +51,7 @@ Rink.checkpoint=(()=>{
  }
  function saveOption(){
   if(s.rules?.stage==='cup')return [];
-  if(!s.rules||s.contactLab||s.penaltyPractice||s.penaltyShot||s.rules.box.pending.length||!['live','ready'].includes(s.phase))return [];
+  if(!s.rules||s.contactLab||s.benchPractice||s.penaltyPractice||s.penaltyShot||s.rules.box.pending.length||!['live','ready'].includes(s.phase))return [];
   return [[read()?'Обновить сохранение':'Сохранить матч',function(){
    this.textContent=save()?'Сохранено · загрузка в «Правила и время»':'Браузер запретил сохранение'
   },'saveMatch','Один слот на этом устройстве. После загрузки начнём с вбрасывания'+(s.phase==='live'?' в центре.':'.')]]

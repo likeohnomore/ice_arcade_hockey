@@ -182,6 +182,7 @@ Rink.rulePanel=(()=>{
   ui.write($('keys'),(view.device==='pad'?'Левый стик':'Направление')+(q.t?' · вратарь':' · движение      '+Rink.bind.hint('shoot')+' · бросок')+'      '+Rink.bind.hint('pause')+' · пауза')
  }
  function advice(q){
+  if(q.reason==='injury')return 'Сменщик займёт место в заявке до вбрасывания. Численный состав сохраняется.';
   if(q.reason==='penalty')return q.team?'Ищи свободного игрока':'Закрой центр и защити ворота';
   if(q.reason==='penaltyShot')return q.team?'Бросают красные':'Защищай ворота';
   if(q.reason==='miss')return 'Попытка завершена';
@@ -214,7 +215,8 @@ Rink.rulePanel=(()=>{
     q.reason==='penalty'||q.reason==='miss'?q.detail+'<br>Вбрасывание · '+point(q.index):
     (r.helpLevel===2?q.detail+'<br>':'')+'Вбрасывание · '+point(q.index)+(r.helpLevel?'<br><span class="nextPlay">'+advice(q)+'</span>':'');
    const banner=$('banner');
-   if(view.lastUi!==title+detail){banner.innerHTML=title+'<small>'+detail+'</small>';view.lastUi=title+detail}
+   const body=q.injury?(q.reason==='injury'?'':detail+'<br>')+'<span class="hurtText">'+(q.reason==='injury'?'':'Травма · ')+q.injury+'</span>':detail;
+   if(view.lastUi!==title+body){banner.innerHTML=title+'<small>'+body+'</small>';view.lastUi=title+body}
    banner.hidden=false;return
   }
   if(s.phase==='ready'){$('pad').hidden=!view.touch;return}

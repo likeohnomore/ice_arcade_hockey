@@ -83,6 +83,7 @@ Rink.shoulder=(()=>{
   skating.spray(other,5);Rink.playSound('shoulder');Rink.impact(power*.65);
   if(!state.aiOnly&&(striker===state.user||other===state.user))
    Rink.accent(kind==='late'?'ПОЗДНИЙ СИЛОВОЙ':'КОНТАКТ БЕЗ ШАЙБЫ',.59);
+  Rink.squad?.impact(other,closing*square,true);
   return true
  }
  function resolve(a,b,l){
@@ -159,7 +160,8 @@ Rink.shoulder=(()=>{
   skating.spray(h,fall?14:lost?9:5);
   Rink.playSound(fall?'hit':lost?'shoulder':'nudge');
   Rink.impact(fall?1.55:lost?.83:.32);
-  signal(hit,h,kind,closing,force)
+  signal(hit,h,kind,closing,force);
+  if(lost)Rink.squad?.impact(h,force,state.rules?.box.pending.some(q=>q.t===hit.t&&q.number===hit.number))
  }
  function signal(hit,h,kind,closing,force){
   if(state.checkDrill&&!state.checkDrill.kind){
