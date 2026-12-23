@@ -7527,7 +7527,7 @@ const Lab=(()=>{
    const d=keeper?1:-1;
    const target=unit(keeper?1:0,0,passer.y+d*11*metre,-d*Math.PI/2,receiving?c.hand:1);
    if(receiving)target.lab=F;
-   passer.side=receiving?-1:c.hand;
+   if(!keeper)passer.side=receiving?-1:c.hand;
    setup(keeper?[target]:[passer,target],keeper?passer:null);
    if(!keeper){passer.wind=.85;carry(passer)}
    else {Object.assign(p,{x:passer.x,y:passer.y+13});p.frozen=passer}
@@ -7631,9 +7631,9 @@ const Lab=(()=>{
     save(true,true);return end(metric||ms(time),metric?'Толчок':'Не успел',+!!s.saves[1])
    }
    const reaction=id===0;
-   const v=reaction?595+e.c*135:(hard?684:569)+e.b*255;
-   const target=reaction?side*(11+e.b*5.5):e.aim*13;
-   from(reaction?e.err*24:e.err*7,reaction?(hard?135:202):(151+e.c*42),target,v);
+   const v=reaction?(hard?710+e.c*162:595+e.c*135):(hard?684:569)+e.b*255;
+   const target=reaction?side*(hard?13+e.b*3.5:11+e.b*5.5):e.aim*13;
+   from(reaction?e.err*24:e.err*7,reaction?(hard?115:202):(151+e.c*42),target,v);
    g.read=e.a*.083*F.read;
    if(!reaction){g.cover=.3;g.shooting=true;g.tx=target*.48;g.slide=Math.sign(target);g.dive=.26;g.drop=.36}
    save();
@@ -8294,7 +8294,7 @@ const Replay=(()=>{
   if(group===1&&id!==5){
    const edge=id===1?Math.max(95,Math.abs(a.frames[0].p.x)):id===2?64:48;
    xmin=-edge;xmax=edge;ymin=Rink.G-22;
-   if(id!==1)ymax=Math.max(ymax,Rink.G+(id===2||id===4?86:211))
+   if(id!==1)ymax=Math.max(ymax,Rink.G+(id===2||id===4?86:id===0?122:211))
   }
   if(group===0&&[2,6].includes(id)){xmin=id===6?-97:-42;xmax=-xmin}
   const k=Math.min((w-18)/(xmax-xmin+63),(h-45)/((ymax-ymin)*tilt+67));
@@ -8342,7 +8342,6 @@ const Replay=(()=>{
  }
  return {resize,paint}
 })();
-
 
 ;
 'use strict';
@@ -8443,7 +8442,8 @@ const Replay=(()=>{
   const k=mode(),v=report.values,scale=k.unit==='%'?100:Math.max(...v,.0001);
   $('count').textContent=isRace()?'Один старт · 20 м':'40 попыток · серия '+cfg.seed;
   $('numbers').innerHTML=v.map((n,j)=>'<div class="'+(j?'b':'a')+'"><div class="reading"><span class="num">№'+nums[j]+'</span><strong>'+word(n,k)+'</strong></div><div class="track"><i style="width:'+100*n/scale+'%"></i></div><div class="aux">'+numberAux(report.aux[j],j)+'</div></div>').join('');
-  const delta=Math.abs(v[1]-v[0]),unit=k.unit==='%'?' п. п.':' '+k.unit;
+  // Вычитаем значения с точностью табло, оставляя исходные замеры для CSV.
+  const delta=Math.abs(+v[1].toFixed(k.scale)- +v[0].toFixed(k.scale)),unit=k.unit==='%'?' п. п.':' '+k.unit;
   const winner=(v[0]>v[1])!==!!k.lower?0:1;
   let diff=delta.toFixed(k.scale)*1===0?'Одинаковый результат':isRace()?'№'+nums[winner]+' быстрее на '+round(delta,2)+' с':'Разница · '+round(delta,k.scale)+unit;
   if(k.lower&&!isRace())diff+=' · меньше лучше';
@@ -8581,7 +8581,7 @@ const Replay=(()=>{
   const k=mode(),rows=[['Серия','Попытка','Номер','Тест','Условие','Включено','Амплуа','Хват','Рейтинг',...L.field,...L.goal,...L.mind,k.what+' ('+k.unit+')','Эпизод']];
   report.rows.forEach((r,i)=>r.forEach((x,j)=>{
    const p=cfg.pair[j],pos=cfg.group===1?3:p.pos,v=pos===3?p.goal:p.field;
-   rows.push([cfg.seed,i+1,nums[j],k.title,k.extra,cfg.hard?'да':'нет',L.role(v,pos),pos===3?'—':p.hand===1?'правый':'левый',round(L.grade(v,pos),2),...p.field,...p.goal,...p.mind,round(x.value*(k.unit==='%'?100:1),3),x.caption])
+   rows.push([cfg.seed,i+1,nums[j],k.title,isHand()?(cfg.hard?'Левый фланг':'Правый фланг'):k.extra,isHand()?'да':cfg.hard?'да':'нет',L.role(v,pos),pos===3?'—':p.hand===1?'правый':'левый',round(L.grade(v,pos),2),...p.field,...p.goal,...p.mind,round(x.value*(k.unit==='%'?100:1),3),x.caption])
   }));
   const file=new Blob(['\uFEFF'+rows.map(row=>row.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Led_05.01_'+cfg.group+'_'+cfg.id+'_'+cfg.seed+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
