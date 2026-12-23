@@ -141,6 +141,15 @@ aside{padding:0 10px 10px}.card{padding:7px}.card select{font-size:12px;min-heig
 .caption{padding:12px}.caption button{display:none}footer{font-size:11px}
 }
 @media(max-width:375px){.tabs button{font-size:12px;padding:7px}.field button{width:28px}.field input[type=number]{width:49px}.series button:not(#batch,#csv){padding:3px}#modes button{font-size:11px}#reset svg{display:none}.role{font-size:11px}}
+.summaryLine{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.breakdown{display:grid;gap:3px;margin-top:8px;font-variant-numeric:tabular-nums}
+.breakdown span{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.breakdown b{color:#eaf6ff}
+.breakdown .penalty,.breakdown .penalty b,#decisions span.penalty,#foul{color:var(--sun)}
+.breakdown .penalty{border-top:1px solid #33516b;padding-top:5px;margin-top:3px}
+#foul{flex:none;padding:6px 11px;background:#42362b;border:1px solid #966d35;font-size:13px;margin-top:9px}
+#foul:hover{background:#5b4328}
+@media(max-width:690px){#foul{font-size:12px;padding:5px 8px}#decisions div{min-height:44px}.breakdown{font-size:11px}}
 #probe,#decisions{background:#0b2035;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;font-size:14px;color:#d4e5f4;border-top:1px solid var(--line)}
 #probe .toggle{min-height:26px}
 #decisions,.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

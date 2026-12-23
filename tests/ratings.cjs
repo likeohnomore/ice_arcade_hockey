@@ -99,4 +99,49 @@ for(const id of [1,4])for(const hard of [false,true])for(const side of [-1,1])fo
  assert.deepEqual(pre(movies[0]),pre(movies[1]));
  tests++
 }
+// Агрессивность. На одной траектории до решения не должно быть разницы по цвету,
+// а верхняя граница не должна давать усиленный удар или автоматический штраф.
+const defence=n=>{const c=L.blank();c.mind[0]=n;return c};
+for(const hard of [false,true])for(const side of [-1,1])for(let i=0;i<8;i++){
+ const e={...L.shotList(17,0),b:(i+.5)/8,side,d:.1};
+ const low=L.run(defence(1),2,0,hard,e,true);
+ const high=L.run(defence(99),2,0,hard,e,true);
+ const before=r=>r.frames.filter(f=>f.time<r.guide.cue).map(f=>f.pts.map(m=>[m.x,m.y]));
+ assert.deepEqual(before(low),before(high));
+ assert.equal(low.value,0);assert.equal(high.value,1);
+ assert.ok(!low.guide.foul&&!low.guide.hit);
+ assert.ok(low.frames.every(f=>!f.pts[0].rush));
+ const path=low.frames.slice(1).reduce((sum,f,k)=>{
+  const a=f.pts[0],b=low.frames[k].pts[0];
+  return sum+Math.hypot(a.x-b.x,a.y-b.y)
+ },0);
+ const [d,h]=low.frames.at(-1).pts;
+ assert.ok(path>3*L.metre&&Math.hypot(d.x-h.x,d.y-h.y)<1.6*L.metre);
+ assert.ok(side*(h.x-d.x)>0,'Защитник должен оставаться со стороны центра');
+ assert.equal(low.guide.stolen,!!low.guide.jab&&!low.guide.hasPuck);
+ if(low.guide.stolen)assert.ok(low.guide.jab>0);
+ const risky=i===3||i===4;
+ assert.equal(high.guide.foul,risky?'board':null);
+ assert.equal(high.secondary,+risky);
+ if(risky)assert.ok(high.guide.minutes===2&&high.guide.impact>0);
+ if(i===7)assert.ok(high.guide.hasPuck&&!high.guide.hit);
+ const reference=raw.run(defence(99),2,0,hard,e);
+ assert.deepEqual(high.guide,reference.guide);
+ assert.deepEqual(L.run(defence(70),2,0,hard,e).guide,reference.guide);
+ tests++
+}
+for(const hard of [false,true])for(const seed of [17,20,36,151]){
+ const pair=[defence(20),defence(90)],r=L.compare(pair,2,0,hard,seed);
+ assert.ok(r.values[0]<r.values[1]&&r.aux[0]<r.aux[1]);
+ assert.ok(r.rows.some(row=>row[0].guide.stolen));
+ assert.ok(r.rows.some(row=>row[1].guide.hit&&!row[1].guide.foul));
+ for(const [k,row] of r.rows.entries()){
+  assert.ok(row[0].value<=row[1].value&&row[0].secondary<=row[1].secondary);
+  for(const [j,z] of row.entries()){
+   const film=L.run(pair[j],2,0,hard,L.shotList(seed,k),true);
+   assert.deepEqual({...film,frames:null},z)
+  }
+  tests++
+ }
+}
 console.log('OK · парные проверки и повторы',tests);

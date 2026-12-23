@@ -121,8 +121,9 @@ const Replay=(()=>{
   const w=width/2,h=height,small=width<540;
   const f=pose(a,t),tilt=group===1&&id!==5?.6:.73,z=Math.sqrt(1-tilt*tilt);
   c.save();c.translate(j*w,0);c.beginPath();c.rect(0,0,w,h);c.clip();ice(w,h);
-  const bh=small?12:17;boards(w,bh);
-  const decision=group===2&&(id===1||id===4);
+  const checking=group===2&&id===0;
+  const bh=small?12:17;if(!checking)boards(w,bh);
+  const decision=checking||group===2&&(id===1||id===4);
   const shapes=r.flatMap(f=>f.frames.flatMap(o=>o.pts)),ps=r.flatMap(f=>f.frames.map(o=>o.p).filter(Boolean));
   const xs=shapes.map(q=>q.x).concat(ps.map(q=>q.x)),ys=shapes.map(q=>q.y).concat(ps.map(q=>q.y));
   if(a.goal){xs.push(-40,40);ys.push(Rink.G-26)}
@@ -135,6 +136,11 @@ const Replay=(()=>{
   if(group===0&&id===5){xmin=-47;xmax=60;ymin=529;ymax=643}
   if(group===2){const pass=id===2||id===3;xmin=pass?-112:-43;xmax=pass?112:57;ymin=pass?451:530;ymax=674}
   if(decision){xmin=-85;xmax=85;ymin=id===1?527:500;ymax=706}
+  if(checking){
+   // Сравниваем двух защитников у одного и того же борта.
+   const middle=a.guide.side*(Rink.B-64);
+   xmin=middle-54;xmax=middle+54;ymin=488;ymax=r[0].frames[0].pts[1].vy>140?744:684
+  }
   if(group===0&&[1,3].includes(id)||group===1&&id===5){xmin=-44;xmax=44}
   if(group===1&&id!==5){
    const edge=id===1?Math.max(95,Math.abs(a.frames[0].p.x)):id===2?64:48;
@@ -149,7 +155,16 @@ const Replay=(()=>{
   const X=x=>w*.5+(x-(xmin+xmax)/2)*k;
   const Y=y=>h*.53+12+(y-(ymin+ymax)/2)*tilt*k;
   const ink=team[j];
-  if(a.goal){
+  if(checking){
+   const d=a.guide.side,b=X(d*Rink.B),y=Y(Rink.M);
+   line(0,y,w,y,'#b7455744',3);
+   c.fillStyle='#b741590b';c.fillRect(b-d*26*k,0,d*26*k,h);
+   c.fillStyle='#c2d4e5';c.fillRect(b,0,d*w,h);
+   line(b,0,b,h,'#ffb82e',4);
+   line(b+d*6,0,b+d*6,h,'#ffffff',7);
+   line(b+d*10,0,b+d*10,h,'#a33140',3);
+   for(let i=8;i<h;i+=49)line(b+d*2,i,b+d*9,i,'#9bafbf',1.2)
+  }else if(a.goal){
    cage(X(0),Y(Rink.G),k,tilt);
    if(a.guide){
     const g=a.guide;
@@ -167,7 +182,7 @@ const Replay=(()=>{
   }
   if(decision){
    const g=a.guide,late=t>=g.cue;
-   if(!g.discipline){
+   if(!checking&&!g.discipline){
     const y=Y(535),bottom=Y(716),left=X(-18),right=X(18);
     c.fillStyle='#1da38d20';c.fillRect(left,y,right-left,bottom-y);
     c.setLineDash([4,4]);
@@ -178,11 +193,13 @@ const Replay=(()=>{
    for(const point of a.frames)if(point.time<=t)c.lineTo(X(point.pts[0].x),Y(point.pts[0].y));
    c.lineTo(X(f.pts[0].x),Y(f.pts[0].y));c.stroke();
    const carrier=f.pts[g.discipline&&!late?1:g.carrier];
-   oval(X(carrier.x),Y(carrier.y),15*k,9*k*tilt,'#ffc03855','#bd7712',1.8);
-   if(late&&t-g.cue<.15){
+   if(!checking||g.hasPuck||t<(g.impact||g.jab||a.time))oval(X(carrier.x),Y(carrier.y),15*k,9*k*tilt,'#ffc03855','#bd7712',1.8);
+   const at=checking?g.impact||g.jab:g.cue;
+   if(at&&t>=at&&t-at<.15){
     const impact=f.pts[1];
-    const radius=(12+95*(t-g.cue))*k;
-    oval(X(impact.x),Y(impact.y)-10*k,radius,radius*.7,null,'#cf6721',2)
+    const radius=(12+95*(t-at))*k;
+    if(checking&&g.jab)oval(X(f.p.x),Y(f.p.y),radius*.6,radius*.45,null,'#198777',2);
+    else oval(X(impact.x),Y(impact.y)-10*k,radius,radius*.7,null,'#cf6721',2)
    }
   }
   const active=group===1?f.pts.length-1:group===0&&id===1?1:0;
@@ -201,7 +218,11 @@ const Replay=(()=>{
    oval(x,y,5,3,'#132c4450');oval(x,y-high,4,3.3,'#08182b','#fff',1.2)
   }
   badge('№'+names[j],8,8,ink,small?11:13);
-  if(decision){
+  if(checking){
+   const g=a.guide,foul=g.foul&&t>=g.signal-.00005;
+   const label=foul?'Фол · '+g.minutes+' мин':t<g.cue?'Сближение':t>=a.time-1e-6?a.caption:g.choice?'Силовой':'Прессинг';
+   badge(label,w-7,h-30,foul?'#a83825':'#0b2a46ed',small?11:13,true)
+  }else if(decision){
    const g=a.guide;
    const label=t<g.cue?(g.discipline?'Сближение':'До контакта'):t<g.cue+.15?(g.discipline?'Пас':'Толчок'):a.caption;
    badge(label,w-7,h-30,t<g.cue+.15?'#91500c':'#0b2a46ed',small?11:13,true)

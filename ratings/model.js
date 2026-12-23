@@ -21,7 +21,7 @@ const Lab=(()=>{
    scene('Восстановление','Повторный бросок','До толчка','мс','После сейва нужно перенести вес и оттолкнуться к добиванию. Замер от первого контакта со щитком. Если толчка нет, учитываем время до исхода броска.','Смена стороны',0,true),
    scene('Клюшка','Первый пас','Точно','%','Вратарь выводит шайбу из зоны пасом под крюк. Под давлением меньше времени на подготовку.','Под давлением')
   ],[
-   scene('Агрессивность','Встреча в средней зоне','Силовой','%','Как часто игрок выбирает силовой вместо сдерживания. Высокое значение меняет выбор, но не усиливает удар.','Есть страховка'),
+   scene('Агрессивность','Прессинг или силовой','Выбран силовой','%','При прессинге защитник сближается, перекрывает путь в центр и при возможности играет клюшкой. Агрессивный игрок чаще рискует у борта. Фол определяет судья матча по контакту. Страховка партнёра задаётся как условие.','Есть страховка'),
    scene('Дисциплина','Силовой после паса','Перешёл на шайбу','%','Дисциплина помогает вовремя отменить силовой по игроку без шайбы. После паса защитник уходит по дуге к новому владельцу или продолжает атаку на пасующего.','Поздний пас'),
    scene('Командная игра','Два в одного','Выбран пас','%','Нападающий сравнивает бросок и передачу партнёру на дальней штанге.','Партнёр открыт'),
    scene('Риск','Выбор коридора','Острый пас','%','Выбор между передачей через центр и коротким пасом вдоль борта.','Центр прикрыт'),
@@ -73,12 +73,25 @@ const Lab=(()=>{
   Object.assign(u,{number:t?97:91,side,face:a,course:a,glance:a,step:0});
   return u
  }
+ // Варьируем направление атаки, скорость ведения и расстояние до борта.
+ const approaches=[[48,4,125],[39,-8,109],[31,8,121],[25,45,95],
+                    [24,42,87],[19,27,82],[16,-6,139],[35,14,145]];
+ function duel(e){
+  const lane=Math.min(approaches.length-1,Math.floor(e.b*approaches.length));
+  const [space,vx,vy]=approaches[lane];
+  return {lane,space,vx,vy,side:e.side}
+ }
  function response(id,n,hard,e){
   // При 1 и 99 можно увидеть обе крайности. Поздний пас и сильный толчок затрудняют решение.
   const x=(n-1)/98;
+  if(id===0){
+   const {space,vx}=duel(e);
+   const risky=space<26&&vx>0;
+   return e.d<(hard?.96:.74)*x*(risky?x:1)
+  }
   if(id===1)return e.d<x+(hard?-.78:.13)*x*(1-x);
   if(id===4)return e.d<x+(hard?-.99:-.07)*x*(1-x);
-  const [offset,slope]=id===0?[hard?.53:.27,.4]:id===2?[hard?.61:.3,.39]:[hard?.28:.5,.45];
+  const [offset,slope]=id===2?[hard?.61:.3,.39]:[hard?.28:.5,.45];
   return e.a<clamp(offset+slope*(n-50)/49,.02,.98)
  }
  const releaseFrame=(hard,e)=>(hard?27:12)+Math.floor(e.b*3);
@@ -283,6 +296,69 @@ const Lab=(()=>{
   // Склонность к решению и результат действия — независимые величины.
   // Фиксированный набор контекстов для обеих сторон. Никакого подыгрывания по цвету.
   const choice=response(id,c.mind[id],hard,e);
+  function steer(m,x,y,pace,focus){
+   const dx=x-m.x,dy=y-m.y,dist=Math.hypot(dx,dy)||1;
+   const gain=Math.min(pace,dist/40)/dist;
+   m.rush=Math.max(0,m.rush-dt);m.follow=Math.max(0,m.follow-dt);
+   m.stun=Math.max(0,m.stun-dt);m.down=Math.max(0,m.down-dt);
+   skating.move(m,dx*gain,dy*gain,false,focus);skating.stickPos(m)
+  }
+  if(id===0){
+   // Один и тот же заход до выбора. Меняется только готовность пойти в корпус.
+   const {side:d,space,vx,vy,lane}=duel(e);
+   const carrier=unit(1,d*(R.B-geo.bodyR-space),528,Math.atan2(vy,d*vx),[1,3,4,7].includes(lane)?-d:d);
+   const defender=unit(0,carrier.x-83*d,576,Math.atan2(-21,d*132),c.hand);
+   defender.vx=132*d;defender.vy=-21;carrier.vx=vx*d;carrier.vy=vy;
+   setup([defender,carrier]);carry(carrier);
+   R.official.init({rulesetId:'nhl',length:5});R.official.clear();
+   const cueStep=16;
+   let impact=0,jab=0;
+   save();
+   for(let i=1;i<=98;i++){
+    tick();
+    if(i===cueStep&&choice){
+     const aim=Math.atan2(carrier.y+carrier.vy*.16-defender.y,carrier.x+carrier.vx*.16-defender.x);
+     R.shoulder.start(defender,aim,carrier)
+    }
+    // На одном из заходов нападающий ускоряется уже после решения защитника.
+    if(lane===7&&i>cueStep&&p.holder===carrier)carrier.vy=R.approach(carrier.vy,250,dt*825);
+    motion(carrier);
+    physics.wall(carrier,geo.bodyR,.1);
+    if(p.holder===carrier)carry(carrier);
+    if(i<cueStep)motion(defender);
+    else{
+     // Закрываем путь в центр. До сближения цель впереди по ходу
+     // нападающего, затем сохраняем дистанцию вытянутой клюшки.
+     const along=carrier.y+carrier.vy*.16+10;
+     const inside=carrier.x-23*d;
+     const focus=p.holder?carrier:p;
+     defender.tipX=defender.stick.x;defender.tipY=defender.stick.y;
+     defender.poke=Math.max(0,defender.poke-dt);
+     if(!choice&&!jab&&p.holder===carrier&&R.dist(defender,p)<27&&R.gap(defender,p,carrier)>8&&
+        Math.abs(R.diff(defender.face,R.angle(defender,p)))<.8&&R.discipline.safePoke(defender,carrier)){
+      actions.jab(defender);jab=time
+     }
+     steer(defender,p.holder?inside:p.x,p.holder?along:p.y,.94,focus);
+     physics.wall(defender,geo.bodyR,.08)
+    }
+    if(!impact&&R.dist(defender,carrier)<geo.bodyR*2)impact=time;
+    physics.collide();
+    if(p.holder){
+     if(defender.poke>0){R.fouls.sticks();if(p.holder)physics.battle()}
+     else carry(carrier)
+    }else physics.puckStep();
+    save();
+    if(s.phase!=='live'||s.pin||impact&&time-impact>=.23||!p.holder&&time-p.last.releasedAt>=(choice?.2:.105))break
+   }
+   const call=s.events.find(q=>q.type==='penaltySignal'&&q.team===0);
+   const hit=s.events.find(q=>q.type==='shoulder');
+   const stolen=s.events.some(q=>q.type==='pokeSteal');
+   guide={cue:cueStep*dt,carrier:1,side:d,choice,impact,jab,stolen,hit:hit?.kind||null,
+    foul:call?.kind||null,reason:call?R.penalties.names[call.kind]:'',minutes:call?.minutes||0,signal:call?.time||0,hasPuck:p.holder===carrier};
+   const label=call?'Фол':choice?(hit?'Силовой':'Мимо'):stolen?'Клюшкой':'Прессинг';
+   save(true,true);
+   return end(+choice,label,+!!call)
+  }
   // В одной пробе сигналом служит пас, в другой — контакт без шайбы.
   // После сигнала в обеих ветках защитник получает цель катания.
   if(id===1||id===4){
@@ -300,13 +376,6 @@ const Lab=(()=>{
    else{
     carrier.vy=106;rival.vx=118*d;rival.vy=10;
     if(hard)R.shoulder.start(rival,Math.atan2(17,46*d),defender)
-   }
-   function steer(m,x,y,pace,focus){
-    const dx=x-m.x,dy=y-m.y,dist=Math.hypot(dx,dy)||1;
-    const gain=Math.min(pace,dist/40)/dist;
-    m.rush=Math.max(0,m.rush-dt);m.follow=Math.max(0,m.follow-dt);
-    m.stun=Math.max(0,m.stun-dt);m.down=Math.max(0,m.down-dt);
-    skating.move(m,dx*gain,dy*gain,false,focus);skating.stickPos(m)
    }
    save();
    for(let i=1;i<=145;i++){
@@ -354,44 +423,27 @@ const Lab=(()=>{
    save(true,true);
    return end(+choice,label,discipline?R.dist(defender,carrier)/metre:Math.abs(defender.x)/metre)
   }
-  const attack=id===2||id===3;
   const u=unit(0,0,660,-Math.PI/2,c.hand);
-  const rival=unit(1,attack?8:4,567,Math.PI/2,-1);
+  const rival=unit(1,8,567,Math.PI/2,-1);
   const mate=unit(0,93,522,-Math.PI/2);
-  if(attack){
-   const safe=unit(0,-95,642,Math.PI/2);
-   setup(id===2?[u,rival,mate]:[u,rival,mate,safe]);carry(u);save();
-   const dest=id===3&&!choice?safe:mate;
-   if(id===2&&!choice){u.intent={kind:'shot',power:.4,x:-110,y:310,one:false};actions.fire(u)}
-   else {actions.sendPass(u,dest,false,true);u.follow=.18}
-   for(let i=0;i<45;i++){tick();motion(u);if(!p.holder)physics.puckStep();save()}
-  }else{
-   const go=choice;
-   setup([u,rival]);rival.vy=64;carry(rival);save();
-   u.vy=-107;
-   if(go)R.shoulder.start(u,-Math.PI/2);
-   for(let i=0;i<44;i++){
-    tick();u.rush=Math.max(0,u.rush-dt);
-    skating.move(u,go?.23:0,go?-1:0,false,null,!go);skating.stickPos(u);
-    motion(rival);
-    if(p.holder)Object.assign(p,rival.stick);else {p.x+=p.vx*dt;p.y+=p.vy*dt}
-    if(R.dist(u,rival)<geo.bodyR*2){physics.collide();save(true,true);break}
-    save()
-   }
-  }
-  const descriptions=[['Держит зону','Силовой'],null,['Бросок','Пас'],['Короткий пас','Через центр'],null];
-  return end(+choice,descriptions[id][+choice])
+  const safe=unit(0,-95,642,Math.PI/2);
+  setup(id===2?[u,rival,mate]:[u,rival,mate,safe]);carry(u);save();
+  const dest=id===3&&!choice?safe:mate;
+  if(id===2&&!choice){u.intent={kind:'shot',power:.4,x:-110,y:310,one:false};actions.fire(u)}
+  else {actions.sendPass(u,dest,false,true);u.follow=.18}
+  for(let i=0;i<45;i++){tick();motion(u);if(!p.holder)physics.puckStep();save()}
+  return end(+choice,(id===2?['Бросок','Пас']:['Короткий пас','Через центр'])[+choice])
  }
  function compare(pair,group,id,hard,seed,count=40,fixedSpeed=false){
   const n=group===0&&id===0?1:count;
-  // В двух пробах на характер при одинаковом решении и геометрии совпадает весь эпизод.
+  // В пробах защитника при одинаковом решении и геометрии совпадает весь эпизод.
   // Храним только его итог до следующего изменения настроек. Повтор всегда рассчитываем заново.
-  const samples=group===2&&(id===1||id===4)?pair.map(()=>new Map()):null;
+  const samples=group===2&&(id===0||id===1||id===4)?pair.map(()=>new Map()):null;
   const rows=Array.from({length:n},(_,i)=>{
    const e=shotList(seed,i);
    return pair.map((c,j)=>{
     if(!samples)return run(c,group,id,hard,e,false,fixedSpeed);
-    const key=[e.side,id===1?releaseFrame(hard,e):0,response(id,c.mind[id],hard,e)].join('/');
+    const key=[e.side,id===0?duel(e).lane:id===1?releaseFrame(hard,e):0,response(id,c.mind[id],hard,e)].join('/');
     if(!samples[j].has(key))samples[j].set(key,run(c,group,id,hard,e));
     return samples[j].get(key)
    })
