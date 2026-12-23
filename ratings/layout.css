@@ -78,6 +78,7 @@ aside{padding:0 18px 16px;grid-area:1/2/3/3}
 #cards,.fields,.foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{background:#0b2035;border-radius:11px;overflow:hidden;border:1px solid #304f69;border-top:3px solid var(--color);padding:11px 10px}
 .cardHead{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.cardHead strong.trait::before{content:'ЧЕРТА '}
 .cardHead strong{font-size:26px;letter-spacing:-1px}
 .role{font-size:13px;color:#d1e6f4;min-height:22px}
 .card select{width:100%;margin-top:6px;font-size:13px;min-height:35px;padding:5px}
@@ -140,6 +141,22 @@ aside{padding:0 10px 10px}.card{padding:7px}.card select{font-size:12px;min-heig
 .caption{padding:12px}.caption button{display:none}footer{font-size:11px}
 }
 @media(max-width:375px){.tabs button{font-size:12px;padding:7px}.field button{width:28px}.field input[type=number]{width:49px}.series button:not(#batch,#csv){padding:3px}#modes button{font-size:11px}#reset svg{display:none}.role{font-size:11px}}
+#probe,#decisions{background:#0b2035;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;font-size:14px;color:#d4e5f4;border-top:1px solid var(--line)}
+#probe .toggle{min-height:26px}
+#decisions,.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#decisions{border-bottom:1px solid var(--line);background:#102840}
+#decisions b,#decisions span,.plots>div,.aux strong{display:block;color:var(--color)}
+#decisions span{font-size:13px;color:var(--muted)}
+#dispersion{padding-top:10px;font-size:13px}
+#dispersion .summary{display:flex;justify-content:space-between;gap:6px;color:#c0d3e6}
+.plots svg{display:block;width:100%;height:auto;max-height:73px;margin:6px 0 3px;background:#081b2e;border-radius:6px;stroke:none}
+.plots>div{text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+@media(max-width:690px){
+ #probe,#decisions{font-size:12px;padding:7px 10px;gap:9px}
+ #probe .toggle{max-width:none;flex:none}
+ #decisions span,.plots>div,#dispersion{font-size:11px}
+ .plots{gap:10px}
+}
 .picker{display:flex;align-items:center;gap:8px;margin:12px 0 18px}
 #modes{margin:0;flex:1}
 #quick{color:#7aebcf;background:#0d3a42;border:1px solid #2d8077}

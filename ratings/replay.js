@@ -122,6 +122,7 @@ const Replay=(()=>{
   const f=pose(a,t),tilt=group===1&&id!==5?.6:.73,z=Math.sqrt(1-tilt*tilt);
   c.save();c.translate(j*w,0);c.beginPath();c.rect(0,0,w,h);c.clip();ice(w,h);
   const bh=small?12:17;boards(w,bh);
+  const decision=group===2&&(id===1||id===4);
   const shapes=r.flatMap(f=>f.frames.flatMap(o=>o.pts)),ps=r.flatMap(f=>f.frames.map(o=>o.p).filter(Boolean));
   const xs=shapes.map(q=>q.x).concat(ps.map(q=>q.x)),ys=shapes.map(q=>q.y).concat(ps.map(q=>q.y));
   if(a.goal){xs.push(-40,40);ys.push(Rink.G-26)}
@@ -133,13 +134,17 @@ const Replay=(()=>{
   }
   if(group===0&&id===5){xmin=-47;xmax=60;ymin=529;ymax=643}
   if(group===2){const pass=id===2||id===3;xmin=pass?-112:-43;xmax=pass?112:57;ymin=pass?451:530;ymax=674}
+  if(decision){xmin=-85;xmax=85;ymin=id===1?527:500;ymax=706}
   if(group===0&&[1,3].includes(id)||group===1&&id===5){xmin=-44;xmax=44}
   if(group===1&&id!==5){
    const edge=id===1?Math.max(95,Math.abs(a.frames[0].p.x)):id===2?64:48;
    xmin=-edge;xmax=edge;ymin=Rink.G-22;
    if(id!==1)ymax=Math.max(ymax,Rink.G+(id===2||id===4?86:id===0?122:211))
   }
-  if(group===0&&[2,6].includes(id)){xmin=id===6?-97:-42;xmax=-xmin}
+  if(group===0&&[2,6].includes(id)){
+   xmin=id===6?-97:-42;xmax=-xmin;
+   ymin=Rink.G-26;ymax=Rink.G+10*Lab.metre
+  }
   const k=Math.min((w-18)/(xmax-xmin+63),(h-45)/((ymax-ymin)*tilt+67));
   const X=x=>w*.5+(x-(xmin+xmax)/2)*k;
   const Y=y=>h*.53+12+(y-(ymin+ymax)/2)*tilt*k;
@@ -160,6 +165,26 @@ const Replay=(()=>{
    const y=h*.53;
    oval(w/2,y,48*k,48*k*tilt,null,'#c64e5b40',2);line(0,y,w,y,'#db3b423e',2.4);oval(w/2,y,5,4,'#c53c4935')
   }
+  if(decision){
+   const g=a.guide,late=t>=g.cue;
+   if(!g.discipline){
+    const y=Y(535),bottom=Y(716),left=X(-18),right=X(18);
+    c.fillStyle='#1da38d20';c.fillRect(left,y,right-left,bottom-y);
+    c.setLineDash([4,4]);
+    for(const x of [left,right])line(x,y,x,bottom,'#22877999',1.3);
+    c.setLineDash([])
+   }
+   c.beginPath();c.strokeStyle=ink;c.lineWidth=small?2:3;
+   for(const point of a.frames)if(point.time<=t)c.lineTo(X(point.pts[0].x),Y(point.pts[0].y));
+   c.lineTo(X(f.pts[0].x),Y(f.pts[0].y));c.stroke();
+   const carrier=f.pts[g.discipline&&!late?1:g.carrier];
+   oval(X(carrier.x),Y(carrier.y),15*k,9*k*tilt,'#ffc03855','#bd7712',1.8);
+   if(late&&t-g.cue<.15){
+    const impact=f.pts[1];
+    const radius=(12+95*(t-g.cue))*k;
+    oval(X(impact.x),Y(impact.y)-10*k,radius,radius*.7,null,'#cf6721',2)
+   }
+  }
   const active=group===1?f.pts.length-1:group===0&&id===1?1:0;
   Rink.state.p={frozen:f.p?.held?f.pts[active]:null};
   const u=f.pts[active];u.kit=j;u.number=+names[j];
@@ -176,7 +201,11 @@ const Replay=(()=>{
    oval(x,y,5,3,'#132c4450');oval(x,y-high,4,3.3,'#08182b','#fff',1.2)
   }
   badge('№'+names[j],8,8,ink,small?11:13);
-  if(t>=a.time-1e-6)badge(a.caption,w-7,h-33,'#0b2a46ed',small?11:13,true);
+  if(decision){
+   const g=a.guide;
+   const label=t<g.cue?(g.discipline?'Сближение':'До контакта'):t<g.cue+.15?(g.discipline?'Пас':'Толчок'):a.caption;
+   badge(label,w-7,h-30,t<g.cue+.15?'#91500c':'#0b2a46ed',small?11:13,true)
+  }else if(t>=a.time-1e-6)badge(a.caption,w-7,h-33,'#0b2a46ed',small?11:13,true);
   c.restore()
  }
  function paint(r,t,g,id){

@@ -8,7 +8,7 @@ const Lab=(()=>{
   [
    scene('Катание','Спринт на 20 м','До финиша','с','Старт с места. На первых метрах важен разгон, затем предельная скорость.','С рывком',2,true),
    scene('Техника','Приём шайбы','Принято','%','Быстрая передача идёт с разным отклонением от крюка. Оба принимают одни и те же пасы.','Сложный пас'),
-   scene('Бросок','Бросок в угол','В мишень','%','Цель в 10 м. Считаем попадания в отмеченную полосу у штанги. Чем выше навык, тем сильнее бросок и меньше разброс.','С ходу'),
+   scene('Бросок','Бросок в угол','В мишень','%','Цель в 10 м. Скорость и точность зависят от броска. Включи «Равная скорость», чтобы сравнить только разброс. Попадание засчитываем, если шайба прошла в ворота в пределах жёлтой полосы.','С ходу'),
    scene('Пас','Передача партнёру','Точно','%','Партнёр с техникой 80 ждёт пас в 11 м. Прессинг увеличивает ошибку при выпуске.','Под давлением'),
    scene('Физика','Силовой приём','Шайба выбита','%','Встречаем одного и того же соперника. Скорость сближения и угол контакта меняются от попытки к попытке.','Соперник сильнее'),
    scene('Защита','Отбор клюшкой','Выбито','%','Защитник делает один выпад по открытой шайбе. Задержка и точность выпада зависят от защиты.','В быстром темпе'),
@@ -22,10 +22,10 @@ const Lab=(()=>{
    scene('Клюшка','Первый пас','Точно','%','Вратарь выводит шайбу из зоны пасом под крюк. Под давлением меньше времени на подготовку.','Под давлением')
   ],[
    scene('Агрессивность','Встреча в средней зоне','Силовой','%','Как часто игрок выбирает силовой вместо сдерживания. Высокое значение меняет выбор, но не усиливает удар.','Есть страховка'),
-   scene('Дисциплина','Риск у борта','Отменил силовой','%','Защитник видит риск позднего контакта и решает, успеет ли затормозить.','Поздний пас'),
+   scene('Дисциплина','Силовой после паса','Перешёл на шайбу','%','Дисциплина помогает вовремя отменить силовой по игроку без шайбы. После паса защитник уходит по дуге к новому владельцу или продолжает атаку на пасующего.','Поздний пас'),
    scene('Командная игра','Два в одного','Выбран пас','%','Нападающий сравнивает бросок и передачу партнёру на дальней штанге.','Партнёр открыт'),
    scene('Риск','Выбор коридора','Острый пас','%','Выбор между передачей через центр и коротким пасом вдоль борта.','Центр прикрыт'),
-   scene('Самообладание','После грубого приёма','Сохранил позицию','%','Выбор между удержанием позиции и ответным прессингом после контакта. Драк нет.','Повторный контакт')
+   scene('Самообладание','После толчка','Прикрыл центр','%','Самообладание помогает вернуться между шайбой и своими воротами. Иначе защитник преследует обидчика у фланга и оставляет центр открытым.','Сильный толчок')
   ]
  ];
  const field=['Катание','Техника','Бросок','Пас','Физика','Защита'],goal=['Реакция','Позиция','Подвижность','Отскоки','Восстановление','Игра клюшкой'],mind=['Агрессивность','Дисциплина','Командная игра','Склонность к риску','Самообладание'];
@@ -56,7 +56,7 @@ const Lab=(()=>{
   const [sk,tech,shot,pass,strength,def]=c.field.map(rel);
   const [read,pos,slide,soft,reset,stick]=c.goal.map(rel);
   return {speed:1+.004*sk,accel:1+.008*sk,turn:1+.007*sk,catch:1+.013*tech,shot:1+.007*shot,
-   spread:Math.exp(-shot*.024),pass:Math.exp(-pass*.026),strength:1+.01*strength,poke:1+.01*def,delay:.1-.0017*def,
+   spread:Math.exp(-shot*.026),pass:Math.exp(-pass*.026),strength:1+.01*strength,poke:1+.01*def,delay:.1-.0017*def,
    read:1-read*.015,position:1-pos*.018,slide:1+slide*.015,soft:1+soft*.006,reset:1-reset*.022,outlet:Math.exp(-stick*.026)}
  }
  // Ни цвет, ни номер, ни сила игрока не участвуют в выборе условий.
@@ -73,7 +73,16 @@ const Lab=(()=>{
   Object.assign(u,{number:t?97:91,side,face:a,course:a,glance:a,step:0});
   return u
  }
- function run(c,group,id,hard,e,film=false){
+ function response(id,n,hard,e){
+  // При 1 и 99 можно увидеть обе крайности. Поздний пас и сильный толчок затрудняют решение.
+  const x=(n-1)/98;
+  if(id===1)return e.d<x+(hard?-.78:.13)*x*(1-x);
+  if(id===4)return e.d<x+(hard?-.99:-.07)*x*(1-x);
+  const [offset,slope]=id===0?[hard?.53:.27,.4]:id===2?[hard?.61:.3,.39]:[hard?.28:.5,.45];
+  return e.a<clamp(offset+slope*(n-50)/49,.02,.98)
+ }
+ const releaseFrame=(hard,e)=>(hard?27:12)+Math.floor(e.b*3);
+ function run(c,group,id,hard,e,film=false,fixedSpeed=false){
   match.begin('free',true);s.phase='live';s.events=[];s.user=null;s.age=0;
   const p=s.p,F=factors(c),frames=film?[]:null;
   const vec=(x,y)=>({x,y});
@@ -120,21 +129,24 @@ const Lab=(()=>{
    const target=-side*11,rad=5.8;
    guide={x:target,y:R.G,r:rad};goal=true;
    u.face=u.glance=u.course=Math.atan2(R.G-u.y,target-u.x);
-   u.lab={...F,shot:F.shot*(1-.09*handicap)};u.wind=1;
+   u.lab={...F,shot:fixedSpeed&&id===2?1:F.shot*(1-.09*handicap)};u.wind=1;
    carry(u);save();
    const spread=(one?15:11)*(1+.58*handicap)*F.spread;
-   const x=target+e.aim*spread*(flank||1);
+   // Одинаковая парная ошибка выпуска, как у паса. Хват зеркалит попытку.
+   const x=target+(flank?e.aim*flank:e.err)*spread;
    u.intent={kind:'shot',power:.62,one,putBack:false,directed:false,x,y:R.G,total:.1,left:0};
    actions.fire(u);
    const v=R.speed(p)/metre*3.6;
    p.vz+=e.height*spread*.46/((p.y-R.G)/-p.vy);
-   let best=Infinity;
+   // Поперечная ошибка направления в плоскости ворот до возможного рикошета.
+   // Прежний минимум по нескольким кадрам зависел от скорости и подскоков.
+   const offset=(p.x+(R.G-p.y)*p.vx/p.vy)-target;
+   guide.offset=offset;guide.cm=offset*100/metre;
    for(let j=0;j<90;j++){
     tick();motion(u);physics.puckStep();save();
-    if(s.phase==='goal'||p.y<R.G+4)best=Math.min(best,Math.abs(p.x-target));
-    if(s.phase==='goal'||p.vy>=0)break
+    if(s.phase==='goal'||p.vy>=0||p.y<R.G-geo.goalEdge-1||s.events.some(a=>a.type==='post'))break
    }
-   const ok=s.phase==='goal'&&best<=rad;
+   const ok=s.phase==='goal'&&Math.abs(offset)<=rad;
    save(true,true);return end(+ok,ok?'В мишень':s.phase==='goal'?'В створ':s.events.some(a=>a.type==='post')?'Штанга':'Мимо',v)
   }
   if((group===0&&[1,3].includes(id))||(group===1&&id===5)){
@@ -270,9 +282,78 @@ const Lab=(()=>{
   }
   // Склонность к решению и результат действия — независимые величины.
   // Фиксированный набор контекстов для обеих сторон. Никакого подыгрывания по цвету.
-  const rating=(c.mind[id]-50)/49;
-  const [offset,slope]=[[hard?.53:.27,.4],[hard?.48:.29,.47],[hard?.61:.3,.39],[hard?.28:.5,.45],[hard?.27:.49,.48]][id];
-  const choice=e.a<clamp(offset+slope*rating,.02,.98);
+  const choice=response(id,c.mind[id],hard,e);
+  // В одной пробе сигналом служит пас, в другой — контакт без шайбы.
+  // После сигнала в обеих ветках защитник получает цель катания.
+  if(id===1||id===4){
+   const discipline=id===1,d=e.side;
+   const skater=(x,y,a)=>unit(1,x*d,y,a,-d);
+   const defender=unit(0,discipline?-39*d:0,discipline?680:636,-Math.PI/2,c.hand);
+   const rival=discipline?skater(-39,562,Math.PI/2):skater(-46,614,Math.atan2(22,46*d));
+   const carrier=discipline?skater(59,571,Math.PI/2):skater(-18,523,Math.PI/2);
+   carrier.number=23;carrier.i=2;
+   setup([defender,rival,carrier]);carry(discipline?rival:carrier);
+   defender.vy=discipline?-128:-45;
+   const passAt=releaseFrame(hard,e);
+   let cue=null,contact=false;
+   if(discipline)rival.vy=47;
+   else{
+    carrier.vy=106;rival.vx=118*d;rival.vy=10;
+    if(hard)R.shoulder.start(rival,Math.atan2(17,46*d),defender)
+   }
+   function steer(m,x,y,pace,focus){
+    const dx=x-m.x,dy=y-m.y,dist=Math.hypot(dx,dy)||1;
+    const gain=Math.min(pace,dist/40)/dist;
+    m.rush=Math.max(0,m.rush-dt);m.follow=Math.max(0,m.follow-dt);
+    m.stun=Math.max(0,m.stun-dt);m.down=Math.max(0,m.down-dt);
+    skating.move(m,dx*gain,dy*gain,false,focus);skating.stickPos(m)
+   }
+   save();
+   for(let i=1;i<=145;i++){
+    tick();
+    if(discipline&&i===passAt){
+     cue=time;actions.sendPass(rival,carrier,false,true);rival.follow=.16;
+     if(!choice)R.shoulder.start(defender,-Math.PI/2,rival)
+    }
+    const age=cue==null?0:time-cue;
+    if(discipline){
+     if(cue===null)motion(rival);
+     else steer(rival,-60*d,652,.4,carrier);
+     if(p.holder===carrier)steer(carrier,69*d,710,.49,defender);
+     else skating.stickPos(carrier);
+     if(cue===null)motion(defender);
+     else if(choice)steer(defender,carrier.x,carrier.y+29,.89,carrier);
+     else steer(defender,rival.x,rival.y,.61,rival)
+    }else{
+     steer(carrier,3*d,698,.46,defender);
+     if(cue===null){motion(rival);motion(defender)}
+     else{
+      steer(rival,116*d,541,.68,defender);
+      if(choice)steer(defender,carrier.x*.5,carrier.y+67,.86,carrier);
+      else steer(defender,rival.x,rival.y,.79,rival)
+     }
+    }
+    const bump=R.dist(defender,rival)<=geo.bodyR*2;
+    physics.collide();
+    if(bump&&!contact){
+     contact=true;
+     if(!discipline){
+      cue=time;
+      // После толчка соперник уходит на фланг. Защитник гасит скольжение и ставит конёк для разворота.
+      defender.vx*=.43;defender.vy*=.55;rival.vx=134*d;rival.vy=-101;
+      rival.rush=0
+     }
+    }
+    if(p.holder)carry(p.holder);else physics.puckStep();
+    save();
+    if(cue!=null&&age>=(discipline?.62:.83))break
+   }
+   if(cue===null)throw Error('Не состоялось событие для выбора действия');
+   const label=discipline?(choice?'На шайбу':'Поздний силовой'):(choice?'В центр':'В погоню');
+   guide={cue,contact,choice,discipline,carrier:2,hasPuck:p.holder===carrier};
+   save(true,true);
+   return end(+choice,label,discipline?R.dist(defender,carrier)/metre:Math.abs(defender.x)/metre)
+  }
   const attack=id===2||id===3;
   const u=unit(0,0,660,-Math.PI/2,c.hand);
   const rival=unit(1,attack?8:4,567,Math.PI/2,-1);
@@ -285,13 +366,12 @@ const Lab=(()=>{
    else {actions.sendPass(u,dest,false,true);u.follow=.18}
    for(let i=0;i<45;i++){tick();motion(u);if(!p.holder)physics.puckStep();save()}
   }else{
-   const go=id===0?choice:!choice;
+   const go=choice;
    setup([u,rival]);rival.vy=64;carry(rival);save();
    u.vy=-107;
-   if(go&&id===0)R.shoulder.start(u,-Math.PI/2);
+   if(go)R.shoulder.start(u,-Math.PI/2);
    for(let i=0;i<44;i++){
     tick();u.rush=Math.max(0,u.rush-dt);
-    if(id===1&&i===5){actions.release(rival,320,0);rival.follow=.16}
     skating.move(u,go?.23:0,go?-1:0,false,null,!go);skating.stickPos(u);
     motion(rival);
     if(p.holder)Object.assign(p,rival.stick);else {p.x+=p.vx*dt;p.y+=p.vy*dt}
@@ -299,14 +379,22 @@ const Lab=(()=>{
     save()
    }
   }
-  const descriptions=[['Держит зону','Силовой'],['Продолжил','Отменил'],['Бросок','Пас'],['Короткий пас','Через центр'],['Прессинг','Держит зону']];
+  const descriptions=[['Держит зону','Силовой'],null,['Бросок','Пас'],['Короткий пас','Через центр'],null];
   return end(+choice,descriptions[id][+choice])
  }
- function compare(pair,group,id,hard,seed,count=40){
+ function compare(pair,group,id,hard,seed,count=40,fixedSpeed=false){
   const n=group===0&&id===0?1:count;
+  // В двух пробах на характер при одинаковом решении и геометрии совпадает весь эпизод.
+  // Храним только его итог до следующего изменения настроек. Повтор всегда рассчитываем заново.
+  const samples=group===2&&(id===1||id===4)?pair.map(()=>new Map()):null;
   const rows=Array.from({length:n},(_,i)=>{
    const e=shotList(seed,i);
-   return pair.map(c=>run(c,group,id,hard,e))
+   return pair.map((c,j)=>{
+    if(!samples)return run(c,group,id,hard,e,false,fixedSpeed);
+    const key=[e.side,id===1?releaseFrame(hard,e):0,response(id,c.mind[id],hard,e)].join('/');
+    if(!samples[j].has(key))samples[j].set(key,run(c,group,id,hard,e));
+    return samples[j].get(key)
+   })
   });
   const volume=modes[group][id].unit==='%'?100:1;
   const values=pair.map((_,j)=>rows.reduce((v,r)=>v+r[j].value,0)*volume/n);

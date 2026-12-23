@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Лёд · Лаборатория характеристик 05.01</title>
+<title>Лёд · Лаборатория характеристик 05.01a</title>
 <meta name="theme-color" content="#0a1f36"><link rel="icon" href="data:,">
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#08182b;--panel:#102840;--line:#29465e;--muted:#a2bad1;--ice:#e7f6ff;--sun:#ffca58;--a:#ff736b;--b:#68bafa}
@@ -83,6 +83,7 @@ aside{padding:0 18px 16px;grid-area:1/2/3/3}
 #cards,.fields,.foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .card{background:#0b2035;border-radius:11px;overflow:hidden;border:1px solid #304f69;border-top:3px solid var(--color);padding:11px 10px}
 .cardHead{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.cardHead strong.trait::before{content:'ЧЕРТА '}
 .cardHead strong{font-size:26px;letter-spacing:-1px}
 .role{font-size:13px;color:#d1e6f4;min-height:22px}
 .card select{width:100%;margin-top:6px;font-size:13px;min-height:35px;padding:5px}
@@ -145,6 +146,22 @@ aside{padding:0 10px 10px}.card{padding:7px}.card select{font-size:12px;min-heig
 .caption{padding:12px}.caption button{display:none}footer{font-size:11px}
 }
 @media(max-width:375px){.tabs button{font-size:12px;padding:7px}.field button{width:28px}.field input[type=number]{width:49px}.series button:not(#batch,#csv){padding:3px}#modes button{font-size:11px}#reset svg{display:none}.role{font-size:11px}}
+#probe,#decisions{background:#0b2035;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;font-size:14px;color:#d4e5f4;border-top:1px solid var(--line)}
+#probe .toggle{min-height:26px}
+#decisions,.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#decisions{border-bottom:1px solid var(--line);background:#102840}
+#decisions b,#decisions span,.plots>div,.aux strong{display:block;color:var(--color)}
+#decisions span{font-size:13px;color:var(--muted)}
+#dispersion{padding-top:10px;font-size:13px}
+#dispersion .summary{display:flex;justify-content:space-between;gap:6px;color:#c0d3e6}
+.plots svg{display:block;width:100%;height:auto;max-height:73px;margin:6px 0 3px;background:#081b2e;border-radius:6px;stroke:none}
+.plots>div{text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+@media(max-width:690px){
+ #probe,#decisions{font-size:12px;padding:7px 10px;gap:9px}
+ #probe .toggle{max-width:none;flex:none}
+ #decisions span,.plots>div,#dispersion{font-size:11px}
+ .plots{gap:10px}
+}
 .picker{display:flex;align-items:center;gap:8px;margin:12px 0 18px}
 #modes{margin:0;flex:1}
 #quick{color:#7aebcf;background:#0d3a42;border:1px solid #2d8077}
@@ -177,7 +194,7 @@ aside{padding:0 10px 10px}.card{padding:7px}.card select{font-size:12px;min-heig
 <symbol id="back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
 </defs></svg>
 <header><div class="wrap bar">
-<div class="logo"><i></i>ЛЁД</div><div class="brand">Лаборатория характеристик <small>05.01</small></div>
+<div class="logo"><i></i>ЛЁД</div><div class="brand">Лаборатория характеристик <small>05.01a</small></div>
 <nav><button id="infoBtn"><svg><use href="#info"/></svg><span>Как сравнивать</span></button>
 <a href="https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/">Матч 04.05 <svg><use href="#out"/></svg></a></nav>
 </div></header>
@@ -188,7 +205,9 @@ aside{padding:0 10px 10px}.card{padding:7px}.card select{font-size:12px;min-heig
 <div class="board">
 <section class="arena">
 <div class="headline"><h1 id="title"></h1><label class="toggle"><input id="hard" type="checkbox" checked><i></i><span id="option"></span></label></div>
+<div id="probe" hidden><span id="prompt"></span><label class="toggle" id="lockSpeed"><input id="fixed" type="checkbox"><i></i>Равная скорость</label></div>
 <div class="iceBox"><canvas id="ice" width="1500" height="670" aria-label="Одновременный повтор красного и синего хоккеистов"></canvas></div>
+<div id="decisions" hidden></div>
 <div class="controls">
 <button id="play" aria-label="Воспроизвести"><svg><use href="#go"/></svg></button>
 <button id="restart" title="Повторить сначала" aria-label="Повторить сначала"><svg><use href="#again"/></svg></button>
@@ -198,6 +217,7 @@ aside{padding:0 10px 10px}.card{padding:7px}.card select{font-size:12px;min-heig
 <div class="result">
 <div class="labels"><b id="metric"></b><span id="count"></span></div>
 <div class="numbers" id="numbers" aria-live="polite"></div>
+<div id="dispersion" hidden></div>
 <div id="difference"></div>
 </div>
 <div class="series" id="series">
@@ -219,9 +239,11 @@ aside{padding:0 10px 10px}.card{padding:7px}.card select{font-size:12px;min-heig
 </main>
 <dialog id="about"><form method="dialog"><button class="close" aria-label="Закрыть">×</button></form>
 <h2>Как сравнивать</h2>
-<p>Выбери упражнение и задай значения от 1 до 99. Нейтральная точка — 80. Для первой пробы оставь остальные навыки равными. «70 и 90» задаёт тестовую пару с одинаковыми остальными навыками. Для хвата это «Левый и правый». Кнопка «Только этот навык» вернёт остальные значения к 80 и уравняет хват. В опыте с хватом сохранятся выбранные стороны.</p>
+<p>Выбери упражнение и задай значения от 1 до 99. Нейтральная точка — 80. Для первой пробы оставь остальные навыки равными. «70 и 90» задаёт тестовую пару с одинаковыми остальными навыками. При переходе между упражнениями пара автоматически сравнивает выбранный навык до первой ручной правки. Для хвата это «Левый и правый». Кнопка «Только этот навык» вернёт остальные значения к 80 и уравняет хват. В опыте с хватом сохранятся выбранные стороны.</p>
 <p>В спринте старт и команды постоянны. В остальных упражнениях оба игрока проходят 40 одинаковых для пары ситуаций. Перемотка показывает одну из них, сводка учитывает всю серию. Можно выбрать другую попытку и скачать таблицу. «Разный исход» переключает между попытками, где результаты разошлись. Эта кнопка появляется, если в серии есть такие попытки. Новая серия меняет условия сразу для обоих.</p>
-<p>Номер и цвет обозначают сравниваемый профиль. Светлая форма выделяет остальных участников. Рейтинг карточки зависит от позиции и шести навыков. Характер меняет выбор действий, дополнительные очки за него не начисляются.</p>
+<p>В бросках точки показывают отклонения вправо и влево от центра мишени. Каждая точка — одна попытка. Кольцо выделяет текущую. Учитывается направление вылета до рикошета. Для попадания шайба должна пройти в ворота. Переключатель «Равная скорость» оставляет обоим скорость броска при навыке 80.</p>
+<p>После паса следи за новым владельцем шайбы. После толчка посмотри, кто занял центральный коридор. Линия за защитником показывает пройденный путь. Чтобы увидеть обе реакции, нажми «70 и 90», затем «Разный исход», если он доступен.</p>
+<p>Номер и цвет обозначают сравниваемый профиль. Светлая форма выделяет остальных участников. Рейтинг карточки зависит от позиции и шести навыков. Во вкладке «Характер» наверху карточки показана выбранная черта. Характер меняет выбор действий, дополнительные очки за него не начисляются.</p>
 <p>Катание, контакт, полёт шайбы и работа вратаря используют код матча с пробными поправками. Упражнения задают старт, направление и помехи. Давление при пасе моделируется разбросом. В разделе «Характер» проверяется отдельное правило выбора для каждой ситуации. Проценты отражают тестовую серию, по ним нельзя предсказать счёт матча.</p>
 <p>На компьютере пробел ставит повтор на паузу, стрелки перематывают. На телефоне двигай ползунок подо льдом. Настройки сохраняются в этом браузере отдельно от матча.</p>
 <button id="done">Понятно</button></dialog>
@@ -7391,7 +7413,7 @@ const Lab=(()=>{
   [
    scene('Катание','Спринт на 20 м','До финиша','с','Старт с места. На первых метрах важен разгон, затем предельная скорость.','С рывком',2,true),
    scene('Техника','Приём шайбы','Принято','%','Быстрая передача идёт с разным отклонением от крюка. Оба принимают одни и те же пасы.','Сложный пас'),
-   scene('Бросок','Бросок в угол','В мишень','%','Цель в 10 м. Считаем попадания в отмеченную полосу у штанги. Чем выше навык, тем сильнее бросок и меньше разброс.','С ходу'),
+   scene('Бросок','Бросок в угол','В мишень','%','Цель в 10 м. Скорость и точность зависят от броска. Включи «Равная скорость», чтобы сравнить только разброс. Попадание засчитываем, если шайба прошла в ворота в пределах жёлтой полосы.','С ходу'),
    scene('Пас','Передача партнёру','Точно','%','Партнёр с техникой 80 ждёт пас в 11 м. Прессинг увеличивает ошибку при выпуске.','Под давлением'),
    scene('Физика','Силовой приём','Шайба выбита','%','Встречаем одного и того же соперника. Скорость сближения и угол контакта меняются от попытки к попытке.','Соперник сильнее'),
    scene('Защита','Отбор клюшкой','Выбито','%','Защитник делает один выпад по открытой шайбе. Задержка и точность выпада зависят от защиты.','В быстром темпе'),
@@ -7405,10 +7427,10 @@ const Lab=(()=>{
    scene('Клюшка','Первый пас','Точно','%','Вратарь выводит шайбу из зоны пасом под крюк. Под давлением меньше времени на подготовку.','Под давлением')
   ],[
    scene('Агрессивность','Встреча в средней зоне','Силовой','%','Как часто игрок выбирает силовой вместо сдерживания. Высокое значение меняет выбор, но не усиливает удар.','Есть страховка'),
-   scene('Дисциплина','Риск у борта','Отменил силовой','%','Защитник видит риск позднего контакта и решает, успеет ли затормозить.','Поздний пас'),
+   scene('Дисциплина','Силовой после паса','Перешёл на шайбу','%','Дисциплина помогает вовремя отменить силовой по игроку без шайбы. После паса защитник уходит по дуге к новому владельцу или продолжает атаку на пасующего.','Поздний пас'),
    scene('Командная игра','Два в одного','Выбран пас','%','Нападающий сравнивает бросок и передачу партнёру на дальней штанге.','Партнёр открыт'),
    scene('Риск','Выбор коридора','Острый пас','%','Выбор между передачей через центр и коротким пасом вдоль борта.','Центр прикрыт'),
-   scene('Самообладание','После грубого приёма','Сохранил позицию','%','Выбор между удержанием позиции и ответным прессингом после контакта. Драк нет.','Повторный контакт')
+   scene('Самообладание','После толчка','Прикрыл центр','%','Самообладание помогает вернуться между шайбой и своими воротами. Иначе защитник преследует обидчика у фланга и оставляет центр открытым.','Сильный толчок')
   ]
  ];
  const field=['Катание','Техника','Бросок','Пас','Физика','Защита'],goal=['Реакция','Позиция','Подвижность','Отскоки','Восстановление','Игра клюшкой'],mind=['Агрессивность','Дисциплина','Командная игра','Склонность к риску','Самообладание'];
@@ -7439,7 +7461,7 @@ const Lab=(()=>{
   const [sk,tech,shot,pass,strength,def]=c.field.map(rel);
   const [read,pos,slide,soft,reset,stick]=c.goal.map(rel);
   return {speed:1+.004*sk,accel:1+.008*sk,turn:1+.007*sk,catch:1+.013*tech,shot:1+.007*shot,
-   spread:Math.exp(-shot*.024),pass:Math.exp(-pass*.026),strength:1+.01*strength,poke:1+.01*def,delay:.1-.0017*def,
+   spread:Math.exp(-shot*.026),pass:Math.exp(-pass*.026),strength:1+.01*strength,poke:1+.01*def,delay:.1-.0017*def,
    read:1-read*.015,position:1-pos*.018,slide:1+slide*.015,soft:1+soft*.006,reset:1-reset*.022,outlet:Math.exp(-stick*.026)}
  }
  // Ни цвет, ни номер, ни сила игрока не участвуют в выборе условий.
@@ -7456,7 +7478,16 @@ const Lab=(()=>{
   Object.assign(u,{number:t?97:91,side,face:a,course:a,glance:a,step:0});
   return u
  }
- function run(c,group,id,hard,e,film=false){
+ function response(id,n,hard,e){
+  // При 1 и 99 можно увидеть обе крайности. Поздний пас и сильный толчок затрудняют решение.
+  const x=(n-1)/98;
+  if(id===1)return e.d<x+(hard?-.78:.13)*x*(1-x);
+  if(id===4)return e.d<x+(hard?-.99:-.07)*x*(1-x);
+  const [offset,slope]=id===0?[hard?.53:.27,.4]:id===2?[hard?.61:.3,.39]:[hard?.28:.5,.45];
+  return e.a<clamp(offset+slope*(n-50)/49,.02,.98)
+ }
+ const releaseFrame=(hard,e)=>(hard?27:12)+Math.floor(e.b*3);
+ function run(c,group,id,hard,e,film=false,fixedSpeed=false){
   match.begin('free',true);s.phase='live';s.events=[];s.user=null;s.age=0;
   const p=s.p,F=factors(c),frames=film?[]:null;
   const vec=(x,y)=>({x,y});
@@ -7503,21 +7534,24 @@ const Lab=(()=>{
    const target=-side*11,rad=5.8;
    guide={x:target,y:R.G,r:rad};goal=true;
    u.face=u.glance=u.course=Math.atan2(R.G-u.y,target-u.x);
-   u.lab={...F,shot:F.shot*(1-.09*handicap)};u.wind=1;
+   u.lab={...F,shot:fixedSpeed&&id===2?1:F.shot*(1-.09*handicap)};u.wind=1;
    carry(u);save();
    const spread=(one?15:11)*(1+.58*handicap)*F.spread;
-   const x=target+e.aim*spread*(flank||1);
+   // Одинаковая парная ошибка выпуска, как у паса. Хват зеркалит попытку.
+   const x=target+(flank?e.aim*flank:e.err)*spread;
    u.intent={kind:'shot',power:.62,one,putBack:false,directed:false,x,y:R.G,total:.1,left:0};
    actions.fire(u);
    const v=R.speed(p)/metre*3.6;
    p.vz+=e.height*spread*.46/((p.y-R.G)/-p.vy);
-   let best=Infinity;
+   // Поперечная ошибка направления в плоскости ворот до возможного рикошета.
+   // Прежний минимум по нескольким кадрам зависел от скорости и подскоков.
+   const offset=(p.x+(R.G-p.y)*p.vx/p.vy)-target;
+   guide.offset=offset;guide.cm=offset*100/metre;
    for(let j=0;j<90;j++){
     tick();motion(u);physics.puckStep();save();
-    if(s.phase==='goal'||p.y<R.G+4)best=Math.min(best,Math.abs(p.x-target));
-    if(s.phase==='goal'||p.vy>=0)break
+    if(s.phase==='goal'||p.vy>=0||p.y<R.G-geo.goalEdge-1||s.events.some(a=>a.type==='post'))break
    }
-   const ok=s.phase==='goal'&&best<=rad;
+   const ok=s.phase==='goal'&&Math.abs(offset)<=rad;
    save(true,true);return end(+ok,ok?'В мишень':s.phase==='goal'?'В створ':s.events.some(a=>a.type==='post')?'Штанга':'Мимо',v)
   }
   if((group===0&&[1,3].includes(id))||(group===1&&id===5)){
@@ -7653,9 +7687,78 @@ const Lab=(()=>{
   }
   // Склонность к решению и результат действия — независимые величины.
   // Фиксированный набор контекстов для обеих сторон. Никакого подыгрывания по цвету.
-  const rating=(c.mind[id]-50)/49;
-  const [offset,slope]=[[hard?.53:.27,.4],[hard?.48:.29,.47],[hard?.61:.3,.39],[hard?.28:.5,.45],[hard?.27:.49,.48]][id];
-  const choice=e.a<clamp(offset+slope*rating,.02,.98);
+  const choice=response(id,c.mind[id],hard,e);
+  // В одной пробе сигналом служит пас, в другой — контакт без шайбы.
+  // После сигнала в обеих ветках защитник получает цель катания.
+  if(id===1||id===4){
+   const discipline=id===1,d=e.side;
+   const skater=(x,y,a)=>unit(1,x*d,y,a,-d);
+   const defender=unit(0,discipline?-39*d:0,discipline?680:636,-Math.PI/2,c.hand);
+   const rival=discipline?skater(-39,562,Math.PI/2):skater(-46,614,Math.atan2(22,46*d));
+   const carrier=discipline?skater(59,571,Math.PI/2):skater(-18,523,Math.PI/2);
+   carrier.number=23;carrier.i=2;
+   setup([defender,rival,carrier]);carry(discipline?rival:carrier);
+   defender.vy=discipline?-128:-45;
+   const passAt=releaseFrame(hard,e);
+   let cue=null,contact=false;
+   if(discipline)rival.vy=47;
+   else{
+    carrier.vy=106;rival.vx=118*d;rival.vy=10;
+    if(hard)R.shoulder.start(rival,Math.atan2(17,46*d),defender)
+   }
+   function steer(m,x,y,pace,focus){
+    const dx=x-m.x,dy=y-m.y,dist=Math.hypot(dx,dy)||1;
+    const gain=Math.min(pace,dist/40)/dist;
+    m.rush=Math.max(0,m.rush-dt);m.follow=Math.max(0,m.follow-dt);
+    m.stun=Math.max(0,m.stun-dt);m.down=Math.max(0,m.down-dt);
+    skating.move(m,dx*gain,dy*gain,false,focus);skating.stickPos(m)
+   }
+   save();
+   for(let i=1;i<=145;i++){
+    tick();
+    if(discipline&&i===passAt){
+     cue=time;actions.sendPass(rival,carrier,false,true);rival.follow=.16;
+     if(!choice)R.shoulder.start(defender,-Math.PI/2,rival)
+    }
+    const age=cue==null?0:time-cue;
+    if(discipline){
+     if(cue===null)motion(rival);
+     else steer(rival,-60*d,652,.4,carrier);
+     if(p.holder===carrier)steer(carrier,69*d,710,.49,defender);
+     else skating.stickPos(carrier);
+     if(cue===null)motion(defender);
+     else if(choice)steer(defender,carrier.x,carrier.y+29,.89,carrier);
+     else steer(defender,rival.x,rival.y,.61,rival)
+    }else{
+     steer(carrier,3*d,698,.46,defender);
+     if(cue===null){motion(rival);motion(defender)}
+     else{
+      steer(rival,116*d,541,.68,defender);
+      if(choice)steer(defender,carrier.x*.5,carrier.y+67,.86,carrier);
+      else steer(defender,rival.x,rival.y,.79,rival)
+     }
+    }
+    const bump=R.dist(defender,rival)<=geo.bodyR*2;
+    physics.collide();
+    if(bump&&!contact){
+     contact=true;
+     if(!discipline){
+      cue=time;
+      // После толчка соперник уходит на фланг. Защитник гасит скольжение и ставит конёк для разворота.
+      defender.vx*=.43;defender.vy*=.55;rival.vx=134*d;rival.vy=-101;
+      rival.rush=0
+     }
+    }
+    if(p.holder)carry(p.holder);else physics.puckStep();
+    save();
+    if(cue!=null&&age>=(discipline?.62:.83))break
+   }
+   if(cue===null)throw Error('Не состоялось событие для выбора действия');
+   const label=discipline?(choice?'На шайбу':'Поздний силовой'):(choice?'В центр':'В погоню');
+   guide={cue,contact,choice,discipline,carrier:2,hasPuck:p.holder===carrier};
+   save(true,true);
+   return end(+choice,label,discipline?R.dist(defender,carrier)/metre:Math.abs(defender.x)/metre)
+  }
   const attack=id===2||id===3;
   const u=unit(0,0,660,-Math.PI/2,c.hand);
   const rival=unit(1,attack?8:4,567,Math.PI/2,-1);
@@ -7668,13 +7771,12 @@ const Lab=(()=>{
    else {actions.sendPass(u,dest,false,true);u.follow=.18}
    for(let i=0;i<45;i++){tick();motion(u);if(!p.holder)physics.puckStep();save()}
   }else{
-   const go=id===0?choice:!choice;
+   const go=choice;
    setup([u,rival]);rival.vy=64;carry(rival);save();
    u.vy=-107;
-   if(go&&id===0)R.shoulder.start(u,-Math.PI/2);
+   if(go)R.shoulder.start(u,-Math.PI/2);
    for(let i=0;i<44;i++){
     tick();u.rush=Math.max(0,u.rush-dt);
-    if(id===1&&i===5){actions.release(rival,320,0);rival.follow=.16}
     skating.move(u,go?.23:0,go?-1:0,false,null,!go);skating.stickPos(u);
     motion(rival);
     if(p.holder)Object.assign(p,rival.stick);else {p.x+=p.vx*dt;p.y+=p.vy*dt}
@@ -7682,14 +7784,22 @@ const Lab=(()=>{
     save()
    }
   }
-  const descriptions=[['Держит зону','Силовой'],['Продолжил','Отменил'],['Бросок','Пас'],['Короткий пас','Через центр'],['Прессинг','Держит зону']];
+  const descriptions=[['Держит зону','Силовой'],null,['Бросок','Пас'],['Короткий пас','Через центр'],null];
   return end(+choice,descriptions[id][+choice])
  }
- function compare(pair,group,id,hard,seed,count=40){
+ function compare(pair,group,id,hard,seed,count=40,fixedSpeed=false){
   const n=group===0&&id===0?1:count;
+  // В двух пробах на характер при одинаковом решении и геометрии совпадает весь эпизод.
+  // Храним только его итог до следующего изменения настроек. Повтор всегда рассчитываем заново.
+  const samples=group===2&&(id===1||id===4)?pair.map(()=>new Map()):null;
   const rows=Array.from({length:n},(_,i)=>{
    const e=shotList(seed,i);
-   return pair.map(c=>run(c,group,id,hard,e))
+   return pair.map((c,j)=>{
+    if(!samples)return run(c,group,id,hard,e,false,fixedSpeed);
+    const key=[e.side,id===1?releaseFrame(hard,e):0,response(id,c.mind[id],hard,e)].join('/');
+    if(!samples[j].has(key))samples[j].set(key,run(c,group,id,hard,e));
+    return samples[j].get(key)
+   })
   });
   const volume=modes[group][id].unit==='%'?100:1;
   const values=pair.map((_,j)=>rows.reduce((v,r)=>v+r[j].value,0)*volume/n);
@@ -8279,6 +8389,7 @@ const Replay=(()=>{
   const f=pose(a,t),tilt=group===1&&id!==5?.6:.73,z=Math.sqrt(1-tilt*tilt);
   c.save();c.translate(j*w,0);c.beginPath();c.rect(0,0,w,h);c.clip();ice(w,h);
   const bh=small?12:17;boards(w,bh);
+  const decision=group===2&&(id===1||id===4);
   const shapes=r.flatMap(f=>f.frames.flatMap(o=>o.pts)),ps=r.flatMap(f=>f.frames.map(o=>o.p).filter(Boolean));
   const xs=shapes.map(q=>q.x).concat(ps.map(q=>q.x)),ys=shapes.map(q=>q.y).concat(ps.map(q=>q.y));
   if(a.goal){xs.push(-40,40);ys.push(Rink.G-26)}
@@ -8290,13 +8401,17 @@ const Replay=(()=>{
   }
   if(group===0&&id===5){xmin=-47;xmax=60;ymin=529;ymax=643}
   if(group===2){const pass=id===2||id===3;xmin=pass?-112:-43;xmax=pass?112:57;ymin=pass?451:530;ymax=674}
+  if(decision){xmin=-85;xmax=85;ymin=id===1?527:500;ymax=706}
   if(group===0&&[1,3].includes(id)||group===1&&id===5){xmin=-44;xmax=44}
   if(group===1&&id!==5){
    const edge=id===1?Math.max(95,Math.abs(a.frames[0].p.x)):id===2?64:48;
    xmin=-edge;xmax=edge;ymin=Rink.G-22;
    if(id!==1)ymax=Math.max(ymax,Rink.G+(id===2||id===4?86:id===0?122:211))
   }
-  if(group===0&&[2,6].includes(id)){xmin=id===6?-97:-42;xmax=-xmin}
+  if(group===0&&[2,6].includes(id)){
+   xmin=id===6?-97:-42;xmax=-xmin;
+   ymin=Rink.G-26;ymax=Rink.G+10*Lab.metre
+  }
   const k=Math.min((w-18)/(xmax-xmin+63),(h-45)/((ymax-ymin)*tilt+67));
   const X=x=>w*.5+(x-(xmin+xmax)/2)*k;
   const Y=y=>h*.53+12+(y-(ymin+ymax)/2)*tilt*k;
@@ -8317,6 +8432,26 @@ const Replay=(()=>{
    const y=h*.53;
    oval(w/2,y,48*k,48*k*tilt,null,'#c64e5b40',2);line(0,y,w,y,'#db3b423e',2.4);oval(w/2,y,5,4,'#c53c4935')
   }
+  if(decision){
+   const g=a.guide,late=t>=g.cue;
+   if(!g.discipline){
+    const y=Y(535),bottom=Y(716),left=X(-18),right=X(18);
+    c.fillStyle='#1da38d20';c.fillRect(left,y,right-left,bottom-y);
+    c.setLineDash([4,4]);
+    for(const x of [left,right])line(x,y,x,bottom,'#22877999',1.3);
+    c.setLineDash([])
+   }
+   c.beginPath();c.strokeStyle=ink;c.lineWidth=small?2:3;
+   for(const point of a.frames)if(point.time<=t)c.lineTo(X(point.pts[0].x),Y(point.pts[0].y));
+   c.lineTo(X(f.pts[0].x),Y(f.pts[0].y));c.stroke();
+   const carrier=f.pts[g.discipline&&!late?1:g.carrier];
+   oval(X(carrier.x),Y(carrier.y),15*k,9*k*tilt,'#ffc03855','#bd7712',1.8);
+   if(late&&t-g.cue<.15){
+    const impact=f.pts[1];
+    const radius=(12+95*(t-g.cue))*k;
+    oval(X(impact.x),Y(impact.y)-10*k,radius,radius*.7,null,'#cf6721',2)
+   }
+  }
   const active=group===1?f.pts.length-1:group===0&&id===1?1:0;
   Rink.state.p={frozen:f.p?.held?f.pts[active]:null};
   const u=f.pts[active];u.kit=j;u.number=+names[j];
@@ -8333,7 +8468,11 @@ const Replay=(()=>{
    oval(x,y,5,3,'#132c4450');oval(x,y-high,4,3.3,'#08182b','#fff',1.2)
   }
   badge('№'+names[j],8,8,ink,small?11:13);
-  if(t>=a.time-1e-6)badge(a.caption,w-7,h-33,'#0b2a46ed',small?11:13,true);
+  if(decision){
+   const g=a.guide;
+   const label=t<g.cue?(g.discipline?'Сближение':'До контакта'):t<g.cue+.15?(g.discipline?'Пас':'Толчок'):a.caption;
+   badge(label,w-7,h-30,t<g.cue+.15?'#91500c':'#0b2a46ed',small?11:13,true)
+  }else if(t>=a.time-1e-6)badge(a.caption,w-7,h-33,'#0b2a46ed',small?11:13,true);
   c.restore()
  }
  function paint(r,t,g,id){
@@ -8347,20 +8486,20 @@ const Replay=(()=>{
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),L=Lab;
- const key='led.ratings.0501.lab1',fields=['field','goal','mind'],titles=[L.field,L.goal,L.mind];
+ const key='led.ratings.0501.lab-a',fields=['field','goal','mind'],titles=[L.field,L.goal,L.mind];
  const nums=[91,97],opts=['Крайний','Центр','Защитник'];
  const round=(n,k=0)=>n.toFixed(k).replace('.',',');
  const word=(v,k)=>round(v,k.scale)+(k.unit==='%'?'':' ')+k.unit;
  const start=()=>{
   const pair=[L.blank(),L.blank()];
   pair[0].field[0]=70;pair[1].field[0]=90;
-  return {pair,group:0,id:0,seed:17,hard:true,attempt:0,rate:.5}
+  return {pair,group:0,id:0,seed:17,hard:true,fixed:false,attempt:0,rate:.5,autoPair:true}
  };
  function read(){
   try{
    const q=JSON.parse(localStorage.getItem(key));
    if(q&&Array.isArray(q.pair)&&q.pair.length===2&&Number.isInteger(q.group)&&Number.isInteger(q.id)&&L.modes[q.group]?.[q.id]&&
-    typeof q.hard==='boolean'&&Number.isSafeInteger(q.seed)&&q.seed>=0&&q.seed<10000&&Number.isInteger(q.attempt)&&q.attempt>=0&&q.attempt<40&&[.125,.25,.5,1].includes(q.rate)&&
+    typeof q.fixed==='boolean'&&typeof q.hard==='boolean'&&Number.isSafeInteger(q.seed)&&q.seed>=0&&q.seed<10000&&Number.isInteger(q.attempt)&&q.attempt>=0&&q.attempt<40&&[.125,.25,.5,1].includes(q.rate)&&
     q.pair.every(p=>[0,1,2].includes(p.pos)&&[1,-1].includes(p.hand)&&fields.every((name,i)=>Array.isArray(p[name])&&p[name].length===titles[i].length&&p[name].every(n=>Number.isInteger(n)&&n>=1&&n<=99))))return q
   }catch{}
   return start()
@@ -8368,8 +8507,17 @@ const Replay=(()=>{
  let cfg=read(),now=0,duration=0,playing=false,stamp=0,films,report,raf,queued;
  const save=()=>{try{localStorage.setItem(key,JSON.stringify(cfg))}catch{}};
  const mode=()=>L.modes[cfg.group][cfg.id];
+ function testPair(){
+  cfg.pair=[L.blank(),L.blank()];
+  if(isHand())cfg.pair[1].hand=1;
+  else cfg.pair.forEach((v,j)=>v[skill()][cfg.id]=j?90:70);
+  cfg.autoPair=true;cfg.attempt=0
+ }
  const isRace=()=>!cfg.group&&!cfg.id;
  const isHand=()=>cfg.group===0&&cfg.id===6;
+ const isShot=()=>cfg.group===0&&cfg.id===2;
+ const isDecision=()=>cfg.group===2&&(cfg.id===1||cfg.id===4);
+ const fixed=()=>isShot()&&cfg.fixed;
  const skill=()=>fields[cfg.group];
  const control=(name,attr,selected)=>'<button type="button" '+attr+' aria-pressed="'+selected+'">'+name+'</button>';
  function nav(){
@@ -8378,6 +8526,11 @@ const Replay=(()=>{
   $('modes').innerHTML=L.modes[cfg.group].map((k,i)=>control(k.label,'data-i="'+i+'"',cfg.id===i)).join('');
   $('title').textContent=mode().title;$('option').textContent=isHand()?(cfg.hard?'Левый фланг':'Правый фланг'):mode().extra;
   $('quick').textContent=isHand()?'Левый и правый':'70 и 90';
+  $('probe').hidden=!isDecision()&&!isShot();
+  $('lockSpeed').hidden=!isShot();$('fixed').checked=cfg.fixed;
+  $('decisions').hidden=!isDecision();
+  $('dispersion').hidden=!isShot()&&!isHand();
+  $('prompt').textContent=isShot()?'Сравнение точности':cfg.id===1?'Пас отдан. Давить на нового владельца или ударить прежнего?':'После толчка вернуться в центр или броситься за обидчиком?';
   $('hard').checked=cfg.hard;$('speed').value=String(cfg.rate).replace(/^0\./,'.');
   $('help').textContent=mode().help+(cfg.group===2?' Пробная модель выбора. Частота действия не равна его успешности.':'');
   $('explain').textContent=cfg.group===2?'Как ИИ выбирает действие':'Что измеряем';
@@ -8417,8 +8570,11 @@ const Replay=(()=>{
   cfg.pair.forEach((p,j)=>{
    const pos=cfg.group===1?3:p.pos,v=cfg.group===1?p.goal:p.field;
    const index=L.profiles[cfg.group].findIndex(x=>x.slice(1).every((n,i)=>n===p[skill()][i]));
-   $('rate'+j).textContent=round(L.grade(v,pos));$('rate'+j).title='Общий рейтинг по позиции';
-   $('role'+j).textContent=L.role(v,pos);
+   const score=$('rate'+j);
+   score.textContent=cfg.group===2?p.mind[cfg.id]:round(L.grade(v,pos));
+   score.className=cfg.group===2?'trait':'';
+   score.title=cfg.group===2?titles[2][cfg.id]:'Общий рейтинг по позиции';
+   $('role'+j).textContent=cfg.group===2?titles[2][cfg.id]:L.role(v,pos);
    document.querySelector('[data-preset][data-j="'+j+'"]').value=index;
   })
  }
@@ -8426,7 +8582,10 @@ const Replay=(()=>{
   const {group:g,id:i}=cfg;
   if(g===0){
    if(i===0)return 'Первые 5 м · '+round(v,2)+' с';
-   if(i===2||i===6)return 'Скорость · '+round(v,1)+' км/ч';
+   if(i===2||i===6){
+    const err=report.rows.reduce((s,r)=>s+Math.abs(r[j].guide.cm),0)/report.rows.length;
+    return '<strong>Ошибка · '+round(err,1)+' см</strong><br>Скорость · '+round(v,1)+' км/ч'
+   }
    if(i===4)return 'Сила контакта · '+round(v)+' ед.';
    if(i===5)return 'До выпада · '+round(v)+' мс';
    if(i===3)return 'Отклонение · '+round(v)+' см'
@@ -8436,7 +8595,31 @@ const Replay=(()=>{
    if(i===5)return 'Отклонение · '+round(v)+' см';
    if(i===1||i===2)return 'Среднее за серию'
   }
-  return report.rows.reduce((n,r)=>n+r[j].value,0)+' из '+report.rows.length
+  const n=report.rows.reduce((n,r)=>n+r[j].value,0);
+  if(isDecision())return (i===1?'Поздний силовой':'Погоня')+' · '+(report.rows.length-n)+' из '+report.rows.length;
+  return n+' из '+report.rows.length
+ }
+ function dispersion(){
+  const rows=report.rows,rad=rows[0][0].guide.r*100/L.metre;
+  // Общая симметричная шкала двух панелей. Разброс по вертикали нужен только для видимости точек.
+  const extent=Math.max(100,Math.ceil(Math.max(...rows.flatMap(r=>r.map(z=>Math.abs(z.guide.cm))))/50)*50);
+  const x=v=>100+v*94/extent;
+  const lane=nums.map((number,j)=>{
+   const current=rows[cfg.attempt][j].guide.cm,cx=x(current);
+   const dot=([a,b],k)=>'<circle cx="'+x((j?b:a).guide.cm)+'" cy="'+(8+(k*7%11)*2.5)+'" r="2.5" fill="currentColor" opacity=".8"/>';
+   const description='№'+number+' · '+round(Math.abs(current),1)+' см '+(Math.abs(current)<.05?'от цели':current<0?'левее':'правее');
+   return '<div class="'+(j?'b':'a')+'"><svg viewBox="0 0 200 42" role="img" aria-label="'+description+'">'+
+    '<rect x="'+x(-rad)+'" y="0" width="'+(x(rad)-x(-rad))+'" height="42" fill="#ffca5826"/>'+
+    '<path d="M100 0V42" stroke="#ffca58" stroke-width="1.5"/>'+
+    rows.map(dot).join('')+'<circle cx="'+cx+'" cy="'+(8+(cfg.attempt*7%11)*2.5)+'" r="5" stroke="white" fill="currentColor" stroke-width="1.7"/></svg>'+
+    '<div>'+description+'</div></div>'
+  });
+  $('dispersion').innerHTML='<div class="summary"><b>40 бросков</b><span>±'+extent+' см · попытка '+(cfg.attempt+1)+'</span></div><div class="plots">'+lane.join('')+'</div>'
+ }
+ function decisions(){
+  const messages=cfg.id===1?['Поздний силовой','Сменил цель']:['Ушёл в погоню','Прикрыл центр'];
+  const notes=cfg.id===1?['Владелец свободен','Давит на владельца']:['Центр открыт','Сдерживает атаку'];
+  $('decisions').innerHTML=films.map((r,j)=>'<div class="'+(j?'b':'a')+'"><b>№'+nums[j]+' · '+messages[r.value]+'</b><span>'+notes[r.value]+'</span></div>').join('')
  }
  function result(){
   const k=mode(),v=report.values,scale=k.unit==='%'?100:Math.max(...v,.0001);
@@ -8478,15 +8661,18 @@ const Replay=(()=>{
  function replay(autoplay=true){
   pause();now=0;
   const e=L.shotList(cfg.seed,cfg.attempt);
-  films=cfg.pair.map(p=>L.run(p,cfg.group,cfg.id,cfg.hard,e,true));
+  films=cfg.pair.map(p=>L.run(p,cfg.group,cfg.id,cfg.hard,e,true,fixed()));
   duration=Math.max(...films.map(r=>r.time));
-  $('attempt').value=cfg.attempt;video();
+  $('attempt').value=cfg.attempt;
+  if(isHand()||isShot())dispersion();
+  if(isDecision())decisions();
+  video();
   if(autoplay&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
   save()
  }
  function update(){
   clearTimeout(queued);pause();
-  report=L.compare(cfg.pair,cfg.group,cfg.id,cfg.hard,cfg.seed);
+  report=L.compare(cfg.pair,cfg.group,cfg.id,cfg.hard,cfg.seed,40,fixed());
   if(isRace())cfg.attempt=0;
   result();replay()
  }
@@ -8494,14 +8680,17 @@ const Replay=(()=>{
  function choose(g,i){
   if(cfg.group===g&&cfg.id===i)return;
   cfg.group=g;cfg.id=i;cfg.attempt=0;cfg.hard=true;
-  cfg.rate=isRace()?.5:.125;
+  if(cfg.autoPair)testPair();
+  cfg.rate=isRace()?.5:isDecision()?.25:.125;
   redraw()
  }
  $('groups').onclick=e=>{const b=e.target.closest('[data-g]');if(b)choose(+b.dataset.g,0)};
  $('modes').onclick=e=>{const b=e.target.closest('[data-i]');if(b)choose(cfg.group,+b.dataset.i)};
+ $('fixed').onchange=e=>{cfg.fixed=e.target.checked;update()};
  $('hard').onchange=e=>{cfg.hard=e.target.checked;if(isHand())nav();update()};
  $('cards').onchange=e=>{
   const el=e.target,j=+el.dataset.j,p=cfg.pair[j],n=+el.value;
+  cfg.autoPair=false;
   if(el.hasAttribute('data-pos'))p.pos=n;
   else if(n>=0){
    p[skill()]=L.profiles[cfg.group][n].slice(1);
@@ -8511,12 +8700,12 @@ const Replay=(()=>{
  };
  $('cards').onclick=e=>{
   const {h,j}=e.target.dataset;
-  if(h){cfg.pair[j].hand=+h;cards();update()}
+  if(h){cfg.autoPair=false;cfg.pair[j].hand=+h;cards();update()}
  };
  function adjust(node,v,commit){
   const {p,k}=node.dataset;
   v=Math.max(1,Math.min(99,Math.round(v||1)));
-  cfg.pair[+p][skill()][+k]=v;
+  cfg.autoPair=false;cfg.pair[+p][skill()][+k]=v;
   for(const a of document.querySelectorAll('input[data-p="'+p+'"][data-k="'+k+'"]'))if(a!==node||commit)a.value=v;
   cardLabels();clearTimeout(queued);pause();save();
   if(commit)update();else queued=setTimeout(update,95)
@@ -8537,10 +8726,10 @@ const Replay=(()=>{
   const {p,k,d}=b.dataset;adjust(b,cfg.pair[p][skill()][k]+ +d,true)
  };
  $('reset').onclick=()=>{cfg=start();$('other').open=false;redraw()};
- $('swap').onclick=()=>{cfg.pair.reverse();cards();update()};
- $('same').onclick=()=>{cfg.pair[1]=JSON.parse(JSON.stringify(cfg.pair[0]));cards();update()};
+ $('swap').onclick=()=>{cfg.autoPair=false;cfg.pair.reverse();cards();update()};
+ $('same').onclick=()=>{cfg.autoPair=false;cfg.pair[1]=JSON.parse(JSON.stringify(cfg.pair[0]));cards();update()};
  $('single').onclick=()=>{
-  cfg.pair.forEach(p=>{
+  cfg.autoPair=false;cfg.pair.forEach(p=>{
    const original=p[skill()][cfg.id],hand=p.hand;
    Object.assign(p,L.blank());
    if(isHand())p.hand=hand;else p[skill()][cfg.id]=original
@@ -8559,12 +8748,7 @@ const Replay=(()=>{
    if(r[0].caption!==r[1].caption){cfg.attempt=j;replay();break}
   }
  };
- $('quick').onclick=()=>{
-  cfg.pair=[L.blank(),L.blank()];
-  if(isHand())cfg.pair[1].hand=1;
-  else cfg.pair.forEach((v,j)=>v[skill()][cfg.id]=j?90:70);
-  cfg.attempt=0;cards();update()
- };
+ $('quick').onclick=()=>{testPair();cards();update()};
  $('batch').onclick=()=>{cfg.seed=cfg.seed%9999+1;cfg.attempt=0;update()};
  $('infoBtn').setAttribute('aria-label','Как сравнивать');
  $('infoBtn').onclick=()=>{pause();$('about').showModal()};
@@ -8578,10 +8762,11 @@ const Replay=(()=>{
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
  $('download').onclick=$('csv').onclick=()=>{
-  const k=mode(),rows=[['Серия','Попытка','Номер','Тест','Условие','Включено','Амплуа','Хват','Рейтинг',...L.field,...L.goal,...L.mind,k.what+' ('+k.unit+')','Эпизод']];
+  const k=mode(),rows=[['Серия','Попытка','Номер','Тест','Условие','Включено','Амплуа','Хват','Рейтинг',...L.field,...L.goal,...L.mind,k.what+' ('+k.unit+')','Эпизод','Равная скорость','Скорость (км/ч)','Смещение от цели (см)','Ошибка по модулю (см)']];
   report.rows.forEach((r,i)=>r.forEach((x,j)=>{
    const p=cfg.pair[j],pos=cfg.group===1?3:p.pos,v=pos===3?p.goal:p.field;
-   rows.push([cfg.seed,i+1,nums[j],k.title,isHand()?(cfg.hard?'Левый фланг':'Правый фланг'):k.extra,isHand()?'да':cfg.hard?'да':'нет',L.role(v,pos),pos===3?'—':p.hand===1?'правый':'левый',round(L.grade(v,pos),2),...p.field,...p.goal,...p.mind,round(x.value*(k.unit==='%'?100:1),3),x.caption])
+   rows.push([cfg.seed,i+1,nums[j],k.title,isHand()?(cfg.hard?'Левый фланг':'Правый фланг'):k.extra,isHand()?'да':cfg.hard?'да':'нет',L.role(v,pos),pos===3?'—':p.hand===1?'правый':'левый',round(L.grade(v,pos),2),...p.field,...p.goal,...p.mind,round(x.value*(k.unit==='%'?100:1),3),x.caption,
+    isShot()?(fixed()?'да':'нет'):'',...(isShot()||isHand()?[round(x.secondary,2),round(x.guide.cm,2),round(Math.abs(x.guide.cm),2)]:['','',''])])
   }));
   const file=new Blob(['\uFEFF'+rows.map(row=>row.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Led_05.01_'+cfg.group+'_'+cfg.id+'_'+cfg.seed+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)

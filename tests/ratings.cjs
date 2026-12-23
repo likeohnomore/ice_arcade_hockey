@@ -53,4 +53,50 @@ for(const [g,group] of L.modes.entries())for(const [i,m] of group.entries()){
  console.log(m.label,report.values.map(v=>v.toFixed(2)).join(' / '),m.unit)
 }
 assert.notDeepEqual(L.shotList(17,0),L.shotList(18,0));
+// Регрессии 05.01a. Отделяем точность от скорости и проверяем,
+// что после сигнала меняется траектория защитника.
+const presets=[70,90].map(n=>{const c=L.blank();c.field[2]=n;return c});
+for(const hard of [false,true])for(const seed of [17,21,65]){
+ const normal=L.compare(presets,0,2,hard,seed);
+ const fixed=L.compare(presets,0,2,hard,seed,40,true);
+ assert.ok(normal.aux[1]>normal.aux[0]);
+ assert.ok(Math.abs(fixed.aux[0]-fixed.aux[1])<1e-8);
+ assert.ok(fixed.values[1]>fixed.values[0]);
+ for(const [k,[a,b]] of fixed.rows.entries()){
+  assert.ok(Math.abs(a.guide.cm)>Math.abs(b.guide.cm));
+  for(const [j,z] of [a,b].entries()){
+   const film=L.run(presets[j],0,2,hard,L.shotList(seed,k),true,true);
+   assert.deepEqual({...film,frames:null},z);
+   assert.ok(Math.abs(normal.rows[k][j].guide.cm-z.guide.cm)<1e-8);
+   assert.equal(z.value,+(z.caption==='В мишень'));
+   assert.ok(!z.value||Math.abs(z.guide.offset)<=z.guide.r);
+   const p=film.frames[0].p,q=film.frames[1].p;
+   const projected=p.x+(z.guide.y-p.y)*(q.x-p.x)/(q.y-p.y);
+   assert.ok(Math.abs(projected-z.guide.x-z.guide.offset)<1e-7)
+  }
+  tests++
+ }
+}
+for(const id of [1,4])for(const hard of [false,true])for(const side of [-1,1])for(const b of [0,.5,.999]){
+ const event={...L.shotList(17,0),b,side};
+ const movies=[1,99].map(n=>{
+  const c=L.blank();c.mind[id]=n;
+  const r=L.run(c,2,id,hard,event,true);
+  assert.equal(r.value,+(n===99));
+  assert.equal(r.guide.contact,id===4||n===1);
+  assert.equal(r.guide.hasPuck,true);
+  assert.ok(r.guide.cue>0&&r.time-r.guide.cue>.6);
+  const pts=r.frames.filter(f=>f.time>=r.guide.cue).map(f=>f.pts[0]);
+  const path=pts.slice(1).reduce((sum,p,k)=>sum+Math.hypot(p.x-pts[k].x,p.y-pts[k].y),0);
+  assert.ok(path>L.metre,'Защитник остановился');
+  const [u,rival,carrier]=r.frames.at(-1).pts;
+  assert.ok(n===99?u.y>carrier.y:u.y<carrier.y);
+  if(id===1)assert.ok(n===99?r.secondary<1.5:r.secondary>4);
+  else assert.ok(n===99?r.secondary<.5:r.secondary>2);
+  return r
+ });
+ const pre=r=>r.frames.filter(f=>f.time<r.guide.cue).map(f=>f.pts.map(m=>[m.x,m.y]));
+ assert.deepEqual(pre(movies[0]),pre(movies[1]));
+ tests++
+}
 console.log('OK · парные проверки и повторы',tests);
