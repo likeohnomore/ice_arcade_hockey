@@ -72,6 +72,8 @@ function loop(now){
  if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }
-ui.lobby();lens.resize();requestAnimationFrame(loop)
+ui.lobby();lens.resize();
+if(globalThis.location?.hash==='#kits')Rink.rosterPanel.studio();
+requestAnimationFrame(loop)
 
 })();

@@ -96,13 +96,13 @@ Rink.reactions=(()=>{
   if(!enabled()||s.phase!=='live'||!s.rules.helpLevel)return '';
   if(s.contactLab?.note&&s.age<4.3)return s.contactLab.note;
   const x=s.reactions.active.find(q=>q&&q.h===s.p.holder);
-  return x?(x.m.t?'Синие':'Красные')+' №'+x.m.number+' · '+names[x.kind]+' против №'+x.h.number:''
+  return x?(s.clubs?Rink.kits.label(x.m.t):x.m.t?'Синие':'Красные')+' №'+x.m.number+' · '+names[x.kind]+' против №'+x.h.number:''
  }
  function report(){
   if(!enabled())return '';
   const q=s.reactions.pairs.filter(x=>x.value>0).sort((a,b)=>b.value-a.value)[0];
   return '<div class="ruleCard"><b>Реакции ИИ · '+s.stats.responses.join(' — ')+'</b>'+
-   (q?causes[q.kind]+' · '+(q.t?'синий':'красный')+' №'+q.victim+' против №'+q.target+
+   (q?causes[q.kind]+' · '+(s.clubs?Rink.kits.label(q.t):q.t?'синий':'красный')+' №'+q.victim+' против №'+q.target+
    '<br>Напряжение '+Math.ceil(q.value)+' из 100':'Сейчас на льду спокойно')+'</div>'
  }
  function clear(forget=false){

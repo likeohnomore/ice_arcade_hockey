@@ -41,7 +41,7 @@ Rink.penalties=(()=>{
   u.number=number;Rink.rosters?.bind(u);u.returnUntil=s.age+.70;u.face=u.course=u.glance=0;u.vx=85;u.lock=.11;
   s.men.push(u);Rink.skating.stickPos(u);
   record('return',{team:t,number});
-  if(!s.aiOnly)Rink.accent((t?'Синие':'Красные')+' · №'+number+' на льду',.95)
+  if(!s.aiOnly)Rink.accent((s.clubs?Rink.kits.label(t):t?'Синие':'Красные')+' · №'+number+' на льду',.95)
  }
  function startQueued(t){
   let slots=2-active(t).length;
@@ -185,7 +185,7 @@ Rink.penalties=(()=>{
   const b=box();if(!b||s.penaltyShot)return '';
   const bench=Rink.bench.message();if(bench&&!b.pending.length)return bench;
   if(b.pending.length){
-   const q=b.pending[0];return 'Отложенный штраф · '+(q.t?'синие':'красные')+' №'+q.number+' · '+names[q.kind]
+   const q=b.pending[0];return 'Отложенный штраф · '+(s.clubs?Rink.kits.label(q.t):q.t?'синие':'красные')+' №'+q.number+' · '+names[q.kind]
   }
   const a=s.lines[0].all.length,c=s.lines[1].all.length;
   if(!b.calls.length&&a===c&&a===s.skaterCount)return '';
@@ -197,7 +197,7 @@ Rink.penalties=(()=>{
  }
  function report(){
   const b=box();if(!b)return '';
-  return b.calls.map(q=>(q.t?'Синие':'Красные')+' №'+q.number+' · '+names[q.kind]+' · '+
+  return b.calls.map(q=>(s.clubs?Rink.kits.label(q.t):q.t?'Синие':'Красные')+' №'+q.number+' · '+names[q.kind]+' · '+
    (q.queued?'в очереди':q.wait?'до свистка':time(q.left)+(q.parts===2?' + 2:00':''))+
    (q.offset?' · без изменения состава':'')).join('<br>')
  }

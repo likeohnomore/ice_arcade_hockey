@@ -174,8 +174,8 @@ Rink.faceoff=(()=>{
   }
   if(!q.done)return q.scramble?(q.move==='tie'?'Клюшки связаны · шайба свободна':'Соперник помешал · идёт подбор'):'Шайба в пути к №'+q.to;
   if(q.team===null)return 'Шайба осталась свободной';
-  if(q.team===1&&q.countered)return q.move==='back'?'Центр связал клюшку · сыграй на фланг':'Синие закрыли край · смени сторону';
-  if(q.team===1)return q.scramble?'Подбор выиграли синие · попробуй другой край':'Перехват синих · смени направление';
+  if(q.team===1&&q.countered)return q.move==='back'?'Центр связал клюшку · сыграй на фланг':'Соперник закрыл край · смени сторону';
+  if(q.team===1)return q.scramble?'Подбор выиграл соперник · попробуй другой край':'Перехват соперника · смени направление';
   return q.scramble?'Наши выиграли подбор · №'+q.number:moves[q.move]+' · шайба у №'+q.number
  }
  return {spots,moves,open,readRival,setup,restart,choice,pick,press,drop,judge,feedback}

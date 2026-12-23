@@ -7,9 +7,9 @@ const {hint}=Rink.bind;
 hooks.smartPass=()=>!view.demonstrating&&(view.touch||Rink.bind.casual);
 const levels={rookie:'Новичок',normal:'Обычный',pro:'Профи'},levelKey='led.difficulty.v1';
 const levelHints={
- rookie:'Синие оставляют больше времени на пас и позднее включаются в отбор.',
+ rookie:'Соперники оставляют больше времени на пас и позднее включаются в отбор.',
  normal:'У обеих команд одинаковые условия для опеки, отбора и контратак.',
- pro:'Синие раньше встречают, ищут поперечный пас и чаще бросают в касание.'
+ pro:'Соперники раньше встречают, ищут поперечный пас и чаще бросают в касание.'
 };
 const styleKey='led.team.red.v1';
 const plans={
@@ -91,7 +91,7 @@ setLevel(readPreference(levelKey,levels,'normal'),false);
 for(const name of Object.keys(levels))$(name).onclick=()=>setLevel(name);
 function difficultyMenu(){
  view.screen='difficulty';
- panels('Сложность','На обычном уровне ИИ обеих команд играет по одним правилам. «Новичок» и «Профи» меняют игру синих.',[
+ panels('Сложность','На обычном уровне ИИ обеих команд играет по одним правилам. «Новичок» и «Профи» меняют игру соперника.',[
   ...Object.keys(levels).map(id=>[levels[id]+(id===state.difficulty?'  ✓':''),()=>{
    setLevel(id);pauseGame()
   },id===state.difficulty?'activeLevel':'',levelHints[id]]),
@@ -156,7 +156,7 @@ function specialMenu(kind){
  ]);
  panels(situations[kind],power?'Для пяти полевых. При 4×3 команда играет ромбом.':
   'Для четырёх полевых. Втроём защитники меняют треугольник по позиции шайбы.',
-  [...choices,['Назад',closePlan,'muted']],'Тактика команды  /  Красные');
+  [...choices,['Назад',closePlan,'muted']],'Тактика команды  /  '+(fromPause?state.clubs?.[0].name??'Твой клуб':Rink.rosterPanel.selected()[0].name));
  for(const b of $('panel').querySelectorAll('.planChoice')){
   const active=b.classList.contains('selected');
   b.setAttribute('aria-pressed',String(active));b.querySelector('i').textContent=active?'✓':'›'
@@ -298,7 +298,8 @@ function showHUD(){
  const mark=Rink.dekeSchool.marker();
  if($('joy').dataset.deke!==mark)$('joy').dataset.deke=mark;
  $('clock').classList.toggle('last',state.mode==='match'&&((state.rules?Rink.rulePanel.clock():state.time)<=10||state.ot));
- drillHelp.match='Ты за красных  •  Атака '+(Rink.profiles.side?'вправо →':'вверх ↑');
+ Rink.kitPanel.hud(state.uniform);
+ drillHelp.match=(state.uniform?'Твой клуб · '+Rink.kits.label(0):'Ты за красных')+'  •  Атака '+(Rink.profiles.side?'вправо →':'вверх ↑');
  const touchMode=Rink.controls.touchMode();
  const lesson=state.lesson,task=state.ruleDrill;
  if(state.dekeDrill?.done){Rink.dekeSchool.result(state.dekeDrill);return}
@@ -502,7 +503,8 @@ function lobby(){
  Rink.cupPanel?.leave();
  audio.quiet();view.demonstrating=false;
  clearInput();view.screen='home';$('home').hidden=false;$('pad').hidden=$('hud').hidden=$('shade').hidden=true;
- match.begin('match',true);lens.updateCam(1)
+ match.begin('match',true);
+ state.uniform=Rink.kits.resolve(Rink.rosterPanel.selected());lens.updateCam(1)
 }
 
 function practices(){
@@ -591,7 +593,7 @@ function pauseGame(){
  const shape=state.rules&&!state.penaltyShot&&special.scheme(state.lines[0]);
  const empty=state.bench&&!state.penaltyShot&&state.keepers.length<2;
  const scheme=shape?'<br>'+(empty?'Расстановка':situations[Rink.penalties.short(0)?'kill':'power'])+' · '+special.titles[shape]:'';
- panels(cup?Rink.cupPanel.matchTitle():'Пауза',info+scheme+(Rink.squad?.report()||'')+Rink.reactions.report()+(penalties?'<div class="ruleCard"><b>На скамейке штрафников</b>'+penalties+'</div>':''),[
+ panels(cup?Rink.cupPanel.matchTitle():'Пауза',Rink.kitPanel.summary()+info+scheme+(Rink.squad?.report()||'')+Rink.reactions.report()+(penalties?'<div class="ruleCard"><b>На скамейке штрафников</b>'+penalties+'</div>':''),[
   ['Продолжить',resumeGame,'hot'],
   ...(cup?[Rink.cupPanel.exitOption()]:[]),
   ...(Rink.bench.open()&&!view.demonstrating?[['Замены · '+Rink.benchPanel.title(),Rink.benchPanel.open,'benchBtn',
@@ -608,7 +610,8 @@ function pauseGame(){
 
 function resumeGame(){if(state.medical?.choice)return;audio.unlock();if(!view.demonstrating)clearInput();view.screen='play';$('shade').hidden=true;$('pad').hidden=!view.touch||view.demonstrating;showHUD()}
 hooks.finish=()=>{
- if(state.aiOnly){match.begin('match',true);return}
+ if(state.aiOnly){match.begin('match',true);
+ state.uniform=Rink.kits.resolve(Rink.rosterPanel.selected());return}
  clearInput();view.screen='end';$('pad').hidden=true;
  if(state.trial){
   const t=state.trial;
@@ -624,11 +627,11 @@ hooks.finish=()=>{
    [['Повторить',()=>Rink.scrumPanel.start(state.contactLab.mode),'hot'],['К тренировкам контакта',Rink.scrumPanel.menu],['В главное меню',lobby,'muted']]);
   return
  }
- const table=(Rink.squad?.report()||'')+Rink.rulePanel.stats()+[['Замены игроков',state.stats.changes],['Снятия вратаря',state.stats.pulls],['Голы в пустые ворота',state.stats.emptyGoals],['Выигранные вбрасывания',state.stats.draws],['Броски',state.shots],['Из них верхом',state.stats.highShots],['Подкидки',state.stats.saucers],['Отражённые броски',state.saves],['Поймано шайб',state.stats.catches],['Точные пасы',state.stats.complete],['Броски с ходу',state.stats.one],['Добивания',state.stats.followShots],['Голы на добивании',state.stats.followGoals],['Отборы клюшкой',state.stats.steals],['Попытки силового',state.stats.checks],['Силовые',state.stats.hits],['Силовые без шайбы',state.stats.rough],['Из них поздние',state.stats.late],['Выбили шайбу корпусом',state.stats.dislodged],['Сбили с ног',state.stats.falls],['Прижимы у борта',state.stats.pins],['Шайба вышла из борьбы',state.stats.scrums],['Блоки',state.stats.blocks],['Из них активные',state.stats.activeBlocks],['Борьба на пятаке',state.stats.boxes],['Повторные сейвы',state.stats.secondSaves],['Выносы',state.stats.clears]].map(([k,v])=>'<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+k+'</span><b>'+v[0]+' — '+v[1]+'</b></div>').join('');
+ const table=Rink.kitPanel.summary()+(Rink.squad?.report()||'')+Rink.rulePanel.stats()+[['Замены игроков',state.stats.changes],['Снятия вратаря',state.stats.pulls],['Голы в пустые ворота',state.stats.emptyGoals],['Выигранные вбрасывания',state.stats.draws],['Броски',state.shots],['Из них верхом',state.stats.highShots],['Подкидки',state.stats.saucers],['Отражённые броски',state.saves],['Поймано шайб',state.stats.catches],['Точные пасы',state.stats.complete],['Броски с ходу',state.stats.one],['Добивания',state.stats.followShots],['Голы на добивании',state.stats.followGoals],['Отборы клюшкой',state.stats.steals],['Попытки силового',state.stats.checks],['Силовые',state.stats.hits],['Силовые без шайбы',state.stats.rough],['Из них поздние',state.stats.late],['Выбили шайбу корпусом',state.stats.dislodged],['Сбили с ног',state.stats.falls],['Прижимы у борта',state.stats.pins],['Шайба вышла из борьбы',state.stats.scrums],['Блоки',state.stats.blocks],['Из них активные',state.stats.activeBlocks],['Борьба на пятаке',state.stats.boxes],['Повторные сейвы',state.stats.secondSaves],['Выносы',state.stats.clears]].map(([k,v])=>'<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+k+'</span><b>'+v[0]+' — '+v[1]+'</b></div>').join('');
  const passes=state.stats.lead[0]+state.stats.stick[0];
- const smart=passes?'<p>Умные пасы красных · на ход '+state.stats.lead[0]+' · под крюк '+state.stats.stick[0]+'</p>':'';
+ const smart=passes?'<p>Твои умные пасы · на ход '+state.stats.lead[0]+' · под крюк '+state.stats.stick[0]+'</p>':'';
  if(state.rules?.stage==='cup'){Rink.cupPanel.finish(table+smart);return}
- panels((state.score[0]>state.score[1]?'Победа! ':'Поражение ')+state.score.join(' : '),table+smart,[['Реванш',()=>startGame('match',false,state.skaterCount,null,{...state.rules,clubs:state.clubs?.map(c=>c.id)??null}),'hot'],['В главное меню',lobby]],modeTitle.match+' · '+(state.ot?'Гол в овертайме':'Финальная сирена')+' · '+levels[state.difficulty]+' · '+plans[state.profilesAI[0]][0])
+ panels((state.score[0]>state.score[1]?'Победа! ':'Поражение ')+state.score.join(' : '),table+smart,[['Реванш',()=>startGame('match',false,state.skaterCount,null,{...state.rules,uniform:Rink.kits.snapshot(state.uniform),clubs:state.clubs?.map(c=>c.id)??null}),'hot'],['В главное меню',lobby]],modeTitle.match+' · '+(state.ot?'Гол в овертайме':'Финальная сирена')+' · '+levels[state.difficulty]+' · '+plans[state.profilesAI[0]][0])
 };
 $('playFive').onclick=()=>startGame('match',false,5);
 $('play').onclick=()=>startGame('match');$('practice').onclick=practices;

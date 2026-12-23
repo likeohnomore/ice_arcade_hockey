@@ -121,6 +121,8 @@ Rink.mesh=(()=>{
    const norm=1/sqrt(1+slope*slope);
    for(let i=0;i<n;i++){
     const xx=circ[i][0],yy=circ[i][1],sx=row[1]*xx,sy=row[2]*yy;
+    // Профиль шва по окружности. Его высота меняется вместе с наклоном корпуса.
+    const seam=row[4]?.[i]||0;
     const nx=(u[0]*xx+w[0]*yy+k[0]*slope)*norm;
     const ny=(u[1]*xx+w[1]*yy+k[1]*slope)*norm;
     const nz=(u[2]*xx+w[2]*yy+k[2]*slope)*norm;
@@ -130,7 +132,7 @@ Rink.mesh=(()=>{
     let shine=0;
     if(gloss){shine=max(0,-.31*un+.61*vn+.73*nz);shine*=shine;shine*=shine;shine*=shine;shine*=shine}
     const light=.59+.51*max(0,key)+.19*max(0,rim)+.16*min(0,key)+gloss*shine;
-    vertex(points[next+i],o[0]+u[0]*sx+w[0]*sy,o[1]+u[1]*sx+w[1]*sy,o[2]+u[2]*sx+w[2]*sy,light)
+    vertex(points[next+i],o[0]+u[0]*sx+w[0]*sy+seam*k[0],o[1]+u[1]*sx+w[1]*sy+seam*k[1],o[2]+u[2]*sx+w[2]*sy+seam*k[2],light)
    }
    if(j){
     for(let i=0;i<n;i++){

@@ -4,20 +4,22 @@ Rink.rosterPanel=(()=>{
  const {state:s,view,ui,rosters:r}=Rink,{$}=view,key='led.clubs.0501';
  const round=c=>c.average.toFixed(1).replace('.',','),grade=m=>Math.round(m.grade);
  const pos=['Крайний','Центр','Защитник','Вратарь'],short=['КР','Ц','ЗЩ','ВР'];
- const tag=t=>t?'Синие · соперник':'Красные · твоя команда';
+ const kit=Rink.kitPanel,K=Rink.kits,tag=kit.role;
  let choice,context,paused=false,side=0,cursor=0,page='list';
  try{choice=JSON.parse(localStorage.getItem(key))}catch{}
  const selected=()=>r.pair(choice),ids=()=>selected().map(c=>c.id);
  const teams=()=>context?context.clubs:paused?s.clubs:selected();
  function home(){
   const [a,b]=selected(),button=$('clubs');
-  button.innerHTML='<b>'+a.abbr+' '+round(a)+'</b><span>×</span><b>'+b.abbr+' '+round(b)+'</b><em>Составы ›</em>';
+  const pair=K.resolve([a,b]);
+  if(s.aiOnly)s.uniform=pair;
+  button.innerHTML=[a,b].map((c,t)=>'<b style="--cloth:'+K.hex(pair.sets[t].main)+'">'+kit.badge(c,true)+c.abbr+'<small>'+round(c)+'</small></b>').join('<span>×</span>')+'<em>Составы ›</em>';
   button.setAttribute('aria-label','Составы · '+a.name+' против команды «'+b.name+'»')
  }
  function show(title,note,options,label,focus=0){
   view.screen='roster';
   ui.panels(title,note,options,label);
-  const el=$('panel').querySelectorAll('button')[focus];
+  const el=$('panel').querySelectorAll('.list button')[focus];
   el?.focus?.({preventScroll:true});
   if(focus>1)el?.scrollIntoView?.({block:'nearest'})
  }
@@ -26,14 +28,66 @@ Rink.rosterPanel=(()=>{
   $('home').hidden=true;list()
  }
  // Коллекция Кубка изолирована от быстрых матчей.
- function browse(clubs,done,choose){
-  paused=false;side=0;cursor=0;context={clubs,done,choose};
+ function browse(clubs,done,choose,host=0,uniform=null){
+  paused=false;side=0;cursor=0;context={clubs,done,choose,host,uniform};
   if(choose)pick();else list()
  }
  function closeContext(c){
   const done=context.done;context=null;done(c)
  }
+ // Примерочная редактирует черновик. Отмена не меняет быстрый матч и Кубок.
+ let draft,detail=false,rear=false,direct=false;
+ function studio(fromLink=true){
+  context=null;paused=false;direct=fromLink;draft=selected();detail=false;rear=false;
+  $('home').hidden=true;
+  if(direct)side=0;
+  dress()
+ }
+ function leaveStudio(apply){
+  if(apply){
+   choice=draft.map(c=>c.id);
+   try{localStorage.setItem(key,JSON.stringify(choice))}catch{}
+   home()
+  }
+  draft=null;cursor=0;
+  if(direct||apply){ui.lobby();$('clubs').focus?.()}
+  else list()
+ }
+ function gallery(focus){
+  page='gallery';
+  const options=r.clubs.map((c,i)=>[kit.badge(c)+'<b>'+c.name+'</b>',()=>{
+   draft[side]=c;dress(side)
+  },'catalogClub'+(c===draft[side]?' activeLevel':'')]);
+  options.push(['К примерке',()=>dress(side),'muted full']);
+  show('Все клубы','Выбери команду для примерки.',options,'Форма  /  '+kit.role(side),focus??r.clubs.indexOf(draft[side]))
+ }
+ function dress(focus=0){
+  page='dress';
+  const pair=K.resolve(draft),active=draft[side],turn=(delta,i)=>{
+   const a=r.clubs;
+   draft[side]=a[(a.indexOf(active)+a.length+delta)%a.length];dress(i)
+  };
+  const display=detail?[K.get(active,0),K.get(active,1)]:pair.sets;
+  const strip=display.map((k,i)=>{
+   const c=detail?active:draft[i];
+   const role=detail?k.label:kit.role(i)+' · '+K.venue(pair,i);
+   return '<div class="locker" style="--cloth:'+K.hex(k.main)+';--trim:'+K.hex(k.trim)+'">'+
+    '<small>'+role+'</small>'+kit.shirt(k,rear?c.cards[0].number:null)+
+    '<div class="kitName">'+kit.badge(c)+'<b>'+c.name+'</b></div>'+
+    '<span>'+(detail?k.color:k.label+' · '+k.color.toLowerCase())+'</span></div>'
+  }).join('');
+  const note='<div class="fitting" aria-live="polite">'+strip+'</div>'+
+   (detail?'<div class="kitNotice">'+active.style+'</div>':kit.notice(pair)||'<div class="kitNotice">Хозяева в домашней форме, гости в выездной</div>');
+  const controls=draft.map((c,i)=>[kit.badge(c,true)+kit.role(i)+' · '+c.abbr,()=>{side=i;dress(i)},'targetClub'+(i===side?' activeLevel':'')]);
+  controls.push(['‹ Предыдущий',()=>turn(-1,2),'muted'],['Следующий ›',()=>turn(1,3),'muted'],
+   ['Все 32 клуба',()=>gallery(),'pickClub'],[rear?'Вид спереди':'Вид со спины',()=>{rear=!rear;dress(5)},'muted'],
+   [detail?'Сравнить соперников':'Обе формы · '+active.name,()=>{detail=!detail;dress(6)},'full'],
+   ['Выбрать пару',()=>leaveStudio(true),'hot'],['Отмена',()=>leaveStudio(false),'muted']);
+  show(detail?'Домашняя и выездная':'Форма на матч',note,controls,'Клубы  /  Примерочная',focus)
+ }
  function back(){
+  if(page==='gallery'){dress(4);return}
+  if(page==='dress'){leaveStudio(false);return}
   if(context&&page!=='card'){closeContext();return}
   if(page==='preview'){returnToPicker();return}
   if(page!=='list'){list(page==='card');return}
@@ -47,7 +101,7 @@ Rink.rosterPanel=(()=>{
  function preview(size=16,focus=0){
   page='preview';
   const user=selected()[0],field=r.cupField(size,user.id,drawSeed);
-  const rows=field.map((c,i)=>'<div'+(user===c?' class="mine"':'')+'><small>'+(i+1)+'</small><span>'+c.name+
+  const rows=field.map((c,i)=>'<div'+(user===c?' class="mine"':'')+'><small>'+(i+1)+'</small>'+kit.badge(c,true)+'<span>'+c.name+
    (user===c?' ✓':'')+'</span><b>'+round(c)+'</b></div>').join('');
   const note='<b>Предпросмотр участников</b> · '+(size===16?'По одному клубу из каждой пары соседей в рейтинге.':'Все клубы в порядке силы.')+
    ' Твой клуб отмечен галочкой. Чтобы начать турнир, открой «Кубок» в главном меню.<div class="cupPool">'+rows+'</div>';
@@ -71,12 +125,12 @@ Rink.rosterPanel=(()=>{
    options.push(['‹ Предыдущие',()=>turn(-1),'muted'],['Следующие ›',()=>turn(1),'muted'])
   }
   const visible=pool.slice(index*8,index*8+8);
-  const note=(context?'Твой клуб':'Сравнение с '+(side?'красными':'синими'))+' · <b>'+other.name+' · '+round(other)+'</b><br>'+
+  const note=(context?'Твой клуб':'Сравнение с клубом')+' · <b>'+other.name+' · '+round(other)+'</b><br>'+
    (close?'8 ближайших соперников по среднему рейтингу.':'По рейтингу · страница '+(index+1)+' из '+pages)+
    '<br>АТК — атака, ЗЩ — защита, ВР — вратари.';
   const first=options.length;
   for(const c of visible)options.push([
-   '<b class="teamName">'+c.name+(current===c?' ✓':'')+'</b>'+score(c),()=>{
+   '<b class="teamName">'+kit.badge(c,true)+c.name+(current===c?' ✓':'')+'</b>'+score(c),()=>{
     if(context){closeContext(c);return}
     choice=ids();choice[side]=c.id;
     try{localStorage.setItem(key,JSON.stringify(choice))}catch{}
@@ -92,9 +146,10 @@ Rink.rosterPanel=(()=>{
  }
  function list(focus=false){
   page='list';
-  const c=teams()[side],a=teams()[0],b=teams()[1];
+  const [a,b]=teams(),c=teams()[side];
+  const pair=paused?s.uniform:K.resolve([a,b],context?.host,context?.uniform);
   const options=[...[a,b].map((club,i)=>[
-   club.abbr+' · '+round(club),()=>{side=i;cursor=0;list()},'clubTab t'+i+(side===i?' current':''),i?'Соперник':'Твоя команда'
+   kit.badge(club,true)+club.abbr+' · '+round(club),()=>{side=i;cursor=0;list()},'clubTab t'+i+(side===i?' current':''),i?'Соперник':'Твоя команда'
   ]),...(!paused&&!context?[['Выбрать клуб',()=>pick(),'pickClub']]:[]),[context?'К Кубку':paused?'К паузе':'Готово',back,'muted'+(paused||context?' full':'')]];
   const start=options.length;
   c.cards.forEach((m,i)=>{
@@ -104,9 +159,13 @@ Rink.rosterPanel=(()=>{
    options.push(['<strong>'+grade(m)+'</strong><b>№'+m.number+'</b> '+m.name+ (box?' · штраф':''),
     ()=>{cursor=i;card()},'playerPick'+(ice?' on':'')+(m.pos===3?' net':''),hint])
   });
-  const note=score(c)+'<span class="unitLine">'+lines(c)+'</span><br><b>'+c.style+'</b>'+
+  const fit=paused||context?'':'<button type="button" class="openStudio">Примерить форму <span>›</span></button>';
+  const note=kit.preview([a,b],pair,side)+fit+score(c)+'<span class="unitLine">'+lines(c)+'</span><br><b>'+c.style+'</b>'+
    (paused?'<br>Бирюзовая полоса слева отмечает игроков на льду.':'<br>Нажми на фамилию, чтобы открыть карточку.');
-  show(c.name,note,options,'Составы  /  '+tag(side),focus?start+cursor:side)
+  show(c.name,note,options,'Составы  /  '+tag(side),focus?start+cursor:side);
+  const fitting=$('panel').querySelector?.('.openStudio');
+  if(fitting)fitting.onclick=()=>studio(false);
+  $('panel').querySelectorAll('.clubTab').forEach((el,i)=>el.style.setProperty('--team',K.hex(pair.sets[i].main)))
  }
  function meters(title,labels,values){
   return '<section><h3>'+title+'</h3>'+labels.map((v,i)=>
@@ -115,7 +174,7 @@ Rink.rosterPanel=(()=>{
  function card(){
   page='card';
   const club=teams()[side],m=club.cards[cursor],g=m.pos===3;
-  const bio='<div class="cardBio t'+side+'"><strong>'+m.grade.toFixed(2).replace('.',',')+'</strong><div><b>'+pos[m.pos]+' · '+m.role+'</b>'+
+  const bio='<div class="cardBio t'+side+'" style="--team:'+K.hex(K.get(club).trim)+'">'+kit.badge(club)+'<strong>'+m.grade.toFixed(2).replace('.',',')+'</strong><div><b>'+pos[m.pos]+' · '+m.role+'</b>'+
    '<br>'+(g?(cursor===15?'Основной вратарь':'Запасной вратарь'):'Звено '+(m.line+1)+' · '+(m.hand===1?'Правый':'Левый')+' хват')+'</div></div>';
   const condition=g?'':'<div class="fitness">Выносливость <b>'+m.endurance+'</b>'+
    (paused&&s.stamina?' · Запас сил <b>'+Rink.stamina.percent(side,m.number)+'%</b>':' · Влияет на расход сил и восстановление')+'</div>';
@@ -143,5 +202,5 @@ Rink.rosterPanel=(()=>{
   const next=group.find(b=>b.offsetLeft===from.offsetLeft)||group[0];
   return buttons.indexOf(next)-i
  }
- return {open,browse,back,selected,ids,brief,step,round}
+ return {open,studio,browse,back,selected,ids,brief,step,round}
 })();

@@ -100,7 +100,7 @@ Rink.drawPanel=(()=>{
    const tieHint=view.touch?'Борьба':tie+' · борьба';
    const hint=cmd.kind==='back'&&!signal?pass+' · назад　'+(view.touch?arrow(-1)+arrow(1):steer)+' + '+pass+' · фланг':pass+' · '+chosen;
    const r=f.readRival(q);
-   const scout=!r?'':r.kind==='back'?'Синие мешают оттяжке':(r.kind==='tie'?'Синие идут на подбор ':'Синие закрывают фланг ')+arrow(r.side);
+   const scout=!r?'':r.kind==='back'?'Соперник мешает оттяжке':(r.kind==='tie'?'Соперник идёт на подбор ':'Соперник закрывает фланг ')+arrow(r.side);
    const detail=q.accepted?show:early?'Отпусти и нажми снова':hint+'　'+tieHint+(scout?'<span class="drawRead">'+scout+'</span>':'');
    const label=Rink.rulePanel.heading();
    const id=title+detail+label;

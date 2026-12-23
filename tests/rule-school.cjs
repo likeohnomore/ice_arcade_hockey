@@ -62,7 +62,7 @@ ui.startGame('match',false,5,null,{rulesetId:'nhl'});assert.equal(s.ruleDrill,nu
 s.phase='live';s.draw.done=true;
 g.official.blow('offside',1,6,'Вход раньше шайбы',97);ui.showHUD();ui.pauseGame();
 const before=JSON.stringify([s.rules,s.tick,s.time,s.stageTime,s.p.x,s.p.y]);
-choose('Почему свисток?');assert.match(el('panel').innerHTML,/Синие №97/);
+choose('Почему свисток?');assert.match(el('panel').innerHTML,/ВОЛ №97/);
 choose('Сравнить правила');assert.equal(g.view.screen,'ruleCompare');
 key('Escape');assert.equal(g.view.screen,'ruleCall');key('Escape',false);
 choose('Продолжить матч');

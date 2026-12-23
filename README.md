@@ -1,8 +1,18 @@
-# Лёд — Аркадный хоккей · Rev 05.04a
+# Лёд — Аркадный хоккей · Rev 05.05
 
-[Играть в 05.04a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.04a/) · [Автономная игра](Led_Rev_05.04a.html) · [Силовой приём · 05.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-d/#physics) · [Лаборатория 05.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-c/) · [Лаборатория 05.01b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-b/) · [Лаборатория 05.01a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-a/) · [Первая лаборатория](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab/) · [Матч 04.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/lab.html) · [План развития · ред. 52](Plan_Rev_05.04a-06_review_52.md) · [10 финтов и тренировки](Hockey_Dekes_Rev_03_12.md) · [Матч 04.04](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.04/)
+[Играть в 05.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.05/) · [Примерочная](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.05/#kits) · [Все 64 комплекта](Kits_Rev_05.05.svg) · [Играть в 05.04a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.04a/) · [Автономная игра](Led_Rev_05.05.html) · [Силовой приём · 05.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-d/#physics) · [Лаборатория 05.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-c/) · [Лаборатория 05.01b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-b/) · [Лаборатория 05.01a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-a/) · [Первая лаборатория](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab/) · [Матч 04.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/lab.html) · [План развития · ред. 53](Plan_Rev_05.05-06_review_53.md) · [10 финтов и тренировки](Hockey_Dekes_Rev_03_12.md) · [Матч 04.04](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.04/)
 
-**Дальше по плану** — [две формы и эмблема для каждого из 32 клубов](Plan_Rev_05.04a-06_review_52.md#комплекты-и-эмблемы) в 05.05, интерфейс в 05.06 и проверка баланса в 05.07. Финальная настройка управления переходит в 06.07, мультиплеер — в DLC. Текущая игра остаётся на 05.04a.
+## Rev 05.05 · Клубная форма и эмблемы
+
+**Составы → Примерить форму.** Выбери «Твой клуб» или «Соперник». Листай стрелками или открой все 32 клуба. «Обе формы» показывает домашний и выездной свитера выбранной команды. «Вид со спины» показывает номер первого игрока заявки. Нажми «Выбрать пару» и запусти 5×5 или 3×3. До подтверждения выбор не меняется. Кубок хранится отдельно.
+
+**Подбор формы.** В быстром матче твой клуб играет дома. В Кубке хозяева стоят первыми в паре сетки, при этом твой клуб всегда остаётся слева на табло. При слишком близких по яркости цветах игра меняет комплект гостей, при необходимости — хозяев. Причина видна до матча. Например, против «Северных Медведей» «Горные Рыси» надевают янтарную форму. У двух одинаковых клубов разные свитера, а у эмблем на табло есть пометки «Д» и «Г».
+
+**На льду** цвет формы сохраняется при смене звеньев, замене вратаря, вбрасывании и загрузке. В прежних сохранениях без указания формы игра подбирает её по клубам. В тренировках с учебными командами остаются красные и синие. Для просмотра деталей лучше выбрать камеру «Крупно».
+
+**Проверки.** `node tests/kits.cjs` проверяет 1 024 пары и сохранения. Для `node tests/kits-ui.cjs` нужны Playwright и Chrome. Команды `node tools/build.cjs ../Pages_05.05` и `node tools/kits.cjs ../Pages_05.05` собирают игру и каталог.
+
+**Дальше по плану** — [интерфейс и шкалы напряжения в 05.06](Plan_Rev_05.05-06_review_53.md#rev-0506--интерфейс), затем проверка баланса. Финальная настройка управления остаётся в 06.07, мультиплеер — в DLC.
 
 ## Rev 05.04a · Запас сил и выбор сменщика
 

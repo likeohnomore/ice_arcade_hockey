@@ -20,7 +20,7 @@ Rink.benchPanel=(()=>{
   if(i+dy*2>=buttons.length)return i%2-i;
   return dy*2
  }
- function panel(name,copy,buttons,tag='Красные  /  '+teams()){
+ function panel(name,copy,buttons,tag=(s.clubs?.[0].name??'Красные')+'  /  '+teams()){
   view.screen='bench';
   ui.panels(name,copy,buttons,tag);
   $('panel').querySelector?.('button')?.focus?.({preventScroll:true})
@@ -128,7 +128,7 @@ Rink.benchPanel=(()=>{
  };
  function drills(){
   view.screen='benchDrills';$('home').hidden=$('hud').hidden=true;$('pad').hidden=true;
-  ui.panels('Замены и концовка','Играешь за красных. На паузе открой «Замены». Повтор вернёт исходный состав.',[
+  ui.panels('Замены и концовка','Твоя команда слева на табло. На паузе открой «Замены». Повтор вернёт исходный состав.',[
    ['Смена на ходу',()=>practice('shift'),'','Полный состав. Вызови второе звено и проследи за номерами.'],
    ['Шестой полевой · 6×5',()=>practice('attack'),'hot','Уступаешь одну шайбу. Используй ширину и закрой обзор.'],
    ['Пустые ворота · 5×6',()=>practice('defend'),'','Ты ведёшь. Перехвати шайбу и брось в пустые ворота.'],

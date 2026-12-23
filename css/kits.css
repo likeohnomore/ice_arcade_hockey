@@ -1,0 +1,138 @@
+/* Клубные цвета относятся к экипировке. Цвета игровых подсказок остаются прежними. */
+.crest,.jersey{display:inline-block;flex:none;vertical-align:middle;overflow:visible;pointer-events:none}
+.crest{width:26px;height:26px;filter:drop-shadow(0 1px 1px #03122585)}
+.jersey{filter:drop-shadow(0 5px 5px #0005)}
+.intro .clubBar #clubs{padding:4px 3%;gap:3%;color:#eaf6ff}
+#clubs::before{display:none}
+#clubs b:nth-of-type(n){position:relative;display:grid;grid-template-columns:auto auto;align-items:center;text-align:left;gap:0 6px;font-size:1.04em;line-height:1.1;color:#f0f8ff}
+#clubs b small{font-size:.84em;color:#bbd1e2}
+#clubs .crest{grid-row:span 2;width:clamp(21px,7cqw,31px);height:auto}
+#clubs b:after{content:'';position:absolute;left:1px;bottom:-2px;height:2px;width:calc(100% - 2px);background:var(--cloth);border-radius:1px;box-shadow:0 0 0 .6px #ffffff42}
+.intro .revision{margin-top:1.1%;line-height:1}
+.intro .clubBar{margin-top:6.5%}
+.side.dressed{background:linear-gradient(112deg,#ffffff14,transparent 55%,#0001),var(--cloth);color:var(--num);border-color:var(--stripe);gap:8px;padding-inline:10px}
+.side i{display:flex;align-items:center;position:relative}
+.side i:empty{display:none}
+.side .crest{width:29px;height:29px}
+.side i[data-side]:not([data-side=""]):after{content:attr(data-side);font:800 9px/14px Arial;position:absolute;right:-4px;bottom:-3px;border:1px solid #fff9;border-radius:4px;background:#041930;color:white;text-align:center;width:13px}
+.kitSummary{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+.kitSummary>div{display:flex;align-items:center;gap:10px;background:#05162ca1;padding:6px 9px;border-radius:7px;flex:1;border-left:4px solid var(--cloth);color:#e7f6ff;font-size:14px}
+.kitSummary small{display:block;color:#a6c5e1;font-size:11px}
+.kitSummary>div:last-child{flex-direction:row-reverse;text-align:right;border-left:0;border-right:4px solid var(--cloth)}
+.kitPreview,.fitting{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kitPreview{margin-bottom:8px}
+.kitPreview>div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:#061b30;box-shadow:inset 0 0 0 1px #fff2;border-bottom:3px solid var(--cloth);line-height:1.2}
+.kitPreview .featured{background:linear-gradient(117deg,#254661,#11304e)}
+.kitPreview small,.locker small{display:block;font-size:10px;color:#bedbec;letter-spacing:.08em;text-transform:uppercase}
+.kitPreview b{font-size:18px}
+.kitPreview span{display:block;font-size:12px;color:#b1ccdf}
+.kitPreview .jersey{width:40%;max-width:83px}
+.roster .openStudio{width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;min-height:40px;margin-bottom:10px;background:#164064;color:#e5f7ff;border:1px solid #4680a2;border-radius:8px;font-size:14px;font-weight:800}
+.openStudio span{font-size:22px;line-height:1}
+.kitNotice{margin:8px 0;color:#83ead4;text-align:center;font-size:12px}
+.roster .clubTab .crest{width:23px;height:23px}
+.roster .clubTab>span{display:grid;grid-template-columns:auto 1fr auto;flex-wrap:nowrap}
+.roster .teamName .crest,.cupGame .crest,.cupRoute .crest,.cupPool .crest{width:22px;height:22px;margin-right:5px}
+.roster .cardBio .crest{width:50px;height:50px}
+.roster .btn.targetClub .crest{width:24px;height:24px;margin-right:6px}
+.panel.roster:has(.fitting){width:min(690px,100%);background:linear-gradient(132deg,#183d5a 0,#091d33 55%,#061628)}
+.roster:has(.fitting) .note{margin-bottom:10px}
+.locker{position:relative;isolation:isolate;text-align:center;border-radius:13px;border:1px solid #6c97b758;padding:14px 6px 12px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#345975,#102840 75%)}
+.locker:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 34%,var(--cloth) 34% 61%,transparent 61% 64%,var(--trim) 64% 67%,transparent 67%);opacity:.28}
+.locker .jersey{display:block;margin:10px auto 13px;width:min(92%,26vh);max-width:226px}
+.locker small{color:#dcf7ff;font-size:11px;font-weight:800}
+.kitName{display:flex;min-height:36px;font-size:17px;line-height:1.12;justify-content:center;align-items:center;gap:6px}
+.kitName .crest{width:36px;height:36px}
+.locker>span{font-size:12px;color:#c9e6f4}
+.roster:has(.fitting) .list .btn{min-height:42px;justify-content:center;text-align:center}
+.roster .catalogClub>span{display:flex;align-items:center;gap:10px}
+.catalogClub .crest{width:36px;height:36px}
+.cup .cupSide{border-color:#416381;border-top-color:var(--cloth)}
+.cupSide .jersey{width:84px;align-self:center;margin:10px auto}
+.cupHero .crest{width:43px;height:43px}
+.cupHero>div{flex:1}
+.cupSide small{letter-spacing:.035em}
+.cupSide span+span{margin-top:3px;font-size:11px}
+.cupSide b,.cupGame span,.cupRoute span,.catalogClub b,.kitName b{overflow-wrap:anywhere;min-width:0}
+.cupGame span:first-of-type .crest{float:right;margin:0 0 0 4px}
+.cupGame span:last-of-type .crest{float:left}
+@media (max-width:560px){
+ .side.dressed{gap:5px;padding-inline:6px;font-size:11px}
+ .side .crest{width:22px;height:22px}
+ .side.dressed strong{font-size:19px}
+ .kitPreview>div{gap:6px;padding:6px}
+ .kitPreview .jersey{width:46%}
+ .kitPreview small{font-size:9px}
+ .kitPreview b{font-size:16px}
+ .kitPreview span{font-size:11px}
+ .locker small{font-size:9px;letter-spacing:.03em}
+ .kitName{font-size:14px;min-height:34px}
+ .kitName .crest{width:28px;height:28px}
+ .locker>span{font-size:11px}
+ .roster .clubTab>span{grid-template-columns:auto 1fr;gap:1px 6px}
+ .roster .clubTab .crest{grid-row:span 2;width:28px;height:28px}
+ .roster .catalogClub>span{gap:6px;font-size:12px}
+ .catalogClub .crest{width:26px;height:26px}
+ .cupGame .crest,.cupRoute .crest{width:17px;height:17px}
+ .cupGame span{line-height:1.14}
+ .roster .btn.targetClub{font-size:12px;padding:5px 2px}
+ .roster .btn.targetClub .crest{width:19px;height:19px;margin-right:3px}
+ .cupSide small{font-size:10px}
+ .cupSide .jersey{width:72px}
+ .roster .cardBio{gap:8px}
+ .roster .cardBio .crest{width:35px;height:35px}
+}
+@media (max-height:620px),(orientation:portrait) and (max-height:790px){
+ .intro .clubBar{margin-top:6px}
+}
+@media (max-height:480px){
+ .intro .clubBar #clubs{padding-block:3px}
+ .intro .clubBar{margin-block:4px}
+ .locker .jersey{margin:2px auto;width:clamp(54px,calc(100vh - 327px),100px)}
+ .roster:has(.fitting) .list .btn:nth-last-child(-n+2){grid-column:span 2}
+ .roster:has(.fitting) .kitNotice{margin:3px 0}
+ .roster:has(.fitting) .note{margin-bottom:5px}
+ .locker{padding-block:5px}
+ .panel.roster:has(.fitting){padding:12px 16px}
+ .roster:has(.fitting) .list{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .roster:has(.fitting) .btn.full{grid-column:span 2}
+ .roster:has(.fitting) .btn{font-size:12px;padding:4px 6px}
+ .roster:has(.fitting) .kicker{display:none}
+ .roster:has(.fitting) h2{margin:0;font-size:20px}
+ .kitName{font-size:14px;min-height:24px}
+ .kitName .crest{width:23px;height:23px}
+ .kitNotice{margin-block:5px}
+ .kitPreview .jersey{width:55px}
+}
+@media(orientation:landscape) and (max-height:380px){
+ .panel.roster:has(.fitting){padding:8px 10px}
+ .locker{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:0 6px;padding:4px 8px}
+ .locker .jersey{grid-area:1 / 1 / 4 / 2;width:100%;max-width:70px;margin:0 auto}
+ .locker small,.locker>span{font-size:10px;line-height:1.12}
+ .locker .kitName{font-size:13px;min-height:20px}
+ .kitName .crest{display:none}
+ .roster:has(.fitting) .list{gap:4px}
+ .roster:has(.fitting) .btn.targetClub .crest{width:17px;height:17px;margin-right:2px}
+ .roster:has(.fitting) .btn.targetClub{font-size:11px;padding-inline:1px}
+ .roster:has(.fitting) .kitNotice{font-size:11px;line-height:1.2}
+}
+@media(orientation:portrait) and (max-height:660px){
+ .roster:has(.fitting) .kicker{display:none}
+ .roster:has(.fitting) h2{margin:0 0 5px}
+ .locker .jersey{width:clamp(74px,calc(100vh - 481px),128px);margin:4px auto}
+ .locker{padding-block:6px}
+ .roster:has(.fitting) .kitNotice{font-size:11px;margin:6px 0}
+}
+@media(max-width:365px){
+ .side.dressed{gap:3px;padding-inline:4px;font-size:10px}
+ .side .crest{width:18px;height:18px}
+ .side.dressed strong{font-size:17px}
+ #hud:has(.dressed) #clock{min-width:51px;font-size:14px}
+ .locker>span{display:block;font-size:10px;line-height:1.1}
+ .roster .clubTab .crest{width:21px;height:21px}
+ .kitPreview>div{gap:3px}
+ .kitPreview .jersey{width:40%}
+ .kitName .crest{display:none}
+ .roster .btn.targetClub .crest{display:none}
+ .kitName{font-size:13px}
+}

@@ -30,6 +30,8 @@ Rink.cup=(()=>{
   return pool
  }
  const champion=c=>c.rounds.length===Math.log2(c.field.length)?entrants(c)[0]:null;
+ // Нечётный индекс в паре сетки означает, что пользователь в гостях.
+ const host=c=>entrants(c).indexOf(c.user)%2===1?1:0;
  function pair(c){
   const ids=entrants(c),ix=ids.indexOf(c.user);
   return ids.length>1&&ix>=0?[c.user,ids[ix^1]]:null
@@ -116,5 +118,5 @@ Rink.cup=(()=>{
   if(!c.rounds.every((round,k)=>Array.isArray(round)&&round.length===c.field.length/2**(k+1)&&round.every(validResult)))return false;
   return !!(champion(c)||pair(c))
  }
- return {random,plan,team,title,club,create,entrants,champion,pair,run,advance,valid}
+ return {random,plan,team,title,club,create,entrants,host,champion,pair,run,advance,valid}
 })();
