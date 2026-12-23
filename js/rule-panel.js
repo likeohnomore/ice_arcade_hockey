@@ -143,7 +143,7 @@ Rink.rulePanel=(()=>{
  }
  function practice(id){
   const small=id==='four'||id==='three';
-  ui.startGame('match',false,small?3:5,null,{rulesetId:small?'simple':'khl',length:5,helpLevel:1});
+  ui.startGame('match',false,small?3:5,null,{clubs:null,rulesetId:small?'simple':'khl',length:5,helpLevel:1});
   s.penaltyPractice=id;s.phase='live';s.draw.done=true;
   const shot=id==='shoot'||id==='save',t=['kill','save','doubleKill','three'].includes(id)?0:1;
   const a=s.lines[t].all[1],h=s.lines[1-t].all[0],d=Rink.dir(h.t);

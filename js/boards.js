@@ -107,7 +107,7 @@ Rink.boards=(()=>{
   const input=human(h)?keys.y*x-keys.x*y:!trainer&&age>(rookie?.42:blocked?.48:.24)?p.sign*.88:0;
   const along=clamp(input,-1,1);
   p.effort=approach(p.effort,abs(along)>.26?Math.sign(along):0,
-   dt*(abs(along)>.26?.53+.47*abs(along):1.6));
+   dt*(abs(along)>.26?(.53+.47*abs(along))*clamp((h.skill?.strength??1)/(d.skill?.strength??1),.70,1.40):1.6));
   const leave=human(d)&&((keys.x*x+keys.y*y)<-.3||abs(keys.y*x-keys.x*y)>.64);
   p.back=leave?p.back+dt:0;
   p.glide=approach(p.glide,along*23,dt*440);

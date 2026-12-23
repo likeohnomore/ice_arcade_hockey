@@ -41,10 +41,12 @@ Rink.discipline=(()=>{
   if(!h||h.t===m.t||h.keeper||h.down||h.stun||m.rush||m.block||m.drawLock>0||s.pin||s.p.frozen)return false;
   if(response&&response.kind!=='body')return false;
   const cfg=current(),d=dist(m,h),extra=response?.kind==='body';
-  if(speed(m)<cfg.approach-(extra?18:0)+(rookie?28:0)||d<=cfg.near-(extra?5:0)||d>=cfg.far+(extra?7:0)-(rookie?19:0)||
-    abs(diff(m.face,angle(m,h)))>=cfg.angle-(rookie?.25:0)||Rink.visibleWind(h)>cfg.wind)return false;
+  const attack=m.skill?.attack??0;
+  if(speed(m)<cfg.approach-attack*36-(extra?18:0)+(rookie?28:0)||d<=cfg.near-(extra?5:0)||d>=cfg.far+attack*15+(extra?7:0)-(rookie?19:0)||
+    abs(diff(m.face,angle(m,h)))>=cfg.angle+attack*.18-(rookie?.25:0)||Rink.visibleWind(h)>cfg.wind)return false;
   const deep=(h.y-own(m.t))*dir(m.t);
   const wall=Rink.boards.edge(h).gap;
+  if(attack<-.3&&(!supported(m,h)||wall<25||lane>13||speed(m)<161))return false;
   if(cfg===profiles.rough)return true;
   const safe=supported(m,h);
   if(cfg===profiles.careful){
@@ -53,7 +55,7 @@ Rink.discipline=(()=>{
    if(abs(diff(h.face,angle(m,h)))<.60||s.men.some(f=>f!==m&&f!==h&&gap(m,h,f)<20))return false
   }
   if(!safe&&deep<330&&wall>24)return false;
-  return lane<(extra?28:21)||abs(h.x)>112
+  return lane<(extra?28:21)+attack*9||abs(h.x)>112-attack*36
  }
  function finish(m,h,plan){
   const cfg=current(),d=dist(m,h);
@@ -68,7 +70,7 @@ Rink.discipline=(()=>{
  function pullUp(m){
   if(!m.checkCarrier||(!s.aiOnly&&m===s.user)||!s.rules)return;
   // Отказ от движения плечом не гасит инерцию. Обычное столкновение всё ещё возможно.
-  if(s.age-(m.checkCarrier.releasedAt??-1)<current().release)return;
+  if(s.age-(m.checkCarrier.releasedAt??-1)<Rink.clamp(current().release-.095*(m.skill?.discipline??0)+.034*(m.skill?.attack??0),0,.28))return;
   m.rush=0;
   Rink.record('checkAborted',{team:m.t,number:m.number,reason:'released'})
  }

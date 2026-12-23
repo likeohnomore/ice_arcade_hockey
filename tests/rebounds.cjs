@@ -61,7 +61,7 @@ Rink.record=(event,data)=>{
 const start=Number(process.argv[5]||0);
 assert.ok(Number.isInteger(start)&&start>=0);
 const results=[];
-const surfaces={stick:0,skate:0,pad:0,body:0,poke:0,board:0,post:0};
+const surfaces={stick:0,skate:0,pad:0,body:0,poke:0,board:0,post:0,glove:0,blocker:0,mask:0,bar:0,mesh:0,glass:0};
 let longestLoose=0;
 const shoulder=Rink.shoulder?{brush:0,hold:0,knock:0,fall:0}:undefined;
 const boards=Rink.boards?{count:0,corners:0,longest:0,outcomes:{},third:0}:undefined;

@@ -1,0 +1,96 @@
+'use strict';
+// Заявка перед матчем и на паузе. Во время игры разрешён только просмотр.
+Rink.rosterPanel=(()=>{
+ const {state:s,view,ui,rosters:r}=Rink,{$}=view,key='led.clubs.0501';
+ const round=c=>c.average.toFixed(1).replace('.',','),grade=m=>Math.round(m.grade);
+ const pos=['Крайний','Центр','Защитник','Вратарь'],short=['КР','Ц','ЗЩ','ВР'];
+ const tag=t=>t?'Синие · соперник':'Красные · твоя команда';
+ let choice,paused=false,side=0,cursor=0,page='list';
+ try{choice=JSON.parse(localStorage.getItem(key))}catch{}
+ const selected=()=>r.pair(choice),ids=()=>selected().map(c=>c.id);
+ const teams=()=>paused?s.clubs:selected();
+ function home(){
+  const [a,b]=selected(),button=$('clubs');
+  button.innerHTML='<b>'+a.abbr+' '+round(a)+'</b><span>×</span><b>'+b.abbr+' '+round(b)+'</b><em>Составы ›</em>';
+  button.setAttribute('aria-label','Составы · '+a.name+' против команды «'+b.name+'»')
+ }
+ function show(title,note,options,label,focus=0){
+  view.screen='roster';
+  ui.panels(title,note,options,label);
+  const el=$('panel').querySelectorAll('button')[focus];
+  el?.focus?.({preventScroll:true});
+  if(focus>1)el?.scrollIntoView?.({block:'nearest'})
+ }
+ function open(inGame=false){
+  paused=inGame;side=0;cursor=0;
+  $('home').hidden=true;list()
+ }
+ function back(){
+  if(page!=='list'){list(page==='card');return}
+  if(paused)ui.pauseGame();
+  else{view.screen='home';$('shade').hidden=true;$('home').hidden=false;home();$('clubs').focus?.()}
+ }
+ function pick(){
+  page='pick';
+  show('Выбор команды','Можно выпустить одинаковые составы за обе стороны.',[
+   ...r.clubs.map(c=>[c.name+' · '+round(c)+(teams()[side]===c?' ✓':''),()=>{
+    choice=ids();choice[side]=c.id;
+    try{localStorage.setItem(key,JSON.stringify(choice))}catch{}
+    home();cursor=0;list()
+   },teams()[side]===c?'activeLevel full':'full',c.style]),
+   ['Назад',back,'muted full']
+  ],tag(side))
+ }
+ function list(focus=false){
+  page='list';
+  const c=teams()[side],a=teams()[0],b=teams()[1];
+  const options=[...[a,b].map((club,i)=>[
+   club.abbr+' · '+round(club),()=>{side=i;cursor=0;list()},'clubTab t'+i+(side===i?' current':''),i?'Соперник':'Твоя команда'
+  ]),...(!paused?[['Выбрать клуб',pick,'pickClub']]:[]),[paused?'К паузе':'Готово',back,'muted'+(paused?' full':'')]];
+  const start=options.length;
+  c.cards.forEach((m,i)=>{
+   const ice=paused&&[...s.men,...s.keepers].some(x=>x.t===side&&x.card===m);
+   const box=paused&&s.rules.box.calls.some(q=>q.t===side&&q.number===m.number);
+   const hint=(m.pos===3?(i===15?'ВР · осн.':'ВР · зап.'):short[m.pos]+' · '+(m.line+1)+' зв.')+' · '+m.role;
+   options.push(['<strong>'+grade(m)+'</strong><b>№'+m.number+'</b> '+m.name+ (box?' · штраф':''),
+    ()=>{cursor=i;card()},'playerPick'+(ice?' on':'')+(m.pos===3?' net':''),hint])
+  });
+  const note='<b>'+c.style+'</b><br>Средняя оценка по 17 игрокам · '+round(c)+
+   (paused?'<br>Бирюзовая полоса слева отмечает игроков на льду.':'<br>Нажми на фамилию, чтобы открыть карточку.');
+  show(c.name,note,options,'Составы  /  '+tag(side),focus?start+cursor:side)
+ }
+ function meters(title,labels,values){
+  return '<section><h3>'+title+'</h3>'+labels.map((v,i)=>
+   '<div class="metric"><span class="attr">'+v+'</span><b>'+values[i]+'</b><span class="meter"><i style="width:'+values[i]+'%"></i></span></div>').join('')+'</section>'
+ }
+ function card(){
+  page='card';
+  const club=teams()[side],m=club.cards[cursor],g=m.pos===3;
+  const bio='<div class="cardBio t'+side+'"><strong>'+m.grade.toFixed(2).replace('.',',')+'</strong><div><b>'+pos[m.pos]+' · '+m.role+'</b>'+
+   '<br>'+(g?(cursor===15?'Основной вратарь':'Запасной вратарь'):'Звено '+(m.line+1)+' · '+(m.hand===1?'Правый':'Левый')+' хват')+'</div></div>';
+  const content='<div class="skills">'+meters('Навыки',g?r.goal:r.field,m.v)+(g?'':meters('Характер',r.mind,m.traits))+'</div>';
+  const step=i=>{cursor=(cursor+i+club.cards.length)%club.cards.length;card()};
+  show('№'+m.number+' · '+m.name,bio+content,[
+   ['К составу',back,'full pickClub'],['‹ Пред.',()=>step(-1),'muted'],['След. ›',()=>step(1),'muted']
+  ],club.name+'  /  '+(cursor+1)+' из 17')
+ }
+ function brief(m){
+  if(!m)return '';
+  return m.name+' · '+grade(m)+' · '+m.role+(m.hand?' · физ. '+m.v[4]:'')
+ }
+ $('clubs').onclick=()=>open();home();
+ // Навигация в двух колонках с учётом широких кнопок и неполного ряда.
+ function step(buttons,from,dx,dy){
+  const i=buttons.indexOf(from);
+  if(i<0||!buttons.length)return dx||dy;
+  const rows=[...new Set(buttons.map(b=>b.offsetTop))];
+  const row=rows.indexOf(from.offsetTop);
+  const target=rows[(row+dy+rows.length)%rows.length];
+  const group=buttons.filter(b=>b.offsetTop===target);
+  const j=group.indexOf(from);
+  if(dx)return group.length===1?0:buttons.indexOf(group[(j+dx+group.length)%group.length])-i;
+  const next=group.find(b=>b.offsetLeft===from.offsetLeft)||group[0];
+  return buttons.indexOf(next)-i
+ }
+ return {open,back,selected,ids,brief,step,round}
+})();

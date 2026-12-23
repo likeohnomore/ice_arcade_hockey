@@ -3,7 +3,7 @@
 'use strict';
 Rink.bench=(()=>{
  const {state:s,dir,own,dt,dist,M,B,clamp,record,geo:{FT}}=Rink;
- const roster=t=>Rink.penalties.numbers[t];
+ const roster=t=>Rink.penalties.roster(t);
  const line=(t,k)=>roster(t).slice(5*k,5*k+5);
  const gate=t=>({x:B-10,y:M-dir(t)*84});
  const base=t=>s.men.filter(m=>m.t===t&&!m.extra).sort((a,b)=>a.i-b.i);
@@ -97,7 +97,7 @@ Rink.bench=(()=>{
   }
  }
  function newSkater(t,i,n,spot){
-  const m=Rink.match.player(t,i,spot.x,spot.y);m.number=n;
+  const m=Rink.match.player(t,i,spot.x,spot.y);m.number=n;Rink.rosters?.bind(m);
   m.face=m.course=m.glance=Math.PI;m.vx=-91;m.lock=.11;m.returnUntil=s.age+.62;
   Rink.skating.stickPos(m);return m
  }
@@ -108,7 +108,7 @@ Rink.bench=(()=>{
   if(!n){c.pull=false;return false}
   const x=spot.x-spot.side*53+(spot.side?0:dir(t)*39);
   const m=Rink.match.player(t,5,x,spot.y-dir(t)*78);
-  m.extra=true;m.number=n;c.extraNumber=n;s.men.push(m);return true
+  m.extra=true;m.number=n;Rink.rosters?.bind(m);c.extraNumber=n;s.men.push(m);return true
  }
  function ready(){
   // Смена перед вбрасыванием сохраняет точку, оставшееся время и ход соперника.
@@ -273,7 +273,7 @@ Rink.bench=(()=>{
    }
    s.men.splice(out,1);
    const g=Rink.match.goalie(t);
-   Object.assign(g,{...pos,transit:true,mode:'change',body:Math.PI,glance:Math.PI,number:c.goal});
+   Object.assign(g,{...pos,transit:true,mode:'change',body:Math.PI,glance:Math.PI,number:c.goal});Rink.rosters?.bind(g);
    s.keepers.push(g);s.keepers.sort((a,b)=>a.t-b.t);
    record('goalieReturn',{team:t,out:m.number,x:m.x,y:m.y});
    announce(t,'Вратарь на пути к воротам')

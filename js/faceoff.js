@@ -17,7 +17,7 @@ Rink.faceoff=(()=>{
    const d=dir(t),deep=(y-Rink.own(t))*d<200;
    const place=(i,dx,behind)=>{
     if(i>=list.length)return;
-    const m=Rink.match.player(t,i,x+dx,y-d*behind);m.number=list[i];
+    const m=Rink.match.player(t,i,x+dx,y-d*behind);m.number=list[i];Rink.rosters?.bind(m);
     if(i>0)m.face=m.glance=m.course=Rink.angle(m,spot);
     s.men.push(m)
    };
@@ -31,7 +31,7 @@ Rink.faceoff=(()=>{
     place(side===d?3:4,list.length===4?0:side*(side===spot.side?58:deep?72:91),deep?103:136)
    }
    if(!Rink.bench.lineupGoalie(t,spot)){
-    const g=Rink.match.goalie(t);g.number=Rink.bench.goalName(t);s.keepers.push(g)
+    const g=Rink.match.goalie(t);g.number=Rink.bench.goalName(t);Rink.rosters?.bind(g);s.keepers.push(g)
    }
   }
   s.user=s.men[0];s.phase='ready';
@@ -115,7 +115,8 @@ Rink.faceoff=(()=>{
   const stance=readRival(q);
   const met=stance&&cmd&&stance.kind===kind&&(!stance.side||stance.side===side);
   const counter=met?(s.difficulty==='pro'?.89:.36+q.rival.timing*.56):0;
-  const margin=bot||!cmd ? 0 : precision+.32-rival-pressure-counter;
+  const edge=clamp((s.lines[0].all[0].skill?.draw??0)-(s.lines[1].all[0].skill?.draw??0),-.085,.085);
+  const margin=bot||!cmd ? 0 : precision+.32-rival-pressure-counter+edge;
   q.countered=!!met&&margin<.1;
   const tie=kind==='tie',scramble=tie||margin<-.09;
   const aim=pick(team,plan);
@@ -130,7 +131,7 @@ Rink.faceoff=(()=>{
   if(scramble){
    // Обе клюшки заняты. Шайба остаётся свободной до реального подбора.
    q.tied=.36;
-   const bias=bot?.22:team===0?clamp(margin-.16,-.6,.52):.38;
+   const bias=bot?.22+(team?-edge:edge):team===0?clamp(margin-.16,-.6,.52):.38;
    p.vx=side*(122+precision*24);
    p.vy=-dir(team)*(bias*104);
    // Крайние начинают движение на подбор, центры не могут выиграть его первыми.

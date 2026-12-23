@@ -748,7 +748,10 @@ function carry(s,line,rookie){
   // Быстрый диагональный пас ценен, если крюк открыт и ловить его удобно.
   const cross=pro&&f.x*s.x<0&&dist(f,net)<196&&space>49&&a.lane>9;
   const bonus=pro?(cross?.139:preferred&&space>41&&gain>0?.05:0)-(a.lane<7?.12:0):0;
-  const score=value+bonus+(preferred?.087:0)+(near?.073:0)+(attractive?.074:0)+
+  // Характер помогает выбирать между уже открытыми вариантами.
+  const inside=abs(f.x)<abs(s.x)-28||f.x*s.x<0;
+  const bold=(s.skill?.risk??0)*(inside&&gain>0?.068:a.lane<12?.04:-.024);
+  const score=value+bonus+bold+(preferred?.087:0)+(near?.073:0)+(attractive?.074:0)+
    (preferred&&['B01','B02','R03','N05','O03'].includes(card)?.065:0)-
    (space<36?.135:0)-(gain< -75&&(!preferred||u<450)?.16:0);
   if(score>top){top=score;best=f}
@@ -756,7 +759,9 @@ function carry(s,line,rookie){
  const shoot=g&&depth>32&&abs(s.x)<142&&(!rookie||range<108||att>.63)&&
   (range<206&&(direct||range<142)||card==='O03'&&direct&&range<345||direct&&range<277&&att>.53);
  const quality=shoot?.65+.20*sat(1-range/222)-(direct?0:.15):.545;
- const threshold=quality+(rookie?.118:0)-line.profile.risk+
+ // При близкой оценке вариантов снайпер скорее завершит атаку сам.
+ const finish=s.card?clamp((s.card.v[2]-s.card.v[3])*.002,-.04,.04):0;
+ const threshold=quality+(shoot?finish:0)-.085*(s.skill?.share??0)+(rookie?.118:0)-line.profile.risk+
   (abs(s.vx)>110&&abs(s.vy)<100&&pressure<96?.165:0);
  if(pass&&best&&top>threshold&&(!rookie||near||dist(best,net)<range-90||forced)){
   Rink.actions.arm(s,'pass',0,best)

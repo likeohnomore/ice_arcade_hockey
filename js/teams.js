@@ -134,7 +134,7 @@ function ai(s){
     const space=Math.min(100,...others.map(o=>dist(o,f)));
     const run=state.run?.runner===f&&f.vy*d>63&&gain>5;
     const cross=Math.sign(f.x)!==lane&&distGoal<245&&g&&abs(g.x-f.x)>66;
-    const val=gain+(pressure?51:0)+(cross?73:0)+(run?45:0)+
+    const val=gain+19*(s.skill?.share??0)+(s.skill?.risk??0)*(cross?20:abs(f.x)<65?11:-5)+(pressure?51:0)+(cross?73:0)+(run?45:0)+
      clamp(space-48,-45,35)*.86-(space<39?95:0);
     if(val>best){best=val;candidate=f}
    }
@@ -235,6 +235,13 @@ function ai(s){
      // При смене владения сначала закрываем путь в середину.
      tx=h.x*.8;ty=state.p.y-d*84
     }
+    // После толчка самообладание помогает удержать внутреннюю позицию.
+    // Место в схеме, сигнал на смену и ручной ввод остаются приоритетными.
+    if(!regroup&&s.skill&&s.bump&&state.age-s.bump.at<.86&&dist(s,h)>49&&deep>90){
+     const composure=s.skill.calm*clamp((.86-state.age+s.bump.at)/.54,0,1);
+     tx-=clamp(h.x*.19,-29,29)*composure;
+     ty-=d*13*composure
+    }
     // Защитник на повышенной сложности сокращает дистанцию только со страховкой.
     if(pro&&deep>152&&line.anchor&&dist(s,h)>84){fast=true;ty+=d*16}
     if(!regroup&&task?.contain&&dist(s,h)>70){
@@ -278,7 +285,7 @@ function ai(s){
      }
     }
     if((!regroup||dist(s,h)<88)&&s.think<=0&&s.cool<=0&&s.poke<=0){
-     s.think=(rookie ? .37 : pro ? .189 : .252)+(systems?.03:s.i*.03);
+     s.think=(rookie ? .37 : pro ? .189 : .252)+(systems?.03:s.i*.03)+((s.skill?.delay??.1)-.1);
      const facing=abs(diff(s.face,angle(s,state.p))),l=dist(s,state.p),lane=gap(s,state.p,h);
      if(l<34&&l>12&&lane>10&&facing<1.16){if(Rink.discipline.safePoke(s,h))actions.jab(s)}
      else if(state.mode==='match'&&Rink.discipline.wantsBody(s,h,rookie,lane,response)){

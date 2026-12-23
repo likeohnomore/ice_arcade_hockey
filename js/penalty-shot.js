@@ -7,7 +7,7 @@ Rink.penaltyShot=(()=>{
   s.rules.award=null;Rink.hooks.resetInput();
   match.resetRound(0,'attempt');
   const u=match.player(t,0,0,Rink.M-d*15),g=match.goalie(1-t);
-  u.number=e.victim;g.number=Rink.bench.goalName(1-t);s.men=[u];s.keepers=[g];s.draw=null;s.user=u;
+  u.number=e.victim;Rink.rosters?.bind(u);g.number=Rink.bench.goalName(1-t);Rink.rosters?.bind(g);s.men=[u];s.keepers=[g];s.draw=null;s.user=u;
   s.phase='live';s.penaltyShot={t,wait:.75,age:0,furthest:0,launched:false,u,g};
   Rink.tactics.reset();s.rules.box.shots[t]++;
   s.p.holder=s.p.last=u;skating.stickPos(u);Object.assign(s.p,u.stick);

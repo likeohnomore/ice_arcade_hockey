@@ -166,7 +166,11 @@ function sendPass(s,f,cut=false,flat=false){
  if(state.run?.manual)accent('ПАС И ВЫХОД',.7);
  const dx=route.tipX-p.x,dy=route.tipY-p.y;
  const len=hyp(dx,dy)||1;
- const vx=dx/len*route.speed,vy=dy/len*route.speed;
+ // Коридор и адресат остаются прежними. Ошибка выпуска поворачивает вектор,
+ // сохраняя скорость и время полёта подкидки.
+ const backhand=!s.keeper&&(dy*cos(s.face)-dx*sin(s.face))*s.side<-.48*len;
+ const error=s.skill?Rink.rosters.passError(s)*(backhand?1.12:1):0,c=cos(error),b=sin(error);
+ const vx=(dx*c-dy*b)/len*route.speed,vy=(dy*c+dx*b)/len*route.speed;
  if(s.keeper){
   Rink.flight.floor(p);p.touchedBy=null;
   Object.assign(p,{vx,vy,frozen:null,holder:null,last:s,shot:false,lock:.055,loose:0});
@@ -404,10 +408,11 @@ function fire(s){
    (s!==state.user||state.aiOnly)&&!laneClear(s,a.to))){s.intent=null;s.think=0;return}
   sendPass(s,a.to,!!a.cut)
  }else{
-  const v=a.one?tune.oneTimer:mix(tune.wrist,tune.slap,a.power);
+  const grip=s.skill?Rink.rosters.aim(s,a.one):null;
+  const v=(a.one?tune.oneTimer:mix(tune.wrist,tune.slap,a.power))*(s.skill?.shot??1)*(grip?.speed??1);
   const aim=Math.atan2(a.y-state.p.y,a.x-state.p.x);
   const directed=s===state.user&&!state.aiOnly&&a.directed;
-  let theta=a.one||directed?aim:turn(s.face,aim,.9);
+  const theta=(a.one||directed?aim:turn(s.face,aim,.9))+(grip?.angle??0);
   release(s,v*cos(theta),v*sin(theta),.25);state.p.shot=true;
   if(state.rules)Rink.official.directed(s,'shot');
   state.p.origin={x:state.p.x,y:state.p.y};state.shots[s.t]++;

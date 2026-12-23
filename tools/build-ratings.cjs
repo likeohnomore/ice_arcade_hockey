@@ -8,8 +8,7 @@ function hook(src,needle,into){
  if(src.split(needle).length!==2)throw Error('Проверь место подключения рейтингов: '+needle);
  return src.replace(needle,()=>into)
 }
-function moduleText(file,adapt){
- let src=read(file);
+function moduleText(file,adapt,src){
  if(!adapt)return src;
  if(file==='js/skating.js'){
   src=hook(src,'-2,5,21),aTo','-2,5,21*(s.lab?.catch??1)),aTo');
@@ -57,10 +56,13 @@ function moduleText(file,adapt){
  }
  return src
 }
+// Фиксируем движок лаборатории 05.01d до появления навыков в матче.
+// Повторное применение коэффициентов к текущей игре исказило бы сравнения.
+const paths=["js/world.js","js/skating.js","js/stops.js","js/passing.js","js/dekes.js","js/flight.js","js/actions.js","js/tactics.js","js/special.js","js/systems.js","js/contacts.js","js/goalies.js","js/goalie-play.js","js/discipline.js","js/reactions.js","js/teams.js","js/shoulder.js","js/boards.js","js/bank.js","js/crease.js","js/physics.js","js/defense.js","js/faceoff.js","js/penalties.js","js/fouls.js","js/penalty-shot.js","js/officiating.js","js/bench.js","js/scrum.js","js/match.js"];
+const snapshot=[...read('Led_Rev_04.05.html').matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 function engine(adapt=true){
- const files=[...read('index.html').split('<script src="js/flight-drill.js">')[0].matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m=>m[1]);
- if(files.at(-1)!=='js/match.js')throw Error('Изменилась сборка движка');
- return files.map(f=>moduleText(f,adapt)).join('\n;\n')
+ if(!snapshot[paths.length-1]?.includes('Object.assign(Rink.match,'))throw Error('Нужен движок 04.05');
+ return paths.map((f,i)=>moduleText(f,adapt,snapshot[i])).join('\n;\n')
 }
 function build(){
  const code=[engine(),read('ratings/model.js'),"Rink.view.c=document.getElementById('ice').getContext('2d');",

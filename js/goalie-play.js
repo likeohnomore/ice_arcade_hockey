@@ -123,9 +123,12 @@ function position(g,p){
  g.transfer=far?{...far,margin}:null;
  g.depth=h;
  g.choice=far?'pass':pz<95?'retreat':meet>.45?'challenge':'set';
- g.tx=tx;g.ty=net+d*h;g.mode=z<180?'angle':'set';
+ // Ошибка чтения угла плавная. Она уменьшается у центра и под самой штангой.
+ const offset=g.skill?-d*Math.sin(state.age*2.7+state.serial)*3.1*g.skill.position*
+  clamp(abs(x)/65,0,1)*clamp(z/85,0,1):0;
+ g.tx=clamp(tx+offset,-N+4,N-4);g.ty=net+d*h;g.mode=z<180?'angle':'set';
  if(p.obscured){
-  g.choice='screen';g.tx=clamp(tx+g.peek*.32,-N+4,N-4);
+  g.choice='screen';g.tx=clamp(tx+offset+g.peek*.32,-N+4,N-4);
   g.ty=net+d*Math.max(8,h-2)
  }
 }
@@ -154,14 +157,14 @@ function decide(g,p){
  const since=now-g.lastTouch,after=g.lastTouch>=0&&since<.62&&g.outletAt==null;
  const smother=after&&!p.obscured&&!p.held&&z>0&&dist(g,p)<28&&hyp(p.vx,p.vy)<123;
  const rush=after&&!smother&&z>0&&z<156&&(crossing||p.rival||!p.held&&z<94&&abs(p.x)<101);
- if(rush&&since>=.061&&(g.coolPush<=0||crossing&&!g.shooting)){
+ if(rush&&since>=.061*(g.skill?.reset??1)&&(g.coolPush<=0||crossing&&!g.shooting)){
   // На уходящем отскоке сохраняем центр до следующего касания.
   const leaving=!p.held&&!crossing&&p.vy*d>20;
   const point=crossing?crossing.block:bisect(p.x+clamp(p.vx*.045,-9,9),z,leaving?8:depth(g,g));
   const tx=clamp(point,leaving?-8:-N+4,leaving?8:N-4),sign=Math.sign(tx-g.x);
   const reverse=g.sideLoad*sign<0;
   g.ty=own(g.t)+d*Math.min(depth(g,g),Math.max(8,z*.27));
-  if(since<.061+(reverse?.031:0)+Math.max(0,-g.vx*sign)/1550)return;
+  if(since<(.061+(reverse?.031:0))*(g.skill?.reset??1)+Math.max(0,-g.vx*sign)/1550)return;
   if(abs(tx-g.x)>1.65){
    g.slide=sign;g.mode='push';g.tx=tx;
    g.choice='second';g.plant=reverse?.014:.004;g.coolPush=.081;
@@ -181,7 +184,7 @@ function decide(g,p){
  if(crossing&&fast&&crossing.time<.31&&(!g.shooting||g.cover<=0)){
   const dx=crossing.block-g.x;
   g.shooting=true;g.cover=.242;
-  g.plant=.045+Math.min(.045,Math.max(0,-Math.sign(dx)*g.vx)/1500);
+  g.plant=.045*(g.skill?.read??1)+Math.min(.045,Math.max(0,-Math.sign(dx)*g.vx)/1500);
   g.slide=Math.sign(dx);g.dive=abs(dx)>7?.29:.21;
   g.mode=abs(dx)>12?'slide':abs(dx)>5?'pad':'block';
   g.choice='shot';g.tx=clamp(mix(g.x,crossing.block,.82),-N+4,N-4);
@@ -196,7 +199,7 @@ function decide(g,p){
  const r=dist(g,p),v=hyp(p.vx,p.vy);
  const approachSpeed=((g.x-p.x)*p.vx+(g.y-p.y)*p.vy)/(r||1);
  const bladeDistance=dist(g,{x:p.x+p.vx*.068,y:p.y+p.vy*.068});
- if((p.exposed||!smother&&!p.held&&v<289&&approachSpeed>12)&&r>13&&r<37&&bladeDistance<=26&&
+ if((p.exposed||!smother&&!p.held&&v<289&&approachSpeed>12)&&r>13&&r<37&&bladeDistance<=26+(g.skill?.stickRange??0)&&
     bladeDistance>9&&abs(p.x)<28&&approachSpeed>9){
   g.mode='poke';g.choice='poke';g.poke=.29;g.readyAt=now+1.32;
   g.pokeAngle=angle(g,{x:p.x+p.vx*.062,y:p.y+p.vy*.062});g.tx=g.x;g.ty=g.y;
@@ -212,7 +215,7 @@ function guard(g){
  for(const k of ['dive','glove','poke','cover','lunge','recover','plant','brace','coolPush'])g[k]=Math.max(0,g[k]-dt);
  g.read-=dt;
  if(g.read<=0){
-  g.read+=every;
+  g.read+=every*(g.skill?.read??1);
   const q=observe(g);
   const z=depth(g,q);
   g.head=fixed?d*PI/2:angle(g,{x:q.x,y:net+d*Math.max(17,z)});
@@ -235,7 +238,8 @@ function guard(g){
  const cap=fixed?34:g.brace>0?36:g.plant>0?0:pushing?104:g.recover>0?44:down?163:base?74:151;
  const accel=g.plant>0?880:pushing?1150:g.recover>0?710:down?1100:1460;
  const prev=g.vx;
- g.vx=approach(prev,clamp(dx*(pushing?15:g.cover>0?14:10),-cap,cap),dt*accel);
+ const slide=g.skill?.slide??1;
+ g.vx=approach(prev,clamp(dx*(pushing?15:g.cover>0?14:10),-cap,cap)*slide,dt*accel*slide);
  g.vy=approach(g.vy,clamp(dy*10,-103,103),dt*(down?710:975));
  g.x=clamp(g.x+g.vx*dt,-N+4,N-4);
  g.y=net+d*clamp(depth(g,g)+g.vy*d*dt,7,30);

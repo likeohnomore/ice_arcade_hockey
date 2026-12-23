@@ -35,7 +35,7 @@ Rink.crease=(()=>{
   return true
  }
  function stance(s){
-  return s.block>0&&!s.down&&!s.stun?clamp(Math.min((.36-s.block)/.079,s.block/.103),0,1):0
+  return s.block>0&&!s.down&&!s.stun?clamp(Math.min((.36-s.block)/(.079*(s.skill?.delay??.1)*10),s.block/.103),0,1):0
  }
  function wing(s,i){
   const k=stance(s),a=s.face,u=geo.modelUnit;

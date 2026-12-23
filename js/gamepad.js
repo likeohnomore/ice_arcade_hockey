@@ -42,7 +42,7 @@ function menu(move,press,now,lr){
  if(!available.length)return;
  if(screen!==view.screen||!available.includes(selection)){
   screen=view.screen;
-  selection=available.includes(document.activeElement)?document.activeElement:available[0];nav=0;
+  selection=available.includes(document.activeElement)?document.activeElement:view.screen==='home'?$('playFive'):available[0];nav=0;
  }
  // Горизонтальные группы в главном меню. Подтверждение остаётся на A.
  const home=view.screen==='home';
@@ -51,14 +51,14 @@ function menu(move,press,now,lr){
  if(move&&(!nav||nav!==move||now>lastNav)){
   const rows=home?available.filter(b=>!groups.some(row=>row.slice(1).includes(b))):available;
   const from=group?.[0]||selection;
-  const offset=view.screen==='bench'?Rink.benchPanel.step(rows,from,0,move):move;
+  const offset=view.screen==='bench'?Rink.benchPanel.step(rows,from,0,move):view.screen==='roster'?Rink.rosterPanel.step(rows,from,0,move):move;
   selection=rows[(rows.indexOf(from)+offset+rows.length)%rows.length];
   if(selection===$('rookie'))selection=$(state.difficulty);
   lastNav=now+(nav===move?165:360)
  }
  nav=move;
- if(view.screen==='bench'&&!move&&lr&&lr!==horizontal){
-  const offset=Rink.benchPanel.step(available,selection,lr,0);
+ if(['bench','roster'].includes(view.screen)&&!move&&lr&&lr!==horizontal){
+  const offset=(view.screen==='bench'?Rink.benchPanel:Rink.rosterPanel).step(available,selection,lr,0);
   selection=available[(available.indexOf(selection)+offset+available.length)%available.length]
  }
  if(group&&!move&&lr&&lr!==horizontal){
@@ -75,6 +75,7 @@ function menu(move,press,now,lr){
   else if(view.screen==='pause')ui.resumeGame();
   else if(['scrum','scrumMenu'].includes(view.screen))Rink.scrumPanel.back();
   else if(['bench','benchDrills'].includes(view.screen))Rink.benchPanel.back();
+  else if(view.screen==='roster')Rink.rosterPanel.back();
   else if(view.screen==='difficulty')ui.pauseGame();
   else if(view.screen==='pace')ui.closePace();
   else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();

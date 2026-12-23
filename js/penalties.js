@@ -17,12 +17,13 @@ Rink.penalties=(()=>{
   const a=active(0).length,c=active(1).length;
   return n===3?[3+Math.max(0,c-a),3+Math.max(0,a-c)]:[5-a,5-c]
  }
+ const roster=t=>s.clubs?.[t].numbers??numbers[t];
  function lineup(t){
   const n=sizes()[t],b=box();
-  const available=s.bench?Rink.bench.lineup(t,n):numbers[t].filter(k=>!b?.calls.some(q=>q.t===t&&q.number===k));
+  const available=s.bench?Rink.bench.lineup(t,n):roster(t).filter(k=>!b?.calls.some(q=>q.t===t&&q.number===k));
   // При длинной очереди берём свободный номер из резерва.
   for(let k=2;available.length<n&&k<100;k++){
-   if(!numbers[t].includes(k)&&!b.calls.some(q=>q.t===t&&q.number===k))available.push(k)
+   if(k!==30&&!roster(t).includes(k)&&!b.calls.some(q=>q.t===t&&q.number===k))available.push(k)
   }
   return available.slice(0,n)
  }
@@ -37,7 +38,7 @@ Rink.penalties=(()=>{
   const i=[0,1,2,3,4].find(j=>!all.some(m=>m.i===j));
   const x=-B+12,y=M-dir(t)*43;
   const u=Rink.match.player(t,i,x,y);
-  u.number=number;u.returnUntil=s.age+.70;u.face=u.course=u.glance=0;u.vx=85;u.lock=.11;
+  u.number=number;Rink.rosters?.bind(u);u.returnUntil=s.age+.70;u.face=u.course=u.glance=0;u.vx=85;u.lock=.11;
   s.men.push(u);Rink.skating.stickPos(u);
   record('return',{team:t,number});
   if(!s.aiOnly)Rink.accent((t?'Синие':'Красные')+' · №'+number+' на льду',.95)
@@ -200,5 +201,5 @@ Rink.penalties=(()=>{
    (q.queued?'в очереди':q.wait?'до свистка':time(q.left)+(q.parts===2?' + 2:00':''))+
    (q.offset?' · без изменения состава':'')).join('<br>')
  }
- return {init,names,numbers,box,fighting,active,sizes,lineup,short,advance,sync,stop,goal,controlled,signal,out,message,report,explain,breakaway}
+ return {init,names,numbers,roster,box,fighting,active,sizes,lineup,short,advance,sync,stop,goal,controlled,signal,out,message,report,explain,breakaway}
 })();

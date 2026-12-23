@@ -60,7 +60,7 @@ function stop(g,part){
  const relative=hyp(p.vx-g.vx,p.vy-g.vy);
  const square=clamp(1-abs(diff(g.body??d*PI/2,Math.atan2(g.vy-p.vy,g.vx-p.vx)))/1.57,0,1);
  const cushion=g.drop*clamp(1-abs(offset)*.88,0,1)*clamp(1-abs(g.vx)/200,0,1);
- const pocket=threshold+240*cushion-35*(1-square)-(g.vision==='screen'?44:0);
+ const pocket=(g.skill?.soft??1)*threshold+240*cushion-35*(1-square)-(g.vision==='screen'?44:0);
  const glove=part==='glove',high=(p.z||0)>Rink.flight.bladeTop;
  const catchable=!g.transit&&!carrier&&part!=='poke'&&part!=='mask'&&part!=='blocker'&&(g.recover<=0||g.lunge>0&&relative<154)&&
   relative<=(glove?pocket+154*g.handReach:pocket)&&(glove||abs(offset)<.66||v<285);
@@ -99,7 +99,7 @@ function stop(g,part){
  let dx=part==='poke'?Math.cos(g.pokeAngle??d*PI/2):offset*(part==='body'?.42:.76);
  if(part!=='poke'&&!carrier&&p.vy*d<0){
   const control=g.vision==='screen'||g.recover>0||!g.seen?0:clamp(g.drop+.12,0,1)*(.5+.5*square);
-  const rotate=(part==='body'?.33:.19)*control;
+  const rotate=(g.skill?.soft??1)*(part==='body'?.33:.19)*control;
   const rivals=state.lines[g.t].rivals.filter(m=>!m.down&&dist(m,p)<171);
   let cost=Infinity,pick=dx;
   // Пробуем три достижимых наклона. Выбираем нормаль до единственного
@@ -139,7 +139,7 @@ function stop(g,part){
  else if(p.z>0)p.vz=abs(p.vz)*.32;
  Rink.contacts.note(part,v,g);
  p.lock=.047;p.loose=0;p.contacts.clear();p.deflected=true;
- g.recover=part==='poke'?.15:.255;g.mode=part==='poke'?'poke':'recovery';
+ g.recover=part==='poke'?.15:.255*(g.skill?.reset??1);g.mode=part==='poke'?'poke':'recovery';
  if(!onGoal)return;
  p.rebound=tune.reboundTime;p.attackSide=1-g.t;
  if(keys.crease?.id===attempt)keys.crease.until=state.age+.52;

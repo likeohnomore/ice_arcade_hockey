@@ -110,10 +110,17 @@ Rink.shoulder=(()=>{
    if(hit.closeTarget===h&&closing>46&&square>.53)
     force=Math.max(force,Math.min(221,115+closing*.45)*(.68+.32*square)*alignment/support)
   }
+  const leverage=eligible?(hit.skill?.strength??1)/(h.skill?.strength??1):1;
+  const squareContact=clamp(force/225,0,1);
+  force*=leverage;
   if(eligible)Rink.fouls.body(hit,h,dx,dy,closing,force);
   if(state.phase==='whistle'||Rink.boards.engage(a,b,l,closing,force))return;
   // Импульс вдоль нормали равен и противоположен, касательная скорость сохраняется.
-  const j=closing*(.54+.082*clamp(force/440,0,1));
+  const base=.54+.082*clamp(force/440,0,1);
+  // При скользящем касании вклад опоры мал. Половина скорости
+  // сближения гасит относительное движение, остальное разводит игроков.
+  const push=clamp((leverage-1)*.55,-.12,.15)*squareContact;
+  const j=closing*Math.max(.5,base+push);
   a.vx-=nx*j;a.vy-=ny*j;b.vx+=nx*j;b.vy+=ny*j;
   const charged=a.rush>0||b.rush>0;
   const contact=h!==a&&h!==b&&!a.down&&!b.down&&away(a,b,nx,ny,closing);
@@ -146,7 +153,8 @@ Rink.shoulder=(()=>{
     h.fall={duration:h.down,angle:Math.atan2(dy,dx)}
    }
    // Отрыв от крюка. Часть скорости сохраняется от движения до контакта.
-   actions.release(h,hx*.78+dx*j*.67,hy*.78+dy*j*.67,h.stun+.065)
+   const blade=hit.skill?.bladeTransfer??.67;
+   actions.release(h,hx*.78+dx*j*blade,hy*.78+dy*j*blade,h.stun+.065)
   }
   skating.spray(h,fall?14:lost?9:5);
   Rink.playSound(fall?'hit':lost?'shoulder':'nudge');

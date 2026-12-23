@@ -17,7 +17,11 @@ function stickPos(s){
  if(carry&&s.deke>0&&!s.movePuck)side=mix(side,s.cutSide*36,sin(PI*s.deke/.36));
  let fwd=(carry?29:27)+s.follow*20-14*drawBack+stride*2;
  if(s.reachForPass>.2&&!carry)fwd+=5*s.reachForPass;
- if(s.poke>0){const t=sin(PI*s.poke/.23);fwd+=t*19;side*=1-t*.96}
+ if(s.poke>0){
+  const phase=1-s.poke/.23;
+  const t=sin(PI*clamp(phase+((.1-(s.skill?.delay??.1))/.23)*sin(phase*PI),0,1));
+  fwd+=t*19;side*=1-t*.96
+ }
  if(!carry&&s.poke<=0&&dist(s,state.p)<45&&s.lock<=0){
   const lat=((state.p.y-s.y)*cos(a)-(state.p.x-s.x)*sin(a))/reach;
   side=mix(side,clamp(lat,-20,20),.84)
@@ -32,12 +36,14 @@ function stickPos(s){
   }
  }
  if(state.p.target===s){
-  const reach=clamp(dist(s,state.p)-2,5,21),aTo=angle(s,state.p);
+  const aTo=angle(s,state.p);
+  const offHand=s.skill&&sin(aTo-s.face)*s.side<-.45;
+  const reach=clamp(dist(s,state.p)-2,5,21*(s.skill?.catch??1)*(offHand?.93:1));
   const weight=clamp((120-dist(s,state.p))/62,0,1);
   k.x=mix(k.x,s.x+cos(aTo)*reach,weight);k.y=mix(k.y,s.y+sin(aTo)*reach,weight)
  }
  if(carry&&s.contact){
-  const t=s.intent?.one?0:clamp((state.age-s.contact.at)/.12,0,1);
+  const t=s.intent?.one?0:clamp((state.age-s.contact.at)*(s.skill?.catch??1)/.12,0,1);
   k.x=mix(s.x+s.contact.x,k.x,t);k.y=mix(s.y+s.contact.y,k.y,t);
   if(t===1)s.contact=null
  }
@@ -136,18 +142,18 @@ function move(s,x,y,fast,focus,brake=false){
    if(s===state.user){playSound('push');spray(s,5)}
   }
   s.sprint=approach(s.sprint,boost?1:0,dt*6.8);
-  const speedCap=mix(tune.speed,tune.sprint,s.sprint)*(s.back?.78:1)*(charging?.83:1);
+  const speedCap=mix(tune.speed,tune.sprint,s.sprint)*(s.skill?.speed??1)*(s.back?.78:1)*(charging?.83:1);
   let u=v;
-  if(brake||stop)u=Math.max(0,v-(brake?tune.brake:985)*dt);
+  if(brake||stop)u=Math.max(0,v-(brake?tune.brake*(s.skill?.turn??1):985)*dt);
   else if(m<=.08)u=Math.max(0,v-(tune.drag+v*.31)*dt);
   else{
    const manual=s===state.user&&!state.aiOnly&&state.p.target!==s;
    const turnRate=(14.2-10.75*clamp(v/310,0,1)+(manual?2.45:0))*(1-s.balance*.63);
-   s.course=v<54?want:turn(s.course,want,turnRate*dt);
+   s.course=v<54?want:turn(s.course,want,turnRate*dt*(s.skill?.turn??1));
    // Усилие сильнее в середине толчка. На прямой скорости выравниваются.
    const thrust=.89+.23*abs(sin(s.step))+(s.startBurst>0?.36:0);
    const target=speedCap*(padRun?1:m);
-   u=approach(v,target*(1-.26*Math.min(1,abs(da))),dt*(v>target?487:tune.push*thrust*(1-.74*s.balance)))
+   u=approach(v,target*(1-.26*Math.min(1,abs(da))),dt*(v>target?487:tune.push*thrust*(s.skill?.accel??1)*(1-.74*s.balance)))
   }
   s.vx=u*cos(s.course);s.vy=u*sin(s.course);
   let look=m>.08?s.course:s.face;

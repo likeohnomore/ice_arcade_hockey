@@ -4,6 +4,7 @@ Rink.benchPanel=(()=>{
  const {bench:b,state:s,view,ui,match}=Rink,{$}=view;
  let from=null,origin=false;
  const current=()=>b.entry(0);
+ const info=n=>Rink.rosterPanel?.brief(s.clubs?.[0].byNo.get(n))||'';
  const teams=()=>s.lines.map(l=>l.all.length).join('×');
  const title=()=>{
   const c=current();
@@ -73,7 +74,7 @@ Rink.benchPanel=(()=>{
      'linePick'+(chosen?' selected':''),nums.join('  ')])
    }
    if(live||before)choices.push(['Заменить игрока',players,'','Выбери, кто уходит и кто выходит.']);
-   if(!live&&!c.pull)choices.push(['Сменить голкипера · №'+(c.goal===1?30:1),()=>command(b.replaceGoalie(0))]);
+   if(!live&&!c.pull)choices.push(['Сменить голкипера · №'+(c.goal===1?30:1),()=>command(b.replaceGoalie(0)),'',info(c.goal===1?30:1)]);
    choices.push(['Автосмена звеньев · '+(c.auto?'Вкл':'Выкл'),()=>{
     c.auto=!c.auto;show()
    },'','При владении или на остановке. Вратарь вручную.'])
@@ -84,14 +85,14 @@ Rink.benchPanel=(()=>{
  function players(){
   from=0;
   panel('Кого заменить?','Выбери полевого по номеру на свитере.',[
-   ...b.base(0).map(m=>['№'+m.number+(m===s.user?' · Под управлением':'')+(m===s.p.holder?' · С шайбой':''),()=>reserve(m.number),'linePick']),
+   ...b.base(0).map(m=>['№'+m.number+(m===s.user?' · Под управлением':'')+(m===s.p.holder?' · С шайбой':''),()=>reserve(m.number),'linePick',info(m.number)]),
    ['Назад',back,'muted']])
  }
  function reserve(n){
   from=n;
   panel('Вместо №'+n,'На скамейке доступны свободные игроки. Удалённые вернутся по таймеру.',[
-   ...b.reserve(0).map(a=>['№'+a+' · Звено '+(1+Math.floor(Rink.penalties.numbers[0].indexOf(a)/5)),
-    ()=>command(b.swap(0,n,a)),'linePick']),['Назад',back,'muted']])
+   ...b.reserve(0).map(a=>['№'+a+' · Звено '+(1+Math.floor(Rink.penalties.roster(0).indexOf(a)/5)),
+    ()=>command(b.swap(0,n,a)),'linePick',info(a)]),['Назад',back,'muted']])
  }
  function drills(){
   view.screen='benchDrills';$('home').hidden=$('hud').hidden=true;$('pad').hidden=true;
@@ -104,7 +105,7 @@ Rink.benchPanel=(()=>{
   ],'Тренировка  /  Скамейка')
  }
  function practice(id){
-  ui.startGame('match',false,5,null,{rulesetId:'khl',length:5});
+  ui.startGame('match',false,5,null,{clubs:null,rulesetId:'khl',length:5});
   s.benchPractice=id;s.rules.period=3;s.rules.goals=[[0,0],[0,0]];
   s.score=id==='shift'?[0,0]:id==='defend'?[1,0]:[0,1];
   s.time=id==='shift'?60:15;

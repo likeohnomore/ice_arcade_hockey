@@ -105,7 +105,8 @@ function battle(){
    // Шайба на крюке. Само пересечение коньком не считается отбором.
    if(s.poke<=0)continue;
    const reach=Rink.dekes.sweep(s,state.p,oldX,oldY);
-   if(reach<9&&abs(diff(s.pokeAngle??s.face,angle(s,state.p)))<.9&&gap(s,state.p,h)>7){
+   const protection=1+((h.skill?.catch??1)-1)*(h.deke?.65:.35);
+   if(reach<9*(s.skill?.poke??1)/protection&&abs(diff(s.pokeAngle??s.face,angle(s,state.p)))<.9&&gap(s,state.p,h)>7){
     if(state.rules&&Rink.official.touch(s,'poke'))return;
     Rink.record('pokeSteal',{team:s.t,number:s.number,target:h.number,x:state.p.x,y:state.p.y,move:h.movePuck?.id});
     state.stats.steals[s.t]++;actions.release(h,cos(s.pokeAngle??s.face)*181+h.vx*.32,sin(s.pokeAngle??s.face)*181+h.vy*.32,.38);
@@ -217,14 +218,14 @@ function puckStep(){
     (p.x-p.thread.f.x)*cos(p.thread.a)+(p.y-p.thread.f.y)*sin(p.thread.a)<7;
    const mayTake=!s.changing&&!(s.bladeZ>.5)&&p.z<=air.bladeTop&&!(p.vz>0&&p.z>.05)&&!pending&&(!threaded||s.poke>0)&&s.block<=.08&&p.lock<=0&&s.down<=0&&s.stun<=0&&s.lock<=0&&!((p.shot||p.deflected&&p.attempt!=null)&&v>335);
    if(mayTake){
-    const reach=s===p.target?12:11;
+    const reach=s===p.target?12*(s.skill?.catch??1):11;
     const fast=p.target&&p.target.t!==s.t&&v>382&&s.poke<=0;
     const same=p.target&&s.t===p.target.t&&s!==p.target&&v>240;
     // Подготовленный приём и чистый перехват. Встречный быстрый пас
     // отскакивает от неподготовленного крюка, если шайбу не успели смягчить.
     const facing=cos(s.face)*(p.vx-s.vx)+sin(s.face)*(p.vy-s.vy);
     const ready=!fast||facing<-v*.45;
-    if(!same&&((tip<(fast?7:reach)&&ready)||body<9&&v<153)){
+    if(!same&&((tip<(fast?7*(s.skill?.poke??1):reach)&&ready)||body<9&&v<153)){
      const value=Math.min(tip,body+5);if(value<best){best=value;closest=s}
      continue
     }

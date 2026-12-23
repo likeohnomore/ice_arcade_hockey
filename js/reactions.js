@@ -81,7 +81,9 @@ Rink.reactions=(()=>{
   if(r.next[t]>r.time||dist(m,h)>157||dist(m,h)<29)return null;
   const v=level(m,h);if(v<20)return null;
   let kind=risk(m,h);
-  if(kind==='body'&&v<(s.rules.discipline==='rough'?40:61))kind='press';
+  const calm=m.skill?.calm??0;
+  if(calm>.3&&v<46+calm*28)kind='hold';
+  if(kind==='body'&&v<(s.rules.discipline==='rough'?40:61)+calm*17-(m.skill?.attack??0)*11)kind='press';
   const x={kind,m,h,until:r.time+1.25};
   r.active[t]=x;r.next[t]=r.time+5;
   m.replyUntil=r.time+1.8;m.replyTarget=h.number;
@@ -121,7 +123,7 @@ Rink.reactions=(()=>{
   if(!Array.isArray(v?.pairs)||!Array.isArray(v.next))return;
   const r=s.reactions;
   for(const {t,victim,target,value,at,kind} of v.pairs.slice(0,450).filter(q=>q&&typeof q==='object')){
-   if(![0,1].includes(t)||!Rink.penalties.numbers[t].includes(victim)||!Rink.penalties.numbers[1-t].includes(target)||
+   if(![0,1].includes(t)||!Rink.penalties.roster(t).includes(victim)||!Rink.penalties.roster(1-t).includes(target)||
      !Number.isFinite(value)||!Number.isFinite(at)||typeof kind!=='string'||!Object.hasOwn(causes,kind))continue;
    r.pairs.push({t,victim,target,value:clamp(value,0,100),at:-clamp(at,0,300),kind})
   }
