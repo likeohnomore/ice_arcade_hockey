@@ -50,7 +50,7 @@ const Replay=(()=>{
   const frames=a.frames;let i=0;
   while(i+1<frames.length&&frames[i+1].time<=t)i++;
   const f=frames[i],b=frames[i+1];
-  if(!b)return f;
+  if(!b)return {...f,pts:f.pts.map(u=>({...u}))};
   let k=(t-f.time)/(b.time-f.time);
   function lerp(o,n,keys){
    const q={...o};
@@ -58,7 +58,11 @@ const Replay=(()=>{
    return q
   }
   const pts=f.pts.map((u,j)=>{
-   const q=lerp(u,b.pts[j],['x','y','step','lean','drive','transfer','glance','braking','drop','wind','follow','handReach','secondReach','reach','poke','down']);
+   const q=lerp(u,b.pts[j],['x','y','step','lean','drive','transfer','braking','drop','wind','follow','handReach','secondReach','reach','poke','down']);
+   for(const v of ['glance','face','course','body']){
+    const next=b.pts[j][v];
+    if(Number.isFinite(u[v])&&Number.isFinite(next))q[v]=u[v]+k*Rink.diff(next,u[v])
+   }
    if(u.stick)q.stick=lerp(u.stick,b.pts[j].stick,['x','y']);
    return q
   });
@@ -122,6 +126,7 @@ const Replay=(()=>{
   const f=pose(a,t),tilt=group===1&&id!==5?.6:.73,z=Math.sqrt(1-tilt*tilt);
   c.save();c.translate(j*w,0);c.beginPath();c.rect(0,0,w,h);c.clip();ice(w,h);
   const checking=group===2&&id===0;
+  const rush=group===2&&(id===2||id===3);
   const bh=small?12:17;if(!checking)boards(w,bh);
   const decision=checking||group===2&&(id===1||id===4);
   const shapes=r.flatMap(f=>f.frames.flatMap(o=>o.pts)),ps=r.flatMap(f=>f.frames.map(o=>o.p).filter(Boolean));
@@ -130,25 +135,38 @@ const Replay=(()=>{
   let xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
   // Координаты камеры одинаковы для двух игроков. Поля оставляют место для клюшек.
   if(group===0&&id===4){
-   const dt=clamp(t-.2,0,.4),mid=630-dt*172;
-   xmin=-46;xmax=53;ymin=mid-74;ymax=mid+69
+   // Обе камеры сопровождают одну и ту же пару. Отскок и падение остаются в кадре.
+   const scene=r.map(z=>pose(z,t));
+   const objects=scene.flatMap(o=>[...o.pts,o.p]);
+   const xx=objects.map(q=>q.x),yy=objects.map(q=>q.y);
+   const cx=(Math.min(...xx)+Math.max(...xx))/2,cy=(Math.min(...yy)+Math.max(...yy))/2;
+   const ex=Math.max(54,(Math.max(...xx)-Math.min(...xx))/2);
+   const ey=Math.max(72,(Math.max(...yy)-Math.min(...yy))/2);
+   xmin=cx-ex;xmax=cx+ex;ymin=cy-ey;ymax=cy+ey
   }
-  if(group===0&&id===5){xmin=-47;xmax=60;ymin=529;ymax=643}
-  if(group===2){const pass=id===2||id===3;xmin=pass?-112:-43;xmax=pass?112:57;ymin=pass?451:530;ymax=674}
+  if(group===0&&id===5){xmin=Math.min(-61,xmin);xmax=Math.max(61,xmax);ymin=515;ymax=644}
+  if(rush&&id===2){xmin=-82;xmax=82;ymin=Rink.G-26;ymax=Rink.G+181}
+  if(rush&&id===3){
+   xmin=a.guide.side>0?-Rink.B:-49;xmax=a.guide.side>0?49:Rink.B;
+   ymin=352;ymax=618
+  }
   if(decision){xmin=-85;xmax=85;ymin=id===1?527:500;ymax=706}
   if(checking){
    // Сравниваем двух защитников у одного и того же борта.
    const middle=a.guide.side*(Rink.B-64);
    xmin=middle-54;xmax=middle+54;ymin=488;ymax=r[0].frames[0].pts[1].vy>140?744:684
   }
-  if(group===0&&[1,3].includes(id)||group===1&&id===5){xmin=-44;xmax=44}
+  if(group===0&&[1,3].includes(id)||group===1&&id===5){
+   // Крайний промах тоже должен быть виден на узком экране.
+   xmin=Math.min(-44,xmin);xmax=Math.max(44,xmax)
+  }
   if(group===1&&id!==5){
-   const edge=id===1?Math.max(95,Math.abs(a.frames[0].p.x)):id===2?64:48;
+   const edge=Math.max(Math.abs(xmin),Math.abs(xmax),id===1?95:id===2?64:48);
    xmin=-edge;xmax=edge;ymin=Rink.G-22;
    if(id!==1)ymax=Math.max(ymax,Rink.G+(id===2||id===4?86:id===0?122:211))
   }
   if(group===0&&[2,6].includes(id)){
-   xmin=id===6?-97:-42;xmax=-xmin;
+   xmin=Math.min(id===6?-97:-42,xmin);xmax=Math.max(id===6?97:42,xmax);
    ymin=Rink.G-26;ymax=Rink.G+10*Lab.metre
   }
   const k=Math.min((w-18)/(xmax-xmin+63),(h-45)/((ymax-ymin)*tilt+67));
@@ -164,9 +182,15 @@ const Replay=(()=>{
    line(b+d*6,0,b+d*6,h,'#ffffff',7);
    line(b+d*10,0,b+d*10,h,'#a33140',3);
    for(let i=8;i<h;i+=49)line(b+d*2,i,b+d*9,i,'#9bafbf',1.2)
+  }else if(rush&&id===3){
+   const b=X(-a.guide.side*Rink.B),d=a.guide.side;
+   c.fillStyle='#b8cfdd';c.fillRect(b,0,-w*d,h);
+   line(b,0,b,h,'#eaa632',3);
+   line(b-d*6,0,b-d*6,h,'#ffffff',5);
+   line(X(0),0,X(0),h,'#b745573d',3)
   }else if(a.goal){
    cage(X(0),Y(Rink.G),k,tilt);
-   if(a.guide){
+   if(Number.isFinite(a.guide?.x)&&Number.isFinite(a.guide?.y)){
     const g=a.guide;
     if(g.r){
      c.fillStyle='#ed8f319c';c.fillRect(X(g.x-g.r),Y(g.y)-24*k*z,2*g.r*k,24*k*z);
@@ -179,6 +203,20 @@ const Replay=(()=>{
   }else{
    const y=h*.53;
    oval(w/2,y,48*k,48*k*tilt,null,'#c64e5b40',2);line(0,y,w,y,'#db3b423e',2.4);oval(w/2,y,5,4,'#c53c4935')
+  }
+  if(rush){
+   const g=a.guide,teammate=f.pts[2],rival=f.pts[1];
+   const trail=(idx,color)=>{
+    c.beginPath();c.strokeStyle=color;c.lineWidth=small?1.8:2.4;
+    for(const frame of a.frames)if(frame.time<=t)c.lineTo(X(frame.pts[idx].x),Y(frame.pts[idx].y));
+    c.lineTo(X(f.pts[idx].x),Y(f.pts[idx].y));c.stroke()
+   };
+   trail(0,ink);trail(2,'#20877499');
+   if(id===3)trail(3,'#20877499');
+   const mark=(obj,color)=>oval(X(obj.x),Y(obj.y),16*k,11*k*tilt,null,color,1.8);
+   mark(rival,'#b66931');
+   if(t>=g.cue&&g.receiver)mark(f.pts[g.receiver],'#198777');
+   else if(t<g.cue){mark(teammate,'#198777');if(id===3)mark(f.pts[3],'#198777')}
   }
   if(decision){
    const g=a.guide,late=t>=g.cue;
@@ -203,7 +241,7 @@ const Replay=(()=>{
    }
   }
   const active=group===1?f.pts.length-1:group===0&&id===1?1:0;
-  Rink.state.p={frozen:f.p?.held?f.pts[active]:null};
+  Rink.state.p={frozen:f.p?.held?f.pts.find(m=>m.keeper):null};
   const u=f.pts[active];u.kit=j;u.number=+names[j];
   for(let m of f.pts)if(m!==u)m.kit=2;
   for(const m of f.pts.slice().sort((a,b)=>a.y-b.y)){
@@ -218,7 +256,12 @@ const Replay=(()=>{
    oval(x,y,5,3,'#132c4450');oval(x,y-high,4,3.3,'#08182b','#fff',1.2)
   }
   badge('№'+names[j],8,8,ink,small?11:13);
-  if(checking){
+  if(rush){
+   const g=a.guide,done=t>=g.finish-1e-6;
+   const opening=id===2?(g.covered?'Под опекой':'Открыт'):(g.covered?'Центр прикрыт':'Центр открыт');
+   const label=t<g.cue?opening:done?g.note:a.caption;
+   badge(label,w-7,h-30,done&&g.note==='Перехват'?'#9c401d':'#0b2a46ed',small?11:13,true)
+  }else if(checking){
    const g=a.guide,foul=g.foul&&t>=g.signal-.00005;
    const label=foul?'Фол · '+g.minutes+' мин':t<g.cue?'Сближение':t>=a.time-1e-6?a.caption:g.choice?'Силовой':'Прессинг';
    badge(label,w-7,h-30,foul?'#a83825':'#0b2a46ed',small?11:13,true)

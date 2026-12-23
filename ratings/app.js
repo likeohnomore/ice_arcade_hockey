@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),L=Lab;
- const key='led.ratings.0501.lab-b',fields=['field','goal','mind'],titles=[L.field,L.goal,L.mind];
+ const key='led.ratings.0501.lab-c',fields=['field','goal','mind'],titles=[L.field,L.goal,L.mind];
  const nums=[91,97],opts=['Крайний','Центр','Защитник'];
  const round=(n,k=0)=>n.toFixed(k).replace('.',',');
  const word=(v,k)=>round(v,k.scale)+(k.unit==='%'?'':' ')+k.unit;
@@ -32,7 +32,9 @@
  const isHand=()=>cfg.group===0&&cfg.id===6;
  const isShot=()=>cfg.group===0&&cfg.id===2;
  const aggression=()=>cfg.group===2&&cfg.id===0;
- const isDecision=()=>cfg.group===2&&[0,1,4].includes(cfg.id);
+ const isDecision=()=>cfg.group===2;
+ const rush=()=>isDecision()&&(cfg.id===2||cfg.id===3);
+ const timing=()=>cfg.group===1&&(cfg.id===0||cfg.id===4);
  const fixed=()=>isShot()&&cfg.fixed;
  const skill=()=>fields[cfg.group];
  const control=(name,attr,selected)=>'<button type="button" '+attr+' aria-pressed="'+selected+'">'+name+'</button>';
@@ -44,9 +46,16 @@
   $('quick').textContent=isHand()?'Левый и правый':'70 и 90';
   $('probe').hidden=!isDecision()&&!isShot();
   $('lockSpeed').hidden=!isShot();$('fixed').checked=cfg.fixed;
-  $('decisions').hidden=!isDecision();
+  $('decisions').hidden=!isDecision()&&!timing();
   $('dispersion').hidden=!isShot()&&!isHand();
-  $('prompt').textContent=aggression()?'У борта можно закрыть проход в центр или рискнуть и пойти в корпус.':isShot()?'Сравнение точности':cfg.id===1?'Пас отдан. Давить на нового владельца или ударить прежнего?':'После толчка вернуться в центр или броситься за обидчиком?';
+  const prompts=[
+   'У борта можно закрыть проход в центр или рискнуть и пойти в корпус.',
+   'Пас отдан. Давить на нового владельца или ударить прежнего?',
+   'Бросить самому или отдать на дальнюю штангу?',
+   'Рискнуть передачей через центр или сыграть вдоль борта?',
+   'После толчка вернуться в центр или броситься за обидчиком?'
+  ];
+  $('prompt').textContent=isDecision()?prompts[cfg.id]:'Сравнение точности';
   $('hard').checked=cfg.hard;$('speed').value=String(cfg.rate).replace(/^0\./,'.');
   $('help').textContent=mode().help+(cfg.group===2?' Пробная модель выбора. Частота действия не равна его успешности.':'');
   $('explain').textContent=cfg.group===2?'Как ИИ выбирает действие':'Что измеряем';
@@ -107,7 +116,10 @@
    if(i===3)return 'Отклонение · '+round(v)+' см'
   }
   if(g===1){
-   if(i===0||i===4)return 'Сейвы · '+round(v*100,1)+'%';
+   if(timing()){
+    const late=report.rows.filter(row=>!row[j].guide.moved).length;
+    return 'Сейвы · '+round(v*100,1)+'%<br>Без смещения · '+late+' из '+report.rows.length
+   }
    if(i===5)return 'Отклонение · '+round(v)+' см';
    if(i===1||i===2)return 'Среднее за серию'
   }
@@ -117,6 +129,14 @@
    const poke=report.rows.filter(row=>row[j].guide.stolen).length;
    return '<div class="breakdown"><span>Попытки силового <b>'+n+'</b></span><span>Прессинг <b>'+press+'</b></span>'+
     '<span>Отборы клюшкой <b>'+poke+'</b></span><span class="penalty">Фолы <b>'+fouls+' из '+total+' · '+round(100*fouls/total,1)+'%</b></span></div>'
+  }
+  if(rush()){
+   const received=report.rows.filter(row=>row[j].guide.note==='Пас принят').length;
+   const intercepted=report.rows.filter(row=>row[j].guide.note==='Перехват').length;
+   const choice=i===2?'Броски':'По борту';
+   const all=i===2?n:report.rows.length;
+   return '<div class="breakdown"><span>'+choice+' <b>'+(report.rows.length-n)+'</b></span>'+
+    '<span>Принято пасов <b>'+received+' из '+all+'</b></span><span>Перехваты <b>'+intercepted+'</b></span></div>'
   }
   if(isDecision())return (i===1?'Поздний силовой':'Погоня')+' · '+(report.rows.length-n)+' из '+report.rows.length;
   return n+' из '+report.rows.length
@@ -139,6 +159,15 @@
   $('dispersion').innerHTML='<div class="summary"><b>40 бросков</b><span>±'+extent+' см · попытка '+(cfg.attempt+1)+'</span></div><div class="plots">'+lane.join('')+'</div>'
  }
  function decisions(){
+  if(rush()||timing()){
+   $('decisions').innerHTML=films.map((r,j)=>{
+    const g=r.guide;
+    const label=timing()?(g.moved?round(r.value)+' мс':'Без смещения'):r.caption;
+    const note=timing()?r.caption:g.note;
+    return '<div class="'+(j?'b':'a')+'"><b>№'+nums[j]+' · '+label+'</b><span>'+note+'</span></div>'
+   }).join('');
+   return
+  }
   if(aggression()){
    $('decisions').innerHTML=films.map((r,j)=>{
     const g=r.guide;
@@ -167,6 +196,7 @@
    diff+=' · '+(who.length?'крюк к центру у '+who.join(' и '):'оба крюка к борту')
   }
   $('foul').hidden=!aggression()||!report.rows.some(row=>row.some(r=>r.guide.foul));
+  if(rush())diff=(cfg.id===2?'Разница в выборе паса':'Разница в выборе центра')+' · '+round(delta,1)+' п. п.';
   if(aggression())diff='Разница в выборе силового · '+round(delta,1)+' п. п.';
   if(aggression()&&!delta)diff='Одинаковая доля силовых';
   $('distinct').hidden=!report.rows.some(r=>r[0].caption!==r[1].caption);
@@ -200,7 +230,7 @@
   duration=Math.max(...films.map(r=>r.time));
   $('attempt').value=cfg.attempt;
   if(isHand()||isShot())dispersion();
-  if(isDecision())decisions();
+  if(isDecision()||timing())decisions();
   video();
   if(autoplay&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
   save()
@@ -300,11 +330,15 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
  $('download').onclick=$('csv').onclick=()=>{
   const k=mode(),rows=[['Серия','Попытка','Номер','Тест','Условие','Включено','Амплуа','Хват','Рейтинг',...L.field,...L.goal,...L.mind,k.what+' ('+k.unit+')','Эпизод','Равная скорость','Скорость (км/ч)','Смещение от цели (см)','Ошибка по модулю (см)']];
+  if(rush())rows[0].push('Решение','Результат','Пас принят');
+  if(timing())rows[0].push('Успел сместиться','Сейв','До исхода (мс)');
   if(aggression())rows[0].push('Решение','Выбил клюшкой','Фол','Минуты');
   report.rows.forEach((r,i)=>r.forEach((x,j)=>{
    const p=cfg.pair[j],pos=cfg.group===1?3:p.pos,v=pos===3?p.goal:p.field;
    rows.push([cfg.seed,i+1,nums[j],k.title,isHand()?(cfg.hard?'Левый фланг':'Правый фланг'):k.extra,isHand()?'да':cfg.hard?'да':'нет',L.role(v,pos),pos===3?'—':p.hand===1?'правый':'левый',round(L.grade(v,pos),2),...p.field,...p.goal,...p.mind,round(x.value*(k.unit==='%'?100:1),3),x.caption,
     isShot()?(fixed()?'да':'нет'):'',...(isShot()||isHand()?[round(x.secondary,2),round(x.guide.cm,2),round(Math.abs(x.guide.cm),2)]:['','',''])])
+   if(rush())rows.at(-1).push(x.caption,x.guide.note,x.guide.receiver?(x.secondary?'да':'нет'):'—');
+   if(timing())rows.at(-1).push(x.guide.moved?'да':'нет',x.secondary?'да':'нет',round(x.guide.stop*1000,3));
    if(aggression())rows.at(-1).push(x.guide.choice?'Силовой':'Прессинг',x.guide.stolen?'да':'нет',x.guide.reason||'нет',x.guide.minutes)
   }));
   const file=new Blob(['\uFEFF'+rows.map(row=>row.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
