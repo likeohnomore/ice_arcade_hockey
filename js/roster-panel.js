@@ -26,27 +26,65 @@ Rink.rosterPanel=(()=>{
   $('home').hidden=true;list()
  }
  function back(){
+  if(page==='preview'){returnToPicker();return}
   if(page!=='list'){list(page==='card');return}
   if(paused)ui.pauseGame();
   else{view.screen='home';$('shade').hidden=true;$('home').hidden=false;home();$('clubs').focus?.()}
  }
- function pick(){
+ const stars=c=>'<span class="starStrip" role="img" aria-label="'+String(c.stars).replace('.',',')+' из 5 звёзд" style="--fill:'+c.stars*20+'%">★★★★★</span>';
+ const lines=c=>['АТК','ЗЩ','ВР'].map((label,i)=>label+' <b>'+Math.round(c.units[i])+'</b>').join(' ');
+ const score=c=>'<span class="clubRank">'+stars(c)+'<strong>'+round(c)+'</strong></span>';
+ let drawSeed=0,returnToPicker;
+ function preview(size=16,focus=0){
+  page='preview';
+  const user=selected()[0],field=r.cupField(size,user.id,drawSeed);
+  const rows=field.map((c,i)=>'<div'+(user===c?' class="mine"':'')+'><small>'+(i+1)+'</small><span>'+c.name+
+   (user===c?' ✓':'')+'</span><b>'+round(c)+'</b></div>').join('');
+  const note='<b>Предпросмотр участников</b> · '+(size===16?'По одному клубу из каждой пары соседей в рейтинге.':'Все клубы в порядке силы.')+
+   ' Твой клуб отмечен галочкой. Сетка появится в 05.02.<div class="cupPool">'+rows+'</div>';
+  show('Кубок',note,[
+   ...[16,32].map((n,i)=>[n===16?'16 клубов':'32 клуба',()=>preview(n,i),n===size?'activeLevel':'muted']),
+   ...(size===16?[['Другой состав',()=>{drawSeed++;preview(16,2)},'pickClub']]:[]),
+   ['К выбору клуба',back,'muted'+(size===32?' full':'')]
+  ],user.name+'  /  '+round(user),focus)
+ }
+ function pick(close=false,part,focus){
   page='pick';
-  show('Выбор команды','Можно выпустить одинаковые составы за обе стороны.',[
-   ...r.clubs.map(c=>[c.name+' · '+round(c)+(teams()[side]===c?' ✓':''),()=>{
+  const current=selected()[side],other=selected()[1-side],gap=c=>Math.abs(other.average-c.average);
+  const pool=close?r.ranked.filter(c=>c!==other).sort((a,b)=>gap(a)-gap(b)).slice(0,8):r.ranked;
+  const pages=pool.length/8,index=part??Math.max(0,Math.floor(pool.indexOf(current)/8));
+  const options=[
+   ['Все клубы · 32',()=>pick(false,undefined,0),close?'muted':'activeLevel'],
+   ['Близкие по силе',()=>pick(true,0,1),close?'activeLevel':'muted']
+  ];
+  if(!close){
+   const turn=dir=>pick(false,(index+dir+pages)%pages,dir<0?2:3);
+   options.push(['‹ Предыдущие',()=>turn(-1),'muted'],['Следующие ›',()=>turn(1),'muted'])
+  }
+  const visible=pool.slice(index*8,index*8+8);
+  const note='Сравнение с '+(side?'красными':'синими')+' · <b>'+other.name+' · '+round(other)+'</b><br>'+
+   (close?'8 ближайших соперников по среднему рейтингу.':'По рейтингу · страница '+(index+1)+' из '+pages)+
+   '<br>АТК — атака, ЗЩ — защита, ВР — вратари.';
+  const first=options.length;
+  for(const c of visible)options.push([
+   '<b class="teamName">'+c.name+(current===c?' ✓':'')+'</b>'+score(c),()=>{
     choice=ids();choice[side]=c.id;
     try{localStorage.setItem(key,JSON.stringify(choice))}catch{}
     home();cursor=0;list()
-   },teams()[side]===c?'activeLevel full':'full',c.style]),
-   ['Назад',back,'muted full']
-  ],tag(side))
+   },'teamPick'+(current===c?' activeLevel':''),lines(c)
+  ]);
+  const cupIndex=options.length;
+  options.push(['Участники Кубка',()=>{
+   returnToPicker=()=>pick(close,index,cupIndex);preview()
+  },'pickClub'],['Назад',back,'muted']);
+  show('Выбор клуба',note,options,tag(side),focus??first+Math.max(0,visible.indexOf(current)))
  }
  function list(focus=false){
   page='list';
   const c=teams()[side],a=teams()[0],b=teams()[1];
   const options=[...[a,b].map((club,i)=>[
    club.abbr+' · '+round(club),()=>{side=i;cursor=0;list()},'clubTab t'+i+(side===i?' current':''),i?'Соперник':'Твоя команда'
-  ]),...(!paused?[['Выбрать клуб',pick,'pickClub']]:[]),[paused?'К паузе':'Готово',back,'muted'+(paused?' full':'')]];
+  ]),...(!paused?[['Выбрать клуб',()=>pick(),'pickClub']]:[]),[paused?'К паузе':'Готово',back,'muted'+(paused?' full':'')]];
   const start=options.length;
   c.cards.forEach((m,i)=>{
    const ice=paused&&[...s.men,...s.keepers].some(x=>x.t===side&&x.card===m);
@@ -55,7 +93,7 @@ Rink.rosterPanel=(()=>{
    options.push(['<strong>'+grade(m)+'</strong><b>№'+m.number+'</b> '+m.name+ (box?' · штраф':''),
     ()=>{cursor=i;card()},'playerPick'+(ice?' on':'')+(m.pos===3?' net':''),hint])
   });
-  const note='<b>'+c.style+'</b><br>Средняя оценка по 17 игрокам · '+round(c)+
+  const note=score(c)+'<span class="unitLine">'+lines(c)+'</span><br><b>'+c.style+'</b>'+
    (paused?'<br>Бирюзовая полоса слева отмечает игроков на льду.':'<br>Нажми на фамилию, чтобы открыть карточку.');
   show(c.name,note,options,'Составы  /  '+tag(side),focus?start+cursor:side)
  }

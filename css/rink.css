@@ -678,3 +678,38 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
  .intro .name{width:20vh}.intro #clubs{font-size:12px;margin:4px 0;min-height:30px}
  .intro .actions .btn{min-height:40px}
 }
+/* Сравнение клубов. Заливка звёзд следует оценке до половины звезды. */
+.roster .clubRank,.roster .unitLine{display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.roster .clubRank strong{color:#ffdc81;font-size:17px}
+.roster .unitLine{margin-inline-start:10px;gap:5px}
+.starStrip{display:inline-block;position:relative;font:16px/1.2 Arial,sans-serif;letter-spacing:1px;color:#527089}
+.starStrip:before{content:"★★★★★";position:absolute;inset:0 auto 0 0;width:var(--fill);overflow:hidden;color:#ffce66}
+.roster .list .teamPick{padding:9px 13px;border-radius:10px;align-items:flex-start}
+.teamPick>span,.roster .teamName{display:block;width:100%;min-width:0}
+.teamPick .clubRank,.teamPick .hint{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.teamPick .clubRank{margin-top:3px}
+.teamPick .hint{font-weight:600;gap:3px}
+.teamPick .hint b{color:#eafaff}
+.cupPool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;margin-top:12px}
+.cupPool>div{display:flex;align-items:center;gap:6px;padding:5px;background:#061b30a8;border-radius:4px}
+.cupPool small{color:#89aac9;min-width:1.4em}
+.cupPool b{margin-left:auto;font-variant-numeric:tabular-nums}
+.cupPool .mine{background:#11504e;color:#a6fce7}
+@media(max-width:520px){
+ .roster .list .teamPick{padding:8px 7px}
+ .teamPick .hint{font-size:10px;gap:1px}
+ .starStrip{font-size:14px;letter-spacing:0}
+ .teamPick .clubRank{gap:2px}
+ .teamPick .clubRank strong{font-size:15px}
+ .roster .unitLine{margin-inline-start:6px;gap:3px;font-size:11px}
+ .cupPool{grid-template-columns:1fr}
+}
+@media(max-width:365px){
+ .roster .list .teamPick{grid-column:1/-1}
+ .teamPick .teamName{float:left;width:auto}
+ .teamPick .clubRank{float:right;margin:0;gap:6px}
+ .teamPick .hint{clear:both;font-size:11px;justify-content:flex-start;gap:6px}
+}
+.roster:has(.cupPool){display:flex;flex-direction:column}
+.roster:has(.cupPool) .note{order:1;margin:12px 0 0}
+.roster:has(.cupPool) .list{flex:none}

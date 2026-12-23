@@ -24,6 +24,35 @@ function check(){
   near(club.average,avg)
  }
 }
+assert.equal(r.clubs.length,32);
+for(const key of ['id','name','abbr'])assert.equal(new Set(r.clubs.map(c=>c[key])).size,32);
+assert.equal(new Set(r.clubs.flatMap(c=>c.cards.map(m=>m.name))).size,544);
+assert.equal(r.clubs.slice(0,4).map(c=>c.average.toFixed(1)).join('/'),'81.9/82.1/81.7/82.0');
+const bands=Array(8).fill(0);
+for(const [i,c] of r.ranked.entries()){
+ if(i)assert.ok(r.ranked[i-1].average>=c.average);
+ assert.ok(c.average>=55&&c.average<90);
+ assert.ok(Number.isInteger(c.stars*2));
+ bands[2*c.stars-3]++;
+ for(const [j,test] of [m=>m.pos<2,m=>m.pos===2,m=>m.pos===3].entries()){
+  const unit=c.cards.filter(test);
+  assert.equal(unit.length,[9,6,2][j]);
+  near(c.units[j],unit.reduce((sum,m)=>sum+m.grade,0)/unit.length)
+ }
+ for(const size of [16,32]){
+  const draws=new Set();
+  for(let seed=0;seed<32;seed++){
+   const field=r.cupField(size,c.id,seed),ids=field.map(a=>a.id).join('/');
+   assert.equal(field.length,size);assert.equal(new Set(field).size,size);assert.ok(field.includes(c));
+   assert.equal(r.cupField(size,c.id,seed).map(a=>a.id).join('/'),ids);
+   field.forEach((v,k)=>assert.equal(Math.floor(r.ranked.indexOf(v)/(32/size)),k));
+   draws.add(ids)
+  }
+  assert.ok(size===16?draws.size>1:draws.size===1)
+ }
+}
+assert.deepEqual(bands,[1,2,2,5,7,6,6,3]);
+assert.throws(()=>r.cupField(20,'bears'));assert.throws(()=>r.cupField(16,'bad'));
 const lab=Function(require('../tools/build-ratings.cjs').engine()+fs.readFileSync(path.join(__dirname,'../ratings/model.js'),'utf8')+';return Lab')();
 for(const c of r.clubs){
  assert.equal(c.cards.length,17);assert.equal(c.byNo.size,17);
@@ -65,8 +94,27 @@ for(const [w,h] of [[390,844],[844,390],[1280,720]]){
  env.items[5].onclick();assert.match(env.el('panel').innerHTML,/Зорин.*Физика.*97.*Самообладание/);
  env.key('Escape');env.items.at(-1).onclick();
  assert.match(env.el('panel').innerHTML,/Запасной вратарь.*Восстановление/);
- env.items[0].onclick();env.items[2].onclick();env.items[3].onclick();
- env.items[1].onclick();env.items[2].onclick();env.items[2].onclick();env.items[3].onclick();
+ const click=text=>{const btn=env.items.find(i=>i.innerHTML.includes(text));assert.ok(btn,text);btn.onclick()};
+ const picks=()=>env.items.filter(i=>i.className.includes('teamPick'));
+ env.items[0].onclick();click('Выбрать клуб');
+ const catalog=new Set();
+ for(let i=0;i<4;i++){
+  assert.equal(picks().length,8);
+  picks().forEach(b=>catalog.add(b.innerHTML));click('Следующие')
+ }
+ assert.equal(catalog.size,32);
+ click('Близкие по силе');assert.equal(picks().length,8);
+ assert.ok(picks().every(i=>!i.innerHTML.includes('Стальные Волки')));
+ click('Участники Кубка');
+ const pool=()=>env.el('panel').innerHTML;
+ const count=()=>pool().split('<small>').length-1;
+ const first=pool();assert.equal(count(),16);assert.ok(pool().includes('Северные Медведи ✓'));
+ click('Другой состав');assert.notEqual(pool(),first);assert.equal(count(),16);
+ click('32 клуба');assert.equal(count(),32);
+ click('16 клубов');assert.equal(count(),16);env.key('Escape');
+ assert.equal(picks().length,8);click('Все клубы');click('Предыдущие');click('Ручей');assert.equal(boot().game.rosterPanel.ids()[0],'brook');
+ click('Выбрать клуб');click('Следующие');click('Горные Рыси');
+ env.items[1].onclick();click('Выбрать клуб');click('Речные Соколы');click('Готово');
  env.el('playFive').onclick();assert.equal(u.state.clubs[0].id,'lynx');assert.equal(u.state.clubs[1].id,'falcons');
  assert.equal(env.el('red').textContent,'РЫС');assert.equal(env.el('blue').textContent,'СОК');
  u.ui.pauseGame();env.items.find(i=>i.className.includes('cardsBtn')).onclick();
@@ -75,17 +123,17 @@ for(const [w,h] of [[390,844],[844,390],[1280,720]]){
  env.key('Escape');assert.equal(u.view.screen,'pause');
  assert.equal(boot().game.rosterPanel.ids().join('/'),'lynx/falcons')
 }
-ready(['lynx','falcons']);b.choose(0,2);b.replaceGoalie(0);b.toggle(0,true);
+ready(['brook','comets']);b.choose(0,2);b.replaceGoalie(0);b.toggle(0,true);
 const frozen=s.clubs[0].average;
 g.checkpoint.saveOption()[0][1].call({});ready();
 g.checkpoint.loadOption()[0][1]();check();
 assert.ok(b.extra(0));assert.equal(b.entry(0).index,2);
 b.toggle(0,false);assert.equal(b.goalie(0).number,30);check();
-near(s.clubs[0].average,frozen);
+near(s.clubs[0].average,frozen);assert.equal(s.clubs[1].id,'comets');
 g.ui.pauseGame();visit('Составы и карточки');key('Escape');
 g.ui.startGame('shoulder');assert.ok(!s.clubs&&!s.user.skill);
 g.ui.startGame('match',false,5,0);assert.ok(!s.clubs&&!s.user.skill);
-console.log('OK · 68 карточек, 32 пары и формата, смены, штрафы, буллит, загрузка, меню и тренировки');
+console.log('OK · 544 карточки, 2048 сочетаний клубов и форматов, выборки 16 и 32, смены, штрафы, буллит, загрузка, меню и тренировки');
 // Меняется только физика. Проверяем противоположные направления и реальное столкновение.
 function hit(t,attack,body,v,offset=0){
  ready();live();
