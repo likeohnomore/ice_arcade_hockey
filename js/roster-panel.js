@@ -100,7 +100,7 @@ Rink.rosterPanel=(()=>{
   c.cards.forEach((m,i)=>{
    const ice=paused&&[...s.men,...s.keepers].some(x=>x.t===side&&x.card===m);
    const box=paused&&s.rules.box.calls.some(q=>q.t===side&&q.number===m.number);
-   const hint=(m.pos===3?(i===15?'ВР · осн.':'ВР · зап.'):short[m.pos]+' · '+(m.line+1)+' зв.')+' · '+m.role;
+   const hint=(m.pos===3?(i===15?'ВР · осн.':'ВР · зап.'):short[m.pos]+' · '+(m.line+1)+' зв.')+' · '+m.role+(paused&&s.stamina&&m.pos!==3?' · сил '+Rink.stamina.percent(side,m.number)+'%':'');
    options.push(['<strong>'+grade(m)+'</strong><b>№'+m.number+'</b> '+m.name+ (box?' · штраф':''),
     ()=>{cursor=i;card()},'playerPick'+(ice?' on':'')+(m.pos===3?' net':''),hint])
   });
@@ -117,7 +117,9 @@ Rink.rosterPanel=(()=>{
   const club=teams()[side],m=club.cards[cursor],g=m.pos===3;
   const bio='<div class="cardBio t'+side+'"><strong>'+m.grade.toFixed(2).replace('.',',')+'</strong><div><b>'+pos[m.pos]+' · '+m.role+'</b>'+
    '<br>'+(g?(cursor===15?'Основной вратарь':'Запасной вратарь'):'Звено '+(m.line+1)+' · '+(m.hand===1?'Правый':'Левый')+' хват')+'</div></div>';
-  const content='<div class="skills">'+meters('Навыки',g?r.goal:r.field,m.v)+(g?'':meters('Характер',r.mind,m.traits))+'</div>';
+  const condition=g?'':'<div class="fitness">Выносливость <b>'+m.endurance+'</b>'+
+   (paused&&s.stamina?' · Запас сил <b>'+Rink.stamina.percent(side,m.number)+'%</b>':' · Влияет на расход сил и восстановление')+'</div>';
+  const content=condition+'<div class="skills">'+meters('Навыки',g?r.goal:r.field,m.v)+(g?'':meters('Характер',r.mind,m.traits))+'</div>';
   const step=i=>{cursor=(cursor+i+club.cards.length)%club.cards.length;card()};
   show('№'+m.number+' · '+m.name,bio+content,[
    ['К составу',back,'full pickClub'],['‹ Пред.',()=>step(-1),'muted'],['След. ›',()=>step(1),'muted']

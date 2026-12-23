@@ -818,3 +818,12 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
  .cup:has(.cupSheet) .list{grid-area:1/2/5/3;align-self:start}
  .cup:has(.cupSheet) .note{order:initial;margin-top:0}
 }
+
+/* Силы под счётом своей команды. Не расширяем табло и не занимаем строку штрафов. */
+#homeScore.hasEnergy{position:relative;padding-bottom:15px;border-bottom:0}
+#energy{position:absolute;inset:auto 0 0;height:16px;background:#10253d;color:#fff;text-align:center;white-space:pre;font:800 11px/12px 'Segoe UI',sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
+#energy::after{content:'';position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(to right,var(--fill) var(--value),#405370 var(--value))}
+.bench .jersey:has(small){height:auto;min-width:36px;border:0;padding:4px 0 0;gap:3px;overflow:hidden}
+.bench .jersey small{width:100%;padding:3px 2px;background:#05162a;text-align:center;font:800 11px/1 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.bench .fit{color:#71f1d0}.bench .mid{color:#ffd47c}.bench .low{color:#ff998b}
+.roster .fitness{font-size:13px;color:#bbdaef;margin:8px 0}.roster .fitness b{color:#71f1d0}

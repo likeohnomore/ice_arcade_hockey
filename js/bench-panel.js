@@ -5,6 +5,7 @@ Rink.benchPanel=(()=>{
  let from=null,origin=false;
  const current=()=>b.entry(0);
  const info=n=>Rink.rosterPanel?.brief(s.clubs?.[0].byNo.get(n))||'';
+ const energy=n=>s.stamina?' · '+Rink.stamina.percent(0,n)+'%':'';
  const teams=()=>s.lines.map(l=>l.all.length).join('×');
  const title=()=>{
   const c=current();
@@ -52,9 +53,12 @@ Rink.benchPanel=(()=>{
   const warningText=warning||(locked?'После проброса состав зафиксирован до вбрасывания.':
    live?'Смена у борта по очереди. Владелец шайбы сначала отдаёт пас.':
    'Состав обновится до ввода шайбы.');
-  const shirt=n=>'<span class="jersey'+(n===s.user.number?' own':'')+'">'+n+'</span>';
-  const ice='<div class="onIce">'+on.map(m=>shirt(m.number)).join('')+
-   (plus?'<span class="jersey plus">+'+plus.number+'</span>':'')+
+  const shirt=(n,isExtra=false)=>{
+   const v=Rink.stamina.percent(0,n);
+   return '<span class="jersey'+(n===s.user.number?' own':'')+(isExtra?' plus':'')+'">'+
+    (isExtra?'+':'')+n+(s.stamina?'<small class="'+(v<30?'low':v<60?'mid':'fit')+'">'+v+'%</small>':'')+'</span>'
+  };
+  const ice='<div class="onIce">'+on.map(m=>shirt(m.number)).join('')+(plus?shirt(plus.number,true):'')+
    '<b class="netState">'+(!g?'Пустые ворота':g.transit?'ВР в пути':'ВР №'+c.goal)+'</b></div>';
   const note=c.queue.length?'Осталось замен · '+c.queue.length+'<br>':'';
   const choices=[];
@@ -70,28 +74,30 @@ Rink.benchPanel=(()=>{
     const target=b.line(0,k).slice(0,s.skaterCount);
     const chosen=k===c.index&&target.every((n,i)=>n===c.order[i]);
     const nums=target.map(n=>s.rules.box.calls.some(q=>q.t===0&&q.number===n)?'<s>№'+n+'</s>':'№'+n);
-    choices.push(['Звено '+(k+1)+(chosen?'  ✓':''),()=>command(b.choose(0,k)),
-     'linePick'+(chosen?' selected':''),nums.join('  ')])
+    const ids=b.available(0,b.line(0,k),Rink.penalties.sizes()[0]);
+    const avg=s.stamina?' · '+Math.round(Rink.stamina.mean(0,ids))+'%':'';
+    choices.push(['Звено '+(k+1)+avg+(chosen?'  ✓':''),()=>command(b.choose(0,k)),
+     'linePick'+(chosen?' selected':''),s.stamina?ids.map(n=>'№'+n).join('  '):nums.join('  ')])
    }
    if(live||before)choices.push(['Заменить игрока',players,'','Выбери, кто уходит и кто выходит.']);
    if(!live&&!c.pull)choices.push(['Сменить голкипера · №'+(c.goal===1?30:1),()=>command(b.replaceGoalie(0)),'',info(c.goal===1?30:1)]);
    choices.push(['Автосмена звеньев · '+(c.auto?'Вкл':'Выкл'),()=>{
-    c.auto=!c.auto;show()
-   },'','При владении или на остановке. Вратарь вручную.'])
+    b.setAuto(0,!c.auto);show()
+   },'',s.stamina?'По усталости, при безопасном владении или свистке. Вратарь вручную.':'При владении или на остановке. Вратарь вручную.'])
   }
   choices.push(['Продолжить',ui.resumeGame,'hot'],['Назад',back,'muted']);
-  panel('Замены',ice+note+warningText,choices)
+  panel('Замены',ice+note+(s.stamina?'Запас сил в % · у звена показано среднее.<br>':'')+warningText,choices)
  }
  function players(){
   from=0;
   panel('Кого заменить?','Выбери полевого по номеру на свитере.',[
-   ...b.base(0).map(m=>['№'+m.number+(m===s.user?' · Под управлением':'')+(m===s.p.holder?' · С шайбой':''),()=>reserve(m.number),'linePick',info(m.number)]),
+   ...b.base(0).map(m=>['№'+m.number+energy(m.number)+(m===s.user?' · Под управлением':'')+(m===s.p.holder?' · С шайбой':''),()=>reserve(m.number),'linePick',info(m.number)]),
    ['Назад',back,'muted']])
  }
  function reserve(n){
   from=n;
   panel('Вместо №'+n,'На скамейке доступны свободные игроки. Удалённые вернутся по таймеру.',[
-   ...b.reserve(0).map(a=>['№'+a+' · Звено '+(1+Math.floor(Rink.penalties.roster(0).indexOf(a)/5)),
+   ...b.reserve(0).map(a=>['№'+a+energy(a)+(s.stamina&&Rink.stamina.percent(0,a)>=85?' · Готов':'')+' · Звено '+(1+Math.floor(Rink.penalties.roster(0).indexOf(a)/5)),
     ()=>command(b.swap(0,n,a)),'linePick',info(a)]),['Назад',back,'muted']])
  }
  function drills(){

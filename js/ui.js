@@ -284,8 +284,19 @@ function heightHUD(q){
  $('keys').hidden=view.touch||view.w<460;
  write($('keys'),pass+' · '+q.low+'     '+shoot+' · '+q.high+'     '+again+' · следующий эпизод     '+hint('pause')+' · пауза')
 }
+function staminaHUD(){
+ const m=state.user,bar=$('energy'),on=!!(state.stamina&&!state.penaltyShot&&!state.benchPractice&&!state.penaltyPractice&&!state.contactLab&&m?.card?.pos<3&&m.t===0);
+ bar.hidden=!on;$('homeScore').classList.toggle('hasEnergy',on);
+ if(!on)return;
+ const v=Rink.stamina.percent(0,m.number),label='№'+m.number+'  '+v+'%';
+ if(bar.textContent===label)return;
+ write(bar,label);bar.setAttribute('aria-label','Игрок №'+m.number+' · запас сил '+v+'%');
+ bar.style.setProperty('--value',v+'%');
+ bar.style.setProperty('--fill',v<30?'#ff785f':v<60?'#ffcb59':'#51e7bf')
+}
 function showHUD(){
  if(view.screen!=='play')return;
+ staminaHUD();
  $('strength').hidden=true;$('hud').classList.remove('uneven');
  if(state.airDrill){heightHUD(state.airDrill);return}
  $('pad').classList.remove('airLesson');

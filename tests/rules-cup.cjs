@@ -82,10 +82,14 @@ for(const [size,w,h] of [[16,390,844],[32,844,390],[32,1280,720]]){
  g.bench.choose(0,2);g.bench.replaceGoalie(0);
  live();const target=g.bench.base(1)[1];
  assert.ok(g.penalties.signal(target,'hook',null,{stop:true}));restart();
- assert.equal(s.rules.box.calls.length,1);s.time=17.25;g.ui.pauseGame();click('К сетке Кубка');
+ assert.equal(s.rules.box.calls.length,1);s.time=17.25;
+ s.stamina[1][target.number].value=52.75;
+ s.stamina[0][s.user.number].value=39.25;
+ const energy=clone(g.stamina.save());
+ g.ui.pauseGame();click('К сетке Кубка');
  assert.equal(s.difficulty,'normal');click('Главное меню');
  assert.equal(storage.get(quick),fast);
- load(w,h);menu();click('Продолжить матч');assert.equal(s.time,17.25);
+ load(w,h);menu();click('Продолжить матч');assert.equal(s.time,17.25);assert.deepEqual(clone(g.stamina.save()),energy);
  assert.equal(s.rules.period,2);assert.equal(s.rules.box.calls[0].number,target.number);
  assert.equal(g.bench.entry(0).index,2);assert.equal(g.bench.goalie(0).number,30);
  assert.equal(s.clubs[1].id,C.pair(initial)[1]);assert.equal(s.rules.rulesetId,'nhl');
@@ -103,6 +107,7 @@ for(const [size,w,h] of [[16,390,844],[32,844,390],[32,1280,720]]){
   const before=read();
   click('Главное меню');load(w,h);menu();assert.deepEqual(read(),before);
   click('Играть 5×5');assert.equal(s.clubs[1].id,C.pair(before)[1]);assert.equal(s.rules.period,1);
+  assert.ok(g.stamina.save().every(team=>Object.values(team).every(v=>v===100)));
   assert.equal(s.rules.box.calls.length,0);assert.equal(s.score.join(),'0,0');assert.ok(!s.ot);
   finish(4,1)
  }

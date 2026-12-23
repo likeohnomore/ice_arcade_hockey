@@ -20,16 +20,19 @@ Rink.bench=(()=>{
  function init(){
   s.benchPractice=null;
   s.bench=s.rules?[0,1].map(t=>({
-   index:0,order:line(t,0),auto:automatic(t),goal:1,pull:false,locked:false,
-   age:0,queue:[],route:null,next:0,reason:'',note:'',until:0
+   index:0,order:line(t,0),auto:automatic(t)||!!s.stamina&&Rink.stamina.preference(),goal:1,pull:false,locked:false,
+   age:0,reviewAt:0,queue:[],route:null,next:0,reason:'',note:'',until:0
   })):null
  }
  function announce(t,text){
   const c=entry(t);c.note=text;c.until=s.age+2.1
  }
  function lineup(t,n){
-  const c=entry(t),pool=roster(t);
-  const preferred=c?.fixed||c?.order||pool;
+  const c=entry(t);
+  return available(t,c?.fixed||c?.order||roster(t),n)
+ }
+ function available(t,preferred,n){
+  const pool=roster(t);
   return [...new Set([...preferred,...pool])].filter(k=>!reserved(t,k)).slice(0,n)
  }
  function reserve(t){
@@ -38,7 +41,9 @@ Rink.bench=(()=>{
  }
  function numberForExtra(t){
   const c=entry(t);
-  return reserve(t).find(n=>!c.order.includes(n))||reserve(t)[0]
+  const choices=reserve(t);
+  if(s.stamina)choices.sort((a,b)=>Rink.stamina.value(t,b)-Rink.stamina.value(t,a));
+  return choices.find(n=>!c.order.includes(n))||choices[0]
  }
  function restore(v){
   if(!s.bench||!Array.isArray(v))return;
@@ -74,18 +79,37 @@ Rink.bench=(()=>{
    for(const m of s.men)if(m.t===t)m.changing=false
   }
  }
+ // Сравниваем именно тех, кто может выйти. При равенстве даём ход следующему звену.
+ function fresh(t,live){
+  const c=entry(t);
+  if(!s.stamina)return c.age>=(live?42:30)?(c.index+1)%3:null;
+  if(c.age<8)return null;
+  const a=Rink.stamina,on=base(t).map(m=>m.number).filter(n=>!reserved(t,n));
+  if(!on.length)return null;
+  const avg=a.mean(t,on),low=Math.min(...on.map(n=>a.value(t,n)));
+  if(avg>(live?55:62)&&low>(live?30:37))return null;
+  const count=live?on.length:Rink.penalties.sizes()[t];
+  let best=null,score=avg+(low<=24?5:12);
+  for(let i=1;i<=3;i++){
+   const k=(c.index+i)%3,ids=available(t,line(t,k),count),v=a.mean(t,ids);
+   if(ids.length===count&&v>score&&ids.some(n=>!on.includes(n))){score=v;best=k}
+  }
+  return best
+ }
  function reset(reason){
   if(!s.bench)return;
   for(const t of [0,1]){
    const c=entry(t);
+   const queued=c.queue.length>0;
    c.queue=[];c.route=null;c.next=0;
    if(!['icing','load'].includes(reason)){c.locked=false;c.fixed=null}
    if(['period','overtime','attempt','goal','start'].includes(reason)){c.pull=false;c.reason=''}
-   let changed=c.pendingChanges;
+   let changed=c.pendingChanges||(!c.locked&&queued);
    c.pendingChanges=false;
-   if(reason!=='load'&&c.auto&&!c.locked&&c.age>=30&&!c.pull&&
-      !s.benchPractice&&!s.penaltyPractice&&!s.ruleDrill&&reason!=='attempt'){
-    c.index=(c.index+1)%3;c.order=line(t,c.index);c.age=0;changed=true
+   if(!changed&&!['load','start','attempt'].includes(reason)&&c.auto&&!c.locked&&!c.pull&&
+      !s.benchPractice&&!s.penaltyPractice&&!s.ruleDrill&&!s.contactLab){
+    const k=fresh(t,false);
+    if(k!==null){c.index=k;c.order=line(t,k);c.age=0;changed=true;c.autoOrder=true}
    }
    if(changed&&reason!=='load'&&reason!=='attempt'){
     const before=base(t).map(m=>m.number).filter(n=>!reserved(t,n));
@@ -93,8 +117,11 @@ Rink.bench=(()=>{
     const incoming=after.filter(n=>!before.includes(n));
     const outgoing=before.filter(n=>!after.includes(n));
     for(let i=0;i<Math.min(incoming.length,outgoing.length);i++)stats(t,outgoing[i],incoming[i],false)
+    if(s.stamina&&c.autoOrder&&incoming.length>1)announce(t,'На льду звено '+(c.index+1))
    }
   }
+  // Перед перерывом оцениваем сыгранную смену. Отдых начисляется один раз.
+  if(reason==='period'||reason==='overtime')Rink.stamina?.interval()
  }
  function newSkater(t,i,n,spot){
   const m=Rink.match.player(t,i,spot.x,spot.y);m.number=n;Rink.rosters?.bind(m);
@@ -129,7 +156,13 @@ Rink.bench=(()=>{
   if(!open()||blocked(t)||!entry(t).queue.length)return false;
   const c=entry(t),on=base(t).map(m=>m.number);
   cancel(t);c.order=[...new Set([...on,...c.order,...roster(t)])].slice(0,5);
-  c.age=0;announce(t,'Оставляем состав');return true
+  c.age=0;c.autoOrder=false;announce(t,'Оставляем состав');return true
+ }
+ function setAuto(t,on){
+  const c=entry(t);
+  c.auto=on;
+  if(!on&&c.autoOrder&&c.queue.length)keep(t);
+  if(!t&&s.stamina)Rink.stamina.remember(on)
  }
  function stats(t,out,n,live){
   s.stats.changes[t]++;
@@ -176,6 +209,7 @@ Rink.bench=(()=>{
   const c=entry(t);
   if(!open()||!c||!!want===c.pull||want&&(blocked(t)||s.phase==='goal'||s.phase==='whistle'||!numberForExtra(t)))return false;
   if(want&&s.p.frozen?.t===t)return false;
+  if(want&&c.autoOrder&&c.queue.length)keep(t);
   if(c.route){c.route.m.changing=false;c.route=null;s.lines[t].next=0}
   c.pull=!!want;c.reason=reason;c.extraNumber=null;
   record('goalieOrder',{team:t,pull:c.pull,reason});
@@ -235,7 +269,7 @@ Rink.bench=(()=>{
   if(current){
    const m=current.m;
    if(!s.men.includes(m)||!free(m)||current.back!==back||
-     (!s.aiOnly&&m===s.user)||s.age-current.at>6.5||current.auto&&!safe(t)&&dist(m,gatePos)>83){
+     (!s.aiOnly&&m===s.user)||s.age-current.at>6.5||current.auto&&!safe(t,true)){
     m.changing=false;c.route=null;s.lines[t].next=0;c.next=s.age+.17
    }else if(dist(m,gatePos)<=20&&B-m.x<=5*FT)exchange(t,current);
    return
@@ -247,7 +281,7 @@ Rink.bench=(()=>{
   }
   const who=s.men.filter(m=>m.t===t&&free(m)&&
    (back||c.queue.some(q=>q.from===m.number))&&(!c.autoOrder||back||s.aiOnly||m!==s.user));
-  const price=m=>dist(m,gatePos)+(m===s.user&&!s.aiOnly?950:0)+(back&&!m.extra?86:0);
+  const price=m=>dist(m,gatePos)+(c.autoOrder&&!back&&s.stamina?4*Rink.stamina.value(t,m.number):0)+(m===s.user&&!s.aiOnly?950:0)+(back&&!m.extra?86:0);
   const m=who.sort((a,b)=>price(a)-price(b))[0];
   if(!m)return;
   if(!s.aiOnly&&m===s.user){
@@ -300,8 +334,11 @@ Rink.bench=(()=>{
   const l=Math.hypot(x,y)||1;
   m.motion=[x/l,y/l,r>75,null,false];return true
  }
- function safe(t){
-  return s.p.holder?.t===t&&(s.p.y-M)*dir(t)>40&&!s.pin&&!s.rules.delay&&!s.rules.box.pending.length
+ function safe(t,underway=false){
+  // Передача своей команде в атаке не должна срывать уже начатый выезд.
+  const p=s.p,pass=underway&&!p.holder&&!p.shot&&p.last?.t===t&&p.target?.t===t&&p.flight>0;
+  return !entry(t).pull&&!!goalie(t)&&!goalie(t).transit&&!extra(t)&&
+   s.lines[t].all.length===s.lines[1-t].all.length&&(p.holder?.t===t||pass)&&(p.y-M)*dir(t)>(underway?0:40)&&!s.pin&&!s.rules.delay&&!s.rules.box.pending.length
  }
  function decide(t){
   const c=entry(t),r=s.rules,diff=s.score[1-t]-s.score[t],p=s.p;
@@ -317,16 +354,24 @@ Rink.bench=(()=>{
   if((late||delayed)&&p.holder?.t===t&&!s.pin&&!r.delay&&
     (p.y-M)*dir(t)>(delayed?0:80)&&s.age-p.controlAt>.18&&s.time>3.1)
    toggle(t,true,delayed?'delay':'late');
-  else if(c.auto&&c.age>42&&!c.queue.length&&safe(t)&&!late&&s.time>8&&
-    s.lines[t].all.length===s.lines[1-t].all.length)choose(t,(c.index+1)%3,true)
+  return late||delayed
+ }
+ function rotate(t){
+  const c=entry(t);
+  if(!c.auto||c.pull||c.queue.length||c.route||c.age<8||s.age<c.reviewAt||
+   (!(s.ot&&s.rules.stage!=='cup')&&s.time<=8)||!safe(t))return;
+  c.reviewAt=s.age+.4;
+  const k=fresh(t,true);
+  if(k!==null)choose(t,k,true)
  }
  function tick(){
   if(!eligible()||s.phase!=='live')return;
+  Rink.stamina?.tick();
   for(const t of [0,1]){
    const c=entry(t);c.locked=false;c.fixed=null;c.age+=s.clockStep;
    if(!s.benchPractice&&!s.penaltyPractice){
-    if(automatic(t))decide(t);
-    else if(c.auto&&!c.pull&&c.age>42&&!c.queue.length&&safe(t)&&s.time>8)choose(t,(c.index+1)%3,true)
+    const priority=automatic(t)&&decide(t);
+    if(!priority&&!s.contactLab)rotate(t)
    }
    if(c.pull&&s.p.frozen?.t===t)toggle(t,false,'cover');
    route(t)
@@ -343,7 +388,12 @@ Rink.bench=(()=>{
    text.push(side+' '+(absent.length===2?(s.keepers.length?'меняют ВР':'без вратарей'):g?(entry(g.t).pull?'снимают ВР':'возврат ВР'):'без вратаря'))
   }else if(c.pull)text.push('Снимаем вратаря');
   else if(c.locked&&stopped())text.push('Проброс · смена закрыта');
-  else if(c.route||c.queue.length)text.push('Смена · '+c.queue.length+' ост.');
+  else if(c.route||c.queue.length){
+   const q=c.route?.job;
+   if(q)text.push('№'+q.from+' → №'+q.to);
+   else if(!c.autoOrder||!s.stamina)text.push('Смена · '+c.queue.length+' ост.');
+   else if(s.age<c.until)text.push(c.note)
+  }
   else if(s.age<c.until)text.push(c.note);
   if(!text.length)return '';
   const clocks=[0,1].map(t=>Rink.penalties.active(t).sort((a,b)=>a.left-b.left)[0]).filter(Boolean);
@@ -351,5 +401,5 @@ Rink.bench=(()=>{
   return count+' · '+text.join(' · ')
  }
  return {init,reset,save,restore,open,eligible,blocked,base,extra,goalie,goalName,line,gate,entry,reserve,
-  lineup,lineupGoalie,choose,swap,toggle,replaceGoalie,keep,guard,tick,stop,skate,message}
+  available,setAuto,lineup,lineupGoalie,choose,swap,toggle,replaceGoalie,keep,guard,tick,stop,skate,message}
 })();

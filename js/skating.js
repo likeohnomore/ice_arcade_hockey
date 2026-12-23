@@ -142,7 +142,8 @@ function move(s,x,y,fast,focus,brake=false){
    if(s===state.user){playSound('push');spray(s,5)}
   }
   s.sprint=approach(s.sprint,boost?1:0,dt*6.8);
-  const speedCap=mix(tune.speed,tune.sprint,s.sprint)*(s.skill?.speed??1)*(s.back?.78:1)*(charging?.83:1);
+  const tired=state.stamina?Rink.stamina.fatigue(s):0;
+  const speedCap=mix(tune.speed,tune.sprint,s.sprint)*(1-tired*(.1+.09*s.sprint))*(s.skill?.speed??1)*(s.back?.78:1)*(charging?.83:1);
   let u=v;
   if(brake||stop)u=Math.max(0,v-(brake?tune.brake*(s.skill?.turn??1):985)*dt);
   else if(m<=.08)u=Math.max(0,v-(tune.drag+v*.31)*dt);
@@ -153,7 +154,7 @@ function move(s,x,y,fast,focus,brake=false){
    // Усилие сильнее в середине толчка. На прямой скорости выравниваются.
    const thrust=.89+.23*abs(sin(s.step))+(s.startBurst>0?.36:0);
    const target=speedCap*(padRun?1:m);
-   u=approach(v,target*(1-.26*Math.min(1,abs(da))),dt*(v>target?487:tune.push*thrust*(s.skill?.accel??1)*(1-.74*s.balance)))
+   u=approach(v,target*(1-.26*Math.min(1,abs(da))),dt*(v>target?487:tune.push*thrust*(1-.26*tired)*(s.skill?.accel??1)*(1-.74*s.balance)))
   }
   s.vx=u*cos(s.course);s.vy=u*sin(s.course);
   let look=m>.08?s.course:s.face;

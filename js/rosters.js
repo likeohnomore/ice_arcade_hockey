@@ -63,7 +63,8 @@ Rink.rosters=(()=>{
      share:(team-65)/40,risk:(risk-50)/50,calm:(calm-65)/40,
      draw:(v[1]-80)*.003+(v[4]-80)*.002})
    }
-   return {name:list[i],number,pos,line,v,traits,hand,skill,grade:grade(v,pos),role:role(v,pos)}
+   const endurance=pos===3?null:64+mix(seed*65536+number*32+i)%33;
+   return {name:list[i],number,pos,line,endurance,v,traits,hand,skill,grade:grade(v,pos),role:role(v,pos)}
   });
   const mean=group=>group.reduce((sum,c)=>sum+c.grade,0)/group.length;
   const average=mean(cards),units=[c=>c.pos<2,c=>c.pos===2,c=>c.pos===3].map(f=>mean(cards.filter(f)));
