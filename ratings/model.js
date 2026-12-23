@@ -10,7 +10,7 @@ const Lab=(()=>{
    scene('Техника','Приём шайбы','Принято','%','Игрок двигается навстречу и подстраивается под передачу. Оба принимают одни и те же пасы.','Сложный пас'),
    scene('Бросок','Бросок в угол','В мишень','%','Цель в 10 м. Скорость и точность зависят от броска. Включи «Равная скорость», чтобы сравнить только разброс. Попадание засчитываем, если шайба прошла в ворота в пределах жёлтой полосы.','С ходу'),
    scene('Пас','Передача партнёру','Точно','%','Партнёр с техникой 80 идёт навстречу с 11 м. Прессинг увеличивает ошибку при выпуске.','Под давлением'),
-   scene('Физика','Силовой приём','Шайба выбита','%','Встречаем одного и того же соперника. Скорость сближения и угол контакта меняются от попытки к попытке.','Соперник сильнее'),
+   scene('Физика','Силовой приём','Шайба выбита','%','Цветной игрок проводит силовой, белый ведёт шайбу. Пунктир продолжает исходный курс, зелёная линия показывает путь после удара. Измеряем разницу через 0,2 с. Выбитая шайба может достаться любому. Переключатель меняет физику соперника с 80 на 90.','Соперник с физикой 90'),
    scene('Защита','Отбор клюшкой','Выбито','%','Защитник делает один выпад по открытой шайбе. Измеряем время до реального выпада. После него защитник продолжает движение.','В быстром темпе'),
    scene('Хват','Бросок с фланга','В мишень','%','На левом фланге правый хват разворачивает крюк к центру. Сравни одинаковые броски, затем смени фланг.','Левый фланг')
   ],[
@@ -52,11 +52,12 @@ const Lab=(()=>{
  }
  // Все множители нейтральны при 80. Дальняя нижняя часть шкалы сжата.
  const rel=v=>v>=60?v-80:-20+(v-60)*.35;
+ const support=delta=>Math.exp(.014*delta);
  function factors(c){
   const [sk,tech,shot,pass,strength,def]=c.field.map(rel);
   const [read,pos,slide,soft,reset,stick]=c.goal.map(rel);
   return {speed:1+.004*sk,accel:1+.008*sk,turn:1+.007*sk,catch:1+.013*tech,shot:1+.007*shot,
-   spread:Math.exp(-shot*.026),pass:Math.exp(-pass*.026),strength:1+.01*strength,poke:1+.01*def,delay:.1-.0017*def,
+   spread:Math.exp(-shot*.026),pass:Math.exp(-pass*.026),strength:support(strength),poke:1+.01*def,delay:.1-.0017*def,
    read:1-read*.015,position:1-pos*.018,slide:1+slide*.015,soft:1+soft*.006,reset:1-reset*.022,outlet:Math.exp(-stick*.026)}
  }
  // Ни цвет, ни номер, ни сила игрока не участвуют в выборе условий.
@@ -66,7 +67,7 @@ const Lab=(()=>{
  }
  function shotList(seed,n){
   const f=noise(seed,n),center=()=>f()+f()-1;
-  return {a:f(),b:f(),c:f(),d:f(),err:center(),aim:center(),height:center(),side:f()>.5?1:-1}
+  return {n,a:f(),b:f(),c:f(),d:f(),err:center(),aim:center(),height:center(),side:f()>.5?1:-1}
  }
  function unit(t,x,y,a=0,side=1){
   const u=match.player(t,1,x,y);
@@ -225,26 +226,58 @@ const Lab=(()=>{
    save(true,true);return end(+ok,ok?'Приём':p.deflected?'Рикошет':'Мимо',Math.abs(error)*distance/Math.abs(path.tipY-startY)/metre*100)
   }
   if(group===0&&id===4){
-   const u=unit(0,0,674,-Math.PI/2,c.hand),h=unit(1,(e.b-.5)*12,610,0,-1);
-   u.lab=F;h.lab={strength:hard?1.12:1};
-   u.vy=-90-e.c*108;h.vx=40+e.d*67;h.x-=h.vx*.19;
-   h.vy=30-e.a*186;h.braking=e.d*.35;u.drive=h.drive=.8;
-   // Встречный ход даёт и слабому игроку шанс на чистый контакт.
-   if(e.b<.13){
-    h.vx=16+e.d*16;h.vy=125+e.c*82;h.x=-h.vx*.1;
-    h.face=h.course=h.glance=Math.atan2(h.vy,h.vx);
-    h.braking=0;h.lean=.5*e.a;u.vy=-158-e.d*55
-   }
-   setup([u,h]);carry(h);save();R.shoulder.start(u,-Math.PI/2);
-   for(let i=0;i<79;i++){
-    tick();if(u.rush>0)R.shoulder.stride(u);
-    motion(u);motion(h);u.rush=Math.max(0,u.rush-dt);
+   // Один и тот же разбег и коридор для обоих профилей. Задаём скорость
+   // владельца и боковой зазор, а не результат столкновения.
+   const trial=e.n??0,d=e.side;
+   const [across,along,offset]=[
+    [116,-56,1], [92,116,1], [116,-103,2], [152,-45,2],
+    [28,199,0], [89,-78,2], [125,-8,3], [116,-68,9]
+   ][trial%8];
+   const vx=d*(across+32*(e.d-.5)),vy=along+55*(e.b-.5);
+   const u=unit(0,0,666,-Math.PI/2,c.hand);
+   u.lab={strength:F.strength,bladeTransfer:.14};u.vy=-105-e.c*142;
+   const aim=-Math.PI/2,meet=.14;
+   const x=d*(offset+e.err*3)-vx*meet;
+   const y=u.y-R.shoulder.travel(u,aim,meet)-2*geo.bodyR-vy*meet;
+   // Чередуем ведение ближней и дальней стороной, сохраняя хват в паре.
+   const h=unit(1,x,y,Math.atan2(vy,vx),Math.floor(trial/8)%2?-d:d);
+   h.number=24;
+   h.lab={strength:support(rel(hard?90:80))};
+   h.vx=vx;h.vy=vy;u.drive=h.drive=.8;
+   setup([u,h]);carry(h);R.shoulder.start(u,aim);save();
+   let contact=null,impact=0,stun=0,mark=null,measureAt=0,pickup=0;
+   for(let i=0;i<Math.round(.6/dt);i++){
+    tick();
+    for(const a of actors)for(const key of ['rush','lock','stun','down','cool'])a[key]=Math.max(0,a[key]-dt);
+    // После удара защитник сначала скользит, затем тянется за свободной
+    // шайбой. Нападающий пытается продолжить проход. Подбор ведёт движок.
+    const chase=impact>0&&time-impact>.12&&!p.holder;
+    const dist=chase?Math.max(1,R.dist(u,p)):1;
+    skating.move(u,chase?(p.x-u.x)/dist:0,chase?(p.y-u.y)/dist:0,false);
+    skating.move(h,vx/tune.speed,vy/tune.speed,false);
     physics.collide();
-    if(p.holder)Object.assign(p,h.stick);else {p.vx*=.99;p.vy*=.99;p.x+=p.vx*dt;p.y+=p.vy*dt}
-    save()
+    if(!contact&&s.events.length){
+     contact=s.events.find(v=>v.type==='shoulder');
+     if(contact){
+      impact=time;stun=h.stun;
+      // До первого контакта нападающий идёт по прямой с заданной скоростью.
+      mark={x:h.x,y:h.y,vx,vy};measureAt=i+Math.round(.2/dt)
+     }
+    }
+    const loose=!p.holder;
+    physics.battle();
+    if(loose&&p.holder)pickup=time;
+    if(mark&&i===measureAt){
+     const x=mark.x+vx*(time-impact),y=mark.y+vy*(time-impact);
+     Object.assign(mark,{time,x0:x,y0:y,x1:h.x,y1:h.y,cm:100*R.dist({x,y},h)/metre})
+    }
+    save(true,time===impact||time===pickup||i===measureAt)
    }
-   const x=s.events.find(v=>v.type==='shoulder');
-   return end(+!p.holder,x?{knock:'Потеря',fall:'Сбит с ног',hold:'Устоял',brush:'Касание'}[x.kind]:'Мимо',x?.force||0)
+   const kind=contact?.kind||'miss';
+   const lost=s.stats.dislodged[u.t]>0;
+   const owner=p.holder===u?'checker':p.holder===h?'carrier':'loose';
+   guide={kind,impact,stun,mark,pickup,owner,closing:contact?.closing||0};
+   return end(+lost,{knock:'Потеря',fall:'Сбит с ног',hold:'Устоял',brush:'Касание',miss:'Мимо'}[kind],contact?.force||0)
   }
   if(group===0&&id===5){
    const d=e.side;

@@ -125,25 +125,21 @@ const Replay=(()=>{
   const w=width/2,h=height,small=width<540;
   const f=pose(a,t),tilt=group===1&&id!==5?.6:.73,z=Math.sqrt(1-tilt*tilt);
   c.save();c.translate(j*w,0);c.beginPath();c.rect(0,0,w,h);c.clip();ice(w,h);
-  const checking=group===2&&id===0;
+  const checking=group===2&&id===0,body=group===0&&id===4;
   const rush=group===2&&(id===2||id===3);
   const bh=small?12:17;if(!checking)boards(w,bh);
   const decision=checking||group===2&&(id===1||id===4);
   const shapes=r.flatMap(f=>f.frames.flatMap(o=>o.pts)),ps=r.flatMap(f=>f.frames.map(o=>o.p).filter(Boolean));
   const xs=shapes.map(q=>q.x).concat(ps.map(q=>q.x)),ys=shapes.map(q=>q.y).concat(ps.map(q=>q.y));
   if(a.goal){xs.push(-40,40);ys.push(Rink.G-26)}
+  // У силового масштаб и положение камеры фиксированы на протяжении
+  // обеих попыток. Включаем также точку, где оказался бы игрок без толчка.
+  if(body)for(const z of r){
+   const m=z.guide.mark;
+   if(m){xs.push(m.x0);ys.push(m.y0)}
+  }
   let xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
   // Координаты камеры одинаковы для двух игроков. Поля оставляют место для клюшек.
-  if(group===0&&id===4){
-   // Обе камеры сопровождают одну и ту же пару. Отскок и падение остаются в кадре.
-   const scene=r.map(z=>pose(z,t));
-   const objects=scene.flatMap(o=>[...o.pts,o.p]);
-   const xx=objects.map(q=>q.x),yy=objects.map(q=>q.y);
-   const cx=(Math.min(...xx)+Math.max(...xx))/2,cy=(Math.min(...yy)+Math.max(...yy))/2;
-   const ex=Math.max(54,(Math.max(...xx)-Math.min(...xx))/2);
-   const ey=Math.max(72,(Math.max(...yy)-Math.min(...yy))/2);
-   xmin=cx-ex;xmax=cx+ex;ymin=cy-ey;ymax=cy+ey
-  }
   if(group===0&&id===5){xmin=Math.min(-61,xmin);xmax=Math.max(61,xmax);ymin=515;ymax=644}
   if(rush&&id===2){xmin=-82;xmax=82;ymin=Rink.G-26;ymax=Rink.G+181}
   if(rush&&id===3){
@@ -169,9 +165,10 @@ const Replay=(()=>{
    xmin=Math.min(id===6?-97:-42,xmin);xmax=Math.max(id===6?97:42,xmax);
    ymin=Rink.G-26;ymax=Rink.G+10*Lab.metre
   }
-  const k=Math.min((w-18)/(xmax-xmin+63),(h-45)/((ymax-ymin)*tilt+67));
+  const k=body?Math.min((w-14)/(xmax-xmin+46),(h-67)/((ymax-ymin)*tilt+44)):
+   Math.min((w-18)/(xmax-xmin+63),(h-45)/((ymax-ymin)*tilt+67));
   const X=x=>w*.5+(x-(xmin+xmax)/2)*k;
-  const Y=y=>h*.53+12+(y-(ymin+ymax)/2)*tilt*k;
+  const Y=y=>(body?h*.5+7:h*.53+12)+(y-(ymin+ymax)/2)*tilt*k;
   const ink=team[j];
   if(checking){
    const d=a.guide.side,b=X(d*Rink.B),y=Y(Rink.M);
@@ -188,6 +185,27 @@ const Replay=(()=>{
    line(b,0,b,h,'#eaa632',3);
    line(b-d*6,0,b-d*6,h,'#ffffff',5);
    line(X(0),0,X(0),h,'#b745573d',3)
+  }else if(body){
+   const g=a.guide,m=g.mark;
+   // Общая неподвижная разметка показывает реальное перемещение при панорамировании.
+   const y=Y(Rink.M);
+   line(0,y,w,y,'#b745573d',3);
+   oval(X(0),y,49*k,49*k*tilt,null,'#b745572e',2);
+   if(m&&t>=g.impact){
+    const x0=X(m.x0),y0=Y(m.y0),track='#036a66';
+    c.setLineDash([4,3]);line(X(m.x),Y(m.y),x0,y0,'#3c506f',2);c.setLineDash([]);
+    oval(x0,y0,4,3,'#ecf7ff','#3c506f',1.6);
+    c.beginPath();c.strokeStyle=track;c.lineWidth=small?2.3:3;
+    c.moveTo(X(m.x),Y(m.y));
+    for(const frame of a.frames)if(frame.time>=g.impact&&frame.time<=t&&frame.time<=m.time)
+     c.lineTo(X(frame.pts[1].x),Y(frame.pts[1].y));
+    if(t<m.time)c.lineTo(X(f.pts[1].x),Y(f.pts[1].y));
+    c.stroke();
+    if(t>=m.time){
+     line(x0,y0,X(m.x1),Y(m.y1),'#106d687a',1.5);
+     oval(X(m.x1),Y(m.y1),4,3,track,'white',1)
+    }
+   }
   }else if(a.goal){
    cage(X(0),Y(Rink.G),k,tilt);
    if(Number.isFinite(a.guide?.x)&&Number.isFinite(a.guide?.y)){
@@ -248,15 +266,28 @@ const Replay=(()=>{
    player(m,X(m.x),Y(m.y),k*(m.keeper?Rink.geo.keeperUnit:Rink.geo.modelUnit),false,tilt,f.time)
   }
   if(f.p&&!f.p.held){
-   const trace=a.frames.filter(o=>o.time<=t&&o.p);
+   const trace=a.frames.filter(o=>o.time<=t&&o.p&&(!body||o.time>t-.09));
    c.beginPath();c.strokeStyle=ink+'8e';c.lineWidth=2;
    for(const b of trace)c.lineTo(X(b.p.x),Y(b.p.y)-b.p.z*z*k);
    c.stroke();
    const x=X(f.p.x),y=Y(f.p.y),high=f.p.z*k*z;
+   if(body){
+    const g=a.guide,loose=a.value&&t>=g.impact&&(!g.pickup||t<g.pickup);
+    const mine=g.owner==='checker'&&t>=g.pickup;
+    oval(x,y,small?6.7:9,small?6:8,loose?'#ffd145':'#ffffff66',loose?'#b27300':mine?ink:'#465b70',2)
+   }
    oval(x,y,5,3,'#132c4450');oval(x,y-high,4,3.3,'#08182b','#fff',1.2)
   }
   badge('№'+names[j],8,8,ink,small?11:13);
-  if(rush){
+  if(body){
+   const g=a.guide;
+   const picked=g.pickup&&t>=g.pickup;
+   const label=picked?(g.owner==='checker'?'Подбор №'+names[j]:'Подбор №24'):
+    !g.impact?(t<Rink.tune.checkTime?'Сближение':'Мимо'):t<g.impact?'Сближение':
+    g.kind==='fall'?'Сбит с ног':a.value?'Шайба выбита':g.kind==='brush'?'Касание':'Устоял';
+   const tone=t<g.impact||!g.impact?'#0b2a46ed':a.value&&!(picked&&g.owner==='carrier')?'#006862':'#874716';
+   badge(label,w-7,h-30,tone,small?11:13,true)
+  }else if(rush){
    const g=a.guide,done=t>=g.finish-1e-6;
    const opening=id===2?(g.covered?'Под опекой':'Открыт'):(g.covered?'Центр прикрыт':'Центр открыт');
    const label=t<g.cue?opening:done?g.note:a.caption;

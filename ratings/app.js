@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),L=Lab;
- const key='led.ratings.0501.lab-c',fields=['field','goal','mind'],titles=[L.field,L.goal,L.mind];
+ const key='led.ratings.0501.lab-d',fields=['field','goal','mind'],titles=[L.field,L.goal,L.mind];
  const nums=[91,97],opts=['Крайний','Центр','Защитник'];
  const round=(n,k=0)=>n.toFixed(k).replace('.',',');
  const word=(v,k)=>round(v,k.scale)+(k.unit==='%'?'':' ')+k.unit;
@@ -30,6 +30,7 @@
  }
  const isRace=()=>!cfg.group&&!cfg.id;
  const isHand=()=>cfg.group===0&&cfg.id===6;
+ const body=()=>cfg.group===0&&cfg.id===4;
  const isShot=()=>cfg.group===0&&cfg.id===2;
  const aggression=()=>cfg.group===2&&cfg.id===0;
  const isDecision=()=>cfg.group===2;
@@ -46,7 +47,8 @@
   $('quick').textContent=isHand()?'Левый и правый':'70 и 90';
   $('probe').hidden=!isDecision()&&!isShot();
   $('lockSpeed').hidden=!isShot();$('fixed').checked=cfg.fixed;
-  $('decisions').hidden=!isDecision()&&!timing();
+  $('decisions').hidden=!isDecision()&&!timing()&&!body();
+  if(body())$('option').textContent='Физика соперника · '+(cfg.hard?90:80);
   $('dispersion').hidden=!isShot()&&!isHand();
   const prompts=[
    'У борта можно закрыть проход в центр или рискнуть и пойти в корпус.',
@@ -111,7 +113,15 @@
     const err=report.rows.reduce((s,r)=>s+Math.abs(r[j].guide.cm),0)/report.rows.length;
     return '<strong>Ошибка · '+round(err,1)+' см</strong><br>Скорость · '+round(v,1)+' км/ч'
    }
-   if(i===4)return 'Сила контакта · '+round(v)+' ед.';
+   if(i===4){
+    const hits=report.rows.map(r=>r[j]),count=f=>hits.filter(f).length;
+    const contacts=hits.filter(r=>r.guide.mark);
+    const cm=contacts.length?round(contacts.reduce((n,r)=>n+r.guide.mark.cm,0)/contacts.length)+' см':'—';
+    return '<div class="breakdown"><span>Выбил шайбу <b>'+count(r=>r.value)+' из '+hits.length+'</b></span>'+
+     '<span>Подобрал сам <b>'+count(r=>r.guide.owner==='checker')+'</b></span>'+
+     '<span>Сбил с ног <b>'+count(r=>r.guide.kind==='fall')+'</b></span>'+
+     '<span>Промахи <b>'+count(r=>!r.guide.impact)+'</b></span></div>'
+   }
    if(i===5)return 'До выпада · '+round(v)+' мс';
    if(i===3)return 'Отклонение · '+round(v)+' см'
   }
@@ -158,7 +168,20 @@
   });
   $('dispersion').innerHTML='<div class="summary"><b>40 бросков</b><span>±'+extent+' см · попытка '+(cfg.attempt+1)+'</span></div><div class="plots">'+lane.join('')+'</div>'
  }
+ function checkResult(g){
+  return g.owner==='checker'?'Подобрал сам':g.owner==='loose'?'Шайба свободна':
+   g.pickup?'Соперник вернул шайбу':'Соперник сохранил шайбу'
+ }
  function decisions(){
+  if(body()){
+   $('decisions').innerHTML=films.map((r,j)=>{
+    const g=r.guide;
+    const label=g.kind==='fall'?'Сбил с ног':r.value?'Выбил шайбу':g.kind==='hold'?'Не выбил':r.caption;
+    const offset=g.mark?'Смещение · '+round(g.mark.cm)+' см':'Без контакта';
+    return '<div class="'+(j?'b':'a')+'"><b>№'+nums[j]+' · '+label+'</b><span>'+checkResult(g)+'</span><span>'+offset+'</span></div>'
+   }).join('');
+   return
+  }
   if(rush()||timing()){
    $('decisions').innerHTML=films.map((r,j)=>{
     const g=r.guide;
@@ -197,9 +220,13 @@
   }
   $('foul').hidden=!aggression()||!report.rows.some(row=>row.some(r=>r.guide.foul));
   if(rush())diff=(cfg.id===2?'Разница в выборе паса':'Разница в выборе центра')+' · '+round(delta,1)+' п. п.';
+  if(body()){
+   const count=Math.abs(report.rows.reduce((n,[a,b])=>n+a.value-b.value,0));
+   diff=count?'По выбитым шайбам у №'+nums[winner]+' +'+count+' ('+round(delta,1)+' п. п.)':'Поровну выбитых шайб';
+  }
   if(aggression())diff='Разница в выборе силового · '+round(delta,1)+' п. п.';
   if(aggression()&&!delta)diff='Одинаковая доля силовых';
-  $('distinct').hidden=!report.rows.some(r=>r[0].caption!==r[1].caption);
+  $('distinct').hidden=!report.rows.some(different);
   $('difference').innerHTML='<b>'+diff+'</b>';
   $('attempt').innerHTML=report.rows.map((v,i)=>'<option value="'+i+'">№'+(i+1)+' · '+v[0].caption+' / '+v[1].caption+'</option>').join('')
  }
@@ -230,7 +257,7 @@
   duration=Math.max(...films.map(r=>r.time));
   $('attempt').value=cfg.attempt;
   if(isHand()||isShot())dispersion();
-  if(isDecision()||timing())decisions();
+  if(isDecision()||timing()||body())decisions();
   video();
   if(autoplay&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
   save()
@@ -252,7 +279,7 @@
  $('groups').onclick=e=>{const b=e.target.closest('[data-g]');if(b)choose(+b.dataset.g,0)};
  $('modes').onclick=e=>{const b=e.target.closest('[data-i]');if(b)choose(cfg.group,+b.dataset.i)};
  $('fixed').onchange=e=>{cfg.fixed=e.target.checked;update()};
- $('hard').onchange=e=>{cfg.hard=e.target.checked;if(isHand())nav();update()};
+ $('hard').onchange=e=>{cfg.hard=e.target.checked;if(isHand()||body())nav();update()};
  $('cards').onchange=e=>{
   const el=e.target,j=+el.dataset.j,p=cfg.pair[j],n=+el.value;
   cfg.autoPair=false;
@@ -313,7 +340,11 @@
    if(matches(r)){cfg.attempt=j;replay();break}
   }
  };
- $('distinct').onclick=()=>nextExample(r=>r[0].caption!==r[1].caption);
+ function different([a,b]){
+  if(body())return a.value!==b.value||a.guide.owner!==b.guide.owner||(a.guide.kind==='fall')!==(b.guide.kind==='fall');
+  return a.caption!==b.caption
+ }
+ $('distinct').onclick=()=>nextExample(different);
  $('foul').onclick=()=>nextExample(r=>r.some(v=>v.guide.foul));
  $('quick').onclick=()=>{testPair();cards();update()};
  $('batch').onclick=()=>{cfg.seed=cfg.seed%9999+1;cfg.attempt=0;update()};
@@ -330,6 +361,7 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
  $('download').onclick=$('csv').onclick=()=>{
   const k=mode(),rows=[['Серия','Попытка','Номер','Тест','Условие','Включено','Амплуа','Хват','Рейтинг',...L.field,...L.goal,...L.mind,k.what+' ('+k.unit+')','Эпизод','Равная скорость','Скорость (км/ч)','Смещение от цели (см)','Ошибка по модулю (см)']];
+  if(body())rows[0].push('Физика соперника','Контакт (мс)','Сила (усл. ед.)','Смещение за 0,2 с (см)','Сбил с ног','Подбор (мс от старта)','Владение в конце');
   if(rush())rows[0].push('Решение','Результат','Пас принят');
   if(timing())rows[0].push('Успел сместиться','Сейв','До исхода (мс)');
   if(aggression())rows[0].push('Решение','Выбил клюшкой','Фол','Минуты');
@@ -337,6 +369,11 @@
    const p=cfg.pair[j],pos=cfg.group===1?3:p.pos,v=pos===3?p.goal:p.field;
    rows.push([cfg.seed,i+1,nums[j],k.title,isHand()?(cfg.hard?'Левый фланг':'Правый фланг'):k.extra,isHand()?'да':cfg.hard?'да':'нет',L.role(v,pos),pos===3?'—':p.hand===1?'правый':'левый',round(L.grade(v,pos),2),...p.field,...p.goal,...p.mind,round(x.value*(k.unit==='%'?100:1),3),x.caption,
     isShot()?(fixed()?'да':'нет'):'',...(isShot()||isHand()?[round(x.secondary,2),round(x.guide.cm,2),round(Math.abs(x.guide.cm),2)]:['','',''])])
+   if(body()){
+    const g=x.guide;
+    rows.at(-1).push(cfg.hard?90:80,g.impact?round(g.impact*1000,1):'',g.impact?x.secondary:'',
+     g.mark?round(g.mark.cm,1):'',g.kind==='fall'?'да':'нет',g.pickup?round(g.pickup*1000,1):'',checkResult(g))
+   }
    if(rush())rows.at(-1).push(x.caption,x.guide.note,x.guide.receiver?(x.secondary?'да':'нет'):'—');
    if(timing())rows.at(-1).push(x.guide.moved?'да':'нет',x.secondary?'да':'нет',round(x.guide.stop*1000,3));
    if(aggression())rows.at(-1).push(x.guide.choice?'Силовой':'Прессинг',x.guide.stolen?'да':'нет',x.guide.reason||'нет',x.guide.minutes)
@@ -345,5 +382,10 @@
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Led_05.01_'+cfg.group+'_'+cfg.id+'_'+cfg.seed+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
  };
  new ResizeObserver(()=>{Replay.resize();if(films)video()}).observe($('ice'));
+ // Прямая ссылка открывает силовой без сброса сохранённых профилей.
+ if(window.location?.hash==='#physics'&&!body()){
+  cfg.group=0;cfg.id=4;cfg.attempt=0;cfg.hard=true;cfg.rate=.125;
+  if(cfg.autoPair)testPair()
+ }
  Replay.resize();redraw()
 })();

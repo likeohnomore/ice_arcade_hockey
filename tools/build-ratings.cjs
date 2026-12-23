@@ -18,7 +18,23 @@ function moduleText(file,adapt){
   src=hook(src,'brake?tune.brake:985','brake?tune.brake*(s.lab?.turn??1):985');
   src=hook(src,'turnRate*dt','turnRate*dt*(s.lab?.turn??1)')
  }
- if(file==='js/shoulder.js')src=hook(src,'if(eligible)Rink.fouls.body','if(eligible)force*=(hit.lab?.strength??1)/(h.lab?.strength??1);\n  if(eligible)Rink.fouls.body');
+ if(file==='js/shoulder.js'){
+  // В силовом участвуют оба профиля. При равной опоре сохраняются
+  // исходная сила и обмен импульсом. Обычные столкновения не усиливаются.
+  src=hook(src,'if(eligible)Rink.fouls.body',`const leverage=eligible?(hit.lab?.strength??1)/(h.lab?.strength??1):1;
+  const squareContact=clamp(force/225,0,1);
+  force*=leverage;
+  if(eligible)Rink.fouls.body`);
+  src=hook(src,'const j=closing*(.54+.082*clamp(force/440,0,1));',`const base=.54+.082*clamp(force/440,0,1);
+  // При скользящем касании вклад опоры мал. Половина скорости
+  // сближения гасит относительное движение, остальное разводит игроков.
+  const push=clamp((leverage-1)*.55,-.12,.15)*squareContact;
+  const j=closing*Math.max(.5,base+push);`)
+  // В упражнении шайба при потере сохраняет прежний ход. От плеча ей
+  // передаётся лишь часть толчка, иначе она продолжает ехать с крюком.
+  src=hook(src,'actions.release(h,hx*.78+dx*j*.67,hy*.78+dy*j*.67,h.stun+.065)',`const blade=hit.lab?.bladeTransfer??.67;
+   actions.release(h,hx*.78+dx*j*blade,hy*.78+dy*j*blade,h.stun+.065)`)
+ }
  if(file==='js/physics.js'){
   src=hook(src,'s===p.target?12:11','s===p.target?12*(s.lab?.catch??1):11');
   src=hook(src,'if(reach<9&&','if(reach<9*(s.lab?.poke??1)&&')
