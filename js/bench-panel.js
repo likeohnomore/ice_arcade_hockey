@@ -85,6 +85,10 @@ Rink.benchPanel=(()=>{
     b.setAuto(0,!c.auto);show()
    },'',s.stamina?'По усталости, при безопасном владении или свистке. Вратарь вручную.':'При владении или на остановке. Вратарь вручную.'])
   }
+  if(s.medical)choices.push(['Автозамена при травме · '+(Rink.squad.auto?'Вкл':'Выкл'),()=>{
+   Rink.squad.setAuto(!Rink.squad.auto);show();
+   $('panel').querySelector?.('.injuryToggle')?.focus?.()
+  },'injuryToggle',Rink.squad.auto?'Сменщика выбирает тренер.':'Пауза и выбор запасного вручную.']);
   choices.push(['Продолжить',ui.resumeGame,'hot'],['Назад',back,'muted']);
   panel('Замены',ice+(Rink.squad?.report()||'')+note+(s.stamina?'Запас сил в % · у звена показано среднее.<br>':'')+warningText,choices)
  }
@@ -100,13 +104,35 @@ Rink.benchPanel=(()=>{
    ...b.reserve(0).map(a=>['№'+a+energy(a)+(s.stamina&&Rink.stamina.percent(0,a)>=85?' · Готов':'')+' · Звено '+(1+Math.floor(Rink.penalties.roster(0).indexOf(a)/5)),
     ()=>command(b.swap(0,n,a)),'linePick',info(a)]),['Назад',back,'muted']])
  }
+ // Отдельное решение на свистке. Выход из обычного меню паузы не подтверждает замену.
+ Rink.hooks.chooseReserve=()=>{
+  const Q=Rink.squad,choice=s.medical.choice,{n,left}=choice,club=s.clubs[0];
+  const hurt=club.byNo.get(n),options=Q.candidates(),q=s.rules.last;
+  Rink.audio.quiet();ui.clearInput();view.screen='injury';
+  $('pad').hidden=$('hud').hidden=true;
+  const when=left?'До конца игры и ещё '+(left===1?'на один матч':'на два матча'):'До конца игры';
+  const notice=q.reason==='penalty'?'<div class="injuryPenalty">'+Rink.rulePanel.caption(q)+' · '+Rink.penalties.sizes().join('×')+'</div>':'';
+  const note='<div class="injuryOut"><b>№'+n+' '+hurt.name+'</b> · '+Q.pos[hurt.pos]+' · рейтинг '+Math.round(hurt.grade)+
+   '<br>'+when+'</div>'+notice+'<p>Выбери сменщика'+(options[0].youth?' из молодёжки':'')+'</p>';
+  const buttons=options.map((m,i)=>{
+   const label='<strong aria-label="Рейтинг '+Math.round(m.grade)+'">'+Math.round(m.grade)+'</strong><span>№'+m.number+' '+m.name+
+    (i===0?'<em>Совет тренера</em>':'')+'</span>';
+   const hint=Q.pos[m.pos]+' · '+m.role+' · '+(m.hand===1?'правый':'левый')+' хват';
+   return [label,()=>{
+    if(!Q.choose(choice,m.number))return;
+    $('hud').hidden=false;view.lastUi='';Rink.camera.updateCam(1);ui.resumeGame()
+   },i===0?'replacement preferred':'replacement',hint]
+  });
+  ui.panels('Травма',note,buttons,(s.benchPractice?'Тренировка':club.name)+'  /  Пауза');
+  $('panel').querySelector?.('button')?.focus?.({preventScroll:true})
+ };
  function drills(){
   view.screen='benchDrills';$('home').hidden=$('hud').hidden=true;$('pad').hidden=true;
   ui.panels('Замены и концовка','Играешь за красных. На паузе открой «Замены». Повтор вернёт исходный состав.',[
    ['Смена на ходу',()=>practice('shift'),'','Полный состав. Вызови второе звено и проследи за номерами.'],
    ['Шестой полевой · 6×5',()=>practice('attack'),'hot','Уступаешь одну шайбу. Используй ширину и закрой обзор.'],
    ['Пустые ворота · 5×6',()=>practice('defend'),'','Ты ведёшь. Перехвати шайбу и брось в пустые ворота.'],
-   ['Травма и замена',()=>practice('injury'),'','После учебной остановки открой «Пауза → Замены» и найди сменщика. Кубок не изменится.'],
+   ['Травма и замена',()=>practice('injury'),'','Выбери запасного или проверь автозамену. В «Пауза → Замены» виден новый состав. Кубок не изменится.'],
    ['Снять и вернуть',()=>practice('pull'),'','Последняя минута. Выбери момент для смены вратаря на полевого.'],
    ['Назад',back,'muted']
   ],'Тренировка  /  Скамейка')

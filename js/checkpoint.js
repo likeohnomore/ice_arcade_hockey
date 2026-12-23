@@ -20,6 +20,12 @@ Rink.checkpoint=(()=>{
     ![v.score,v.shots,v.saves,box.count,box.minutes,box.pp,box.shots].every(pair)||
     !Array.isArray(v.goals)||!v.goals.every(pair)||v.goals.length>3||!Array.isArray(box.calls)||
     !Number.isSafeInteger(box.serial)||box.serial<0||!Array.isArray(v.history))return;
+   if(v.medical?.choice){
+    const q=v.history.at(-1);
+    if(r.stage!=='cup'||!['injury','penalty'].includes(q?.reason)||![0,1].includes(q.team)||
+       !Number.isInteger(q.number)||q.number<2||q.number>99||
+       q.reason==='injury'&&(q.team!==0||q.number!==v.medical.choice.n))return
+   }
    const seen=new Set(),active=[0,0],total=[0,0];
    for(const q of box.calls){
     if(![0,1].includes(q.t)||!Number.isInteger(q.number)||q.number<2||q.number>99||seen.has(q.t+'-'+q.number)||
@@ -33,10 +39,11 @@ Rink.checkpoint=(()=>{
   }catch{return null}
  }
  function snapshot(){
-  const r=s.rules,index=s.phase==='ready'?s.draw.index:0;
+  const r=s.rules,index=s.medical?.choice?r.last.index:s.phase==='ready'?s.draw.index:0;
   return {clubs:s.clubs?.map(c=>c.id)??null,n:s.skaterCount,bench:Rink.bench.save(),medical:Rink.squad?.snapshot(),stamina:Rink.stamina?.save(),reactions:Rink.reactions.save(),index,time:s.time,score:s.score,shots:s.shots,saves:s.saves,stats:s.stats,
    ot:s.ot,otNumber:r.otNumber,cfg:o.config(r),box:{...r.box,calls:r.box.calls.filter(q=>!q.wait)},period:r.period,
-   goals:r.goals,history:r.history.map(({team,reason})=>({team,reason}))};
+   goals:r.goals,history:r.history.map(q=>({team:q.team,reason:q.reason,
+    ...(s.medical?.choice&&q===r.last?{number:q.number}:{})}))};
  }
  function save(){
   try{localStorage.setItem(key,JSON.stringify(snapshot()));return true}catch{return false}
@@ -47,7 +54,16 @@ Rink.checkpoint=(()=>{
   for(const name of Object.keys(s.stats))if(pair(v.stats?.[name]))s.stats[name]=v.stats[name];
   Object.assign(s.rules,{otNumber:v.otNumber||Number(v.ot),period:v.period,box:v.box,goals:v.goals,history:v.history.filter(q=>q&&Object.hasOwn(o.reasons,q.reason))});
   s.rules.sequence=s.rules.history.length;
-  Rink.reactions.restore(v.reactions);Rink.bench.restore(v.bench);Rink.stamina?.restore(v.stamina);Rink.match.resetRound(v.index,'load');Rink.camera.updateCam(1);ui.showHUD()
+  Rink.reactions.restore(v.reactions);Rink.bench.restore(v.bench);Rink.stamina?.restore(v.stamina);Rink.match.resetRound(v.index,'load');Rink.camera.updateCam(1);ui.showHUD();
+  if(v.medical?.choice){
+   // Игра была закрыта после свистка. Решение судьи уже записано, повторно штраф не начисляем.
+   const last=s.rules.history.at(-1),{n,left}=v.medical.choice;
+   const penalty=v.box.calls.find(q=>q.t===last.team&&q.number===last.number);
+   const detail=last.reason==='penalty'&&penalty?b.names[penalty.kind]:'';
+   s.rules.last=Object.assign(last,{index:v.index,time:s.time,period:s.rules.period,detail});
+   s.medical.choice={n,left};s.phase='whistle';
+   Rink.hooks.chooseReserve()
+  }
  }
  function saveOption(){
   if(s.rules?.stage==='cup')return [];

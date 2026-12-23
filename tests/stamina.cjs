@@ -128,3 +128,33 @@ start();assert.ok(!b.entry(0).auto);b.setAuto(0,true);
 g.ui.startGame('shoulder');assert.ok(el('energy').hidden&&!s.stamina);
 g.benchPanel.practice('shift');assert.ok(!s.stamina&&!b.entry(0).auto);
 console.log('OK · 480 полевых · 3 с рывка / 21 с рывка / 21 с катания', [short,long,regular].map(Math.round));
+
+// Контур только у игрока под управлением. Реальные расчёты проекции с перехватом штрихов Canvas.
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+for(const [w,h] of [[390,844],[844,390],[1280,720]]){
+ const z=boot(w,h,w<1000),G=z.game,S=G.state,ctx=G.view.c,arcs=[];
+ Object.assign(ctx,{save(){},restore(){},translate(){},scale(){},beginPath(){},closePath(){},
+  lineTo(){},moveTo(){},fill(){},stroke(){},ellipse(...a){arcs.push(a)}});
+ G.players={draw(){}};
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/actors.js'),'utf8'),z.ctx);
+ G.ui.startGame('match',false,5);const first=S.user,second=S.men[1];
+ for(const side of [true,false]){
+  G.profiles.switchTo(side);
+  for(const p of [0,1,2,3]){
+   G.profiles.preset(p);
+   for(const v of [100,77,59,23,0]){
+    arcs.length=0;S.user=first;S.stamina[0][first.number].value=v;
+    G.actors.draw(first);G.actors.draw(second);G.actors.draw(S.keepers[0]);
+    assert.equal(arcs.length,v?2:1);
+    const [x,y,rx,ry,,a,b]=arcs[0],pt=G.camera.project(first);
+    assert.ok(x===pt.sx&&y===pt.sy&&rx>0&&ry>0&&a>b);
+    if(v)assert.ok(Math.abs((a-arcs[1][6])/(a-b)-v/100)<1e-8);
+    assert.equal(ctx.strokeStyle,v===0?'#0b223b':v<30?'#ff5337':v<60?'#ffbd25':'#33eb9c');
+    S.user=second;arcs.length=0;G.actors.draw(first);assert.equal(arcs.length,0);
+    G.actors.draw(second);assert.equal(arcs.length,2);
+    S.penaltyShot={t:0};arcs.length=0;G.actors.draw(second);assert.equal(arcs.length,0);S.penaltyShot=null
+   }
+  }
+ }
+}
+console.log('OK · длина и цвет дуги, 8 ракурсов, 3 размера экрана, смена управления и буллит');

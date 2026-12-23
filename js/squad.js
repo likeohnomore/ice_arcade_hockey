@@ -92,10 +92,10 @@ Rink.squad=(()=>{
   if(j>=0)a.numbers[j]=a.numbers[i];
   a.numbers[i]=n;return true
  }
- function replace(c,a,n,left){
+ function replace(c,a,n,left,pick=null){
   const i=a.numbers.indexOf(n);
   if(i<0||absent(a,n))return;
-  const sub=options(c,a,i)[0];
+  const list=options(c,a,i),sub=pick==null?list[0]:list.find(m=>m.number===pick);
   if(!sub)return;
   a.out.push({n,left});a.numbers[i]=sub.number;
   return sub.number
@@ -127,13 +127,18 @@ Rink.squad=(()=>{
  }
  function snapshot(){
   const m=s.medical;
-  return m?{plans:m.plans.map(copy),log:m.log.map(e=>({...e})),serial:m.serial}:null
+  return m?{plans:m.plans.map(copy),log:m.log.map(e=>({...e})),serial:m.serial,...(m.choice?{choice:{...m.choice}}:{})}:null
  }
  function validSave(ids,data){
   if(data==null)return true;
   if(!r.valid(ids)||!Array.isArray(data.plans)||data.plans.length!==2||
      !Number.isSafeInteger(data.serial)||data.serial<0||!Array.isArray(data.log)||data.log.length>4)return false;
   const clubs=r.pair(ids);
+  if(data.choice!=null){
+   const {n,left}=data.choice,a=data.plans[0];
+   if(!valid(clubs[0],a,true)||!a.numbers.includes(n)||![0,1,2].includes(left)||
+      data.log.filter(e=>e?.t===0).length>=2||!options(clubs[0],a,a.numbers.indexOf(n)).length)return false
+  }
   return clubs.every((c,t)=>{
    const a=data.plans[t],log=data.log.filter(e=>e?.t===t);
    return valid(c,a,true)&&log.length<=2&&a.out.length-log.length<=4&&new Set(log.map(e=>e.n)).size===log.length&&
@@ -176,19 +181,49 @@ Rink.squad=(()=>{
   s.phase='live';s.draw.done=true;s.tick++;Rink.official.before();
   stop(0,s.men[0].number,0)
  }
+ // Настройка игрока не связана с автосменой звеньев, профилем судьи или слотом Кубка.
+ const key='led.injury.auto.0504a';
+ let auto=false;
+ try{auto=localStorage.getItem(key)==='on'}catch{}
+ function setAuto(enabled){
+  auto=!!enabled;
+  try{localStorage.setItem(key,auto?'on':'off')}catch{}
+ }
  function stop(t,n,left){
-  const med=s.medical,c=s.clubs[t],plan=copy(med.plans[t]),sub=replace(c,plan,n,left);
-  if(!sub)return;
+  const med=s.medical,c=s.clubs[t],a=med.plans[t],slot=a.numbers.indexOf(n);
+  if(slot<0||!options(c,a,slot).length)return;
   let index=0,dist=Infinity;
   Rink.faceoff.spots.forEach((v,i)=>{const d=Rink.dist(v,s.p);if(d<dist){index=i;dist=d}});
   if(!Rink.official.blow('injury',t,index,'',n))return;
+  if(!t&&!s.aiOnly&&!auto&&Rink.hooks.chooseReserve&&Rink.view.screen==='play'){
+   med.choice={n,left};
+   Rink.hooks.chooseReserve();
+   return
+  }
+  commit(t,n,left)
+ }
+ function candidates(){
+  const m=s.medical,a=m?.plans[0];
+  return m?.choice?options(s.clubs[0],a,a.numbers.indexOf(m.choice.n)):[]
+ }
+ function choose(choice,number){
+  if(!choice||choice!==s.medical?.choice||s.phase!=='whistle'||!Number.isInteger(number))return false;
+  if(!commit(0,choice.n,choice.left,number))return false;
+  delete s.medical.choice;
+  Rink.official.restart();
+  return true
+ }
+ function commit(t,n,left,pick=null){
+  const med=s.medical,c=s.clubs[t],plan=copy(med.plans[t]),sub=replace(c,plan,n,left,pick);
+  if(!sub)return false;
   const e={t,n,sub,left};
   med.plans[t]=plan;med.log.push(e);
   s.rules.last.injury=(s.rules.last.reason==='injury'?'':c.abbr+' · ')+summary(c,e);
   s.stageTime=Math.max(s.stageTime,s.benchPractice?4:2.6);
   record('injury',{team:t,number:n,sub,left});
   // В паузе свистка на льду ещё видны старые модели. Заявка меняется до следующего вбрасывания.
-  med.pending=e
+  med.pending=e;
+  return true
  }
  function apply(){
   const med=s.medical,e=med?.pending;
@@ -205,5 +240,5 @@ Rink.squad=(()=>{
   record('substitution',{team:t,out:n,number:sub,live:false,injury:true});
   med.pending=null
  }
- return {pool,pos,fresh,copy,valid,team,options,exchange,replace,next,init,snapshot,validSave,label,summary,report,risk,impact,example,apply}
+ return {pool,pos,fresh,copy,valid,team,options,exchange,replace,next,init,snapshot,validSave,label,summary,report,risk,impact,example,apply,candidates,choose,setAuto,get auto(){return auto}}
 })();

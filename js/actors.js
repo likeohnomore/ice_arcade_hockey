@@ -7,6 +7,23 @@ function ring(s,r,ink,w=3,fill=null){
  const pts=scene.iceCirclePts(s.x/FT,s.y/FT,r,30).map(([x,y])=>[x,y,0]);
  scene.fillPoly3D(pts,fill,ink,w)
 }
+// Передняя дуга вокруг коньков. Зазор сверху оставляет открытыми свитер и клюшку.
+// Минимальная толщина задана в экранных пикселях при любом масштабе камеры.
+function endurance(s,pt,f){
+ const v=Rink.stamina.value(0,s.number);
+ const px=f.H/view.h,k=f.k*pt.sp,stroke=clamp(.19*k,2.25*px,3.8*px);
+ const gap=Math.max(2.75,clamp(.14*k,2.4,5.5)*.62)+stroke*.5+1.5*px;
+ const rx=Math.max(12*px,2.55*k+gap),ry=Math.max(7.5*px,2.55*k*f.Y+gap);
+ const start=Math.PI*1.18,arc=Math.PI*1.36;
+ const paint=(part,color,w)=>{
+  c.beginPath();c.ellipse(pt.sx,pt.sy,rx,ry,0,start,start-arc*part,true);
+  c.lineWidth=w;c.strokeStyle=color;c.stroke()
+ };
+ c.save();c.lineCap='round';
+ paint(1,'#0b223b',stroke+2*px);
+ if(v>0)paint(v/100,Math.round(v)<30?'#ff5337':Math.round(v)<60?'#ffbd25':'#33eb9c',stroke);
+ c.restore()
+}
 function draw(s){
  const pt=pos(s);
  const f=view.optics;
@@ -54,6 +71,7 @@ function draw(s){
    }
   }
  }
+ if(!pt.clipped&&Rink.stamina?.active(s))endurance(s,pt,f);
  const sp=f.invD*pt.sp;
  f.clipLocal=(f.D_clip-pt.depth)/unit;
  f.qx=(pt.sx-f.cx)/f.k*f.invD;f.qy=(pt.sy-f.cy)/f.k*f.invD;f.qz=unit*sp;

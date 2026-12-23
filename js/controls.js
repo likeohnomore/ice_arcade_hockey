@@ -134,6 +134,11 @@ function releaseShot(cancel=false,touch=false,stamp){
 }
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||view.screen==='bindings')return;
+ if(view.screen==='injury'){
+  // Тормоз на пробеле и удерживаемая клавиша броска не подтверждают сменщика.
+  if(e.code==='Space'||e.code==='Escape'||(e.repeat&&e.code==='Enter'))e.preventDefault();
+  return
+ }
  if(view.screen==='scrum'&&Rink.scrumPanel.key(e))return;
  if(!e.repeat&&Rink.lensPanel.shortcut(e)){e.preventDefault();return}
  if(view.screen==='lens')return;

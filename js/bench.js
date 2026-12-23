@@ -11,7 +11,7 @@ Rink.bench=(()=>{
  const extra=t=>s.men.find(m=>m.t===t&&m.extra);
  const entry=t=>s.bench?.[t];
  const eligible=()=>!!s.bench&&!s.penaltyShot&&!s.ruleDrill&&!s.draw?.practice&&!s.lesson;
- const open=()=>eligible()&&!s.medical?.pending&&['ready','live','whistle','goal'].includes(s.phase)&&!s.rules.award;
+ const open=()=>eligible()&&!s.medical?.pending&&!s.medical?.choice&&['ready','live','whistle','goal'].includes(s.phase)&&!s.rules.award;
  const stopped=()=>s.phase!=='live';
  const blocked=t=>!!s.rules?.hybrid&&entry(t)?.locked&&stopped();
  const reserved=(t,n)=>s.rules.box.calls.some(q=>q.t===t&&q.number===n);
@@ -106,7 +106,7 @@ Rink.bench=(()=>{
    if(['period','overtime','attempt','goal','start'].includes(reason)){c.pull=false;c.reason=''}
    let changed=c.pendingChanges||(!c.locked&&queued);
    c.pendingChanges=false;
-   if(!changed&&!['load','start','attempt'].includes(reason)&&c.auto&&!c.locked&&!c.pull&&
+   if(!changed&&s.medical?.pending?.t!==t&&!['load','start','attempt'].includes(reason)&&c.auto&&!c.locked&&!c.pull&&
       !s.benchPractice&&!s.penaltyPractice&&!s.ruleDrill&&!s.contactLab){
     const k=fresh(t,false);
     if(k!==null){c.index=k;c.order=line(t,k);c.age=0;changed=true;c.autoOrder=true}

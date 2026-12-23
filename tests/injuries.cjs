@@ -83,6 +83,7 @@ console.log('OK · 32 клуба, пять запасных, молодёжка,
 assert.equal(Q.risk(230,0,true,true),0);
 assert.ok(Q.risk(430,25,true,true)>Q.risk(430,100,false,false));
 assert.ok(Q.risk(430,100,false,false)>Q.risk(320,100,false,false));
+Q.setAuto(true);
 // По обеим сторонам реальный силовой с падением, единичная травма, автоматическая замена.
 for(const t of [0,1])for(const count of [3,5]){
  game(count,['bears','bears']);live();b.entry(t).auto=false;
@@ -130,7 +131,7 @@ click('К паузе');click('Замены ·');assert.match(html(),/Травм�
 console.log('OK · штраф, меньшинство, шестой полевой, лимит травм и тренировка');
 // Две игры пропуска, перезагрузка полуфинала и финала, смена вратаря и обмен между звеньями.
 for(const [size,w,h] of [[16,390,844],[32,844,390],[16,1280,720]]){
- storage.clear();load(w,h);
+ storage.clear();load(w,h);Q.setAuto(true);
  let c=C.create(size,'bears',{rulesetId:'khl',length:1},size);
  while(C.entrants(c).length>8)c=C.advance(c,C.pair(c),[1,0]);
  storage.set(key,JSON.stringify(c));load(w,h);menu();click('Играть 5×5');
@@ -165,7 +166,7 @@ for(const [size,w,h] of [[16,390,844],[32,844,390],[16,1280,720]]){
 console.log('OK · четвертьфинал → полуфинал → финал, 16/32, сохранение обеих сторон, обмен, выбор ВР');
 
 // Четыре действующих пропуска, две новые травмы. Финал доступен даже при вызове из молодёжки.
-storage.clear();load();let c=C.create(16,'bears',{rulesetId:'nhl',length:1},2);
+storage.clear();load();Q.setAuto(true);let c=C.create(16,'bears',{rulesetId:'nhl',length:1},2);
 while(C.entrants(c).length>4)c=C.advance(c,C.pair(c),[1,0]);
 const a=Q.fresh(C.club(c.user));for(let i=0;i<4;i++)Q.replace(C.club(c.user),a,a.numbers[i],1);
 c.squads.bears=a;storage.set(key,JSON.stringify(c));load();menu();click('Играть 5×5');
@@ -177,3 +178,80 @@ load();menu();assert.match(html(),/Снова доступны/);click('Упра
 click('№91 ');click('Сохранить заявку');load();menu();click('Играть 5×5');check();
 assert.equal(b.base(0)[0].number,91);finish();assert.equal(C.champion(read()),'bears');
 console.log('OK · шесть недоступных полевых, молодёжка, загрузка, возвращение основного и победа');
+
+// Решение остаётся за игроком до нажатия. Меню открывается из настоящей остановки.
+for(const [size,w,h] of [[16,390,844],[32,844,390],[16,1280,720]]){
+ storage.clear();load(w,h);assert.equal(Q.auto,false);
+ let cup=C.create(size,'bears',{rulesetId:'khl',length:1},size);
+ while(C.entrants(cup).length>4)cup=C.advance(cup,C.pair(cup),[1,0]);
+ storage.set(key,JSON.stringify(cup));load(w,h);menu();click('Играть 5×5');
+ live();const h0=b.base(0)[0],rival=b.base(1)[1];
+ g.actions.take(h0);g.penalties.signal(rival,'board',h0);assert.equal(s.rules.box.pending.length,1);
+ for(const u of b.base(0))s.stamina[0][u.number].value=21;
+ b.entry(0).age=25;s.time=28;s.rules.fraction=.65;
+ forceCase(0,h0.number,1);Q.impact(h0,530);g.official.after();
+ assert.equal(g.view.screen,'injury');assert.equal(s.rules.last.reason,'penalty');
+ assert.equal(s.medical.log.length,0);assert.equal(s.stats.changes[0],0);
+ assert.ok(!b.open()&&e.el('hud').hidden&&e.el('pad').hidden);
+ const slot=s.rules.last.index,time=s.time,raw=read().checkpoint;
+ assert.equal(raw.medical.choice.n,h0.number);assert.equal(raw.index,slot);
+ assert.equal(raw.history.at(-1).number,rival.number);
+ const bad=clone(raw);bad.medical.choice.n=1;assert.equal(g.checkpoint.decode(bad),undefined);
+ assert.ok(!Q.choose(s.medical.choice,1)&&!Q.choose(s.medical.choice,h0.number));
+ const snapshot=JSON.stringify(g.checkpoint.snapshot());
+ for(let j=0;j<800;j++)g.match.tick();
+ g.official.restart();e.key('Escape');g.ui.resumeGame();g.ui.pauseGame();
+ assert.equal(g.view.screen,'injury');assert.equal(JSON.stringify(g.checkpoint.snapshot()),snapshot);
+ assert.equal(Q.candidates().length,5);const alt=Q.candidates()[1],options=e.items.map(i=>i.innerHTML);
+ assert.match(options[0],/Совет тренера/);assert.match(html(),/удаление/);
+ load(w,h);menu();click('Продолжить матч');
+ assert.equal(g.view.screen,'injury');assert.equal(s.time,time);
+ assert.deepEqual(e.items.map(i=>i.innerHTML),options);assert.equal(s.rules.last.number,rival.number);
+ assert.equal(s.rules.box.calls.length,1);
+ const select=e.items[1].onclick;select();select();
+ assert.equal(g.view.screen,'play');assert.equal(s.phase,'ready');assert.equal(s.draw.index,slot);
+ assert.ok(!e.el('hud').hidden&&!s.medical.choice);assert.equal(s.medical.log.length,1);
+ assert.equal(s.stats.changes[0],1);assert.equal(s.user.number,alt.number);assert.equal(g.stamina.percent(0,alt.number),100);
+ assert.equal(b.base(1).length,4);assert.ok(g.penalties.short(1));check();
+ assert.equal(read().checkpoint.medical.choice,undefined);
+ load(w,h);menu();click('Продолжить матч');check();
+ assert.equal(g.view.screen,'play');assert.equal(s.medical.log[0].sub,alt.number);
+ assert.equal(s.user.number,alt.number);assert.equal(s.rules.box.calls.length,1);
+ assert.equal(s.rules.box.calls[0].left,raw.box.calls[0].left);finish();
+ assert.equal(read().squads.bears.numbers[0],alt.number);assert.equal(read().squads.bears.out[0].left,1)
+}
+console.log('OK · ручной выбор, пауза, отложенный штраф, сохранение до и после решения в 16/32');
+// Свободные смены и травмы независимы. ИИ соперника и зрительские игры не ожидают ввода.
+storage.clear();load();game(3);live();
+const hit=b.base(0)[1];forceCase(0,hit.number);Q.impact(hit,530);
+assert.equal(g.view.screen,'injury');const best=Q.candidates()[0];
+click('Совет тренера');check();assert.equal(b.base(0)[1].number,best.number);
+live();incident(b.base(1)[1]);restart();check();assert.equal(g.view.screen,'play');
+g.ui.pauseGame();click('Замены ·');const oldAuto=b.entry(0).auto;
+click('Автозамена при травме · Выкл');assert.equal(Q.auto,true);
+assert.equal(b.entry(0).auto,oldAuto);click('Автосмена звеньев');assert.equal(Q.auto,true);
+load();g.benchPanel.practice('injury');assert.equal(g.view.screen,'play');restart();check();
+g.ui.pauseGame();click('Замены ·');click('Автозамена при травме · Вкл');load();
+g.benchPanel.practice('injury');assert.equal(g.view.screen,'injury');click('Совет тренера');check();
+assert.ok(!storage.has(key)&&!storage.has('led.match.save.0501'));
+g.match.begin('match',true,5,null,{clubs:['bears','wolves']});live();incident(b.base(0)[2]);restart();check();
+console.log('OK · 3×3, тренировка, оба режима, независимая автосмена, ИИ');
+// Удержанный стик не переставляет выбор. Подтверждение крестиком, на клавиатуре — Enter.
+for(const gamepad of [true,false]){
+ storage.clear();load(1280,720);g.benchPanel.practice('injury');
+ const number=Q.candidates()[1].number;
+ e.items.forEach((v,i)=>Object.assign(v,{offsetTop:54*i,offsetLeft:0,offsetHeight:50,focus(){e.ctx.document.activeElement=v},
+  scrollIntoView(){},click(){v.onclick()}}));
+ e.items[0].focus();
+ if(gamepad){
+  e.poll(0,1);e.poll(0,1,9);assert.equal(g.view.screen,'injury');
+  assert.equal(e.ctx.document.activeElement,e.items[0]);
+  e.poll(0,0);e.poll(0,1);e.poll(0,0);
+  assert.equal(e.ctx.document.activeElement,e.items[1]);e.poll(0,0,0)
+ }else{
+  e.key('ArrowDown');e.key('ArrowDown',false);assert.equal(e.ctx.document.activeElement,e.items[1]);
+  e.key('Space');assert.equal(g.view.screen,'injury');e.ctx.document.activeElement.click()
+ }
+ assert.equal(s.user.number,number);assert.equal(g.view.screen,'play');check()
+}
+console.log('OK · выбор с клавиатуры и виртуального геймпада, защита от удержания стика');

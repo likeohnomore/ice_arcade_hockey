@@ -185,7 +185,7 @@ Rink.cupPanel=(()=>{
    ['Новый Кубок',setup,'muted'],['Главное меню',home,'muted']
   ];
   const savedNote=saved?'<p class="won">'+(warning?'Заявка применена на этой странице':'Заявка сохранена')+'</p>':'';
-  show(title,savedNote+victory+info+(ids&&!v?squadNote(c):v?.medical?.log.length?'<p>Травмы в матче · '+v.medical.log.length+'</p>':'')+route(c),controls,home,'Кубок  /  '+c.field.length+'  /  '+caption)
+  show(title,savedNote+victory+info+(ids&&!v?squadNote(c):v?.medical?.choice?'<p>Травма · выбери сменщика при продолжении</p>':v?.medical?.log.length?'<p>Травмы в матче · '+v.medical.log.length+'</p>':'')+route(c),controls,home,'Кубок  /  '+c.field.length+'  /  '+caption)
  }
  // Соседние строки соединяются в пару следующего раунда. Показываем и будущие связи.
  function bracket(c,k,done,page,focus=0){
@@ -228,7 +228,7 @@ Rink.cupPanel=(()=>{
  }
  function checkpoint(){
   if(!playing||restoring||s.rules?.stage!=='cup'||s.penaltyShot||s.rules.award||s.rules.box.pending.length||
-   !['live','ready'].includes(s.phase)||s.time<1e-8)return false;
+   (!['live','ready'].includes(s.phase)&&!(s.phase==='whistle'&&s.medical?.choice))||s.time<1e-8)return false;
   // Отделяем массивы от живой симуляции до следующей записи.
   cup.checkpoint=JSON.parse(JSON.stringify(save.snapshot()));return persist()
  }

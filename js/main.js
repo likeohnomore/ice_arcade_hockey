@@ -59,7 +59,7 @@ function loop(now){
    // В одном кадре бывает несколько тактов. Для каждого берём момент
    // его окончания, чтобы не включить прессинг раньше порога.
    match.tick(dt/pace,dt/scale,now-acc*1000/scale);
-   if(view.screen==='end'||view.screen==='cup'||state.contactLab?.duel){acc=0;break}
+   if(view.screen==='end'||view.screen==='cup'||view.screen==='injury'||state.contactLab?.duel){acc=0;break}
   }
   // Подсказки и шкала замаха обновляются даже на кадре без такта.
   state.inputStamp=now;

@@ -198,13 +198,13 @@ function teamMenu(pause=false){
 $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
- if(!['cup','roster','dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','scrumMenu','scrum','bench','benchDrills','strategy','specialPlan','difficulty','pace','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!['injury','cup','roster','dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','scrumMenu','scrum','bench','benchDrills','strategy','specialPlan','difficulty','pace','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
  const step=({ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,Tab:e.shiftKey?-1:1})[e.code];
  if(!step)return;
  const buttons=Array.from($('panel').querySelectorAll('button'));
  if(!buttons.length)return;
  e.preventDefault();
- const delta=['bench','roster','cup'].includes(view.screen)&&e.code!=='Tab'?(view.screen==='bench'?Rink.benchPanel:Rink.rosterPanel).step(buttons,document.activeElement,
+ const delta=['bench','roster','cup','injury'].includes(view.screen)&&e.code!=='Tab'?(view.screen==='bench'?Rink.benchPanel:Rink.rosterPanel).step(buttons,document.activeElement,
   e.code==='ArrowRight'||e.code==='ArrowLeft'?step:0,e.code==='ArrowUp'||e.code==='ArrowDown'?step:0):step;
  buttons[(buttons.indexOf(document.activeElement)+delta+buttons.length)%buttons.length].focus()
 });
@@ -285,14 +285,9 @@ function heightHUD(q){
  write($('keys'),pass+' · '+q.low+'     '+shoot+' · '+q.high+'     '+again+' · следующий эпизод     '+hint('pause')+' · пауза')
 }
 function staminaHUD(){
- const m=state.user,bar=$('energy'),on=!!(state.stamina&&!state.penaltyShot&&!state.benchPractice&&!state.penaltyPractice&&!state.contactLab&&m?.card?.pos<3&&m.t===0);
- bar.hidden=!on;$('homeScore').classList.toggle('hasEnergy',on);
- if(!on)return;
- const v=Rink.stamina.percent(0,m.number),label='№'+m.number+'  '+v+'%';
- if(bar.textContent===label)return;
- write(bar,label);bar.setAttribute('aria-label','Игрок №'+m.number+' · запас сил '+v+'%');
- bar.style.setProperty('--value',v+'%');
- bar.style.setProperty('--fill',v<30?'#ff785f':v<60?'#ffcb59':'#51e7bf')
+ const m=state.user,bar=$('energy');
+ bar.hidden=!Rink.stamina?.active(m);
+ if(!bar.hidden)write(bar,'Игрок №'+m.number+' · запас сил '+Rink.stamina.percent(0,m.number)+'%')
 }
 function showHUD(){
  if(view.screen!=='play')return;
@@ -479,7 +474,7 @@ function showHUD(){
 
 function panels(title,blurb,options,tag=document.title){
  $('shade').hidden=false;
- const panel=$('panel');panel.classList.toggle('cup',view.screen==='cup');panel.classList.toggle('roster',view.screen==='roster');panel.classList.toggle('scrum',view.screen==='scrum');panel.classList.toggle('bench',view.screen==='bench');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['dekeList','dekeLesson','dekeCard','dekeResult','school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',['school','dekeList'].includes(view.screen));panel.classList.toggle('strategy',['strategy','specialPlan'].includes(view.screen));panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
+ const panel=$('panel');panel.classList.toggle('injuryPick',view.screen==='injury');panel.classList.toggle('cup',view.screen==='cup');panel.classList.toggle('roster',view.screen==='roster');panel.classList.toggle('scrum',view.screen==='scrum');panel.classList.toggle('bench',view.screen==='bench');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['dekeList','dekeLesson','dekeCard','dekeResult','school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',['school','dekeList'].includes(view.screen));panel.classList.toggle('strategy',['strategy','specialPlan'].includes(view.screen));panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
  const list=panel.lastChild;
  if(view.screen==='pause'&&!view.demonstrating&&!state.dekeDrill?.demo){
   const p=paces[view.pace];
@@ -579,6 +574,7 @@ function help(fromPause=false){
 }
 
 function pauseGame(){
+ if(state.medical?.choice)return;
  audio.quiet();if(!view.demonstrating)clearInput();view.screen='pause';$('pad').hidden=true;
  if(state.dekeDrill){Rink.dekeSchool.pause(state.dekeDrill);return}
  if(state.ruleDrill){Rink.ruleSchool.pause(state.ruleDrill);return}
@@ -610,7 +606,7 @@ function pauseGame(){
   ['Управление',()=>help(true)],[$('soundLabel').textContent,()=>{toggleSound();pauseGame()}],...(cup?[]:[['В главное меню',lobby,'muted']])])
 }
 
-function resumeGame(){audio.unlock();if(!view.demonstrating)clearInput();view.screen='play';$('shade').hidden=true;$('pad').hidden=!view.touch||view.demonstrating;showHUD()}
+function resumeGame(){if(state.medical?.choice)return;audio.unlock();if(!view.demonstrating)clearInput();view.screen='play';$('shade').hidden=true;$('pad').hidden=!view.touch||view.demonstrating;showHUD()}
 hooks.finish=()=>{
  if(state.aiOnly){match.begin('match',true);return}
  clearInput();view.screen='end';$('pad').hidden=true;

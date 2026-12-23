@@ -2,7 +2,7 @@
 'use strict';
 Rink.rulePanel=(()=>{
  const {official:o,state:s,view,ui}=Rink,{$}=view,key='led.match.rules.v1';
- let draft,fromPause=false,course=false;
+ let draft,fromPause=false,course=false,injuryAuto=0;
  const read=()=>{try{return o.config(JSON.parse(localStorage.getItem(key))||{})}catch{return o.config()}};
  let saved=read();
  const fmt=r=>r.periods+' × '+r.length+' мин';
@@ -71,7 +71,7 @@ Rink.rulePanel=(()=>{
   const r=draft,scroll=remember?$('panel').scrollTop:0;
   view.screen='rules';$('home').hidden=true;
   const row=(field,items,name,extra='')=>'<div class="ruleRow '+extra+'" role="group" aria-label="'+name+'">'+
-   items.map(([id,text])=>'<button type="button" id="opt-'+field+'-'+id+'" data-field="'+field+'" data-value="'+id+'" aria-pressed="'+(r[field]===id)+'">'+text+'</button>').join('')+'</div>';
+   items.map(([id,text])=>'<button type="button" id="opt-'+field+'-'+id+'" data-field="'+field+'" data-value="'+id+'" aria-pressed="'+((field==='injuryAuto'?injuryAuto:r[field])===id)+'">'+text+'</button>').join('')+'</div>';
   const settings=fromPause?'<div class="ruleLine">'+o.profiles[r.rulesetId]+' · '+fmt(r)+'</div>'+last(s.rules):
    row('rulesetId',Object.entries(o.profiles),'Профиль')+
    '<div class="ruleLine">'+(r.hybrid?'5×5 · три периода · гибридный проброс':'3×3 или 5×5 · проброс по линии')+'</div>'+
@@ -85,11 +85,14 @@ Rink.rulePanel=(()=>{
    '<div class="ruleSub">'+optionsAI[r.discipline].note+'</div>'+
    '<div class="ruleTitle">Реакции на грубость · тест</div>'+
    row('reactions',[[0,'Выкл'],[1,'Вкл']],'Реакции ИИ')+
-   '<div class="ruleSub">Игроки запоминают обидчика. Стычки и драки доступны отдельно в тренировке.</div></div>';
+   '<div class="ruleSub">Игроки запоминают обидчика. Стычки и драки доступны отдельно в тренировке.</div>'+
+   '<div class="ruleTitle">Замена при травме</div>'+
+   row('injuryAuto',[[0,'Выбрать самому'],[1,'Авто']],'Замена при травме')+'</div>';
   const body=settings+summary(r)+discipline+
    '<div class="ruleTitle helpTitle">Подсказки</div>'+row('helpLevel',o.hints.map((n,i)=>[i,n]),'Подсказки');
   ui.panels('Правила и время',body,[
     [fromPause?'Готово':'Сохранить',()=>{
+     Rink.squad.setAuto(injuryAuto===1);
      if(fromPause){
       const {helpLevel,discipline,reactions}=draft;
       if(reactions!==s.rules.reactions||s.rules.discipline!==discipline)Rink.reactions.clear(!reactions);
@@ -109,7 +112,8 @@ Rink.rulePanel=(()=>{
   const options=$('panel').querySelectorAll('button[data-field]');
   for(const b of options)b.onclick=()=>{
    const {field,value}=b.dataset;
-   draft=o.config({...draft,[field]:field==='rulesetId'||field==='discipline'?value:Number(value)});
+   if(field==='injuryAuto')injuryAuto=Number(value);
+   else draft=o.config({...draft,[field]:field==='rulesetId'||field==='discipline'?value:Number(value)});
    paint(b.id)
   };
   const nav=$('panel').querySelectorAll('.list button');if(nav[1])nav[1].id='guideOpen';
@@ -118,7 +122,7 @@ Rink.rulePanel=(()=>{
   if(remember)$(remember)?.scrollIntoView?.({block:'nearest'})
  }
  function open(paused=false){
-  fromPause=paused;draft=o.config(paused?s.rules:saved);paint()
+  fromPause=paused;injuryAuto=Number(Rink.squad.auto);draft=o.config(paused?s.rules:saved);paint()
  }
  function confirm(){
   fromPause=view.screen==='pause';view.screen='ruleConfirm';$('home').hidden=true;

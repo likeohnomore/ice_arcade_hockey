@@ -6,7 +6,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  const url=process.argv[2];
  try{
-  for(const [w,h,file] of [[390,844,'Led_Rev_05.04.html'],[844,390,'index.html'],[1280,720,'Led_Rev_05.04.html']]){
+  for(const [w,h,file] of [[390,844,'Led_Rev_05.04a.html'],[844,390,'index.html'],[1280,720,'Led_Rev_05.04a.html']]){
    const phone=w<1000,errors=[];
    const page=await browser.newPage({offline:!url,viewport:{width:w,height:h},hasTouch:phone,isMobile:phone});
    page.on('pageerror',err=>errors.push(err.message));
@@ -56,7 +56,9 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
    await click(page.locator('#practice'));await click(button('Замены и концовка'));
    for(const [name,id] of [['Смена на ходу','shift'],['Шестой полевой','attack'],['Пустые ворота','defend'],['Снять и вернуть','pull'],['Травма и замена','injury']]){
     await click(button(name));assert.equal((await state()).drill,id);
+    if(id==='injury'){assert.equal((await state()).screen,'injury');await snap('injury');await click(button('Совет тренера'))}
     await frame(250);await action('again','KeyR');assert.equal((await state()).drill,id);
+    if(id==='injury'){await click(button('Совет тренера'));assert.equal((await state()).screen,'play')}
     await click(page.locator('#pause'));await click(button('К тренировкам замен'))
    }
    assert.deepEqual(errors,[]);await page.close();console.log(w,h,'OK · замены, голкипер, 5 упражнений')

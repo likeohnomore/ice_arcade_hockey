@@ -19,6 +19,12 @@ Rink.stamina=(()=>{
   try{localStorage.setItem(pref,on?'on':'off')}catch{}
  }
  const value=(t,n)=>s.stamina?.[t][n]?.value??100;
+ // Одинаковый источник для обводки, доступного текста и скамейки.
+ function active(m){
+  return !!(s.stamina&&m===s.user&&m?.card?.pos<3&&m.t===0&&!s.aiOnly&&!s.penaltyShot&&
+   !s.penaltyPractice&&!s.contactLab&&!s.ruleDrill&&(!s.benchPractice||s.benchPractice==='injury')&&
+   (s.phase==='live'||s.phase==='ready'))
+ }
  const percent=(t,n)=>Math.round(value(t,n));
  const mean=(t,list)=>list.length?list.reduce((sum,n)=>sum+value(t,n),0)/list.length:0;
  const save=()=>s.stamina?s.clubs.map((club,t)=>Object.fromEntries(club.numbers.map(n=>[n,value(t,n)]))):null;
@@ -36,7 +42,7 @@ Rink.stamina=(()=>{
   }
  }
  function tick(){
-  if(!s.stamina||s.phase!=='live'||s.penaltyShot||s.benchPractice||s.penaltyPractice||s.ruleDrill||s.contactLab)return;
+  if(!s.stamina||s.phase!=='live'||s.penaltyShot||(s.benchPractice&&s.benchPractice!=='injury')||s.penaltyPractice||s.ruleDrill||s.contactLab)return;
   for(const m of s.men){
    const a=s.stamina[m.t][m.number];
    if(!a||a.on)continue;
@@ -62,5 +68,5 @@ Rink.stamina=(()=>{
   if(!s.stamina||s.penaltyShot)return 0;
   return Math.max(0,1-value(m.t,m.number)/60)
  }
- return {init,admit,preference,remember,value,percent,mean,save,restore,interval,tick,fatigue}
+ return {init,admit,preference,remember,active,value,percent,mean,save,restore,interval,tick,fatigue}
 })();

@@ -6,7 +6,7 @@ const { $ }=view;
 const {held}=Rink.bind;
 let active=null,lastNav=0,nav=0,screen='',selection=null,enabled=true,horizontal=0;
 // Браузер может видеть и физический, и виртуальный контроллер.
-let samples=new Map();
+let samples=new Map(),reserveNeutral=false;
 function axis(x=0,y=0){
  const len=Math.hypot(x,y);
  if(!Number.isFinite(len)||len<=.19)return [0,0];
@@ -42,22 +42,28 @@ function menu(move,press,now,lr){
  if(!available.length)return;
  if(screen!==view.screen||!available.includes(selection)){
   screen=view.screen;
+  reserveNeutral=screen==='injury'&&!!(move||lr);
   selection=available.includes(document.activeElement)?document.activeElement:view.screen==='home'?$('playFive'):available[0];nav=0;
  }
  // Горизонтальные группы в главном меню. Подтверждение остаётся на A.
+ // Стик, которым только что вели игрока, не должен менять совет тренера.
+ if(reserveNeutral&&screen==='injury'){
+  if(!move&&!lr)reserveNeutral=false;
+  move=lr=0
+ }
  const home=view.screen==='home';
  const groups=home?[[$('clubs'),$('cup')],[$('playFive'),$('play')],[$('practice'),$('teamPlan')],[$('rookie'),$('normal'),$('pro')],[$('rules'),$('pace')]]:[];
  const group=groups.find(row=>row.includes(selection));
  if(move&&(!nav||nav!==move||now>lastNav)){
   const rows=home?available.filter(b=>!groups.some(row=>row.slice(1).includes(b))):available;
   const from=group?.[0]||selection;
-  const offset=view.screen==='bench'?Rink.benchPanel.step(rows,from,0,move):['roster','cup'].includes(view.screen)?Rink.rosterPanel.step(rows,from,0,move):move;
+  const offset=view.screen==='bench'?Rink.benchPanel.step(rows,from,0,move):['roster','cup','injury'].includes(view.screen)?Rink.rosterPanel.step(rows,from,0,move):move;
   selection=rows[(rows.indexOf(from)+offset+rows.length)%rows.length];
   if(selection===$('rookie'))selection=$(state.difficulty);
   lastNav=now+(nav===move?165:360)
  }
  nav=move;
- if(['bench','roster','cup'].includes(view.screen)&&!move&&lr&&lr!==horizontal){
+ if(['bench','roster','cup','injury'].includes(view.screen)&&!move&&lr&&lr!==horizontal){
   const offset=(view.screen==='bench'?Rink.benchPanel:Rink.rosterPanel).step(available,selection,lr,0);
   selection=available[(available.indexOf(selection)+offset+available.length)%available.length]
  }
@@ -90,7 +96,7 @@ function menu(move,press,now,lr){
   else if(view.screen==='bindings'){if(!Rink.bind.cancel())Rink.bind.close()}
   else if(view.screen==='help')available.at(-1).click();
   else if(view.screen==='example')available.at(-1).click()
- }else if(press(0)||press(9))selection.click()
+ }else if(press(0)||press(9)&&view.screen!=='injury')selection.click()
 }
 function poll(now){
  if(!enabled||document.hidden||!document.hasFocus()||!navigator.getGamepads)return;

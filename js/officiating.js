@@ -13,7 +13,7 @@ Rink.official=(()=>{
   const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
   return {rulesetId,discipline,reactions:v.reactions===1?1:0,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'05.04',stage:v.stage==='cup'?'cup':'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot','substitutions',...(v.reactions===1?['reactions']:[])]}
+   season:'2026/27',revision:'05.04a',stage:v.stage==='cup'?'cup':'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot','substitutions',...(v.reactions===1?['reactions']:[])]}
  }
  function init(settings){
   s.rules=null;
@@ -62,7 +62,7 @@ Rink.official=(()=>{
  // В быстром матче ОТ по-прежнему бессрочный. Кубковые ОТ идут с часами.
  const timed=()=>!s.ot||s.rules.stage==='cup';
  function restart(){
-  if(s.contactLab?.duel)return;
+  if(s.contactLab?.duel||s.medical?.choice)return;
   const r=s.rules,q=r.last;
   if(r.award){Rink.penaltyShot.start(r.award);return}
   if(q.reason==='period'){
@@ -122,6 +122,7 @@ Rink.official=(()=>{
    if(s.phase==='whistle')r.last.time=s.time;
    if(s.time<1e-8&&s.phase==='live'){horn();return}
   }
+  if(s.medical?.choice&&r.stage==='cup')Rink.cupPanel?.checkpoint();
   if(s.phase!=='live')return;
   r.fraction=1;
   if(r.delay){

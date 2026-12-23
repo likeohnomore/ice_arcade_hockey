@@ -819,10 +819,8 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
  .cup:has(.cupSheet) .note{order:initial;margin-top:0}
 }
 
-/* Силы под счётом своей команды. Не расширяем табло и не занимаем строку штрафов. */
-#homeScore.hasEnergy{position:relative;padding-bottom:15px;border-bottom:0}
-#energy{position:absolute;inset:auto 0 0;height:16px;background:#10253d;color:#fff;text-align:center;white-space:pre;font:800 11px/12px 'Segoe UI',sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
-#energy::after{content:'';position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(to right,var(--fill) var(--value),#405370 var(--value))}
+/* Текстовый эквивалент дуги для экранного диктора. Табло остаётся компактным. */
+#energy{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 .bench .jersey:has(small){height:auto;min-width:36px;border:0;padding:4px 0 0;gap:3px;overflow:hidden}
 .bench .jersey small{width:100%;padding:3px 2px;background:#05162a;text-align:center;font:800 11px/1 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
 .bench .fit{color:#71f1d0}.bench .mid{color:#ffd47c}.bench .low{color:#ff998b}
@@ -846,4 +844,36 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
  .cup .list .lineSlot{padding:6px 9px}
  .cup .lineSlot .hint{font-size:11px}
  .cup .list .lineTab{font-size:13px;letter-spacing:0}
+}
+
+/* Решение на свистке. Верхний вариант можно подтвердить одним нажатием. */
+.panel.injuryPick{width:min(466px,100%);padding:20px}
+.injuryPick h2{margin:5px 0 12px}
+.injuryPick .note{margin:0 0 9px}
+.injuryOut{background:#07192d;border-left:3px solid #ff765e;border-radius:4px 9px 9px 4px;padding:9px 13px;color:#c6d9ed}
+.injuryOut b{color:#fff;font-size:16px}
+.injuryPick .note p{margin:15px 0 0;font-weight:800;color:#fff}
+.injuryPenalty{color:#ffcb78;font-weight:700;margin:5px 0}
+.injuryPick .list{gap:7px}
+.injuryPick .list .replacement{font-size:15px;padding:10px 12px;gap:4px;line-height:1.2}
+.replacement>span{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;align-items:center;width:100%;overflow-wrap:anywhere}
+.replacement strong{grid-row:1/3;background:#071c32;color:#b9daef;display:grid;place-items:center;height:35px;border-radius:7px;font:900 17px 'Segoe UI',sans-serif}
+.replacement .hint{grid-column:2;font-size:12px;margin:0;color:#c5d7ed}
+.replacement.preferred{background:linear-gradient(110deg,#124e53,#0e3946);border-color:#50ac9c}
+.replacement.preferred strong{color:#82f6c4;background:#032b32}
+.replacement em{display:inline-block;margin-left:7px;font:800 11px 'Segoe UI',sans-serif;color:#91ffdb}
+.injuryPick .replacement:focus-visible{outline:2px solid #ffcc65;outline-offset:1px}
+@media(max-width:450px),(max-height:520px){
+ .panel.injuryPick{padding:14px}
+ .injuryPick .list .replacement{padding:8px;min-height:47px;font-size:14px}
+ .replacement>span{grid-template-columns:29px 1fr;column-gap:7px}
+ .replacement strong{height:31px;font-size:15px}
+ .replacement em{margin-left:4px;font-size:10px}
+ .injuryPick .note p{margin:9px 0 0}
+}
+@media(max-height:520px) and (min-width:620px){
+ .panel.injuryPick{width:min(785px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);column-gap:15px;align-content:start}
+ .injuryPick .list{grid-area:1/2/5/3;gap:5px}
+ .injuryPick .note{align-self:start}
+ .injuryPick h2{font-size:23px}
 }

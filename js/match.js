@@ -83,7 +83,7 @@ function resetRound(index=0,reason=state.serial?'goal':'start',practice=false,re
 // Период измеряется в реальном времени чистой игры. Скорость коньков,
 // решения ИИ всегда рассчитываются с постоянным dt. Ввод идёт в темпе руки.
 function tick(clockStep=dt,inputStep=clockStep,stamp=null){
- if(state.contactLab?.duel)return;
+ if(state.contactLab?.duel||state.medical?.choice)return;
  state.inputStamp=stamp;
  state.clockStep=clockStep;
  state.inputTime+=inputStep;
