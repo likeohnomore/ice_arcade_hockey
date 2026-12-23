@@ -14,6 +14,8 @@ function draw(s){
  const unit=(s.keeper?keeperUnit:modelUnit)/FT;
  if(f.Y>.005&&!pt.clipped){
   ring(s,1.58,null,1,'#0d284533');
+  if(s.changing||s.transit)ring(s,2.14,'#dc9c29',2,'#ffc55425');
+  else if(s.extra)ring(s,1.87,'#008779',2,'#1ccdaa23');
   if((state.penaltyShot?.t?s===state.penaltyShot.g:s===state.user)&&!state.aiOnly&&state.phase!=='goal'){
    const own=state.p.holder===s;
    const padCheck=state.mode==='match'&&state.phase==='live'&&!own;

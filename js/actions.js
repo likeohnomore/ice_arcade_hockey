@@ -95,7 +95,7 @@ function selectDefender(){
  if(state.creaseDrill)return;
  keys.crease=null;
  keys.defense=null;keys.mark=null;Rink.cancelContest();
- const list=state.men.filter(m=>m.t===0&&m!==state.user&&m.down<=0&&m.stun<=0&&m.rush<=0&&!m.block);
+ const list=state.men.filter(m=>m.t===0&&!m.changing&&m!==state.user&&m.down<=0&&m.stun<=0&&m.rush<=0&&!m.block);
  const value=m=>{
   if(Rink.systems.enabled()){
    const p=state.p,spot={x:p.x+p.vx*.12,y:p.y+p.vy*.12};
@@ -130,7 +130,7 @@ function bestMate(s,x=0,y=0){
  let best=null,lo=Infinity;
  const directed=hyp(x,y)>.19,smart=Rink.passing.assisted(s);
  for(const f of state.men){
-  if(f===s||f.t!==s.t||f.down>0||f.stun>0||f.rush>0||dist(f,s)<31)continue;
+  if(f===s||f.changing||f.t!==s.t||f.down>0||f.stun>0||f.rush>0||dist(f,s)<31)continue;
   const n=dist(f,s),blocked=!laneClear(s,f);
   if(Rink.systems.enabled()){
    if(f.block)continue;
@@ -400,7 +400,7 @@ function fire(s){
  }
  if(a.kind==='clear'){Rink.crease.chip(s,a);return}
  if(a.kind==='pass'){
-  if(Rink.systems.enabled()&&(!a.to||a.to.down||a.to.stun||a.to.rush||a.to.block||
+  if(Rink.systems.enabled()&&(!a.to||a.to.changing||a.to.down||a.to.stun||a.to.rush||a.to.block||
    (s!==state.user||state.aiOnly)&&!laneClear(s,a.to))){s.intent=null;s.think=0;return}
   sendPass(s,a.to,!!a.cut)
  }else{

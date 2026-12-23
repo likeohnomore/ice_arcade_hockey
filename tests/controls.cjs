@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true,args:['--disable-background-networking']});
  try{
- for(const file of ['index.html','Led_Rev_04.03.html']){
+ for(const file of ['index.html','Led_Rev_04.04.html']){
  const errors=[];
  const page=await browser.newPage({offline:true,viewport:{width:1280,height:720}});
  page.on('pageerror',e=>errors.push(e.message));
@@ -62,6 +62,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.match((await hit(13)).active,/Вбрасывания/);
  assert.match((await hit(13)).active,/Школа правил/);
  assert.match((await hit(13)).active,/Высота шайбы/);
+ assert.match((await hit(13)).active,/Замены и концовка/);
  assert.match((await hit(13)).active,/Удаления и штрафные/);
  assert.match((await hit(13)).active,/На пятаке/);assert.match((await hit(13)).active,/Трое против двоих/);assert.equal((await hit(0)).mode,'trio');
  assert.equal((await play(20)).age,0);
@@ -81,6 +82,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await hit(8);await hit(1);
  assert.equal(await page.evaluate(()=>Rink.state.user.intent?.power),1);
  assert.equal((await play(17)).shots,2);
+ await page.evaluate(()=>Rink.ui.startGame('match',false,5));await play(2);
+ assert.equal((await hit(10)).screen,'bench');
+ assert.match((await play()).active,/Снять вратаря/);
+ assert.equal((await hit(0)).screen,'play');
+ assert.equal(await page.evaluate(()=>Rink.state.lines[0].all.length),6);
+ await hit(10);assert.match((await play()).active,/Вернуть вратаря/);
+ assert.equal((await hit(0)).screen,'play');
+ assert.equal(await page.evaluate(()=>Rink.state.lines[0].all.length),5);
+ await hit(10);await hit(13);assert.match((await hit(13)).active,/Звено 2/);
+ assert.equal((await hit(0)).t,19);
+ await hit(10);assert.equal((await hit(1)).screen,'play');
+ await page.evaluate(()=>Rink.ui.startGame('trio'));await play(2);
  await hit(8);await play(6,[2]);await page.evaluate(()=>window.virtualPad=null);
  const disc=await play(3);assert.equal(disc.connected,false);assert.equal(disc.screen,'pause');assert.ok(!disc.held);
  await page.keyboard.press('Escape');await play(2);await page.keyboard.press('KeyR');

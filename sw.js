@@ -2,7 +2,7 @@
 // Кэш привязан к пути этой игры. Другие игры того же аккаунта GitHub Pages не затрагиваются.
 const base=self.registration.scope;
 const prefix='led-hockey:'+base+':';
-const version=prefix+'04.03-1';
+const version=prefix+'04.04-1';
 const index=new URL('index.html',base).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version);

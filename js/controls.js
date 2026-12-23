@@ -56,6 +56,7 @@ function press(code,mouse=false,stamp){
  if(code==='Escape'||action==='pause'){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
+  else if(['bench','benchDrills'].includes(view.screen))Rink.benchPanel.back();
   else if(view.screen==='difficulty')ui.pauseGame();
   else if(view.screen==='pace')ui.closePace();
   else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();
@@ -69,6 +70,8 @@ function press(code,mouse=false,stamp){
   else if(view.screen==='help')$('panel').querySelector('.list button').click();
   return
  }
+ if(view.screen==='play'&&!view.demonstrating&&action==='bench')return Rink.benchPanel.open();
+ if(view.screen==='play'&&!view.demonstrating&&action==='goalie')return Rink.benchPanel.quick();
  if(view.screen!=='play'||state.phase==='whistle')return;
  if(state.dekeDrill?.demo){if(action==='repeat')ui.redo();return}
  if(view.demonstrating){if(action==='repeat')ui.startGame('pair');return}

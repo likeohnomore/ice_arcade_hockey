@@ -133,12 +133,16 @@ function goalFor(t){
  Rink.boards.finish('goal');
  if(state.p.holder)state.p.holder.shield=state.p.holder.shelter=0;
  if(state.mode!=='match'&&!state.creaseDrill&&!state.airDrill&&t===1){match.resetRound();return}
- Rink.record('goal',{team:t,z:state.p.z,attempt:state.p.attempt,last:state.p.last?.number||null,x:state.p.x,y:state.p.y});
+ const empty=!!(state.bench&&!state.penaltyShot&&!Rink.bench.goalie(1-t));
+ if(empty)state.stats.emptyGoals[t]++;
+ Rink.bench.stop('goal',null);
+ Rink.record('goal',{team:t,empty,z:state.p.z,attempt:state.p.attempt,last:state.p.last?.number||null,x:state.p.x,y:state.p.y});
  state.score[t]++;state.phase='goal';state.stageTime=tune.goalPause;state.goalTeam=t;
  state.scorer=state.p.last?.t===t?state.p.last:null;
  if(state.scorer&&!state.p.holder&&state.p.putBack)state.stats.followGoals[t]++;
  state.goalLabel=state.scorer?.number?'№ '+state.scorer.number+'   ·   '+(state.p.holder?'ПРОХОД':state.p.putBack?'ДОБИВАНИЕ':state.p.deflected?'РИКОШЕТ':state.p.lastShot||'ГОЛ'):
   state.p.holder&&state.p.holder.t!==t?'АВТОГОЛ':'ШАЙБА В ВОРОТАХ';
+ if(empty)state.goalLabel+=' · В ПУСТЫЕ ВОРОТА';
  if(state.penaltyShot)state.goalLabel='ШТРАФНОЙ БРОСОК · №'+state.penaltyShot.u.number;
  state.flash=.48;impact(1.4);
  // Сетка гасит скорость даже после резкого рикошета вниз от планки.
@@ -211,7 +215,7 @@ function puckStep(){
    const threaded=p.thread&&!p.deflected&&s===p.thread.f&&v>153;
    const pending=p.thread&&!p.deflected&&s===p.thread.owner&&
     (p.x-p.thread.f.x)*cos(p.thread.a)+(p.y-p.thread.f.y)*sin(p.thread.a)<7;
-   const mayTake=!(s.bladeZ>.5)&&p.z<=air.bladeTop&&!(p.vz>0&&p.z>.05)&&!pending&&(!threaded||s.poke>0)&&s.block<=.08&&p.lock<=0&&s.down<=0&&s.stun<=0&&s.lock<=0&&!((p.shot||p.deflected&&p.attempt!=null)&&v>335);
+   const mayTake=!s.changing&&!(s.bladeZ>.5)&&p.z<=air.bladeTop&&!(p.vz>0&&p.z>.05)&&!pending&&(!threaded||s.poke>0)&&s.block<=.08&&p.lock<=0&&s.down<=0&&s.stun<=0&&s.lock<=0&&!((p.shot||p.deflected&&p.attempt!=null)&&v>335);
    if(mayTake){
     const reach=s===p.target?12:11;
     const fast=p.target&&p.target.t!==s.t&&v>382&&s.poke<=0;

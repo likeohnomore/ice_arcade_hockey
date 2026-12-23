@@ -5,7 +5,7 @@ Rink.penalties=(()=>{
  const {state:s,dir,dist,record,geo:{FT},M,B}=Rink;
  const names={trip:'Подножка',hook:'Зацеп',interference:'Блокировка',board:'Опасный толчок у борта',
   slash:'Удар по рукам',cross:'Толчок клюшкой',high:'Высоко поднятая клюшка',glass:'Выброс за стекло'};
- const numbers=[[91,17,88,44,72,19,36,64,23,11,45,77],[97,29,13,55,76,15,28,63,38,10,75,95]];
+ const numbers=[[91,17,88,44,72,19,36,64,23,11,45,77,12,24,52],[97,29,13,55,76,15,28,63,38,10,75,95,21,37,48]];
  const time=n=>Math.floor(Math.ceil(n-1e-8)/60)+':'+String(Math.ceil(n-1e-8)%60).padStart(2,'0');
  const init=()=>({calls:[],pending:[],count:[0,0],minutes:[0,0],pp:[0,0],shots:[0,0],serial:0,advanced:0});
  const box=()=>s.rules?.box;
@@ -19,7 +19,7 @@ Rink.penalties=(()=>{
  }
  function lineup(t){
   const n=sizes()[t],b=box();
-  const available=numbers[t].filter(k=>!b?.calls.some(q=>q.t===t&&q.number===k));
+  const available=s.bench?Rink.bench.lineup(t,n):numbers[t].filter(k=>!b?.calls.some(q=>q.t===t&&q.number===k));
   // При длинной очереди берём свободный номер из резерва.
   for(let k=2;available.length<n&&k<100;k++){
    if(!numbers[t].includes(k)&&!b.calls.some(q=>q.t===t&&q.number===k))available.push(k)
@@ -28,11 +28,12 @@ Rink.penalties=(()=>{
  }
  function short(t){
   const b=box();if(!b?.calls.length)return false;
-  return s.lines[t].all.length<s.lines[1-t].all.length
+  // Снятый вратарь не отменяет право меньшинства на вынос.
+  return active(t).length>active(1-t).length
  }
  function admit(t,number){
   const all=s.men.filter(m=>m.t===t);
-  if(all.length>=5||all.some(m=>m.number===number))return;
+  if(all.filter(m=>!m.extra).length>=5||all.some(m=>m.number===number))return;
   const i=[0,1,2,3,4].find(j=>!all.some(m=>m.i===j));
   const x=-B+12,y=M-dir(t)*43;
   const u=Rink.match.player(t,i,x,y);
@@ -167,6 +168,7 @@ Rink.penalties=(()=>{
  }
  function message(){
   const b=box();if(!b||s.penaltyShot)return '';
+  const bench=Rink.bench.message();if(bench&&!b.pending.length)return bench;
   if(b.pending.length){
    const q=b.pending[0];return 'Отложенный штраф · '+(q.t?'синие':'красные')+' №'+q.number+' · '+names[q.kind]
   }

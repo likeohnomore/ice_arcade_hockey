@@ -203,7 +203,7 @@ Rink.players=(()=>{
     rod(at(p,q,-.07),at(p,q,1.13),.88,n===1?k.main:k.pants)
    }
   }
-  sweater(hip,chest,mul(r,-1),k,1,true);
+  sweater(hip,chest,mul(r,-1),k,g.number||1,true);
   const head=add(add(chest,up,8),f,2);
   head[0]+=(g.eye||0)*1.12;
   helmet(head,g.glance,k,true);

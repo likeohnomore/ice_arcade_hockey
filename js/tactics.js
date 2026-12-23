@@ -2,7 +2,7 @@
 'use strict';
 (() => {
 const {state,keys,dir,own,opp,clamp,dist,speed,abs,gap,mix,goal}=Rink;
-const available=s=>s.down<=0&&s.stun<=0;
+const available=s=>!s.changing&&s.down<=0&&s.stun<=0;
 const human=s=>s===state.user&&!state.aiOnly;
 // Одна шкала для синих. Демонстрация в меню и оба состава в симметричных
 // опытах играют на обычном уровне. Доска может явно включить уровень синих.

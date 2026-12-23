@@ -6,7 +6,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  const url=process.argv[2];
  try{
-  for(const [w,h,file] of [[390,844,'Led_Rev_04.03.html'],[844,390,'index.html'],[1280,720,'Led_Rev_04.03.html']]){
+  for(const [w,h,file] of [[390,844,'Led_Rev_04.04.html'],[844,390,'index.html'],[1280,720,'Led_Rev_04.04.html']]){
    const phone=w<1000,errors=[];
    const page=await browser.newPage({offline:!url,viewport:{width:w,height:h},hasTouch:phone,isMobile:phone});
    page.on('pageerror',err=>errors.push(err.message));
@@ -27,7 +27,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
    },steps);
    await click(page.locator('#teamPlan'));
    for(const [kind,id,choice] of [['Большинство','power','Два наверху'],['Меньшинство','kill','Ромб']]){
-    await click(button(kind));await click(button(choice));assert.ok((await button(kind).innerText()).includes(choice));
+    await click(button(kind));await click(page.locator('.planChoice').getByText(choice,{exact:true}));assert.ok((await button(kind).innerText()).includes(choice));
     assert.equal(await page.evaluate(k=>localStorage.getItem('led.special.'+k),id),id==='power'?'pair':'diamond')
    }
    await click(button('Назад'));

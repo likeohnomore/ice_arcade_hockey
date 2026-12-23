@@ -5,7 +5,7 @@ Rink.systems=(()=>{
 const {state,keys,geo,dir,hyp,dist,speed,clamp,abs,diff,angle,goal,gap,own,opp,mix,H,B,G,N,tune}=Rink;
 const K=H-G,along=(t,o)=>t?o.y:H-o.y,Y=(t,u)=>t?u:H-u;
 const sat=x=>clamp(x,0,1),manual=s=>s===state.user&&!state.aiOnly;
-const fit=m=>m&&!(m.drawLock>0)&&!m.down&&!m.stun&&!m.rush&&!m.block;
+const fit=m=>m&&!m.changing&&!(m.drawLock>0)&&!m.down&&!m.stun&&!m.rush&&!m.block;
 const enabled=()=>state.mode==='match'&&state.systems!==false;
 const ahead=(s,time)=>({x:s.x+s.vx*time,y:s.y+s.vy*time});
 const styles={
@@ -151,6 +151,13 @@ function readAttack(line,h){
 // Обе стороны подбирают места на одном снимке. Считаем матрицу один раз,
 // затем сравниваем максимум 120 перестановок, без пробных шагов физики.
 function assign(line,pool,slots){
+ // Шестой полевой сохраняет глубину при подборе и при переходе к обороне.
+ if(line.all.length===6&&pool.length>slots.length){
+  const u=along(line.t,state.p),attack=line.owner||state.p.attackSide===line.t;
+  const x=-line.flank*(attack?89:33);
+  const z=attack?clamp(u+69,176,K-68):clamp(u-154,G+48,738);
+  slots.push(job(line.t,attack?'secondWave':'deep',x,z,{fast:true,back:!attack}))
+ }
  const n=Math.min(pool.length,slots.length);
  line.vacant=slots.slice(n).map(s=>s.id);
  if(!n)return;
@@ -639,6 +646,7 @@ function plan(legacy){
    next:now+(mode==='loose'||mode==='shot'||mode==='rebound'?.085:us&&Rink.tactics.rookie(t)?.14:skill.plan)});
   const pool=[];
   for(const m of line.all){
+   if(m.changing){give(m,{id:'bench',...Rink.bench.gate(t),fast:true});continue}
    if(!fit(m)){give(m,{id:'busy',x:m.x,y:m.y});continue}
    if(state.pin?.d===m||state.pin?.h===m){give(m,{id:'pin',x:m.x,y:m.y});continue}
    if(m!==h&&m!==to){
@@ -664,6 +672,20 @@ function plan(legacy){
 }
 // Применяем выбранную передачу или бросок только в момент доступного действия.
 function carry(s,line,rookie){
+ // Промах со своей половины может привести к пробросу.
+ if(state.bench&&!Rink.bench.goalie(1-s.t)&&!state.pin&&!s.intent&&!s.down&&!s.stun&&!s.deke){
+  const z=along(s.t,s),goalPos=goal(s.t);
+  const allowed=z>Rink.M+6||Rink.penalties.short(s.t)&&state.rules.hybrid||!state.ot&&state.time<3;
+  const clean=line.rivals.every(m=>gap(state.p,goalPos,m)>(m.block?21:15));
+  if(allowed&&clean&&K-z>24&&abs(s.x)<(K-z)*1.6){
+   if(s.think<=0&&s.aiDelay<=0&&abs(diff(angle(s,goalPos),s.face))<.85){
+    const bias=Math.sin(state.age*4+Rink.tactics.aimPhase(s))*(rookie?14:7);
+    Rink.actions.arm(s,'shot',.60,null,false,bias);
+    s.think=line.skill.think
+   }
+   return {x:0,y:opp(s.t)-dir(s.t)*44,fast:true}
+  }
+ }
  const extra=special.carry(s,line,rookie);
  if(extra)return extra;
  const p=state.p,t=s.t,d=dir(t),u=along(t,s),depth=K-u;

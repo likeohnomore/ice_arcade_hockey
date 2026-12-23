@@ -9,7 +9,7 @@ Rink.faceoff=(()=>{
  const moves={back:'Назад',wing:'На фланг',tie:'Борьба'};
  const open=()=>s.phase==='ready'&&s.stageTime<=tune.faceoffWindow;
  let opening=0;
- function setup(index=0,reason='start',practice=false){
+ function setup(index=0,reason='start',practice=false,rebuild=false){
   const spot=spots[index],{x,y}=spot;
   Object.assign(s.p,{x,y});
   for(let t=0;t<2;t++){
@@ -30,9 +30,12 @@ Rink.faceoff=(()=>{
    if(five)for(const side of [d,-d]){
     place(side===d?3:4,list.length===4?0:side*(side===spot.side?58:deep?72:91),deep?103:136)
    }
-   s.keepers.push(Rink.match.goalie(t))
+   if(!Rink.bench.lineupGoalie(t,spot)){
+    const g=Rink.match.goalie(t);g.number=Rink.bench.goalName(t);s.keepers.push(g)
+   }
   }
   s.user=s.men[0];s.phase='ready';
+  if(rebuild)return;
   s.stageTime=s.aiOnly?.06:practice?2.45:1.55;
   // Решение соперника известно до ввода пользователя. При повторе тренировки
   // с той же точки оно сохраняется, в матчах чередуется.
@@ -59,7 +62,7 @@ Rink.faceoff=(()=>{
   const q=s.draw,{spot}=q;
   const back=cmd.kind==='back',d=dir(t),deep=(spot.y-Rink.own(t))*d<200;
   const n=s.lines[t].all.length;
-  const index=back&&n===4?3:(back&&n===5?3:1)+(cmd.side===d?0:1);
+  const index=back&&n===4?3:(back&&n>=5?3:1)+(cmd.side===d?0:1);
   const man=s.lines[t].all[index];
   // В тройке выбранный крайний смещается под оттяжку вместо отсутствующего защитника.
   if(back&&n===3)return {man,x:spot.x+cmd.side*68,y:spot.y-d*(deep?87:124)};

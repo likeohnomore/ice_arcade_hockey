@@ -62,7 +62,7 @@ function stop(g,part){
  const cushion=g.drop*clamp(1-abs(offset)*.88,0,1)*clamp(1-abs(g.vx)/200,0,1);
  const pocket=threshold+240*cushion-35*(1-square)-(g.vision==='screen'?44:0);
  const glove=part==='glove',high=(p.z||0)>Rink.flight.bladeTop;
- const catchable=!carrier&&part!=='poke'&&part!=='mask'&&part!=='blocker'&&(g.recover<=0||g.lunge>0&&relative<154)&&
+ const catchable=!g.transit&&!carrier&&part!=='poke'&&part!=='mask'&&part!=='blocker'&&(g.recover<=0||g.lunge>0&&relative<154)&&
   relative<=(glove?pocket+154*g.handReach:pocket)&&(glove||abs(offset)<.66||v<285);
  if(state.rules&&Rink.official.touch(g,catchable?'cover':'save'))return;
  if(carrier)actions.release(carrier,0,0,.32);
@@ -163,7 +163,7 @@ function outlet(g){
  const {all,rivals}=state.lines[g.t];
  const options=[];
  for(const m of all){
-  if(m.down||m.stun||m.rush||m.block||(m.y-g.y)*d<31||dist(m,p)<49||dist(m,p)>490)continue;
+  if(m.changing||m.down||m.stun||m.rush||m.block||(m.y-g.y)*d<31||dist(m,p)<49||dist(m,p)>490)continue;
   const route=Rink.passing.route(g,m,p);
   const q={x:route.tipX,y:route.tipY};
   if(Rink.passing.netBetween(p,q))continue;

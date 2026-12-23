@@ -6,7 +6,7 @@ Rink.special=(()=>{
  const K=H-G,blue=Rink.M+25*FT;
  const power={auto:'Авто',spread:'1–3–1',pair:'Два наверху'};
  const kill={auto:'Авто',box:'Квадрат',diamond:'Ромб'};
- const titles={...power,...kill,four:'Ромб',three:'Треугольник',twoHigh:'Двое сверху',wall:'1–3',
+ const titles={...power,...kill,six:'2–3–1',five:'Пятёрка',four:'Ромб',three:'Треугольник',twoHigh:'Двое сверху',wall:'1–3',
   entry:'Вход',exit:'Выход',hunt:'Возврат шайбы'};
  const preferences=(v={})=>({
   power:typeof v?.power==='string'&&Object.hasOwn(power,v.power)?v.power:'auto',
@@ -17,10 +17,12 @@ Rink.special=(()=>{
   const style=s.profilesAI?.[line.t]||line.style;
   if(!s.rules||n<3||r<3||n===r)return null;
   if(n>r){
+   if(n===6)return 'six';
    if(n===4)return 'four';
    if(choice?.power&&choice.power!=='auto')return choice.power;
    return r===3||style==='control'?'pair':'spread'
   }
+  if(n===5)return 'five';
   if(n===3)return 'three';
   if(choice?.kill&&choice.kill!=='auto')return choice.kill;
   return style==='press'?'diamond':'box'
@@ -60,17 +62,19 @@ Rink.special=(()=>{
     const rail=abs(h.x)>142?side*91:side*170;
     spots=[at('insurance',other*49,clamp(u-98,G+53,550),back),
      at('outlet',rail,clamp(u+118,211,blue-25),{fast:true})];
-    if(n===4)spots.push(at('weak',other*144,clamp(u+63,193,blue-37)));
+    if(n>=4)spots.push(at('weak',other*144,clamp(u+63,193,blue-37)));
+    if(n===5)spots.push(at('middle',side*30,clamp(u+153,270,blue-12)));
     line.rush=true
    }else if(transition){
     mark(line,'PP-ENTRY','entry');line.rush=true;
     const run=clamp(u+120,501,u<blue?blue-23:K-90);
     spots=[at('point',-side*54,u-123,back),at('weak',-side*159,run,{fast:true}),
      at('support',side*(abs(h.x)>110?36:145),Math.min(run,u+55),{fast:true})];
-    if(n===5)spots.push(at('trail',side*125,u-123,back))
+    if(n>=5)spots.push(at('trail',side*125,u-123,back));
+    if(n===6)spots.push(at('secondWave',-side*78,Math.min(run,u+27)))
    }else{
     line.rush=false;
-    const double=shape==='pair',spread=shape==='spread';
+    const double=shape==='pair'||n===6,spread=shape==='spread';
     mark(line,'PP-SET',shape);
     // Владелец занимает один из адресов. Оставляем верх открытым для
     // возврата и страховки даже при сближении обоих крайних с воротами.
@@ -84,7 +88,7 @@ Rink.special=(()=>{
     const near=at('strong',side*(double?138:155),flank-14);
     const inside=at('bumper',side*27,K-121);
     const second=at('high',side*115,top+14,back);
-    const full=[safety,weak,low,near,...(double?[second]:spread?[inside]:[])];
+    const full=[safety,weak,low,near,...(n===6?[second,inside]:double?[second]:spread?[inside]:[])];
     // Ближняя роль определяется по фактической позиции, а не номеру звена.
     const occupied=first(full,q=>dist(q,h)+(q.back&&deep<251?200:0));
     spots=full.filter(q=>q!==occupied);
@@ -145,20 +149,23 @@ Rink.special=(()=>{
     mark(line,'PP-RECOVER','hunt');
     spots=[at('point',-side*63,clamp(u-272,457,747),{back:true}),
      at('rail',side*137,clamp(u-185,492,766),{back:true}),at('inside',h.x*.35,u-112)];
-    if(n===5)spots.push(at('weak',-side*141,u-83))
+    if(n>=5)spots.push(at('weak',-side*141,u-83));
+    if(n===6)spots.push(at('safety',-side*94,clamp(u-392,308,604),{back:true}))
    }else if(high){
     mark(line,'PK-ENTRY',triangle?'three':'wall');
     // 1–3 или 1–2. За спиной первого сохраняем глубину перед своей синей.
     const blueGuard=clamp(u-173,249,468);
     spots=[at('slot',triangle?-side*53:0,blueGuard-48,{back:true}),
      at('rail',side*(triangle?92:143),blueGuard+17)];
-    if(!triangle)spots.push(at('weak',-side*139,blueGuard-7))
+    if(!triangle)spots.push(at('weak',-side*139,blueGuard-7));
+    if(n===5)spots.push(at('close',side*53,blueGuard+72))
    }else{
     const twoHigh=triangle&&line.rivals.filter(m=>fit(m)&&along(t,m)>G+230&&along(t,m)<487).length>=2&&!low;
     mark(line,'PK-ZONE',triangle?(twoHigh?'twoHigh':'three'):plan);
     const guard=at('post',side*47,G+69,{back:true}),middle=at('inside',side*9,G+149);
     const across=at('lane',-side*75,G+184);
-    if(triangle)spots=[nearNet,twoHigh?across:low?middle:guard];
+    if(n===5)spots=[nearNet,guard,across,low?middle:at('top',-side*12,G+232)];
+    else if(triangle)spots=[nearNet,twoHigh?across:low?middle:guard];
     else if(plan==='diamond'){
      spots=[nearNet,across,low?middle:abs(h.x)<67&&z>173?at('near',side*76,G+146):at('top',side*14,G+219)]
     }else{

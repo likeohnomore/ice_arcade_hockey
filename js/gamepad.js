@@ -51,11 +51,16 @@ function menu(move,press,now,lr){
  if(move&&(!nav||nav!==move||now>lastNav)){
   const rows=home?available.filter(b=>!groups.some(row=>row.slice(1).includes(b))):available;
   const from=group?.[0]||selection;
-  selection=rows[(rows.indexOf(from)+move+rows.length)%rows.length];
+  const offset=view.screen==='bench'?Rink.benchPanel.step(rows,from,0,move):move;
+  selection=rows[(rows.indexOf(from)+offset+rows.length)%rows.length];
   if(selection===$('rookie'))selection=$(state.difficulty);
   lastNav=now+(nav===move?165:360)
  }
  nav=move;
+ if(view.screen==='bench'&&!move&&lr&&lr!==horizontal){
+  const offset=Rink.benchPanel.step(available,selection,lr,0);
+  selection=available[(available.indexOf(selection)+offset+available.length)%available.length]
+ }
  if(group&&!move&&lr&&lr!==horizontal){
   selection=group[clamp(group.indexOf(selection)+lr,0,group.length-1)]
  }
@@ -68,6 +73,7 @@ function menu(move,press,now,lr){
  if(press(1)||press(9)&&view.screen==='pause'){
   if(lens)Rink.lensPanel.close();
   else if(view.screen==='pause')ui.resumeGame();
+  else if(['bench','benchDrills'].includes(view.screen))Rink.benchPanel.back();
   else if(view.screen==='difficulty')ui.pauseGame();
   else if(view.screen==='pace')ui.closePace();
   else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();
@@ -127,7 +133,8 @@ function poll(now){
    const move=b[12]||ly<-.58?-1:b[13]||ly>.58?1:0;
    menu(move,press,now,b[14]||lx<-.6?-1:b[15]||lx>.6?1:0)
   }else if(fire('pause')){ui.pauseGame();screen=''}
-  else if(fire('repeat')&&(state.penaltyPractice||state.draw?.practice||state.ruleDrill||state.lesson||state.mode!=='match')){ui.redo()}
+  else if(!view.demonstrating&&fire('bench')&&Rink.bench.open()){Rink.benchPanel.open();screen=''}
+  else if(fire('repeat')&&(state.benchPractice||state.penaltyPractice||state.draw?.practice||state.ruleDrill||state.lesson||state.mode!=='match')){ui.redo()}
   else if(!view.demonstrating&&!state.dekeDrill?.demo&&state.phase!=='whistle'&&state.phase!=='goal'){
    screen='';
    const x=Number(down('right'))-Number(down('left')),y=Number(down('down'))-Number(down('up'));

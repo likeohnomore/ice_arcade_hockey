@@ -1,11 +1,11 @@
 // Восстанавливаем матч с вбрасывания. В памяти браузера нет ссылок на объекты полевых.
 'use strict';
 Rink.checkpoint=(()=>{
- const {state:s,penalties:b,ui,official:o}=Rink,key='led.match.save.0403';
+ const {state:s,penalties:b,ui,official:o}=Rink,key='led.match.save.0404';
  const pair=x=>Array.isArray(x)&&x.length===2&&x.every(n=>Number.isSafeInteger(n)&&n>=0);
  function read(){
   try{
-   const v=JSON.parse(localStorage.getItem(key)??localStorage.getItem('led.match.save.0402')),r=o.config(v.cfg),box=v.box;
+   const v=JSON.parse(localStorage.getItem(key)??localStorage.getItem('led.match.save.0403')??localStorage.getItem('led.match.save.0402')),r=o.config(v.cfg),box=v.box;
    if(![3,5].includes(v.n)||v.n===3&&r.rulesetId!=='simple'||!Number.isFinite(v.time)||
     v.time<0||v.time>r.length*60||typeof v.ot!=='boolean'||(!v.ot&&!v.time)||
     !Number.isInteger(v.period)||v.period<1||v.period>r.periods||!Number.isInteger(v.index)||!Rink.faceoff.spots[v.index]||
@@ -26,7 +26,7 @@ Rink.checkpoint=(()=>{
  }
  function save(){
   const r=s.rules,index=s.phase==='ready'?s.draw.index:0;
-  const data={n:s.skaterCount,index,time:s.time,score:s.score,shots:s.shots,saves:s.saves,stats:s.stats,
+  const data={n:s.skaterCount,bench:Rink.bench.save(),index,time:s.time,score:s.score,shots:s.shots,saves:s.saves,stats:s.stats,
    ot:s.ot,cfg:o.config(r),box:{...r.box,calls:r.box.calls.filter(q=>!q.wait)},period:r.period,
    goals:r.goals,history:r.history.map(({team,reason})=>({team,reason}))};
   try{localStorage.setItem(key,JSON.stringify(data));return true}catch{return false}
@@ -37,7 +37,7 @@ Rink.checkpoint=(()=>{
   for(const name of Object.keys(s.stats))if(pair(v.stats?.[name]))s.stats[name]=v.stats[name];
   Object.assign(s.rules,{period:v.period,box:v.box,goals:v.goals,history:v.history.filter(q=>q&&Object.hasOwn(o.reasons,q.reason))});
   s.rules.sequence=s.rules.history.length;
-  Rink.match.resetRound(v.index,'load');Rink.camera.updateCam(1);ui.showHUD()
+  Rink.bench.restore(v.bench);Rink.match.resetRound(v.index,'load');Rink.camera.updateCam(1);ui.showHUD()
  }
  function saveOption(){
   if(!s.rules||s.penaltyPractice||s.penaltyShot||s.rules.box.pending.length||!['live','ready'].includes(s.phase))return [];

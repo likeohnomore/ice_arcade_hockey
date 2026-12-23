@@ -22,7 +22,7 @@ for(const n of [5,3]){
     if(s.lines[0].all.length!==s.lines[1].all.length)out.uneven+=dt;
     assert.ok(s.men.includes(s.user));
     if(steps%17===0)for(const l of s.lines){
-     assert.ok(l.all.length>=3&&l.all.length<=5);assert.equal(new Set(l.all.map(v=>v.number)).size,l.all.length);
+     assert.ok(l.all.length>=3&&l.all.length<=5+Number(l.all.some(m=>m.extra)));assert.equal(new Set(l.all.map(v=>v.number)).size,l.all.length);
      assert.ok(!s.rules.box.calls.some(q=>q.t===l.t&&l.all.some(v=>v.number===q.number)));
      assert.ok([s.p,...l.all].every(v=>[v.x,v.y,v.vx,v.vy].every(Number.isFinite)))
     }

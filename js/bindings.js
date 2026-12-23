@@ -8,14 +8,14 @@ Rink.bind=(()=>{
    up:['KeyW','ArrowUp'],left:['KeyA','ArrowLeft'],down:['KeyS','ArrowDown'],right:['KeyD','ArrowRight'],
    run:['ShiftLeft','ShiftRight'],brake:['KeyZ'],aimL:['KeyU'],aimR:['KeyO'],
    pass:['Space','KeyJ','Mouse2'],shoot:['KeyX','KeyK','Enter','Mouse0'],
-   trick:['KeyE','KeyL'],cut:['KeyQ'],hit:['KeyC'],pause:['KeyP'],repeat:['KeyR']
+   trick:['KeyE','KeyL'],cut:['KeyQ'],hit:['KeyC'],pause:['KeyP'],repeat:['KeyR'],bench:['KeyB'],goalie:['KeyG']
   },
   pad:{
    up:[12],left:[14],down:[13],right:[15],run:[7],brake:[6],
-   pass:[0,11],shoot:[2,5],trick:[4],slap:[1],cut:[3],pause:[9],repeat:[8]
+   pass:[0,11],shoot:[2,5],trick:[4],slap:[1],cut:[3],pause:[9],repeat:[8],bench:[10]
   }
  };
- const names={up:'Вверх',down:'Вниз',left:'Влево',right:'Вправо',get aimL(){return Rink.profiles.side?'Прицел вверх':'Прицел влево'},get aimR(){return Rink.profiles.side?'Прицел вниз':'Прицел вправо'},run:'Рывок',brake:'Торможение',pass:'Пас / смена',shoot:'Бросок / тычок',slap:'Щелчок / силовой',cut:'Пас и выход',trick:'Финт / силовой',hit:'Силовой приём',pause:'Пауза',repeat:'Повтор тренировки'};
+ const names={bench:'Замены',goalie:'Снять / вернуть ВР',up:'Вверх',down:'Вниз',left:'Влево',right:'Вправо',get aimL(){return Rink.profiles.side?'Прицел вверх':'Прицел влево'},get aimR(){return Rink.profiles.side?'Прицел вниз':'Прицел вправо'},run:'Рывок',brake:'Торможение',pass:'Пас / смена',shoot:'Бросок / тычок',slap:'Щелчок / силовой',cut:'Пас и выход',trick:'Финт / силовой',hit:'Силовой приём',pause:'Пауза',repeat:'Повтор тренировки'};
  const labels={ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',Space:'Пробел',ShiftLeft:'Shift',ShiftRight:'R Shift',Mouse0:'ЛКМ',Mouse1:'СКМ',Mouse2:'ПКМ',Backspace:'⌫',NumpadAdd:'Num +',NumpadSubtract:'Num −',NumpadMultiply:'Num ×',NumpadDivide:'Num /',NumpadEnter:'Num ↵',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Backquote:'`',Minus:'−',Equal:'=',Period:'.',Comma:',',Slash:'/',Backslash:'\\'};
  const pads=['A','B','X','Y','LB','RB','LT','RT','Back','Start','LS','RS','↑','↓','←','→'];
  const sony=['✕','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3','↑','↓','←','→'];
@@ -38,6 +38,20 @@ Rink.bind=(()=>{
  const valid=(dev,code)=>dev==='pad'?Number.isInteger(code)&&code>=0&&code<pads.length:
   typeof code==='string'&&(Object.hasOwn(labels,code)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Enter|Backspace|CapsLock|Delete|Insert|Home|End|PageUp|PageDown)$/.test(code));
  function set(dev,group){
+  // Миграция 04.03. Старое назначение важнее новой горячей клавиши.
+  if(group&&typeof group==='object'){
+   group={...group};
+   for(const action of ['bench','goalie']){
+    if(!defaults[dev][action])continue;
+    const occupied=Object.entries(group).filter(([a])=>a!==action&&Object.hasOwn(defaults[dev],a)).flatMap(([,v])=>v);
+    if(!group[action]||occupied.includes(group[action][0])){
+     const choices=dev==='pad'?[10,3,1,4,11,5,0,2,6,7,8,9,12,13,14,15]:
+      [defaults[dev][action][0],...Array.from('BGFHTNYMAVXDRWQJKLSOZCPIUE',a=>'Key'+a)];
+     const free=choices.find(v=>!occupied.includes(v));
+     if(free!==undefined)group[action]=[free]
+    }
+   }
+  }
   const fresh=new Map();
   for(const [a,items] of Object.entries(defaults[dev])){
    const list=group?.[a];
@@ -125,7 +139,7 @@ Rink.bind=(()=>{
   cancel();$('panel').classList.remove('mapping');back()
  }
  function paint(){
-  const groups=[['Движение',['up','left','down','right','run','brake','aimL','aimR']],['Действия',['pass','shoot','slap','trick','cut','hit','repeat','pause']]];
+  const groups=[['Движение',['up','left','down','right','run','brake','aimL','aimR','bench','goalie']],['Действия',['pass','shoot','slap','trick','cut','hit','repeat','pause']]];
   $('bindRows').innerHTML=groups.map(([group,items])=>'<section><h3>'+group+'</h3>'+items.filter(a=>map[current][a]).map(a=>
     '<div class="bindRow"><span>'+actionName(a)+'</span><div>'+map[current][a].map((code,i)=>
      '<button class="cap" data-action="'+a+'" data-idx="'+i+'" aria-label="'+actionName(a)+' · '+label(code)+'">'+label(code)+'</button>').join('')+'</div></div>').join('')+'</section>').join('');
