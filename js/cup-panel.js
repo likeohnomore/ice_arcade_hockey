@@ -4,7 +4,7 @@ Rink.cupPanel=(()=>{
  const {state:s,view,ui,cup:C,official:o,checkpoint:save,rosterPanel:cards}=Rink,{$}=view;
  const Q=Rink.squad;
  const key='led.cup.0502',rnd=()=>Math.floor(Math.random()*4294967296);
- let cup=null,draft,playing=false,previousLevel,goBack,warning='',stored,damaged=false,restoring=false;
+ let lastReview=null,cup=null,draft,playing=false,previousLevel,goBack,warning='',stored,damaged=false,restoring=false;
  const club=C.club,rank=id=>cards.round(club(id)),nTeams=n=>n===16?'16 клубов':'32 клуба';
  const stage=(c,k=c.rounds.length)=>C.title(c.field.length/2**k);
  const suffix=ot=>ot?' · '+(ot>1?ot+' ':'')+'ОТ':'';
@@ -184,6 +184,7 @@ Rink.cupPanel=(()=>{
    ['Сетка Кубка',()=>bracket(c,champ?c.rounds.length-1:k,()=>hub(stats)),champ?'hot full':''],
    ...(ids?[['Составы',()=>cards.browse(ids.map((id,t)=>actual(c,id,t)),()=>hub(stats),false,C.host(c),v?.uniform)]]:[]),
    ...(stats?[['Статистика матча',()=>show('Статистика',stats,[['К Кубку',()=>hub(stats),'full']],()=>hub(stats),club(c.user).abbr+'  '+result(last.goals)+'  '+club(last.rival).abbr),'full']]:[]),
+   ...(stats?Rink.review.options(()=>hub(stats),lastReview):[]),
    ['Новый Кубок',setup,'muted'],['Главное меню',home,'muted']
   ];
   const savedNote=saved?'<p class="won">'+(warning?'Заявка применена на этой странице':'Заявка сохранена')+'</p>':'';
@@ -250,6 +251,7 @@ Rink.cupPanel=(()=>{
  function finish(stats){
   if(!playing||s.phase!=='end')return;
   cup=C.advance(cup,s.clubs.map(c=>c.id),s.score,s.rules.otNumber,s.medical);
+  lastReview=Rink.review.capture();
   leave();persist();hub(stats)
  }
  load();refresh();

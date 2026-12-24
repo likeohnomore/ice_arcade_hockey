@@ -232,7 +232,7 @@ $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return;
- if(['home','drills','pause','end'].includes(view.screen)){
+ if(['home','drills','pause','end','review'].includes(view.screen)){
   const root=$(view.screen==='home'?'home':'panel');
   if(view.screen==='home'&&e.code==='Enter'&&document.activeElement===document.body&&!e.repeat){
    e.preventDefault();$('playFive').click();return
@@ -662,6 +662,7 @@ function pauseGame(){
  panels(cup?Rink.cupPanel.matchTitle():'Пауза',(state.clubs&&state.rules?Rink.interface.pause():info)+scheme+(Rink.squad?.report()||'')+Rink.reactions.report()+(penalties?'<div class="ruleCard"><b>На скамейке штрафников</b>'+penalties+'</div>':''),[
   ['Продолжить',resumeGame,'hot'],
   ...(cup?[Rink.cupPanel.exitOption()]:[]),
+  ...Rink.review.options(pauseGame),
   ...(Rink.bench.open()&&!view.demonstrating?[['Замены · '+Rink.benchPanel.title(),Rink.benchPanel.open,'benchBtn',
     view.touch?'Звенья, отдельные игроки и вратарь':hint('bench')+' · скамейка'+(hint('goalie')?'     '+hint('goalie')+' · снять / вернуть ВР':'')]]:[]),
   ...(state.clubs?[['Составы и карточки',()=>Rink.rosterPanel.open(true),'cardsBtn',state.clubs.map(c=>c.abbr+' '+Rink.rosterPanel.round(c)).join('  ×  ')]]:[]),
@@ -701,7 +702,9 @@ hooks.finish=()=>{
  const passes=state.stats.lead[0]+state.stats.stick[0];
  const smart=passes?'<p>Твои умные пасы · на ход '+state.stats.lead[0]+' · под крюк '+state.stats.stick[0]+'</p>':'';
  if(state.rules?.stage==='cup'){Rink.cupPanel.finish(table+smart);return}
- panels((state.score[0]>state.score[1]?'Победа!':'Поражение')+(state.clubs?'':' '+state.score.join(' : ')),table+smart,[['Реванш',()=>startGame('match',false,state.skaterCount,null,{...state.rules,uniform:Rink.kits.snapshot(state.uniform),clubs:state.clubs?.map(c=>c.id)??null}),'hot'],['В главное меню',lobby]],modeTitle.match+' · '+(state.ot?'Гол в овертайме':'Финальная сирена')+' · '+levels[state.difficulty]+' · '+plans[state.profilesAI[0]][0])
+ const review=Rink.review.capture();
+ const showResult=()=>{view.screen='end';panels((state.score[0]>state.score[1]?'Победа!':'Поражение')+(state.clubs?'':' '+state.score.join(' : ')),table+smart,[['Реванш',()=>startGame('match',false,state.skaterCount,null,{...state.rules,uniform:Rink.kits.snapshot(state.uniform),clubs:state.clubs?.map(c=>c.id)??null}),'hot'],...Rink.review.options(showResult,review),['В главное меню',lobby]],modeTitle.match+' · '+(state.ot?'Гол в овертайме':'Финальная сирена')+' · '+levels[state.difficulty]+' · '+plans[state.profilesAI[0]][0])};
+ showResult()
 };
 $('playFive').onclick=()=>startGame('match',false,5);
 $('play').onclick=()=>startGame('match');$('practice').onclick=practices;

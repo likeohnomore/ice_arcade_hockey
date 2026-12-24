@@ -51,7 +51,7 @@ function menu(move,press,now,lr){
   if(!move&&!lr)reserveNeutral=false;
   move=lr=0
  }
- const spatial=['home','drills','pause','end'].includes(view.screen);
+ const spatial=['home','drills','pause','end','review'].includes(view.screen);
  if(spatial&&view.screen==='home')ui.write($('device'),Rink.bind.label(0,'pad')+' Выбрать   ·   '+Rink.bind.label(1,'pad')+' Назад');
  if(move&&(!nav||nav!==move||now>lastNav)){
   if(spatial)selection=Rink.interface.navigate(available,selection,0,move);
@@ -76,6 +76,7 @@ function menu(move,press,now,lr){
  if(press(1)||press(9)&&view.screen==='pause'){
   if(lens)Rink.lensPanel.close();
   else if(view.screen==='pause')ui.resumeGame();
+  else if(view.screen==='review')Rink.review.close();
   else if(['scrum','scrumMenu'].includes(view.screen))Rink.scrumPanel.back();
   else if(['bench','benchDrills'].includes(view.screen))Rink.benchPanel.back();
   else if(view.screen==='roster')Rink.rosterPanel.back();

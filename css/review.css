@@ -1,0 +1,23 @@
+/* Локальный отчёт о матче */
+#panel[data-screen=review]{width:min(590px,100%);display:flex;flex-direction:column;padding:clamp(12px,3vw,24px);font-variant-numeric:tabular-nums}
+#panel[data-screen=review] .note{order:1;margin:0}
+#panel[data-screen=review] h2{margin:6px 0 12px;font-size:clamp(23px,4vw,32px)}
+#panel[data-screen=review] .list{grid-template-columns:1fr 1.32fr;gap:8px;margin-bottom:12px}
+#panel[data-screen=review] button{min-width:0;justify-content:center;padding:9px 5px;font-size:clamp(13px,3.8vw,16px)}
+#panel[data-screen=review] button i{display:none}
+#panel .matchReview{background:#12445a;color:#a0f4e3;border-color:#337486}
+.reviewBody{text-align:center;color:#e3f4fc;font-size:clamp(12px,3.35vw,15px)}
+.reviewCaption,.reviewBody p{font-size:.94em;color:#acc6dc;line-height:1.45}
+.reviewScore,.reviewRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr);align-items:center}
+.reviewScore{font-size:1.25em;background:#071e32;border:1px solid #234862;border-radius:12px;margin:9px auto 0;padding:9px 0}
+.reviewScore strong{font-size:1.45em;color:white}
+.reviewScore small{display:block;color:#a3bdd4;letter-spacing:0;font:600 .61em/1.35 'Segoe UI',sans-serif}
+.reviewBody h3{text-align:left;color:#82eadc;letter-spacing:.08em;text-transform:uppercase;font-size:.86em;margin:15px 0 5px}
+.reviewRow,.reviewBody li{padding:6px 0;border-top:1px solid #40658066}
+.reviewRow b{font-size:.97em;color:white;white-space:nowrap}
+.reviewBody ul{list-style:none;padding:0;margin:0}
+.reviewBody li{display:flex;justify-content:space-between;text-align:left;gap:8px}
+.reviewBody li b{align-self:center}
+.reviewRow span{line-height:1.25}
+.reviewRow b{font-variant-numeric:tabular-nums}
+.reviewBody p{text-align:left;margin:12px 0 2px}

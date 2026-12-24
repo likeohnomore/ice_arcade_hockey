@@ -11,7 +11,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
    p.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
    p.setDefaultTimeout(4500);
    await p.addInitScript(()=>window.requestAnimationFrame=f=>window.frame=f);
-   const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'..',width===844?'index.html':'Led_Rev_05.06f.html')).href;
+   const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'..',width===844?'index.html':'Led_Rev_05.07.html')).href;
    await p.goto(url,{timeout:25000});await p.evaluate(()=>{frame(0);frame(25);frame(50)});
    const loc=selector=>p.locator(selector),click=async target=>touch?target.tap():target.click();
    const tap=selector=>click(loc(selector)),btn=label=>click(loc('#panel button').filter({hasText:label}).first());
@@ -47,7 +47,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
     const g=Rink,s=g.state;s.score=win?[3,2]:[2,3];s.rules.period=s.rules.periods;s.time=.001;
     s.phase='live';s.draw.done=true;s.tick++;g.official.before();g.match.tick()
    },win);
-   await check('menu');assert.match(await loc('.revision').innerText(),/05\.06/);
+   await check('menu');assert.match(await loc('.revision').innerText(),/05\.07/);
    if(touch)await tap('#playFive');
    else{
     await p.keyboard.press('ArrowDown');assert.equal(await p.evaluate(()=>document.activeElement.id),'playFive');

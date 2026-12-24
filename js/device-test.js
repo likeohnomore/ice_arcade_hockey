@@ -82,7 +82,7 @@
     fields:['tick','phase','score0','score1','puckXYZ','skatersXY','keepersXY'],coordinateScale:100},
    checks:{sameViewport,commonCheckpoints:common,sameEpisode,
     directVsBitmap:paired?null:comparable,geometryPair:paired?matched:null},
-   runs,partial},'Led_05.06f_Honor10_low_'+(paired?'F0_F':'ABCDEF')+(complete?'':'_partial'))
+   runs,partial},'Led_05.07_Honor10_low_'+(paired?'F0_F':'ABCDEF')+(complete?'':'_partial'))
  }
  function menu(reason=''){
   v.screen='deviceTest';v.can.hidden=true;
@@ -104,7 +104,7 @@
    'Оставь телефон вертикально. Не сворачивай Chrome и не касайся экрана. В серии A–F первые два теста идут без поля.'):
    'Частота отрисовки в кадрах/с. В A и B — вызовы браузера в секунду. Сохрани файл до закрытия страницы.';
   ui.panels(next?'Диагностика 60 FPS':'Серия готова',note+'<div class="benchRows">'+rows+'</div>'+warning,buttons,
-   'Лёд · 05.06f · Honor 10 · Экономный · '+runs.length+' из '+cases.length);
+   'Лёд · 05.07 · Honor 10 · Экономный · '+runs.length+' из '+cases.length);
   $('panel').querySelector?.('.hot')?.focus?.({preventScroll:true})
  }
  function pause(){

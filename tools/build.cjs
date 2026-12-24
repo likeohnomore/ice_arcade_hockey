@@ -3,23 +3,24 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const read=f=>fs.readFileSync(path.join(root,f),'utf8').trimEnd();
+const read=f=>fs.readFileSync(path.join(root,f),'utf8').replaceAll('\r\n','\n').trimEnd();
 const html=read('index.html')
  .replace(/<link href="(css\/[^"]+)" rel="stylesheet">/g,(_,file)=>'<style>\n'+read(file)+'\n</style>')
  .replace(/<script src="(js\/[^"]+)"><\/script>/g,(_,file)=>'<script>\n'+read(file)+'\n</script>');
 if(/<script\s+src=|<link[^>]+stylesheet/i.test(html))throw Error('Остались внешние зависимости');
-const out=path.join(root,'Led_Rev_05.06f.html');
+const out=path.join(root,'Led_Rev_05.07.html');
 fs.writeFileSync(out,html.replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]+>\s*/g,'')+'\n');
 console.log(out);
 if(process.argv[2]){
  const dir=path.resolve(process.argv[2]);
  if(dir===root)throw Error('Для публикации выберите отдельную папку');
  fs.mkdirSync(dir,{recursive:true});
- for(const name of ['manifest.webmanifest','icons','Kits_Rev_05.05.svg'])
-  fs.cpSync(path.join(root,name),path.join(dir,name),{recursive:true});
+ fs.cpSync(path.join(root,'icons'),path.join(dir,'icons'),{recursive:true});
+ for(const name of ['manifest.webmanifest','Kits_Rev_05.05.svg'])
+  fs.writeFileSync(path.join(dir,name),fs.readFileSync(path.join(root,name),'utf8').replaceAll('\r\n','\n'));
  const hash=require('node:crypto').createHash('sha256').update(html).update(read('manifest.webmanifest')).update(read('sw.js'));
  for(const name of fs.readdirSync(path.join(root,'icons')).sort())hash.update(fs.readFileSync(path.join(root,'icons',name)));
- fs.writeFileSync(path.join(dir,'sw.js'),read('sw.js').replace('05.06f-1',hash.digest('hex').slice(0,16))+'\n');
+ fs.writeFileSync(path.join(dir,'sw.js'),read('sw.js').replace('05.07-1',hash.digest('hex').slice(0,16))+'\n');
  fs.writeFileSync(path.join(dir,'index.html'),html+'\n');
  // Публичная альфа содержит только игру и её ресурсы. Старые лаборатории
  // по-прежнему можно собрать локально при помощи --labs.

@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {createHash}=require('node:crypto'),{createCanvas,Path2D}=require('@napi-rs/canvas');
 const replay=require('./replay-page.cjs'),source=require('./episodes.json');
-const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8');
+const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8').replaceAll('\r\n','\n');
 const sum=value=>createHash('sha256').update(value).digest('hex');
 const digest=value=>sum(JSON.stringify(value));
 const base=read('Led_Rev_05.06a.html'),sources=Array.from(base.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g),m=>m[1]);
