@@ -91,6 +91,9 @@ const STAND_ROWS=[
   {off:24.5,z:12.5,col:'#0d1d32'}
 ];
 const STAND_RINGS=STAND_ROWS.map(r=>({z:r.z,col:r.col,pts:buildRinkPerimeter(r.off,8)}));
+function depthAt(x,y,z=0){
+  return ((x-worldX)*sinY+(y-worldY)*cosY)*Z+z*Y
+}
 function camSpace(x,y,z=0){
   const dx=x-worldX,dy=y-worldY;
   const u=dx*cosY-dy*sinY;
@@ -600,6 +603,6 @@ function oval(g,x,y,rx,ry,fill,stroke,w=1){
   if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke();}
 }
 
-return {frame,camSpace,project,inverseIce,drawArenaBackdrop,drawIceAndMarkings,drawNetShadow,netPart,
+return {frame,camSpace,depthAt,project,inverseIce,drawArenaBackdrop,drawIceAndMarkings,drawNetShadow,netPart,
  drawBoardSegment,visibleBoard,isInnerFacing,drawPuckAndMarker,RINK_LOOP,fillPoly3D,iceCirclePts,strokeLine3D,drawIceCircle,oval};
 })();

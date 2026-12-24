@@ -62,7 +62,7 @@ async function trial(build,scene,choice,side,n){
   assert.equal(r.stats.path,'webgl2',r.stats.reason);
   assert.ok(!first&&r.stats.webglModels===r.stats.models);
   const draw=calls.filter(([op])=>op.startsWith('draw')).length;
-  pics.push({crops,tick:s.tick,tri:r.stats.triangles,draw,area:traceGL.sheet.width*traceGL.sheet.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data})
+  pics.push({crops,tick:s.tick,tri:r.stats.triangles,draw,viewport:r.stats.viewportPixels??r.stats.atlasPixels,area:traceGL.sheet.width*traceGL.sheet.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data})
  };
  await play({mode:'check',scene,hz:120,tape,n,side,mobile:true});
  assert.equal(pics.length,ticks.size);return pics
@@ -70,7 +70,7 @@ async function trial(build,scene,choice,side,n){
 (async()=>{
  try{
   for(const opt of [['crease','120',true,5],['breakout','full',false,5],['diagonal','60',true,3],['saucer','120',false,5],['bench','120',true,5],['power','120',true,5],['return','120',true,5]]){
-   const a=await trial(4,...opt),b=await trial(5,...opt);
+   const a=await trial(5,...opt),b=await trial(6,...opt);
    for(const [i,p] of a.entries()){
     const q=b[i];assert.equal(q.tick,p.tick);assert.equal(q.tri,p.tri);
     let diff=0,strong=0,max=0,raw=0,rawMax=0;
@@ -85,9 +85,11 @@ async function trial(build,scene,choice,side,n){
      diff+=d>0;strong+=d>20;max=Math.max(max,d)
     }
     console.log(JSON.stringify({opt,tick:p.tick,tri:p.tri,draw:[p.draw,q.draw],area:[p.area,q.area],diff,strong,max,raw,rawMax}));
-    assert.ok(q.area<=p.area&&q.draw<=p.draw);
-    // Порог на миллион пикселей. Сдвиг целого силуэта или клюшки недопустим.
-    assert.ok(strong<=4&&diff<=250&&raw<=150)
+    assert.ok(q.area<=p.area*(320*152)/(288*152)&&q.draw===p.draw);
+    // При такой же проекции совпадает каждый пиксель. Для другой упаковки
+    // допускаем округление каналов готового кадра только на единицу.
+    if(p.viewport===q.viewport){assert.equal(raw,0);assert.equal(diff,0)}
+    else assert.ok(max<=1&&diff<=250&&raw<=150)
    }
   }
  }finally{fs.rmSync(dir,{recursive:true,force:true})}

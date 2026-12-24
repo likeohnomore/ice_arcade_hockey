@@ -8,9 +8,10 @@ Rink.renderer=(()=>{
  let sheet=null,context=null;
  const tiles=new Map(),pool=[],columns=4,rows=3;
  let batch,count=0,used=0;
- // Тест B активируется только явным параметром диагностической ссылки.
- const bitmapTest=globalThis.location?.hash==='#perf'&&/[?&]transfer=bitmap(?:&|$)/.test(globalThis.location.search);
- let useBitmap=bitmapTest&&typeof OffscreenCanvas!=='undefined'&&typeof OffscreenCanvas.prototype.transferToImageBitmap==='function';
+ // Основной путь — один ImageBitmap на кадр. Прямой доступ оставлен для
+ // несовместимых устройств и для отдельного контрольного замера.
+ const preferBitmap=!(globalThis.location?.hash==='#perf'&&/[?&]transfer=direct(?:&|$)/.test(globalThis.location.search));
+ let useBitmap=preferBitmap&&typeof OffscreenCanvas!=='undefined'&&typeof OffscreenCanvas.prototype.transferToImageBitmap==='function';
  let bitmap=null;
  function release(){
   if(bitmap){bitmap.close();bitmap=null}
@@ -141,7 +142,12 @@ Rink.renderer=(()=>{
   }
   const shade=program(vertexSource,shadeSource),edge=program(passSource,edgeSource);
   // Два потока позволяют заполнять очередной буфер, пока GPU читает предыдущий.
-  // Хранилище растёт по факту использования. За один кадр отправляем только занятый префикс.
+  // На старте каждого потока резервируем 512 КиБ вершин и 160 КиБ индексов.
+  // Большие сцены могут один раз расширить каждый из этих буферов до лимита.
+  function allocate(target,kind,old,bytes){
+   gl.bufferData(target,bytes,gl.STREAM_DRAW);
+   Rink.main.perf?.bufferEvent(kind,old,bytes)
+  }
   function stream(){
    const scene=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();
    gl.bindVertexArray(scene);
@@ -152,8 +158,11 @@ Rink.renderer=(()=>{
     if(loc===2)gl.vertexAttribIPointer(loc,length,gl.UNSIGNED_INT,20,offset);
     else gl.vertexAttribPointer(loc,length,gl.FLOAT,false,20,offset)
    }
+   const vsize=131072,isize=81920;
+   allocate(gl.ARRAY_BUFFER,'vertices',0,vsize*4);
+   allocate(gl.ELEMENT_ARRAY_BUFFER,'indices',0,isize*2);
    gl.bindVertexArray(null);
-   return {scene,vb,vsize:0,isize:0}
+   return {scene,vb,vsize,isize}
   }
   const streams=[stream(),stream()];
   let turn=0;
@@ -161,12 +170,12 @@ Rink.renderer=(()=>{
    const slot=streams[turn];turn^=1;
    gl.bindVertexArray(slot.scene);gl.bindBuffer(gl.ARRAY_BUFFER,slot.vb);
    if(slot.vsize<used){
-    slot.vsize=Math.min(vertices.length,Math.ceil(used/32768)*32768);
-    gl.bufferData(gl.ARRAY_BUFFER,slot.vsize*4,gl.STREAM_DRAW)
+    allocate(gl.ARRAY_BUFFER,'vertices',slot.vsize*4,vertices.byteLength);
+    slot.vsize=vertices.length
    }
    if(slot.isize<count){
-    slot.isize=Math.min(indices.length,Math.ceil(count/16384)*16384);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,slot.isize*2,gl.STREAM_DRAW)
+    allocate(gl.ELEMENT_ARRAY_BUFFER,'indices',slot.isize*2,indices.byteLength);
+    slot.isize=indices.length
    }
    gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices,0,used);
    gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,indices,0,count)
@@ -189,28 +198,69 @@ Rink.renderer=(()=>{
    gl.texImage2D(gl.TEXTURE_2D,0,internal,width,height,0,format,type,null);
    gl.framebufferTexture2D(gl.FRAMEBUFFER,attachment,gl.TEXTURE_2D,t,0)
   }
-  let width=0,height=0,scale=0,level=0,smallFrames=0,check=false;
+  let width=0,height=0,scale=0,level=0,match,check=false;
+  let viewportW=0,viewportH=0,boxW=0,boxH=0;
   function resize(rate,x,y){
    if(width===x&&height===y&&scale===rate)return;
+   const old=width*height;
    scale=rate;width=x;height=y;
-   sheet.width=x;sheet.height=y;
+   if(sheet.width!==x)sheet.width=x;
+   if(sheet.height!==y)sheet.height=y;
    if(gl.drawingBufferWidth!==x||gl.drawingBufferHeight!==y)throw Error('size');
    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
    texture(color,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.COLOR_ATTACHMENT0);
    texture(depth,1,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.DEPTH_ATTACHMENT);
    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('framebuffer');
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-   gl.useProgram(edge);gl.uniform2f(frameSize,width,height);
+   gl.useProgram(edge);
+   boxW=boxH=0;
    // Canvas 2D получает уже умноженный на альфу цвет контура.
    const alpha=Math.round(199*rate/3)/255;
    gl.uniform4f(edgeColor,9*alpha/255,24*alpha/255,45*alpha/255,alpha);
    if(gl.getError()!==gl.NO_ERROR)throw Error('allocation');
-   check=true
+   check=true;
+   Rink.main.perf?.bufferEvent('atlas',old,x*y,x,y)
   }
   // Раскладываем реальные прямоугольники по полкам. Масштаб, координаты
   // проекции, защитная рамка и порядок вывода на лёд остаются прежними.
   const sorted=[],shelves=new Int32Array(24),rects=new Int32Array(12*8);
-  const sizes=[[288,152],[352,232],[448,320],[152*columns,166*rows]];
+  // У 5×5 дополнительный запас по ширине. На стандартных позах сохраняем
+  // прежнюю проекцию в левом нижнем углу, независимо от размера холста.
+  const sizes=[[288,152],[320,152],[352,176],[352,232],[448,320],[152*columns,166*rows]];
+  const choice=new Int16Array(352*3+1);
+  // Если простой расклад не вошёл, ищем две полосы с разной высотой.
+  // По убыванию высоты первый прямоугольник всегда в нижней полосе.
+  // Для верхней выбираем подмножество подходящей суммарной ширины.
+  function twoRows(w,h){
+   if(sorted[0].h>h||w>=choice.length)return false;
+   const line=sorted[0].h;
+   let total=0;
+   for(const t of sorted)total+=t.w;
+   if(total<=w||total>2*w)return false;
+   const need=total-w;
+   choice.fill(-1,0,w+1);choice[0]=0;
+   let limit=0;
+   for(let j=1;j<sorted.length;j++){
+    const t=sorted[j];
+    if(line+t.h>h)continue;
+    for(let k=Math.min(limit,w-t.w);k>=0;k--){
+     if(choice[k]<0||choice[k+t.w]>=0)continue;
+     const mask=choice[k]|(1<<j);
+     if(k+t.w>=need){
+      let a=0,b=0;
+      for(let i=0;i<sorted.length;i++){
+       const tile=sorted[i];
+       if(mask&(1<<i)){tile.x=b;tile.y=line;b+=tile.w}
+       else{tile.x=a;tile.y=0;a+=tile.w}
+      }
+      return true
+     }
+     choice[k+t.w]=mask
+    }
+    limit=Math.min(w,limit+t.w)
+   }
+   return false
+  }
   function pack(w,h){
    let n=0,top=0;
    for(const t of sorted){
@@ -243,24 +293,33 @@ Rink.renderer=(()=>{
     sorted[j]=t
    }
    if(!sorted.length)return;
-   if(rate!==scale)level=smallFrames=0;
+   const base=s.skaterCount===5?1:0;
+   // В пределах одного матча и масштаба хранилище может только расти.
+   // Свисток и истечение 240 кадров больше не вызывают перевыделение.
+   if(rate!==scale||match!==s.events){level=base;match=s.events}
    let needed=0;
-   while(needed<sizes.length-1&&!pack(sizes[needed][0]*rate,sizes[needed][1]*rate))needed++;
-   if(needed>=level){level=needed;smallFrames=0}
-   else if(++smallFrames>=240){level=needed;smallFrames=0}
+   if(!pack(sizes[0][0]*rate,sizes[0][1]*rate)){
+    needed=Math.max(1,level);
+    for(;needed<sizes.length-1;needed++){
+     const w=sizes[needed][0]*rate,h=sizes[needed][1]*rate;
+     if(pack(w,h)||twoRows(w,h))break
+    }
+   }
    if(needed===sizes.length-1){
-    // Любая допустимая поза помещается в исходную сетку, включая крупный план.
     let i=0;
     for(const t of sorted){t.x=(i%columns)*w;t.y=Math.floor(i/columns)*h;i++}
    }
+   level=Math.max(level,needed);
    resize(rate,sizes[level][0]*rate,sizes[level][1]*rate);
+   viewportW=sizes[needed][0]*rate;viewportH=sizes[needed][1]*rate;
+   stats.viewportPixels=viewportW*viewportH;
    let i=0;
    if(!grouped)offsets.fill(0);
    for(const t of sorted){
     const x=t.x,y=t.y;
     t.vx=x-t.left;t.vy=y-t.bottom;
     if(grouped){
-     offsets[t.slot*2]=t.vx;offsets[t.slot*2+1]=height-t.vy-h
+     offsets[t.slot*2]=t.vx;offsets[t.slot*2+1]=viewportH-t.vy-h
     }
     // Соседние пиксели читаются только внутри старой области модели.
     rects[i]=x;rects[i+1]=y;rects[i+2]=t.w;rects[i+3]=t.h;
@@ -278,7 +337,7 @@ Rink.renderer=(()=>{
    gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.uniform2fv(placement,offsets);
    if(grouped){
-    gl.viewport(0,0,width,height);gl.uniform2f(size,width,height);
+    gl.viewport(0,0,viewportW,viewportH);gl.uniform2f(size,viewportW,viewportH);
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
    }else{
     gl.uniform2f(size,152*scale,166*scale);
@@ -286,11 +345,14 @@ Rink.renderer=(()=>{
      gl.viewport(t.vx,t.vy,152*scale,166*scale);
      gl.drawElements(gl.TRIANGLES,t.length,gl.UNSIGNED_SHORT,t.offset*2)
     }
-    gl.viewport(0,0,width,height)
+    gl.viewport(0,0,viewportW,viewportH)
    }
    gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clear(gl.COLOR_BUFFER_BIT);
    gl.useProgram(edge);
+   if(boxW!==viewportW||boxH!==viewportH){
+    boxW=viewportW;boxH=viewportH;gl.uniform2f(frameSize,boxW,boxH)
+   }
    gl.uniform4iv(boxes,rects,0,sorted.length*8);
    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,sorted.length);
    stats.grouped=grouped;stats.drawCalls=grouped?2:sorted.length+1;stats.atlasPixels=width*height;
@@ -313,7 +375,7 @@ Rink.renderer=(()=>{
  function prepare(f){
   release();stats.transfer='none';stats.grouped=false;stats.transferMs=0;
   ready=false;stats.path='cpu';stats.models=stats.triangles=stats.webglModels=0;
-  stats.drawCalls=stats.atlasPixels=stats.fullPixels=stats.rectPixels=stats.uploadBytes=0;
+  stats.drawCalls=stats.atlasPixels=stats.viewportPixels=stats.fullPixels=stats.rectPixels=stats.uploadBytes=0;
   stats.geometryMs=stats.submitMs=0;
   stats.reason=enabled?failure:null;
   tiles.clear();count=used=0;
@@ -330,7 +392,6 @@ Rink.renderer=(()=>{
    const timer=probe?.beginGpu?.(context);
    try{device.submit(Rink.quality.scale(f))}finally{if(timer)probe.endGpu()}
    if(probe?.measuring){stats.geometryMs=built-begin;stats.submitMs=performance.now()-built}
-   stats.transfer=useBitmap?'bitmap':'direct';
    ready=true;stats.path='webgl2';stats.triangles=count/3
   }catch(error){
    failure=stats.reason=['unavailable','shader','program','size','framebuffer','allocation','draw','context-lost','index-limit','vertex-limit','too-many-players'].includes(error.message)?error.message:'setup';
@@ -350,14 +411,15 @@ Rink.renderer=(()=>{
    if(useBitmap&&!bitmap){
     const measuring=Rink.main.perf?.measuring,started=measuring?performance.now():0;
     try{bitmap=sheet.transferToImageBitmap()}
-    catch{useBitmap=false;stats.transfer='direct'}
+    catch{useBitmap=false}
     if(measuring)stats.transferMs=performance.now()-started
    }
+   if(stats.transfer==='none')stats.transfer=bitmap?'bitmap':'direct';
    c.drawImage(bitmap||sheet,t.x,t.sy,t.w,t.h,t.left/rate-76,t.top/rate-91,t.w/rate,t.h/rate)
   }
   stats.webglModels++;return true
  }
- return {id:'webgl2',prepare,release,bitmapTest,stats,triangle,start,end,paint,get collecting(){return collecting},
+ return {id:'webgl2',prepare,release,preferBitmap,stats,triangle,start,end,paint,get collecting(){return collecting},
   toggle(){enabled=!enabled;ready=false;if(enabled&&!lost)failure=null;Rink.main.perf?.graphicsChanged()},
   get enabled(){return enabled},
   get label(){return !enabled?'CPU · 05.06d.1':failure?'CPU · WebGL 2 недоступен':useBitmap?'WebGL 2 · Bitmap':'WebGL 2'}}

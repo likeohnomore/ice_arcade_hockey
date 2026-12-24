@@ -7,6 +7,31 @@
  let match,run,last,wasLive,progress;
  let player,disc,x,y,px,py,pz;
  let samples,sequence=0;
+ // Фиксируем именно вызовы выделения хранилища. Во время прогрева ещё нет
+ // строки интервала. У проверяемой строки задержка может проявиться позже.
+ let recordingRow=-1;
+ function bufferEvent(kind,oldSize,newSize,width,height){
+  if(!run||!(run.status==='warming'||run.status==='running'||(run.status==='complete'&&recordingRow>=0)))return;
+  const b=run.buffers;
+  const row=recordingRow;
+  if(row<0)b.warmAllocations++;
+  else if(oldSize){b.reallocations++;if(run.rows[row][2])b.liveReallocations++}
+  b.events.push({row,phase:s.phase,kind,oldSize,newSize,width,height})
+ }
+ // Только признак контакта с экраном. Координаты и номера пальцев в JSON не входят.
+ const fingers=new Set();
+ const contact=e=>{if(e.pointerType==='touch')fingers.add(e.pointerId)};
+ const lift=e=>fingers.delete(e.pointerId);
+ const passive={capture:true,passive:true};
+ window.addEventListener('pointerdown',contact,passive);
+ window.addEventListener('pointerup',lift,passive);
+ window.addEventListener('pointercancel',lift,passive);
+ window.addEventListener('blur',()=>fingers.clear());
+ function touchSample(active,ms){
+  const m=run.touch,down=fingers.size>0;
+  if(m.segments.at(-1)?.down!==down)m.segments.push({fromRow:run.rows.length,down});
+  if(active&&down){m.liveFrames++;m.liveMs+=ms}
+ }
  // Время GPU — только для отправленного пакета моделей и контуров.
  // Один запрос в полёте. Запрашиваем результат на последующих выборках, без ожидания.
  let timer=null;
@@ -54,7 +79,7 @@
   catch{const gl=timer?.gl;dropTimer();timer={gl};run.gpu.status='error'}
  }
  function reset(){
-  dropTimer();run=null;markReady(false)
+  dropTimer();run=null;recordingRow=-1;markReady(false)
  }
  function graphicsChanged(){
   if(run&&(run.quality.choice!==Rink.quality.choice||
@@ -65,12 +90,12 @@
   return run?.status==='running'&&wasLive&&++sequence%11===0
  }
  const columns=['beforeRenderMs','renderMs','modelsMs','visibleModels','geometryMs','submitMs',
-  'compositeMs','arenaMs','callbackLagMs','drawCalls','atlasPixels','uploadBytes','transferMs'];
+  'compositeMs','arenaMs','callbackLagMs','drawCalls','atlasPixels','uploadBytes','transferMs','viewportPixels'];
  function cost(start,paint,end,models,visible,stamp){
   if(!samples)return;
   const d=Rink.renderer.stats,probe=Rink.main.perf;
   samples.push([paint-start,end-paint,models,visible,d.geometryMs||0,d.submitMs||0,
-   probe.composite,probe.arena,Math.max(0,start-stamp),d.drawCalls||0,d.atlasPixels||0,d.uploadBytes||0,d.transferMs||0,
+   probe.composite,probe.arena,Math.max(0,start-stamp),d.drawCalls||0,d.atlasPixels||0,d.uploadBytes||0,d.transferMs||0,d.viewportPixels||0,
    run.rows.length-1,d.path])
  }
  function costs(){
@@ -125,10 +150,12 @@
    camera:[profiles.key(),p.mode,p.zoom,p.tilt,p.persp,p.diag],device:v.device,
    canvas:[v.can.width,v.can.height],dpr:v.dpr,muted:v.muted,
    phases:[],gpu:{status:'unavailable',columns:['row','modelsGpuMs'],disjoint:0,invalid:0,samples:[]},
-   renderer:{requestedTransfer:Rink.renderer.bitmapTest?'bitmap':'direct',transfers:{},groupedFrames:0,
+   buffers:{units:{atlas:'pixels',vertices:'bytes',indices:'bytes'},warmAllocations:0,reallocations:0,liveReallocations:0,events:[]},
+   touch:{liveFrames:0,liveMs:0,segments:[]},
+   renderer:{requestedTransfer:Rink.renderer.preferBitmap?'bitmap':'direct',transfers:{},groupedFrames:0,
     requested:Rink.renderer.enabled?Rink.renderer.id:'cpu',frames:0,paths:{},models:0,
     sprites:0,bakes:0,webglModels:0,cpuModels:0,triangles:0,reason:null,peakSpriteBytes:0,
-    drawCalls:0,uploadBytes:0,atlasPixels:0,fullPixels:0,rectPixels:0},
+    drawCalls:0,uploadBytes:0,atlasPixels:0,viewportPixels:0,fullPixels:0,rectPixels:0},
    quality:{choice:Rink.quality.choice,segments:[]},
    motion:{interpolated:0,zero:0,comparable:0,playerMoved:0,puckMoved:0,eitherMoved:0},
    warmMs:0,activeMs:0,elapsedMs:0,status:'warming',columns:['intervalMs','steps','live'],rows:[]};
@@ -140,6 +167,7 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('hidden')});
  window.addEventListener('resize',()=>stop('resize'));
  function frame(now,steps,live){
+  recordingRow=-1;
   if(v.screen!=='play'||!s.rules||s.mode!=='match'||s.aiOnly||s.lesson||s.ruleDrill||s.draw?.practice||v.demonstrating){
    stop('interrupted');return
   }
@@ -158,7 +186,8 @@
    return
   }
   if(!run.rows.length){run.canvas=[v.can.width,v.can.height];run.dpr=v.dpr}
-  profile(active);
+  recordingRow=run.rows.length;
+  profile(active);touchSample(active,ms);
   run.rows.push([ms,steps,+active]);run.elapsedMs+=ms;
   if(active)run.activeMs+=ms;
   if(run.activeMs>=target){stop('complete');markReady(true)}
@@ -173,7 +202,7 @@
   if(d.path==='webgl2'&&d.grouped)r.groupedFrames++;
   r.frames++;r.paths[d.path]=(r.paths[d.path]||0)+1;
   for(const name of ['models','sprites','bakes','webglModels','triangles',
-   'drawCalls','uploadBytes','atlasPixels','fullPixels','rectPixels'])r[name]+=d[name]||0;
+   'drawCalls','uploadBytes','atlasPixels','viewportPixels','fullPixels','rectPixels'])r[name]+=d[name]||0;
   r.cpuModels+=d.models-d.webglModels-d.sprites;
   r.peakSpriteBytes=Math.max(r.peakSpriteBytes,d.bytes);
   if(d.reason)r.reason=d.reason
@@ -234,12 +263,14 @@
  }
  function save(){
   if(!run||match!==s.events||!run.rows.length)return;
-  const data={...run,costs:costs(),cadence:cadence(),all:summary(false),live:summary(true)};
+  const events=run.buffers.events.map(e=>({...e,
+   nextIntervalMs:e.row<0?null:run.rows[e.row+1]?.[0]??null}));
+  const data={...run,buffers:{...run.buffers,events},costs:costs(),cadence:cadence(),all:summary(false),live:summary(true)};
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  const paths=Object.keys(run.renderer.transfers);
+  const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  link.download='Led_05.06d.5_'+run.quality.choice+'_'+route+'_'+Date.now()+'.json';
+  link.download='Led_05.06d.6_'+run.quality.choice+'_'+route+'_'+Date.now()+'.json';
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
  function options(){
@@ -253,5 +284,5 @@
   return [...(run.rows.length?[['Сохранить замер JSON',save,'perfSave',progress+' · '+Rink.quality.names[run.quality.choice]+' · '+Rink.renderer.label]]:[]),
    again]
  }
- Rink.main.perf={graphicsChanged,beginGpu,endGpu,gpuLost,frame,rendered,stop,options,probe,cost,measuring:false,models:0,visible:0,arena:0,composite:0}
+ Rink.main.perf={bufferEvent,graphicsChanged,beginGpu,endGpu,gpuLost,frame,rendered,stop,options,probe,cost,measuring:false,models:0,visible:0,arena:0,composite:0}
 })();

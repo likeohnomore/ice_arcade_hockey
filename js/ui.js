@@ -71,7 +71,7 @@ setPace(readPreference(paceKey,paces,'regular'),false);
 $('pace').onclick=paceMenu;
 const quality=Rink.quality,graphicsKey='led.graphics.v1';
 // Прямая ссылка для парных замеров. Она не записывает выбор в профиль.
-const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.match(/^\?quality=(120|60|full|auto)(?:&transfer=bitmap)?$/);
+const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.match(/^\?quality=(120|60|full|auto)(?:&transfer=(?:bitmap|direct))?$/);
 quality.set(testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
 let graphicsPaused=false;
 function closeGraphics(){
@@ -93,7 +93,7 @@ function graphicsMenu(){
    quality.choice===id?'activeLevel':'',help[id]]),
   ['Модели · '+Rink.renderer.label,()=>{
    Rink.renderer.toggle();closeGraphics()
-  },'modelMode',Rink.renderer.enabled?'Вернуть отрисовку 05.06d.1 до перезагрузки.':'Включить эксперимент этой версии.'],
+  },'modelMode',Rink.renderer.enabled?'Вернуть отрисовку 05.06d.1 до перезагрузки.':'Включить WebGL 2.'],
   ['Назад',closeGraphics,'muted']
  ]);
  $('panel').querySelector?.('.activeLevel')?.focus?.({preventScroll:true})

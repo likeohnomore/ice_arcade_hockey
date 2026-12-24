@@ -277,6 +277,21 @@ function render(){
  view.optics=lens;scene.frame(lens);
  try{drawScene(lens)}finally{view.optics=f;scene.frame(f)}
 }
+// Повторно используем очередь глубины, включая записи бортов. При равной
+// глубине сохраняется исходный порядок игроков, ворот, бортов и шайбы.
+const entries=[],ordered=[],depth=scene.depthAt;
+const puckFrame={x:0,y:0,z:0,state:'loose'};
+const byDepth=(a,b)=>a.d-b.d;
+function queue(d,kind,a,b=null,far=false){
+ const e=entries[ordered.length]||={};
+ e.d=d;e.kind=kind;e.a=a;e.b=b;e.far=far;ordered.push(e)
+}
+function queuePlayers(group){
+ for(const s of group){
+  const m=motion.at(s);
+  queue(depth(m.x/FT,m.y/FT),'player',s)
+ }
+}
 function drawScene(f){
  c.setTransform(can.width/f.W,0,0,can.height/f.H,0,0);
  // Сначала отправляем модели. Пока GPU занят, готовим лёд и борта без чтения атласа.
@@ -287,31 +302,41 @@ function drawScene(f){
  Rink.actors.surface();
  if(probe?.measuring)probe.arena=performance.now()-started;
  const q=motion.at(state.p),z=view.screen==='lens'&&view.previewFlight?1.2:(q.z||0)/FT;
- const pk={x:q.x/FT,y:q.y/FT,z,state:q.shot||q.rebound>0||z>0?'shot':q.holder?'held':'loose'};
+ const pk=puckFrame;
+ pk.x=q.x/FT;pk.y=q.y/FT;pk.z=z;
+ pk.state=q.shot||q.rebound>0||z>0?'shot':q.holder?'held':'loose';
  const puck=state.mode!=='free'&&!q.frozen;
- const items=[],add=(d,paint)=>items.push({d,paint});
- const depth=(x,y,z=0)=>scene.camSpace(x,y,z)[2];
- for(const s of [...state.men,...state.keepers]){
-  const m=motion.at(s);
-  add(depth(m.x/FT,m.y/FT),()=>Rink.actors.draw(s))
- }
- for(const t of [0,1]){
+ ordered.length=0;
+ queuePlayers(state.men);queuePlayers(state.keepers);
+ for(let t=0;t<2;t++){
   const gy=Rink.own(t)/FT,post=Rink.N/FT;
   const d0=f.sideCam?depth(-post,gy):depth(0,gy);
   const d1=f.sideCam?depth(post,gy):depth(0,gy-Rink.dir(t)*Rink.geo.netDepth/FT);
-  add(Math.min(d0,d1),()=>scene.netPart(t,'far'));
-  add(Math.max(d0,d1),()=>scene.netPart(t,'near'))
+  queue(Math.min(d0,d1),'net',t,'far');
+  queue(Math.max(d0,d1),'net',t,'near')
  }
  const loop=scene.RINK_LOOP;
  for(let i=0;i<loop.length;i++){
   const a=loop[i],b=loop[(i+1)%loop.length],x=(a.x+b.x)/2,y=(a.y+b.y)/2;
   if(!scene.visibleBoard(a,b))continue;
   const far=scene.isInnerFacing(x,y,a.nx,a.ny);
-  add(depth(x,y)+(far?-1.5:1.5),()=>scene.drawBoardSegment(a,b,far))
+  queue(depth(x,y)+(far?-1.5:1.5),'board',a,b,far)
  }
- if(puck)add(depth(pk.x,pk.y,pk.z)+.5,()=>scene.drawPuckAndMarker(pk));
- try{for(const o of items.sort((a,b)=>a.d-b.d))o.paint()}
- finally{Rink.renderer.release()}
+ if(puck)queue(depth(pk.x,pk.y,pk.z)+.5,'puck',pk);
+ try{
+  ordered.sort(byDepth);
+  for(const o of ordered){
+   switch(o.kind){
+    case 'player':Rink.actors.draw(o.a);break;
+    case 'net':scene.netPart(o.a,o.b);break;
+    case 'board':scene.drawBoardSegment(o.a,o.b,o.far);break;
+    case 'puck':scene.drawPuckAndMarker(o.a);break
+   }
+  }
+ }finally{
+  Rink.renderer.release();
+  for(const o of ordered)o.a=o.b=null
+ }
  Rink.actors.overlay();
  if(puck)scene.drawPuckAndMarker(pk,true);
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}

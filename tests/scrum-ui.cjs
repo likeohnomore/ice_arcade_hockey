@@ -5,7 +5,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  try{
-  for(const [w,h,file] of [[390,844,'Led_Rev_05.06d.5.html'],[844,390,'index.html'],[1280,720,'Led_Rev_05.06d.5.html']]){
+  for(const [w,h,file] of [[390,844,'Led_Rev_05.06d.6.html'],[844,390,'index.html'],[1280,720,'Led_Rev_05.06d.6.html']]){
    const phone=w<1000,errors=[];
    const page=await browser.newPage({offline:!process.argv[2],viewport:{width:w,height:h},hasTouch:phone,isMobile:phone});
    page.setDefaultTimeout(5000);
