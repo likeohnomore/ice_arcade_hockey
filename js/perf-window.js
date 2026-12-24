@@ -116,7 +116,7 @@
   const data={...run,costs:costs(),all:summary(false),live:summary(true)};
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  link.download='Led_05.06d_'+Date.now()+'.json';
+  link.download='Led_05.06d.1_'+Date.now()+'.json';
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
  function options(){

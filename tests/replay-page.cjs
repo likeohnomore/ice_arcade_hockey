@@ -78,8 +78,8 @@ exports.play=async function(opts){
   hook(g.camera,'updateCam','camera');hook(g.ui,'showHUD','hud');hook(g.camera,'render','render');
   hook(g.actors,'draw','actors');hook(g.scene,'drawIceAndMarkings','ice');
   const player=g.players.draw;
-  g.players.draw=(m,model)=>{
-   const t=now();player(m,model);
+  g.players.draw=(m,model,origin,zoom)=>{
+   const t=now();player(m,model,origin,zoom);
    const name=m.keeper?'keeper':'skater';
    costs[name]+=now()-t;costs[name+'N']++
   }

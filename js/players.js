@@ -241,9 +241,9 @@ Rink.players=(()=>{
    }
   }
  }
- function draw(s,model=s){
+ function draw(s,model=s,origin,zoom){
   ({Y,Z,sinY,cosY}=Rink.view.optics);
-  begin();
+  begin(Rink.view.optics,origin,zoom);
   if(s.keeper)keeper(model,s);else skater(model,s);
   finish(c,0,0)
  }

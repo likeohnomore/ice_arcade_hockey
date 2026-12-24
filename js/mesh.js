@@ -2,7 +2,7 @@
 Rink.mesh=(()=>{
  let Y,Z,sinY,cosY,qx,qy,qz,clipLocal;
  const {clamp}=Rink;
- const {sqrt,cos,sin,abs,min,max,round}=Math;
+ const {sqrt,cos,sin,abs,min,max,round,fround}=Math;
  const up=[0,0,1];
  const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -21,9 +21,15 @@ Rink.mesh=(()=>{
  }
  const canv=document.createElement('canvas'),ctx=canv.getContext('2d');
  let W,H,scale,frame,pixel,depth,top,left,rightEdge,bottom,outline;
- const points=Array.from({length:64},()=>new Float32Array(4));
+ // Координаты храним в однотипных массивах, точность Float32 задаём в vertex.
+ const points=Array.from({length:64},()=>[0,0,0,0]);
  const circles={};
- function begin(optics=Rink.view.optics){
+ function circle(n){
+  return circles[n]||(circles[n]=Array.from({length:n},(_,i)=>[cos(2*Math.PI*i/n),sin(2*Math.PI*i/n)]))
+ }
+ const hex=circle(6);
+ let minX,maxX,minY,maxY;
+ function begin(optics=Rink.view.optics,origin,zoom){
   ({Y,Z,sinY,cosY,qx,qy,qz,clipLocal}=optics);
   const rate=Rink.quality.scale(optics);
   if(scale!==rate){
@@ -38,15 +44,27 @@ Rink.mesh=(()=>{
    const start=(top-1)*W,end=(bottom+2)*W;
    pixel.fill(0,start,end);depth.fill(-1000,start,end)
   }
-  left=W;rightEdge=0;top=H;bottom=0
+  left=W;rightEdge=0;top=H;bottom=0;
+  minX=1;maxX=W-2;minY=1;maxY=H-2;
+  if(origin&&zoom>0){
+   // Обратное преобразование drawImage. Запас на контур и фильтрацию при уменьшении.
+   const f=optics,inv=scale/zoom;
+   const pad=4+4*inv*max(f.W/Rink.view.can.width,f.H/Rink.view.can.height);
+   minX=max(1,Math.floor(76*scale-origin.sx*inv-pad));
+   maxX=min(W-2,Math.ceil(76*scale+(f.W-origin.sx)*inv+pad));
+   minY=max(1,Math.floor(91*scale-origin.sy*inv-pad));
+   maxY=min(H-2,Math.ceil(91*scale+(f.H-origin.sy)*inv+pad))
+  }
  }
  function finish(c,x,y){
   if(bottom<top)return;
   // Тонкая кромка по силуэту и контактная тень под выступающими деталями.
   const lo=max(1,left-1),hi=min(W-2,rightEdge+1),t=max(1,top-1),b=min(H-2,bottom+1);
+  if(hi<minX||lo>maxX||b<minY||t>maxY)return;
   const db=depth,arr=pixel;
-  for(let yy=t;yy<=b;yy++){
-   for(let j=yy*W+lo,end=yy*W+hi;j<=end;j++){
+  const x0=max(lo,minX),x1=min(hi,maxX),y1=min(b,maxY);
+  for(let yy=max(t,minY);yy<=y1;yy++){
+   for(let j=yy*W+x0,end=yy*W+x1;j<=end;j++){
     const z=db[j];
     if(z===-1000){
      if(db[j-1]>-999||db[j+1]>-999||db[j-W]>-999||db[j+W]>-999)arr[j]=outline;
@@ -63,8 +81,8 @@ Rink.mesh=(()=>{
   const u=x*cosY-y*sinY,v=x*sinY+y*cosY;
   // Разность перспективных проекций вершины и точки опоры на льду.
   const dep=v*Z+z*Y, ratio=1/Math.max(.16,1-qz*dep);
-  out[0]=(76+(u+qx*dep)*ratio)*scale;out[1]=(91+(v*Y-z*Z+qy*dep)*ratio)*scale;
-  out[2]=dep;out[3]=lum
+  out[0]=fround((76+(u+qx*dep)*ratio)*scale);out[1]=fround((91+(v*Y-z*Z+qy*dep)*ratio)*scale);
+  out[2]=fround(dep);out[3]=fround(lum)
  }
  function tri(a,b,c,col,solid=false){
   if(clipLocal<100&&(a[2]>clipLocal||b[2]>clipLocal||c[2]>clipLocal)){
@@ -85,24 +103,30 @@ Rink.mesh=(()=>{
   raster(a,b,c,col,solid)
  }
  function raster(a,b,c,col,solid){
-  const x=a[0],y=a[1],u=b[0]-x,v=b[1]-y,f=c[0]-x,g=c[1]-y;
+  const x=a[0],y=a[1],x1=b[0],y1=b[1],x2=c[0],y2=c[1],u=x1-x,v=y1-y,f=x2-x,g=y2-y;
   const det=u*g-v*f;
   if((solid&&det>0)||abs(det)<.001)return;
-  const lx=max(1,Math.ceil(min(x,b[0],c[0]))),rx=min(W-2,Math.floor(max(x,b[0],c[0])));
-  const ty=max(1,Math.ceil(min(y,b[1],c[1]))),by=min(H-2,Math.floor(max(y,b[1],c[1])));
-  if(lx>rx||ty>by)return;
-  left=min(lx,left);rightEdge=max(rx,rightEdge);top=min(top,ty);bottom=max(bottom,by);
+  const lx=max(1,Math.ceil(min(x,x1,x2)))|0,rx=min(W-2,Math.floor(max(x,x1,x2)))|0;
+  if(lx>rx)return;
+  const ty=max(1,Math.ceil(min(y,y1,y2)))|0,by=min(H-2,Math.floor(max(y,y1,y2)))|0;
+  if(ty>by)return;
+  if(lx<left)left=lx;if(rx>rightEdge)rightEdge=rx;if(ty<top)top=ty;if(by>bottom)bottom=by;
+  // Сохраняем исходную рамку drawImage и начало строки для идентичного округления.
+  if(rx<minX||lx>maxX||by<minY||ty>maxY)return;
   const ax=g/det,ay=-f/det,bx=-v/det,byy=u/det;
   const za=a[2],la=a[3],dz=b[2]-za,ez=c[2]-za,dl=b[3]-la,el=c[3]-la;
   const xa=(lx-x)*ax,xb=(lx-x)*bx,db=depth,out=pixel;
   const r=col>>16&255,gr=col>>8&255,bl=col&255;
-  for(let j=ty;j<=by;j++){
+  // Третья координата убывает с шагом ax+bx. При почти нулевом
+  // приращении оставляем покомпонентную проверку из предыдущей версии.
+  const width=W|0,span=rx-lx,stop=ax+bx>1e-9||ax>=0&&bx>=0;
+  for(let j=ty,base=ty*width+lx;j<=by;j++,base+=width){
    let sa=xa+(j-y)*ay,sb=xb+(j-y)*byy;
-   for(let index=j*W+lx,end=j*W+rx;index<=end;index++,sa+=ax,sb+=bx){
+   for(let index=base,end=base+span;index<=end;index++,sa+=ax,sb+=bx){
     // До конца строки приращения постоянны. Выходим, когда возврат за грань невозможен.
     if(sa<-.0002){if(ax<=0)break;continue}
     if(sb<-.0002){if(bx<=0)break;continue}
-    if(sa+sb>1.0002){if(ax>=0&&bx>=0)break;continue}
+    if(sa+sb>1.0002){if(stop)break;continue}
     const z=za+sa*dz+sb*ez;
     if(z<db[index])continue;
     db[index]=z;
@@ -132,16 +156,17 @@ Rink.mesh=(()=>{
   let u=normal||up;
   if(abs(dot(u,k))>.985)u=abs(k[0])<.9?[1,0,0]:[0,1,0];
   const w=unit(cross(u,k));u=cross(k,w);
-  const circ=circles[n]||(circles[n]=Array.from({length:n},(_,i)=>[cos(2*Math.PI*i/n),sin(2*Math.PI*i/n)]));
+  const circ=circle(n);
   let prev=0,next=n;
   for(let j=0;j<rows.length;j++){
    const row=rows[j],before=rows[j-1]||row,after=rows[j+1]||row;
-   const o=add(a,axis,row[0]),slope=clamp((before[1]-after[1])/((after[0]-before[0])*len||1),-2,2);
-   const norm=1/sqrt(1+slope*slope);
+   const ox=a[0]+axis[0]*row[0],oy=a[1]+axis[1]*row[0],oz=a[2]+axis[2]*row[0];
+   const slope=clamp((before[1]-after[1])/((after[0]-before[0])*len||1),-2,2);
+   const norm=1/sqrt(1+slope*slope),seams=row[4],rw=row[1],rh=row[2];
    for(let i=0;i<n;i++){
-    const xx=circ[i][0],yy=circ[i][1],sx=row[1]*xx,sy=row[2]*yy;
+    const xx=circ[i][0],yy=circ[i][1],sx=rw*xx,sy=rh*yy;
     // Профиль шва по окружности. Его высота меняется вместе с наклоном корпуса.
-    const seam=row[4]?.[i]||0;
+    const seam=seams?seams[i]||0:0;
     const nx=(u[0]*xx+w[0]*yy+k[0]*slope)*norm;
     const ny=(u[1]*xx+w[1]*yy+k[1]*slope)*norm;
     const nz=(u[2]*xx+w[2]*yy+k[2]*slope)*norm;
@@ -151,7 +176,7 @@ Rink.mesh=(()=>{
     let shine=0;
     if(gloss){shine=max(0,-.31*un+.61*vn+.73*nz);shine*=shine;shine*=shine;shine*=shine;shine*=shine}
     const light=.59+.51*max(0,key)+.19*max(0,rim)+.16*min(0,key)+gloss*shine;
-    vertex(points[next+i],o[0]+u[0]*sx+w[0]*sy+seam*k[0],o[1]+u[1]*sx+w[1]*sy+seam*k[1],o[2]+u[2]*sx+w[2]*sy+seam*k[2],light)
+    vertex(points[next+i],ox+u[0]*sx+w[0]*sy+seam*k[0],oy+u[1]*sx+w[1]*sy+seam*k[1],oz+u[2]*sx+w[2]*sy+seam*k[2],light)
    }
    if(j){
     for(let i=0;i<n;i++){
@@ -166,7 +191,34 @@ Rink.mesh=(()=>{
    const swap=prev;prev=next;next=swap
   }
  }
- function rod(a,b,r,color,end=r){form(a,b,null,[[0,r,r,color],[1,end,end]],6)}
+ // Цилиндр с постоянным радиусом. У обоих сечений совпадают нормали.
+ function rod(a,b,r,color,end=r){
+  if(end!==r){form(a,b,null,[[0,r,r,color],[1,end,end]],6);return}
+  const axis=sub(b,a),len=length(axis);
+  if(len<.002)return;
+  const k=mul(axis,1/len);
+  let u=abs(k[2])>.985?[1,0,0]:up;
+  const w=unit(cross(u,k));u=cross(k,w);
+  const circ=hex;
+  const o=add(a,axis);
+  for(let i=0;i<6;i++){
+   const xx=circ[i][0],yy=circ[i][1],sx=r*xx,sy=r*yy;
+   const nx=u[0]*xx+w[0]*yy,ny=u[1]*xx+w[1]*yy,nz=u[2]*xx+w[2]*yy;
+   const un=nx*cosY-ny*sinY,vn=nx*sinY+ny*cosY;
+   const key=-.51*un+.35*vn+.782*nz,rim=.66*un-.56*vn+.5*nz;
+   const light=.59+.51*max(0,key)+.19*max(0,rim)+.16*min(0,key);
+   const dx=u[0]*sx,dy=u[1]*sx,dz=u[2]*sx,ex=w[0]*sy,ey=w[1]*sy,ez=w[2]*sy;
+   vertex(points[6+i],a[0]+dx+ex,a[1]+dy+ey,a[2]+dz+ez,light);
+   vertex(points[i],o[0]+dx+ex,o[1]+dy+ey,o[2]+dz+ez,light)
+  }
+  for(let i=2;i<6;i++)tri(points[6],points[5+i],points[6+i],color);
+  for(let i=0;i<6;i++){
+   const l=i===5?0:i+1;
+   tri(points[6+i],points[6+l],points[i],color,true);
+   tri(points[6+l],points[l],points[i],color,true)
+  }
+  for(let i=2;i<6;i++)tri(points[0],points[i-1],points[i],color)
+ }
  function ball(o,x,y,z,col,normal=[1,0,0],gloss=0){
   form(add(o,up,-z),add(o,up,z),normal,[[0,.31*x,.31*y,col],[.23,.86*x,.86*y,col],[.52,x,y,col],[.8,.82*x,.82*y,col],[1,.27*x,.27*y]],8,gloss)
  }

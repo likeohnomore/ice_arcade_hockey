@@ -77,13 +77,17 @@ function draw(s){
  const sp=f.invD*pt.sp;
  f.clipLocal=(f.D_clip-pt.depth)/unit;
  f.qx=(pt.sx-f.cx)/f.k*f.invD;f.qy=(pt.sy-f.cy)/f.k*f.invD;f.qz=unit*sp;
- c.save();c.translate(pt.sx,pt.sy);c.scale(f.k*unit*pt.sp,f.k*unit*pt.sp);
+ const zoom=f.k*unit*pt.sp;
+ // Плоскость буфера имеет границы [-76,76] по X и [-91,75] по Y.
+ // Маркеры и шкалы уже выведены независимо от силуэта.
+ if(pt.sx+76*zoom<0||pt.sx-76*zoom>f.W||pt.sy+75*zoom<0||pt.sy-91*zoom>f.H)return;
+ c.save();c.translate(pt.sx,pt.sy);c.scale(zoom,zoom);
  const probe=Rink.main.perf;
  if(probe?.measuring){
   const start=performance.now();
-  Rink.players.draw(s,model);
+  Rink.players.draw(s,model,pt,zoom);
   probe.models+=performance.now()-start;probe.visible++
- }else Rink.players.draw(s,model);
+ }else Rink.players.draw(s,model,pt,zoom);
  c.restore()
 }
 function badge(s,text,color){
