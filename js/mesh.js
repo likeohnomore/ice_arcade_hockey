@@ -14,7 +14,7 @@ Rink.mesh=(()=>{
  const dir=a=>[cos(a),sin(a),0],right=a=>[-sin(a),cos(a),0];
  const at=(a,b,t)=>add(a,sub(b,a),t);
  function joint(a,b,l1,l2,pole){
-  const u=unit(sub(b,a)),d=length(sub(b,a))||1;
+  const delta=sub(b,a),d=length(delta)||1,u=mul(delta,1/d);
   const along=clamp((l1*l1-l2*l2+d*d)/(2*d),0,d);
   const reach=sqrt(max(0,l1*l1-along*along));
   return add(add(a,u,along),unit(add(pole,u,-dot(u,pole))),reach)
@@ -23,27 +23,32 @@ Rink.mesh=(()=>{
  let W,H,scale,frame,pixel,depth,top,left,rightEdge,bottom;
  const points=Array.from({length:64},()=>new Float32Array(4));
  const circles={};
- function begin(zoom,optics=Rink.view.optics){
+ function begin(optics=Rink.view.optics){
   ({Y,Z,sinY,cosY,qx,qy,qz,clipLocal}=optics);
   const rate=3;
   if(scale!==rate){
    scale=rate;W=canv.width=152*scale;H=canv.height=166*scale;
    frame=ctx.createImageData(W,H);pixel=new Uint32Array(frame.data.buffer);
-   depth=new Float32Array(W*H)
+   depth=new Float32Array(W*H);depth.fill(-1000)
+  }else if(bottom>=top){
+   // Грани ограничены строками 1…H−2. По одной строке с каждого края занимает контур.
+   const start=(top-1)*W,end=(bottom+2)*W;
+   pixel.fill(0,start,end);depth.fill(-1000,start,end)
   }
-  pixel.fill(0);depth.fill(-1000);left=W;rightEdge=0;top=H;bottom=0
+  left=W;rightEdge=0;top=H;bottom=0
  }
  function finish(c,x,y){
   if(bottom<top)return;
   // Тонкая кромка по силуэту и контактная тень под выступающими деталями.
   const lo=max(1,left-1),hi=min(W-2,rightEdge+1),t=max(1,top-1),b=min(H-2,bottom+1);
+  const db=depth,arr=pixel;
   for(let yy=t;yy<=b;yy++){
    for(let j=yy*W+lo,end=yy*W+hi;j<=end;j++){
-    const z=depth[j];
+    const z=db[j];
     if(z===-1000){
-     if(depth[j-1]>-999||depth[j+1]>-999||depth[j-W]>-999||depth[j+W]>-999)pixel[j]=0xc72d1809;
-    }else if(depth[j-W]>z+4||depth[j-1]>z+4){
-     const n=pixel[j];pixel[j]=0xff000000|((n&0xfcfcfc)>>>2)+((n&0xfefefe)>>>1)
+     if(db[j-1]>-999||db[j+1]>-999||db[j-W]>-999||db[j+W]>-999)arr[j]=0xc72d1809;
+    }else if(db[j-W]>z+4||db[j-1]>z+4){
+     const n=arr[j];arr[j]=0xff000000|((n&0xfcfcfc)>>>2)+((n&0xfefefe)>>>1)
     }
    }
   }
@@ -56,7 +61,7 @@ Rink.mesh=(()=>{
   // Разность перспективных проекций вершины и точки опоры на льду.
   const dep=v*Z+z*Y, ratio=1/Math.max(.16,1-qz*dep);
   out[0]=(76+(u+qx*dep)*ratio)*scale;out[1]=(91+(v*Y-z*Z+qy*dep)*ratio)*scale;
-  out[2]=v*Z+z*Y;out[3]=lum
+  out[2]=dep;out[3]=lum
  }
  function tri(a,b,c,col,solid=false){
   if(clipLocal<100&&(a[2]>clipLocal||b[2]>clipLocal||c[2]>clipLocal)){
@@ -85,24 +90,35 @@ Rink.mesh=(()=>{
   if(lx>rx||ty>by)return;
   left=min(lx,left);rightEdge=max(rx,rightEdge);top=min(top,ty);bottom=max(bottom,by);
   const ax=g/det,ay=-f/det,bx=-v/det,byy=u/det;
-  const dz=b[2]-a[2],ez=c[2]-a[2],dl=b[3]-a[3],el=c[3]-a[3];
+  const za=a[2],la=a[3],dz=b[2]-za,ez=c[2]-za,dl=b[3]-la,el=c[3]-la;
+  const xa=(lx-x)*ax,xb=(lx-x)*bx,db=depth,out=pixel;
   const r=col>>16&255,gr=col>>8&255,bl=col&255;
   for(let j=ty;j<=by;j++){
-   let sa=(lx-x)*ax+(j-y)*ay,sb=(lx-x)*bx+(j-y)*byy;
-   let index=j*W+lx;
-   for(let i=lx;i<=rx;i++,index++,sa+=ax,sb+=bx){
-    if(sa<-.0002||sb<-.0002||sa+sb>1.0002)continue;
-    const z=a[2]+sa*dz+sb*ez;
-    if(z<depth[index])continue;
-    depth[index]=z;
-    const l=a[3]+sa*dl+sb*el;
-    const shine=l>1?(l-1)*126:0;
-    pixel[index]=0xff000000|min(255,r*l+shine)|(min(255,gr*l+shine)<<8)|(min(255,bl*l+shine+(1-min(1,l))*14)<<16)
+   let sa=xa+(j-y)*ay,sb=xb+(j-y)*byy;
+   for(let index=j*W+lx,end=j*W+rx;index<=end;index++,sa+=ax,sb+=bx){
+    // До конца строки приращения постоянны. Выходим, когда возврат за грань невозможен.
+    if(sa<-.0002){if(ax<=0)break;continue}
+    if(sb<-.0002){if(bx<=0)break;continue}
+    if(sa+sb>1.0002){if(ax>=0&&bx>=0)break;continue}
+    const z=za+sa*dz+sb*ez;
+    if(z<db[index])continue;
+    db[index]=z;
+    const l=la+sa*dl+sb*el;
+    // При l ≤ 1 синий канал интерполируется между 14 и bl. Все каналы уже ≤ 255.
+    if(l<=1){
+     out[index]=0xff000000|(r*l)|((gr*l)<<8)|((bl*l+(1-l)*14)<<16);
+     continue
+    }
+    const shine=(l-1)*126;
+    out[index]=0xff000000|min(255,r*l+shine)|(min(255,gr*l+shine)<<8)|(min(255,bl*l+shine)<<16)
    }
   }
  }
  function flat(p,q,r,s,color){
-  vertex(points[0],...p,1);vertex(points[1],...q,1);vertex(points[2],...r,1);vertex(points[3],...s,1);
+  vertex(points[0],p[0],p[1],p[2],1);
+  vertex(points[1],q[0],q[1],q[2],1);
+  vertex(points[2],r[0],r[1],r[2],1);
+  vertex(points[3],s[0],s[1],s[2],1);
   tri(points[0],points[1],points[2],color);tri(points[0],points[2],points[3],color)
  }
  // Сечения задают положение вдоль оси, полуширину, толщину и цвет следующего участка.
@@ -136,7 +152,7 @@ Rink.mesh=(()=>{
    }
    if(j){
     for(let i=0;i<n;i++){
-     const l=(i+1)%n,color=before[3];
+     const l=i+1===n?0:i+1,color=before[3];
      tri(points[prev+i],points[prev+l],points[next+i],color,true);
      tri(points[prev+l],points[next+l],points[next+i],color,true)
     }

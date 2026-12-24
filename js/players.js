@@ -242,8 +242,8 @@ Rink.players=(()=>{
   }
  }
  function draw(s){
-  ({Y,Z,sinY,cosY}=Rink.view.optics); const zoom=c.getTransform().a;
-  begin(zoom);
+  ({Y,Z,sinY,cosY}=Rink.view.optics);
+  begin();
   if(s.keeper)keeper(s);else skater(s);
   finish(c,0,0)
  }
@@ -252,7 +252,7 @@ Rink.players=(()=>{
  const sideView={Y:.295,Z:Math.sqrt(1-.295*.295),sinY:0,cosY:1,qx:0,qy:0,qz:0,clipLocal:999};
  function confrontation(ctx,ids,poses,intervention){
   ({Y,Z,sinY,cosY}=sideView);
-  begin(1,sideView);
+  begin(sideView);
   for(const [t,p] of poses.entries()){
    const d=t?-1:1,k=kits[t],a=(t?PI:0)+d*.22,f=forward(a),r=right(a);
    const {strike,block,grab,recoil,step,breathe,rest}=p;

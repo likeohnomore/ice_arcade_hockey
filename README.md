@@ -1,14 +1,20 @@
-# Лёд — Аркадный хоккей · Rev 05.06a
+# Лёд — Аркадный хоккей · Rev 05.06b
 
-[Играть в 05.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/) · [Замер на устройстве](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/#perf) · [Играть в 05.06](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/) · [Играть в 05.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.05/) · [Примерочная](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/#kits) · [Все 64 комплекта](Kits_Rev_05.05.svg) · [Играть в 05.04a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.04a/) · [Автономная игра](Led_Rev_05.06a.html) · [Силовой приём · 05.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-d/#physics) · [Лаборатория 05.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-c/) · [Лаборатория 05.01b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-b/) · [Лаборатория 05.01a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-a/) · [Первая лаборатория](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab/) · [Матч 04.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/lab.html) · [План развития · ред. 56](Plan_Rev_05.06a-06_review_56.md) · [10 финтов и тренировки](Hockey_Dekes_Rev_03_12.md) · [Матч 04.04](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.04/)
+[Играть в 05.06b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06b/) · [Замер 05.06b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06b/#perf) · [Играть в 05.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/) · [Замер 05.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/#perf) · [Играть в 05.06](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/) · [Играть в 05.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.05/) · [Примерочная](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/#kits) · [Все 64 комплекта](Kits_Rev_05.05.svg) · [Играть в 05.04a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.04a/) · [Автономная игра](Led_Rev_05.06b.html) · [Силовой приём · 05.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-d/#physics) · [Лаборатория 05.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-c/) · [Лаборатория 05.01b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-b/) · [Лаборатория 05.01a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-a/) · [Первая лаборатория](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab/) · [Матч 04.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/lab.html) · [План развития · ред. 57](Plan_Rev_05.06b-06_review_57.md) · [10 финтов и тренировки](Hockey_Dekes_Rev_03_12.md) · [Матч 04.04](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.04/)
+
+## Rev 05.06b · Игроки и вратари
+
+[План, редакция 57](Plan_Rev_05.06b-06_review_57.md) · [Результаты и команды проверок](Performance_Rev_05.06b.md) · [Сравнение моделей](tests/mesh-bench.cjs)
+
+Ускорена очистка буферов и закраска треугольников. Сохранены геометрия, освещение, номера, клюшки и контур. На стенде в семи эпизодах все 31 контрольное изображение площадки совпало с 05.06a. Сравнение на реальных устройствах продолжается.
 
 ## Rev 05.06a · Диагностика
 
 [План, редакция 56](Plan_Rev_05.06a-06_review_56.md) · [Результаты и повторы](Performance_Rev_05.06a.md) · [Команды эпизодов](tests/episodes.json) · [Стенд](tests/replay.cjs)
 
-Для замера открой ссылку «Замер на устройстве». Сыграй около полутора минут в быстром матче 5×5 при 0,75×, затем выбери **Пауза → Скорость → Сохранить замер JSON**. После 10 секунд прогрева игра записывает 60 секунд активных эпизодов. Остановки остаются в полном времени. Файл сохраняется только на устройстве. В обычной игре запись отключена.
+Для замера открой ссылку «Замер 05.06b» или «Замер 05.06a». Сыграй около полутора минут в быстром матче 5×5 при 0,75×, затем выбери **Пауза → Скорость → Сохранить замер JSON**. После 10 секунд прогрева игра записывает 60 секунд активных эпизодов. Остановки остаются в полном времени. Файл сохраняется только на устройстве. В обычной игре запись отключена.
 
-Стенд повторяет семь эпизодов по тактам. Ускорение отрисовки запланировано на 05.06b. Составы, управление, правила и темп игры сохранены.
+Стенд повторяет семь эпизодов по тактам. Составы, управление, правила и темп игры сохранены.
 
 ### Исходный протокол
 

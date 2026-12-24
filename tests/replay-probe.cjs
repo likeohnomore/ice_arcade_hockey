@@ -6,7 +6,8 @@ exports.mark=function(html){
   if(html.split(anchor).length!==2)throw Error('Проверь разметку измерителя: '+anchor);
   html=html.replace(anchor,()=>code)
  }
- insert('begin(zoom);', 'const q=window.frameCosts,b0=performance.now();begin(zoom);const b1=performance.now();q.begin+=b1-b0;');
+ const begin=html.includes('begin(zoom);')?'begin(zoom);':'begin();';
+ insert(begin, 'const q=window.frameCosts,b0=performance.now();'+begin+'const b1=performance.now();q.begin+=b1-b0;');
  insert('finish(c,0,0)', 'q.build+=performance.now()-b1;finish(c,0,0)');
  insert('function finish(c,x,y){','function finish(c,x,y){ const q=window.frameCosts,t0=performance.now();');
  insert('ctx.putImageData(frame,0,0,lo-3,t-3,w+6,h+6);',
