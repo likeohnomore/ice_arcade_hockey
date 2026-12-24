@@ -4,6 +4,7 @@
 const { camera: lens, controls, dt, match, state, ui, view } = Rink;
 
 let acc=0,last=null;
+const perf=Rink.main.perf;
 let lastScreen='';
 // Небольшой локальный буфер. Сортируем только при открытии меню в паузе.
 // Считаем интервалы браузера до ограничения elapsed при долгом кадре.
@@ -63,11 +64,13 @@ function loop(now){
   }
   // Подсказки и шкала замаха обновляются даже на кадре без такта.
   state.inputStamp=now;
+  if(perf)perf.frame(now,steps,measuring&&state.phase==='live');
   if(measuring&&view.screen==='play'&&state.phase==='live')sample(ms,steps,pace);
   else live=false;
   lens.updateCam(elapsed);ui.showHUD();
   if(view.screen==='play'&&state.contactLab?.duel)Rink.scrumPanel.show()
  }
+ if(perf&&view.screen!=='play')perf.stop('interrupted');
  if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();
  if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)

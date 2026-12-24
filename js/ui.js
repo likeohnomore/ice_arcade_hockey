@@ -60,6 +60,7 @@ function frameNote(){
 function paceMenu(){
  pacePaused=view.screen==='pause';view.screen='pace';$('home').hidden=true;
  panels('Скорость игры','Меняется скорость хоккеистов и шайбы. Время нажатий и длина периода сохраняются.'+frameNote(),[
+  ...(pacePaused&&Rink.main.perf?Rink.main.perf.options():[]),
   ...Object.entries(paces).map(([id,p])=>[p.name+' · '+p.tag+(id===view.pace?'  ✓':''),
    ()=>{setPace(id);closePace()},id===view.pace?'activeLevel':'',p.hint]),
   ['Назад',closePace,'muted']

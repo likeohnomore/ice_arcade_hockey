@@ -1,0 +1,81 @@
+// Регистрируем только интервалы игрового цикла. Без отправки данных и записи в профиль.
+'use strict';
+(()=>{
+ if(globalThis.location?.hash!=='#perf')return;
+ const {state:s,view:v,profiles}=Rink;
+ const warm=10000,target=60000,limit=150000;
+ let match,run,last,wasLive,progress;
+ function start(){
+  match=s.events;
+  const p=profiles.current();
+  run={version:document.querySelector('.revision').textContent,source:'requestAnimationFrame',
+   rate:v.playRate,players:s.skaterCount,clubs:s.clubs?.map(c=>c.id),rules:s.rules.rulesetId,
+   camera:[profiles.key(),p.mode,p.zoom,p.tilt,p.persp,p.diag],device:v.device,
+   canvas:[v.can.width,v.can.height],dpr:v.dpr,muted:v.muted,
+   warmMs:0,activeMs:0,elapsedMs:0,status:'warming',columns:['intervalMs','steps','live'],rows:[]};
+  last=null;wasLive=false;progress=''
+ }
+ function stop(reason){
+  if(run&&['warming','running'].includes(run.status))run.status=reason
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('hidden')});
+ window.addEventListener('resize',()=>stop('resize'));
+ function frame(now,steps,live){
+  if(v.screen!=='play'||!s.rules||s.mode!=='match'||s.aiOnly||s.lesson||s.ruleDrill||s.draw?.practice||v.demonstrating){
+   stop('interrupted');return
+  }
+  if(!run||match!==s.events)start();
+  if(document.hidden)return stop('hidden');
+  if(run.rate!==v.playRate||run.device!==v.device||run.muted!==v.muted||
+   profiles.key()!==run.camera[0]||profiles.current().mode!==run.camera[1])return stop('settings');
+  if(!['warming','running'].includes(run.status))return;
+  const ms=last===null?0:now-last,active=live&&wasLive;
+  last=now;wasLive=live;
+  if(ms<=0)return;
+  if(run.status==='warming'){
+   run.warmMs+=ms;
+   if(run.warmMs>=warm)run.status='running';
+   return
+  }
+  run.rows.push([ms,steps,+active]);run.elapsedMs+=ms;
+  if(active)run.activeMs+=ms;
+  if(run.activeMs>=target)stop('complete');
+  else if(run.elapsedMs>=limit)stop('timeout')
+ }
+ function summary(live){
+  const times=[],late={};
+  let zero=0,total=0;
+  for(const hz of [60,120,144]){
+   let n=0,streak=0,longest=0;
+   for(const [ms,steps,active] of run.rows){
+    if(live&&!active){streak=0;continue}
+    if(hz===60){times.push(ms);total+=ms;if(!steps)zero++}
+    if(ms>1500/hz){n++;longest=Math.max(longest,++streak)}else streak=0
+   }
+   late[hz]={pct:100*n/times.length,longest}
+  }
+  if(!times.length)return null;
+  times.sort((a,b)=>a-b);
+  const q=f=>times[Math.ceil(f*times.length)-1];
+  return {frames:times.length,ms:total,rafHz:1000*times.length/total,p95:q(.95),p99:q(.99),
+   zeroPct:100*zero/times.length,over50ms:times.filter(x=>x>50).length,late}
+ }
+ function save(){
+  const data={...run,all:summary(false),live:summary(true)};
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  link.download='Led_05.06a_'+Date.now()+'.json';
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }
+ function options(){
+  if(!run||match!==s.events)return [];
+  stop('pause');
+  const ok=run.status==='complete',q=summary(true);
+  progress=(ok?'Готово':'Неполное окно')+' · '+Math.floor(run.activeMs/1000)+' из 60 с игры';
+  if(q)progress+=' · '+q.rafHz.toFixed(1)+' выз./с · p95 '+q.p95.toFixed(1)+' мс';
+  return [...(run.rows.length?[['Сохранить замер JSON',save,'perfSave',progress]]:[]),
+   ['Новый замер',()=>{run=null;Rink.ui.resumeGame()},'perfStart',
+    'С начала игры или после этой кнопки · 10 с прогрева и 60 с чистой игры. Пауза прерывает запись.']]
+ }
+ Rink.main.perf={frame,stop,options}
+})();

@@ -1,8 +1,16 @@
-# Лёд — Аркадный хоккей · Rev 05.06
+# Лёд — Аркадный хоккей · Rev 05.06a
 
-[Играть в 05.06](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/) · [Играть в 05.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.05/) · [Примерочная](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/#kits) · [Все 64 комплекта](Kits_Rev_05.05.svg) · [Играть в 05.04a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.04a/) · [Автономная игра](Led_Rev_05.06.html) · [Силовой приём · 05.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-d/#physics) · [Лаборатория 05.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-c/) · [Лаборатория 05.01b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-b/) · [Лаборатория 05.01a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-a/) · [Первая лаборатория](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab/) · [Матч 04.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/lab.html) · [План развития · ред. 55](Plan_Rev_05.06-06_review_55.md) · [10 финтов и тренировки](Hockey_Dekes_Rev_03_12.md) · [Матч 04.04](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.04/)
+[Играть в 05.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/) · [Замер на устройстве](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/#perf) · [Играть в 05.06](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/) · [Играть в 05.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.05/) · [Примерочная](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/#kits) · [Все 64 комплекта](Kits_Rev_05.05.svg) · [Играть в 05.04a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.04a/) · [Автономная игра](Led_Rev_05.06a.html) · [Силовой приём · 05.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-d/#physics) · [Лаборатория 05.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-c/) · [Лаборатория 05.01b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-b/) · [Лаборатория 05.01a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-a/) · [Первая лаборатория](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab/) · [Матч 04.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/lab.html) · [План развития · ред. 56](Plan_Rev_05.06a-06_review_56.md) · [10 финтов и тренировки](Hockey_Dekes_Rev_03_12.md) · [Матч 04.04](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.04/)
 
-## Производительность · подготовка к Rev 05.06a
+## Rev 05.06a · Диагностика
+
+[План, редакция 56](Plan_Rev_05.06a-06_review_56.md) · [Результаты и повторы](Performance_Rev_05.06a.md) · [Команды эпизодов](tests/episodes.json) · [Стенд](tests/replay.cjs)
+
+Для замера открой ссылку «Замер на устройстве». Сыграй около полутора минут в быстром матче 5×5 при 0,75×, затем выбери **Пауза → Скорость → Сохранить замер JSON**. После 10 секунд прогрева игра записывает 60 секунд активных эпизодов. Остановки остаются в полном времени. Файл сохраняется только на устройстве. В обычной игре запись отключена.
+
+Стенд повторяет семь эпизодов по тактам. Ускорение отрисовки запланировано на 05.06b. Составы, управление, правила и темп игры сохранены.
+
+### Исходный протокол
 
 [План, редакция 55](Plan_Rev_05.06-06_review_55.md) · [Инструкция для отдельного чата](Performance_Rev_05.06.md) · [Стенд](tests/performance.cjs)
 
@@ -28,7 +36,7 @@
 - **Правила и время → Ответы ИИ на грубость.** По умолчанию выключено. Шкалы видны при обоих значениях. Если ответы включены, ИИ учитывает обидчика, ситуацию, счёт и риск. Возможны прессинг, силовой или сохранение позиции. Даже при 100 из 100 дополнительного штрафа, стычки или драки нет. Драки остаются в экспериментальной тренировке и плане DLC.
 - **Тренировка → Напряжение команд.** Синие начинают с 82 после двух приёмов против №97. Следи за его решением в начале эпизода. В паузе нажми «Сравнить · чистая борьба» для выхода из той же позиции с нулевыми шкалами. Параметры клубного матча не меняются.
 
-**Дальше по плану** — производительность в 05.06a–05.06e, затем проверка правил и баланса в 05.07. Финальная полировка интерфейса по ориентирам ТВ, EA NHL и EA FIFA — в 06.06a, управление — в 06.07. Мультиплеер остаётся в DLC.
+**Дальше по плану** — производительность в 05.06b–05.06e, затем проверка правил и баланса в 05.07. Финальная полировка интерфейса по ориентирам ТВ, EA NHL и EA FIFA — в 06.06a, управление — в 06.07. Мультиплеер остаётся в DLC.
 
 ## Rev 05.05 · Клубная форма и эмблемы
 
@@ -38,7 +46,7 @@
 
 **На льду** цвет формы сохраняется при смене звеньев, замене вратаря, вбрасывании и загрузке. В прежних сохранениях без указания формы игра подбирает её по клубам. В тренировках с учебными командами остаются красные и синие. Для просмотра деталей лучше выбрать камеру «Крупно».
 
-**Проверки.** `node tests/kits.cjs` проверяет 1 024 пары и сохранения. Для `node tests/kits-ui.cjs` нужны Playwright и Chrome. Команды `node tools/build.cjs ../Pages_05.06` и `node tools/kits.cjs ../Pages_05.06` собирают игру и каталог.
+**Проверки.** `node tests/kits.cjs` проверяет 1 024 пары и сохранения. Для `node tests/kits-ui.cjs` нужны Playwright и Chrome. Команды `node tools/build.cjs ../Pages_05.06a` и `node tools/kits.cjs ../Pages_05.06a` собирают игру и каталог.
 
 ## Rev 05.04a · Запас сил и выбор сменщика
 

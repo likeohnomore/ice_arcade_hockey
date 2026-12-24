@@ -1,0 +1,35 @@
+{
+ "format":1,
+ "settings":{"rulesetId":"khl","periods":3,"length":2,"clubs":["bears","wolves"],"reactions":0},
+ "seed":50601,"pace":0.75,"scheme":"standard",
+ "columns":["tick","offsetMsFromPreviousTick","command","arguments..."],
+ "scenes":{
+  "breakout":{"ticks":720,"pictures":[168,307,365,487],"commands":[
+   [161,1,"stick",1,0],[168,3,"down","pass"],[175,2,"up","pass"],[191,1,"stick",0,0],
+   [241,1,"stick",0,-1,true],[273,2,"stick",0.6,-0.8,true],[305,1,"stick",-0.6,-0.8,true],
+   [338,4,"stick",0,-1,true],[363,2,"stick",-1,0],[364,3,"down","pass"],[371,1,"up","pass"],
+   [374,2,"stick",0,-1,true],[459,3,"down","shoot"],[490,4,"up","shoot"],[504,1,"stick",0,0]
+  ]},
+  "diagonal":{"ticks":720,"pictures":[282,303],"commands":[
+   [168,1,"down","pass"],[176,3,"up","pass"],[253,1,"stick",-0.8,-0.6],
+   [259,2,"down","pass"],[265,1,"up","pass"],[290,2,"stick",0,-1,true],
+   [376,3,"stick",0.8,-0.6],[378,2,"down","pass"],[385,2,"up","pass"],[405,1,"stick",0,-1,true]
+  ]},
+  "saucer":{"ticks":450,"pictures":[324],"commands":[
+   [168,1,"down","pass"],[176,3,"up","pass"],[309,1,"stick",-0.8,-0.6],
+   [310,2,"down","pass"],[316,1,"up","pass"],[341,1,"stick",0,-1,true]
+  ]},
+  "crease":{"ticks":1080,"pictures":[807,822,855,860],"commands":[
+   [235,1,"down","hit"],[245,4,"up","hit"],[295,2,"down","hit"],[360,2,"up","hit"],
+   [377,1,"line",1],[497,4,"down","trick"],[505,1,"up","trick"]
+  ]},
+  "bench":{"ticks":900,"pictures":[535],"commands":[
+   [241,1,"down","hit"],[249,1,"up","hit"],[480,2,"line",1],
+   [501,1,"down","hit"],[562,3,"up","hit"]
+  ]},
+  "power":{"ticks":990,"pictures":[610],"commands":[
+   [280,1,"penalty",1,"trip"],[602,3,"pull",true],[865,2,"pull",false]
+  ]},
+  "return":{"ticks":1440,"fastDrop":true,"commands":[],"pictures":[777,1174],"pauseAt":1260}
+ }
+}
