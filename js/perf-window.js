@@ -90,13 +90,13 @@
   return run?.status==='running'&&wasLive&&++sequence%11===0
  }
  const columns=['beforeRenderMs','renderMs','modelsMs','visibleModels','geometryMs','submitMs',
-  'compositeMs','arenaMs','callbackLagMs','drawCalls','atlasPixels','uploadBytes','transferMs','viewportPixels'];
- function cost(start,paint,end,models,visible,stamp){
+  'compositeMs','arenaMs','callbackLagMs','drawCalls','atlasPixels','uploadBytes','transferMs','viewportPixels','simulationMs','hudMs','cpuTotalMs'];
+ function cost(start,paint,end,models,visible,stamp,simulationMs,hudMs){
   if(!samples)return;
   const d=Rink.renderer.stats,probe=Rink.main.perf;
   samples.push([paint-start,end-paint,models,visible,d.geometryMs||0,d.submitMs||0,
    probe.composite,probe.arena,Math.max(0,start-stamp),d.drawCalls||0,d.atlasPixels||0,d.uploadBytes||0,d.transferMs||0,d.viewportPixels||0,
-   run.rows.length-1,d.path])
+   simulationMs,hudMs,end-start,run.rows.length-1,d.path])
  }
  function costs(){
   const stats={samples:samples.length};
@@ -156,7 +156,9 @@
     requested:Rink.renderer.enabled?Rink.renderer.id:'cpu',frames:0,paths:{},models:0,
     sprites:0,bakes:0,webglModels:0,cpuModels:0,triangles:0,reason:null,peakSpriteBytes:0,
     drawCalls:0,uploadBytes:0,atlasPixels:0,viewportPixels:0,fullPixels:0,rectPixels:0},
-   quality:{choice:Rink.quality.choice,segments:[]},
+   quality:{choice:Rink.quality.choice,label:Rink.quality.names[Rink.quality.choice],segments:[]},
+   screen:{css:[v.w,v.h],deviceDpr:devicePixelRatio,canvasPixels:v.can.width*v.can.height},
+   difficulty:s.difficulty,periodMinutes:s.rules.length,periods:s.rules.periods,
    motion:{interpolated:0,zero:0,comparable:0,playerMoved:0,puckMoved:0,eitherMoved:0},
    warmMs:0,activeMs:0,elapsedMs:0,status:'warming',columns:['intervalMs','steps','live'],rows:[]};
   last=null;wasLive=false;progress=''
@@ -261,17 +263,27 @@
     return [...a.map(x=>typeof x==='number'?Math.round(x*1000)/1000:x),next?.[2]?next[0]:null]
    })}
  }
- function save(){
-  if(!run||match!==s.events||!run.rows.length)return;
+ function exportRun(){
+  if(!run||match!==s.events)return null;
   const events=run.buffers.events.map(e=>({...e,
    nextIntervalMs:e.row<0?null:run.rows[e.row+1]?.[0]??null}));
-  const data={...run,buffers:{...run.buffers,events},costs:costs(),cadence:cadence(),all:summary(false),live:summary(true)};
+  const live=summary(true);
+  const target60=live?{hz:60,over25ms:run.rows.filter(([ms,,active])=>active&&ms>25).length,
+   passesRafWindow:run.status==='complete'&&live.rafHz>=59.4&&live.p95<=1100/60&&live.p99<=25&&
+    live.late[60].pct<=1&&live.late[60].longest<=2&&live.over50ms===0}:null;
+  return {...run,buffers:{...run.buffers,events},costs:costs(),cadence:cadence(),all:summary(false),live,target60}
+ }
+ function download(data,filename){
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  link.download=filename+'_'+Date.now()+'.json';
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }
+ function save(){
+  if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  link.download='Led_05.06d.6_'+run.quality.choice+'_'+route+'_'+Date.now()+'.json';
-  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  download(exportRun(),'Led_05.06e_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',
@@ -284,5 +296,5 @@
   return [...(run.rows.length?[['Сохранить замер JSON',save,'perfSave',progress+' · '+Rink.quality.names[run.quality.choice]+' · '+Rink.renderer.label]]:[]),
    again]
  }
- Rink.main.perf={bufferEvent,graphicsChanged,beginGpu,endGpu,gpuLost,frame,rendered,stop,options,probe,cost,measuring:false,models:0,visible:0,arena:0,composite:0}
+ Rink.main.perf={reset,exportRun,download,get current(){return run},bufferEvent,graphicsChanged,beginGpu,endGpu,gpuLost,frame,rendered,stop,options,probe,cost,measuring:false,models:0,visible:0,arena:0,composite:0}
 })();

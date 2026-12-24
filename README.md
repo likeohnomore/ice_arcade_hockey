@@ -1,4 +1,14 @@
-# Лёд — Аркадный хоккей · Rev 05.06d.6
+# Лёд — Аркадный хоккей · Rev 05.06e
+
+[Тесты Honor 10](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e/?test=honor10#perf) · [Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e/) · [Методика и стенд](Performance_Rev_05.06e.md)
+
+[План, редакция 65](Plan_Rev_05.06e-06_review_65.md) · [Автономная игра](Led_Rev_05.06e.html)
+
+Профиль 05.06d.6 сохранён в меню «Графика» под названием «Высокие». Автоматический выбор остаётся доступен. Во время игры на телефоне пропускается сбор скрытых подсказок клавиатуры.
+
+На Honor 10 запусти A, B и C по очереди. Играй до автоматического возврата к списку. В каждом тесте 10 секунд прогрева и минута чистой игры. Нажми «Сохранить JSON» до закрытия страницы. Настройки теста действуют только в этой вкладке.
+
+## История изменений · Rev 05.06d.6
 
 [Замер P60 · ImageBitmap](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.6/?quality=120&transfer=bitmap#perf) · [Играть без замера](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.6/) · [Контроль 05.06d.5 · ImageBitmap](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.5/?quality=120&transfer=bitmap#perf)
 

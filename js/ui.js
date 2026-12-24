@@ -81,12 +81,12 @@ function closeGraphics(){
 function graphicsMenu(){
  graphicsPaused=view.screen==='pause';view.screen='graphics';$('home').hidden=true;
  const help={
-  auto:'Старт с профилем 120. Если игра долго идёт медленнее 56 кадров/с, включается экономный режим.',
-  '120':'Сохраняет чёткость площадки. Детализация хоккеистов зависит от их размера на экране.',
+  auto:'Старт с профилем «Высокие». Если игра долго идёт медленнее 56 кадров/с, включается экономный режим.',
+  '120':'Чёткая площадка и модели с учётом их размера на экране. Цель на быстрых экранах — 120 кадров/с.',
   '60':'Снижает разрешение сцены и моделей для слабых устройств.',
   full:'Исходная детализация моделей и площадки, как в 05.06c.'
  };
- panels('Графика','Сейчас · '+quality.label+'. Числа обозначают цель в кадрах за секунду. Частота зависит от устройства и браузера.'+
+ panels('Графика','Сейчас · '+quality.label+'. Частота зависит от устройства и браузера.'+
   (temporaryGraphics?' Настройка действует до закрытия страницы.':''),[
   ...['auto','120','60','full'].map(id=>[quality.names[id]+(quality.choice===id?'  ✓':''),
    ()=>{quality.set(id);temporaryGraphics=!remember(graphicsKey,id);preferenceHint();closeGraphics()},
@@ -472,48 +472,51 @@ function showHUD(){
   const covered=sy*view.h/H<112&&Math.abs(sx-W/2)*view.h/H<192;
   $('status').classList.toggle('below',covered)
  }else $('status').classList.remove('below');
- const arrows=pad?[]:['up','left','down','right'].map(a=>hint(a));
- const move=pad?'Левый стик':arrows.join(arrows.some(key=>key.length>1)?' / ':'');
- const pause=pad||hint('pause')!=='P'?hint('pause'):'Esc',repeat=hint('repeat');
- const fast=hint('run'),brake=hint('brake'),pass=hint('pass'),cut=hint('cut'),trick=hint('trick');
- const combo=['trio','pair','match','boards'].includes(state.mode);
- const field=state.mode==='free';
- const shoot=hint('shoot');
- const context=field?'':high?shoot+' · верхом':quick?shoot+' · вынос / держи для броска':touchMode==='relief'?shoot+' · вынос':incoming?shoot+' · с ходу':mine?shoot+' · бросок':
-  touchMode==='rebound'?shoot+' · добить':shoot+' · отбор';
- const ready=state.phase==='ready';
- const casual=Rink.bind.casual,slap=hint('slap'),hit=hint('hit')||trick;
- const checkText=state.mode==='match'&&touchMode==='defend'?'силовой / держи для прессинга':'силовой';
- const primary=loft?'подкидка':casual?(touchMode==='defend'?checkText:passLabel.toLowerCase()):mine||incoming||ready?'пас':'смена';
- const legend=[move,(pad&&casual?fast+' / край стика':fast)+' · рывок',brake+' · стоп',
-  touchMode==='bank'||touchMode==='quickBank'||touchMode==='bankAim'?pass+' · проброс':(combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
-  ready||touchMode==='wait'||state.bank&&touchMode!=='attack'||field?'':casual&&!high?shoot+' · '+shotLabel.toLowerCase():context,
-  field||ready||state.bank&&touchMode!=='attack'?'':mine?(casual?'Смена направления · финт':trick+' + направление · финт'):!casual&&!incoming&&touchMode!=='rebound'?hit+' · '+(touchMode==='block'?'блок':touchMode==='clear'?'вынос':checkText):'',
-  aiming?shoot+' + '+pass+' · точный вынос':slap&&mine?slap+' · щелчок':'',cut&&combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
- if(state.creaseDrill){
-  const q=state.creaseDrill;
-  const action=(q.index===2?shoot:casual?pass:hit)+' · '+q.title.toLowerCase();
-  write($('keys'),[action,repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
- }else if(state.boardDrill){
-  const action=state.boardDrill.defending?(casual?pass:hit)+' · силовой':pass+' · пас';
-  write($('keys'),[move,action,repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
- }else if(state.checkDrill){
-  const shoulder=casual?pass:hit;
-  write($('keys'),[move,shoulder+' · силовой',repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
- }else if(contest&&state.phase==='live'){
-  const message=pressing?(contest.blocked?'Прессинг · путь перекрыт':state.user.poke?'Прессинг · клюшка':'Прессинг · отпусти для выхода'):'Отпусти для силового · держи для прессинга';
-  write($('keys'),contest.label+'   ·   '+message)
- }else if(view.padFeedback&&state.phase==='live'&&state.age<view.padFeedback.until&&state.user===view.padFeedback.user){
-  const {request,label,message}=view.padFeedback;
-  let text=message;
-  if(request){
-   if(keys.defense!==request)text=request.launched?'Рывок плечом':'Сближение отменено';
-   else if(request.obstacle)text='Путь перекрыт';
-   else if(!state.user.cool)text='Сближение'
-  }
-  if(text.startsWith('Восстановление')&&!state.user.cool)text='Силовой готов';
-  write($('keys'),label+'   ·   '+text)
- }else write($('keys'),legend.filter(Boolean).join('     '));
+ // На телефоне строка клавиш скрыта. Не собираем массив подсказок в каждом кадре.
+ if(!$('keys').hidden){
+  const arrows=pad?[]:['up','left','down','right'].map(a=>hint(a));
+  const move=pad?'Левый стик':arrows.join(arrows.some(key=>key.length>1)?' / ':'');
+  const pause=pad||hint('pause')!=='P'?hint('pause'):'Esc',repeat=hint('repeat');
+  const fast=hint('run'),brake=hint('brake'),pass=hint('pass'),cut=hint('cut'),trick=hint('trick');
+  const combo=['trio','pair','match','boards'].includes(state.mode);
+  const field=state.mode==='free';
+  const shoot=hint('shoot');
+  const context=field?'':high?shoot+' · верхом':quick?shoot+' · вынос / держи для броска':touchMode==='relief'?shoot+' · вынос':incoming?shoot+' · с ходу':mine?shoot+' · бросок':
+   touchMode==='rebound'?shoot+' · добить':shoot+' · отбор';
+  const ready=state.phase==='ready';
+  const casual=Rink.bind.casual,slap=hint('slap'),hit=hint('hit')||trick;
+  const checkText=state.mode==='match'&&touchMode==='defend'?'силовой / держи для прессинга':'силовой';
+  const primary=loft?'подкидка':casual?(touchMode==='defend'?checkText:passLabel.toLowerCase()):mine||incoming||ready?'пас':'смена';
+  const legend=[move,(pad&&casual?fast+' / край стика':fast)+' · рывок',brake+' · стоп',
+   touchMode==='bank'||touchMode==='quickBank'||touchMode==='bankAim'?pass+' · проброс':(combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
+   ready||touchMode==='wait'||state.bank&&touchMode!=='attack'||field?'':casual&&!high?shoot+' · '+shotLabel.toLowerCase():context,
+   field||ready||state.bank&&touchMode!=='attack'?'':mine?(casual?'Смена направления · финт':trick+' + направление · финт'):!casual&&!incoming&&touchMode!=='rebound'?hit+' · '+(touchMode==='block'?'блок':touchMode==='clear'?'вынос':checkText):'',
+   aiming?shoot+' + '+pass+' · точный вынос':slap&&mine?slap+' · щелчок':'',cut&&combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
+  if(state.creaseDrill){
+   const q=state.creaseDrill;
+   const action=(q.index===2?shoot:casual?pass:hit)+' · '+q.title.toLowerCase();
+   write($('keys'),[action,repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
+  }else if(state.boardDrill){
+   const action=state.boardDrill.defending?(casual?pass:hit)+' · силовой':pass+' · пас';
+   write($('keys'),[move,action,repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
+  }else if(state.checkDrill){
+   const shoulder=casual?pass:hit;
+   write($('keys'),[move,shoulder+' · силовой',repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
+  }else if(contest&&state.phase==='live'){
+   const message=pressing?(contest.blocked?'Прессинг · путь перекрыт':state.user.poke?'Прессинг · клюшка':'Прессинг · отпусти для выхода'):'Отпусти для силового · держи для прессинга';
+   write($('keys'),contest.label+'   ·   '+message)
+  }else if(view.padFeedback&&state.phase==='live'&&state.age<view.padFeedback.until&&state.user===view.padFeedback.user){
+   const {request,label,message}=view.padFeedback;
+   let text=message;
+   if(request){
+    if(keys.defense!==request)text=request.launched?'Рывок плечом':'Сближение отменено';
+    else if(request.obstacle)text='Путь перекрыт';
+    else if(!state.user.cool)text='Сближение'
+   }
+   if(text.startsWith('Восстановление')&&!state.user.cool)text='Силовой готов';
+   write($('keys'),label+'   ·   '+text)
+  }else write($('keys'),legend.filter(Boolean).join('     '));
+ }
  if(state.draw)Rink.drawPanel.hud(state.draw);
  if(state.rules)Rink.rulePanel.hud();
  if(task)Rink.ruleSchool.hud(task);
@@ -549,6 +552,11 @@ function startGame(type,watch=false,skaters=3,practiceSpot=null,settings=null){
  $('shade').hidden=$('home').hidden=true;$('hud').hidden=false;$('pad').hidden=!view.touch||view.demonstrating;view.lastUi='';lens.updateCam(1);showHUD()
 }
 
+function testMatch(n){
+ setLevel('normal',false);setPlan('balance',false);setPace('regular',false);
+ state.specialPlans=[special.preferences(),special.preferences()];
+ startGame('match',false,n,null,{rulesetId:'simple',clubs:['aurora','wolves'],periods:3,length:2})
+}
 function lobby(){
  Rink.cupPanel?.leave();
  audio.quiet();view.demonstrating=false;
@@ -630,6 +638,7 @@ function pauseGame(){
  Rink.motion.reset();
  if(state.medical?.choice)return;
  audio.quiet();if(!view.demonstrating)clearInput();view.screen='pause';$('pad').hidden=true;
+ if(Rink.main.deviceTest){Rink.main.deviceTest.pause();return}
  if(state.dekeDrill){Rink.dekeSchool.pause(state.dekeDrill);return}
  if(state.ruleDrill){Rink.ruleSchool.pause(state.ruleDrill);return}
  if(state.draw?.practice){Rink.drawPanel.pause(state.draw);return}
@@ -728,5 +737,5 @@ function teachPass(){
  }
 }
 
-Object.assign(Rink.ui, { levels, setLevel, clearInput, write, showHUD, panels, startGame, lobby, practices, toggleSound, help, pauseGame, resumeGame, redo, teachPass, closePlan, closePace, closeGraphics });
+Object.assign(Rink.ui, { levels, setLevel, clearInput, write, showHUD, panels, startGame, testMatch, lobby, practices, toggleSound, help, pauseGame, resumeGame, redo, teachPass, closePlan, closePace, closeGraphics });
 })();

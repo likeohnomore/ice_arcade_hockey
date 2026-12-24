@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const {setup,scripts}=require('./mesh-lab.cjs');
 const {resolveObjectURL}=require('node:buffer');
 async function trial(build){
- const {g,doc}=setup('p60','base','game',scripts('Led_Rev_05.06d.'+build+'.html'),{
+ const {g,doc}=setup('p60','base','game',scripts(build==='e'?'Led_Rev_05.06e.html':'Led_Rev_05.06d.'+build+'.html'),{
   globalThis:{Math,location:{hash:'#perf',search:'?quality=120'}},setTimeout(){}
  });
  const trace=require('./gl-trace.cjs')(doc),{calls}=trace,create=doc.createElement,link={click(){}};
@@ -79,4 +79,4 @@ async function trial(build){
  }
  console.log(JSON.stringify({build,frames:738,afterWarmup:events,oversize:changes.slice(1+events.length)}))
 }
-(async()=>{await trial(5);await trial(6)})().catch(err=>{console.error(err);process.exitCode=1});
+(async()=>{await trial(5);await trial('e')})().catch(err=>{console.error(err);process.exitCode=1});

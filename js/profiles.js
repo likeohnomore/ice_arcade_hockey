@@ -57,8 +57,13 @@ function adjust(name,value){
  p[name]=Number(value);p.mode=-1;delete p.prev;save()
 }
 function switchTo(next){side=!!next;save()}
+// Для серии на устройстве используем ракурс только в памяти этой страницы.
+function testView(){
+ side=true;profiles.side={...seed('side'),mode:-1,zoom:150,tilt:30,persp:62,diag:16,marker:'always'};
+ Rink.view.viewWide=false
+}
 function reset(){profiles[key()]=seed(key());save()}
 function marker(value){if(markers.includes(value)){current().marker=value;save()}}
 Rink.view.viewWide=current().mode===3;
-return {current,key,preset,adjust,switchTo,reset,marker,markers,PRESETS,get side(){return side}};
+return {current,key,testView,preset,adjust,switchTo,reset,marker,markers,PRESETS,get side(){return side}};
 })();

@@ -5,7 +5,7 @@ const {setup,scripts,source}=require('./mesh-lab.cjs');
 const club=process.argv[2]||'aurora';
 assert.ok(['brook','rampart','aurora'].includes(club));
 async function trial(build){
- const {g,doc,play}=setup('p60','base','game',scripts('Led_Rev_05.06d.'+build+'.html'));
+ const {g,doc,play}=setup('p60','base','game',scripts(build==='e'?'Led_Rev_05.06e.html':'Led_Rev_05.06d.'+build+'.html'));
  const {state:s,view:v,renderer:r}=g;
  const traceGL=require('./gl-trace.cjs')(doc),{calls}=traceGL;
  const tape=structuredClone(source),hash=createHash('sha256');
@@ -48,7 +48,7 @@ async function trial(build){
  return {frames,models,area,draws,triangles,bytes,vram,tex,geometry:hash.digest('hex')}
 }
 (async()=>{
- const a=await trial(5),b=await trial(6);
+ const a=await trial(6),b=await trial('e');
  for(const key of ['frames','models','triangles','bytes','geometry'])assert.equal(a[key],b[key]);
  assert.ok(a.frames>0&&a.models>0&&b.area<=a.area*320*152/(288*152)&&a.draws===b.draws);
  assert.equal(b.vram,4);assert.equal(b.tex,2);

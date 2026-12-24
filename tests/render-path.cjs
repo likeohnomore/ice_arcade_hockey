@@ -2,7 +2,7 @@
 // Проверка маршрута отрисовки и переключения. Для WebGL записываем команды,
 // исполнение шейдеров на настоящем устройстве проверяется отдельно.
 const {setup,scripts}=require('./mesh-lab.cjs'), assert=require('node:assert/strict');
-const {g,doc,ctx,canvas}=setup('p60','base','game',scripts('Led_Rev_05.06d.6.html'));
+const {g,doc,ctx,canvas}=setup('p60','base','game',scripts('Led_Rev_05.06e.html'));
 const {state:s,view:v,renderer:r}=g;
 const traceGL=require('./gl-trace.cjs')(doc),{calls,listeners}=traceGL;
 v.muted=true;g.quality.set('120');g.profiles.switchTo(true);

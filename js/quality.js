@@ -2,7 +2,7 @@
 'use strict';
 Rink.quality=(()=>{
  const {view:v}=Rink;
- const names={auto:'Авто','120':'Плавность · 120','60':'Экономный · 60',full:'Максимум'};
+ const names={auto:'Авто','120':'Высокие','60':'Экономный · 60',full:'Максимум'};
  let choice='auto',active='120',elapsed=0,count=0,streak=0,hold=0,retried=false,match;
  function reset(){elapsed=count=streak=0}
  function apply(id){
@@ -46,5 +46,5 @@ Rink.quality=(()=>{
   return px<=65?1.5:px<=118?2:px<=153?2.5:3
  }
  return {names,set,observe,dpr,scale,get choice(){return choice},get active(){return active},
-  get label(){return choice==='auto'?'Авто · '+active:names[choice]}}
+  get label(){return choice==='auto'?'Авто · '+names[active]:names[choice]}}
 })();

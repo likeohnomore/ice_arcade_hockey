@@ -338,3 +338,11 @@
 /* #perf. Отметка появляется только после 60 секунд чистой игры. */
 #hud #pause.perfReady{border-color:#67f8cc;background:#0a4b49;color:#e3fff8}
 #hud #pause.perfReady::after{content:"✓";position:absolute;right:-3px;bottom:-4px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;font:900 12px/1 system-ui;color:#052c30;background:#71ffce;box-shadow:0 0 0 2px #071e31}
+
+/* Режим замера на устройстве. */
+#hud #pause[data-meter]::after{content:attr(data-meter);position:absolute;right:0;top:calc(100% + 4px);border:1px solid #65d8ca55;border-radius:6px;background:#08243e;color:#a6f5e1;padding:2px 6px;font:700 12px/1.2 system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
+#panel[data-screen=deviceTest]{padding:clamp(16px,5vw,25px);max-height:calc(100vh - 30px);max-height:calc(100dvh - 30px)}
+#panel[data-screen=deviceTest] h2{font-size:clamp(23px,6.8vw,30px)}
+#panel[data-screen=deviceTest] .btn{font-size:16px;text-align:left}
+#panel[data-screen=deviceTest] .hot .hint{color:inherit}
+#panel[data-screen=deviceTest] .hint{font-variant-numeric:tabular-nums;font-size:12px}

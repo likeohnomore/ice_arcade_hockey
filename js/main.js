@@ -4,7 +4,7 @@
 const { camera: lens, controls, dt, match, motion, state, ui, view } = Rink;
 
 let acc=0,last=null;
-const perf=Rink.main.perf;
+const {perf,deviceTest}=Rink.main;
 let lastScreen='';
 // Небольшой локальный буфер. Сортируем только при открытии меню в паузе.
 // Считаем интервалы браузера до ограничения elapsed при долгом кадре.
@@ -33,7 +33,7 @@ Rink.main.frameStats=()=>{
  return {ms,frames,zero,fps:frames*1000/ms,p95:percentile(.95),p99:percentile(.99)}
 };
 function loop(now){
- let trackRender=false;
+ let trackRender=false,simStart=0,simMs=0,hudStart=0,hudMs=0;
  const sampleCost=perf?.probe();
  const beginCost=sampleCost?performance.now():0;
  const ms=now-(last??now),elapsed=Math.min(.08,ms/1000);last=now;
@@ -58,6 +58,7 @@ function loop(now){
   acc+=elapsed*scale;
   let steps=0;
   // При 60 Гц два полных шага иногда отличаются от dt*2 на машинный эпсилон.
+  if(sampleCost)simStart=performance.now();
   while(acc+1e-10>=dt){
    if(view.demonstrating){ui.teachPass();if(view.screen==='example'){acc=0;break}}
    acc=Math.max(0,acc-dt);steps++;
@@ -67,6 +68,7 @@ function loop(now){
    match.tick(dt/pace,dt/scale,now-acc*1000/scale);
    if(view.screen==='end'||view.screen==='cup'||view.screen==='injury'||state.contactLab?.duel){acc=0;break}
   }
+  if(sampleCost)simMs=performance.now()-simStart;
   // Подсказки и шкала замаха обновляются даже на кадре без такта.
   state.inputStamp=now;
   // При точно синхронном ритме выводим текущий такт без дополнительной задержки.
@@ -80,7 +82,9 @@ function loop(now){
    const active=perf.frame(now,steps,measuring&&state.phase==='live');
    trackRender=!!active;perf.measuring=sampleCost&&active
   }
+  if(sampleCost)hudStart=performance.now();
   ui.showHUD();
+  if(sampleCost)hudMs=performance.now()-hudStart;
   if(view.screen==='play'&&state.contactLab?.duel)Rink.scrumPanel.show()
  }
  if(view.screen!=='play')motion.reset();
@@ -89,14 +93,15 @@ function loop(now){
   perf.models=perf.visible=perf.arena=perf.composite=0;
   const paint=performance.now();
   lens.render();
-  perf.cost(beginCost,paint,performance.now(),perf.models,perf.visible,now);
+  perf.cost(beginCost,paint,performance.now(),perf.models,perf.visible,now,simMs,hudMs);
   perf.measuring=false
  }else if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();
  if(trackRender)perf.rendered();
+ if(deviceTest&&view.screen==='play')deviceTest.afterRender();
  if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }
-ui.lobby();lens.resize();
+ui.lobby();lens.resize();deviceTest?.menu();
 if(globalThis.location?.hash==='#kits')Rink.rosterPanel.studio();
 requestAnimationFrame(loop)
 

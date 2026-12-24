@@ -3,13 +3,13 @@
 const assert=require('node:assert/strict');
 const {boot,storage}=require('./fixture.cjs');
 const {setup,scripts}=require('./mesh-lab.cjs');
-const bundle=scripts('Led_Rev_05.06d.6.html');
+const bundle=scripts('Led_Rev_05.06e.html');
 function menu(){
  storage.clear();
  const {game:g,el,key,items,ctx}=boot(375,690,true);
  const q=g.quality,v=g.view,s=g.state;
  ctx.devicePixelRatio=3;g.camera.resize();
- const click=t=>{const b=items.find(n=>n.innerHTML.includes(t));assert.ok(b,t);b.onclick()};
+ const click=t=>{const b=items.find(n=>n.innerHTML.startsWith('<span>'+t));assert.ok(b,t);b.onclick()};
  assert.equal(q.choice,'auto');assert.equal(q.active,'120');assert.equal(v.can.width,750);
  el('graphics').onclick();assert.equal(v.screen,'graphics');
  key('Escape');assert.equal(v.screen,'home');
@@ -22,8 +22,9 @@ function menu(){
  click('Графика');key('Escape',false);key('Escape');assert.equal(v.screen,'pause');
  click('Графика');click('Максимум');assert.equal(q.active,'full');assert.equal(v.screen,'pause');
  assert.equal(v.can.width,750);assert.equal(snapshot(),old);
- click('Графика');click('Плавность');g.ui.resumeGame();
+ click('Графика');click('Высокие');g.ui.resumeGame();
  assert.equal(v.screen,'play');assert.equal(q.choice,'120');assert.equal(snapshot(),old);
+ assert.equal(boot().game.quality.choice,'120');assert.equal(q.label,'Высокие');
  for(let i=0;i<500;i++)q.observe(36,true,s.events);
  assert.equal(q.active,'120');assert.equal(snapshot(),old);
  q.set('auto');
@@ -56,7 +57,7 @@ async function recording(choice){
  loop(0);
  for(let j=1;j<=7000;j++)loop(j*10);
  g.main.perf.options()[0][1]();
- assert.match(link.download,/^Led_05\.06d\.6_/);
+ assert.match(link.download,/^Led_05\.06e_/);
  const data=JSON.parse(await require('node:buffer').resolveObjectURL(link.href).text());
  URL.revokeObjectURL(link.href);
  assert.ok(marked);
