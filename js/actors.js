@@ -25,13 +25,13 @@ function endurance(s,pt,f){
  if(v>0)paint(v/100,Math.round(v)<30?'#ff5337':Math.round(v)<60?'#ffbd25':'#33eb9c',stroke);
  c.restore()
 }
-function draw(s){
+function draw(s,collect=false){
  const model=motion.at(s);
  const pt=pos(s);
  const f=view.optics;
  if(pt.depth>f.D_clip+9||pt.sx<-f.k*9||pt.sx>f.W+f.k*9||pt.sy< -f.k*9||pt.sy>f.H+f.k*15)return;
  const unit=(s.keeper?keeperUnit:modelUnit)/FT;
- if(f.Y>.005&&!pt.clipped){
+ if(!collect&&f.Y>.005&&!pt.clipped){
   ring(s,1.58,null,1,'#0d284533');
   if(state.rules?.reactions&&state.phase==='live'&&state.rules.helpLevel&&state.reactions.active[s.t]?.m===s){
    const q=state.reactions.active[s.t];
@@ -73,7 +73,7 @@ function draw(s){
    }
   }
  }
- if(!pt.clipped&&Rink.stamina?.active(s))endurance(s,pt,f);
+ if(!collect&&!pt.clipped&&Rink.stamina?.active(s))endurance(s,pt,f);
  const sp=f.invD*pt.sp;
  f.clipLocal=(f.D_clip-pt.depth)/unit;
  f.qx=(pt.sx-f.cx)/f.k*f.invD;f.qy=(pt.sy-f.cy)/f.k*f.invD;f.qz=unit*sp;
@@ -81,13 +81,18 @@ function draw(s){
  // Плоскость буфера имеет границы [-76,76] по X и [-91,75] по Y.
  // Маркеры и шкалы уже выведены независимо от силуэта.
  if(pt.sx+76*zoom<0||pt.sx-76*zoom>f.W||pt.sy+75*zoom<0||pt.sy-91*zoom>f.H)return;
+ const renderer=Rink.renderer;
+ if(collect){
+  renderer.start(s);Rink.players.draw(s,model,pt,zoom);renderer.end();return
+ }
+ renderer.stats.models++;
  c.save();c.translate(pt.sx,pt.sy);c.scale(zoom,zoom);
  const probe=Rink.main.perf;
  if(probe?.measuring){
   const start=performance.now();
-  Rink.players.draw(s,model,pt,zoom);
+  if(!renderer.paint(s,c))Rink.players.draw(s,model,pt,zoom);
   probe.models+=performance.now()-start;probe.visible++
- }else Rink.players.draw(s,model,pt,zoom);
+ }else if(!renderer.paint(s,c))Rink.players.draw(s,model,pt,zoom);
  c.restore()
 }
 function badge(s,text,color){

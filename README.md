@@ -1,4 +1,16 @@
-# Лёд — Аркадный хоккей · Rev 05.06d.1
+# Лёд — Аркадный хоккей · Rev 05.06d.3
+
+[05.06d.2 · Спрайты](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.2/?quality=120#perf) · [05.06d.3 · WebGL 2](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.3/?quality=120#perf) · [05.06d.1 · Контроль](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.1/?quality=120#perf)
+
+## WebGL 2 для хоккеистов и вратарей
+
+[План, редакция 61](Plan_Rev_05.06d.2-d.3-06_review_61.md) · [Проверка на Huawei P60](Performance_Rev_05.06d.3.md) · [Автономная версия](Led_Rev_05.06d.3.html)
+
+В JavaScript остаются расчёт поз и проекция вершин. WebGL 2 рисует треугольники, освещение, глубину и обводку хоккеистов и вратарей. Из общего атласа переносим каждого игрока на Canvas 2D с учётом прежнего порядка перекрытий шайбы, ворот и бортов. Спрайтовый кэш 05.06d.2 в этой версии выключен на уровне сборки.
+
+Каждая экспериментальная ветка основана на 05.06d.1. Ссылки для сравнения включают один профиль «Плавность · 120» и запись интервалов. Чтобы временно вернуться к прежней отрисовке в этой сборке, выберите «Графика → Модели».
+
+## История изменений · Rev 05.06d.1
 
 [Играть в 05.06d.1](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.1/) · [P60 · Плавность](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.1/?quality=120#perf) · [P60 · Максимум](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.1/?quality=full#perf) · [Играть в 05.06d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d/) · [Тест «120»](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d/?quality=120#perf) · [Тест «Максимум»](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d/?quality=full#perf) · [Играть в 05.06c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06c/) · [Замер 05.06c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06c/#perf) · [Играть в 05.06b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06b/) · [Замер 05.06b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06b/#perf) · [Играть в 05.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/) · [Замер 05.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/#perf) · [Играть в 05.06](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/) · [Играть в 05.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.05/) · [Примерочная](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/#kits) · [Все 64 комплекта](Kits_Rev_05.05.svg) · [Играть в 05.04a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.04a/) · [Автономная игра](Led_Rev_05.06d.html) · [Силовой приём · 05.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-d/#physics) · [Лаборатория 05.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-c/) · [Лаборатория 05.01b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-b/) · [Лаборатория 05.01a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-a/) · [Первая лаборатория](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab/) · [Матч 04.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/lab.html) · [План развития · ред. 59](Plan_Rev_05.06d-06_review_59.md) · [10 финтов и тренировки](Hockey_Dekes_Rev_03_12.md) · [Матч 04.04](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.04/)
 

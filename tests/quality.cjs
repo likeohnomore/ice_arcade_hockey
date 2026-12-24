@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {boot,storage}=require('./fixture.cjs');
 const {setup,scripts}=require('./mesh-lab.cjs');
-const bundle=scripts('Led_Rev_05.06d.1.html');
+const bundle=scripts('Led_Rev_05.06d.3.html');
 function menu(){
  storage.clear();
  const {game:g,el,key,items,ctx}=boot(375,690,true);
@@ -54,10 +54,16 @@ async function recording(choice){
  loop(0);
  for(let j=1;j<=7000;j++)loop(j*10);
  g.main.perf.options()[0][1]();
- assert.match(link.download,/^Led_05\.06d\.1_/);
+ assert.match(link.download,/^Led_05\.06d\.3_/);
  const data=JSON.parse(await require('node:buffer').resolveObjectURL(link.href).text());
  URL.revokeObjectURL(link.href);
  assert.equal(data.status,'complete');assert.equal(data.live.frames,6000);
+ const r=data.renderer;
+ assert.equal(r.requested,g.renderer.id);assert.equal(r.frames,data.live.frames);
+ assert.equal(Object.values(r.paths).reduce((a,b)=>a+b),r.frames);
+ assert.ok(r.models>0);assert.equal(r.models,r.sprites+r.cpuModels+r.webglModels);
+ if(r.requested==='webgl2'){assert.equal(r.reason,'unavailable');assert.equal(r.cpuModels,r.models)}
+ else{assert.ok(r.sprites>0);assert.ok(r.peakSpriteBytes<=8*1024*1024)}
  assert.equal(data.live.rafHz,100);assert.equal(data.motion.zero,600);
  assert.equal(data.motion.eitherMoved,600);assert.equal(data.quality.choice,choice);
  assert.equal(data.quality.segments.length,1);const record=data.quality.segments[0];

@@ -1,6 +1,6 @@
 'use strict';
 Rink.mesh=(()=>{
- let Y,Z,sinY,cosY,qx,qy,qz,clipLocal;
+ let Y,Z,sinY,cosY,qx,qy,qz,clipLocal,gpu;
  const {clamp}=Rink;
  const {sqrt,cos,sin,abs,min,max,round,fround}=Math;
  const up=[0,0,1];
@@ -22,7 +22,7 @@ Rink.mesh=(()=>{
  const canv=document.createElement('canvas'),ctx=canv.getContext('2d');
  let W,H,scale,frame,pixel,depth,top,left,rightEdge,bottom,outline;
  // Координаты храним в однотипных массивах, точность Float32 задаём в vertex.
- const points=Array.from({length:64},()=>[0,0,0,0]);
+ const points=Array.from({length:64},()=>[0,0,0,0,-1,0]);
  const circles={};
  function circle(n){
   return circles[n]||(circles[n]=Array.from({length:n},(_,i)=>[cos(2*Math.PI*i/n),sin(2*Math.PI*i/n)]))
@@ -31,6 +31,7 @@ Rink.mesh=(()=>{
  let minX,maxX,minY,maxY;
  function begin(optics=Rink.view.optics,origin,zoom){
   ({Y,Z,sinY,cosY,qx,qy,qz,clipLocal}=optics);
+  gpu=Rink.renderer.collecting;
   const rate=Rink.quality.scale(optics);
   if(scale!==rate){
    scale=rate;
@@ -57,7 +58,7 @@ Rink.mesh=(()=>{
   }
  }
  function finish(c,x,y){
-  if(bottom<top)return;
+  if(gpu||bottom<top)return;
   // Тонкая кромка по силуэту и контактная тень под выступающими деталями.
   const lo=max(1,left-1),hi=min(W-2,rightEdge+1),t=max(1,top-1),b=min(H-2,bottom+1);
   if(hi<minX||lo>maxX||b<minY||t>maxY)return;
@@ -82,7 +83,7 @@ Rink.mesh=(()=>{
   // Разность перспективных проекций вершины и точки опоры на льду.
   const dep=v*Z+z*Y, ratio=1/Math.max(.16,1-qz*dep);
   out[0]=fround((76+(u+qx*dep)*ratio)*scale);out[1]=fround((91+(v*Y-z*Z+qy*dep)*ratio)*scale);
-  out[2]=fround(dep);out[3]=fround(lum)
+  out[2]=fround(dep);out[3]=fround(lum);out[4]=-1
  }
  function tri(a,b,c,col,solid=false){
   if(clipLocal<100&&(a[2]>clipLocal||b[2]>clipLocal||c[2]>clipLocal)){
@@ -106,6 +107,7 @@ Rink.mesh=(()=>{
   const x=a[0],y=a[1],x1=b[0],y1=b[1],x2=c[0],y2=c[1],u=x1-x,v=y1-y,f=x2-x,g=y2-y;
   const det=u*g-v*f;
   if((solid&&det>0)||abs(det)<.001)return;
+  if(gpu){Rink.renderer.triangle(a,b,c,col);return}
   const lx=max(1,Math.ceil(min(x,x1,x2)))|0,rx=min(W-2,Math.floor(max(x,x1,x2)))|0;
   if(lx>rx)return;
   const ty=max(1,Math.ceil(min(y,y1,y2)))|0,by=min(H-2,Math.floor(max(y,y1,y2)))|0;

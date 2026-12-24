@@ -282,6 +282,7 @@ function drawScene(f){
  scene.drawArenaBackdrop();scene.drawIceAndMarkings();
  scene.drawNetShadow(0);scene.drawNetShadow(1);
  Rink.actors.surface();
+ Rink.renderer.prepare(f);
  const q=motion.at(state.p),z=view.screen==='lens'&&view.previewFlight?1.2:(q.z||0)/FT;
  const pk={x:q.x/FT,y:q.y/FT,z,state:q.shot||q.rebound>0||z>0?'shot':q.holder?'held':'loose'};
  const puck=state.mode!=='free'&&!q.frozen;
