@@ -10,12 +10,13 @@ const base=read('Led_Rev_05.06a.html'),sources=Array.from(base.matchAll(/<script
 const mesh=sources.find(s=>s.includes('Rink.mesh=(()=>'));
 const players=sources.find(s=>s.includes('Rink.players=(()=>'));
 assert.ok(mesh&&players);
-const variants={base:[mesh,players],candidate:[read('js/mesh.js'),read('js/players.js')]};
-const built=Array.from(read('Led_Rev_05.06b.html').matchAll(/<script>\n([\s\S]*?)\n<\/script>/g),m=>m[1]);
+const scripts=file=>Array.from(read(file).matchAll(/<script>\n([\s\S]*?)\n<\/script>/g),m=>m[1]);
+const built=scripts('Led_Rev_05.06b.html');
+// Для исторического теста 05.06b обе пары берём из зафиксированных сборок.
+const variants={base:[mesh,players],candidate:[built.find(s=>s.includes('Rink.mesh=(()=>')),built.find(s=>s.includes('Rink.players=(()=>'))]};
 assert.equal(built.length,sources.length);
-for(const js of variants.candidate)assert.ok(built.includes(js.trimEnd()),'Повтори node tools/build.cjs');
 const profiles={pc:[1920,1080,1,false],mobile:[390,844,2,true],p60:[375,690,2,true]};
-function setup(profile,variant,mode){
+function setup(profile,variant,mode,bundle){
  const [w,h,dpr,mobile]=profiles[profile],pixels=createHash('sha256');
  const nodes=new Map(),storage=new Map(),canvas=createCanvas(1,1);
  const element=()=>({hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){}},
@@ -74,7 +75,7 @@ function setup(profile,variant,mode){
    .replace('depth.fill(-1000)','counts.cleared+=W*H;depth.fill(-1000)')
    .replace('pixel.fill(0,start,end)','counts.cleared+=end-start;pixel.fill(0,start,end)')
  }
- const body=(mode==='verify'&&variant==='candidate'?built:
+ const body=(bundle?bundle:mode==='verify'&&variant==='candidate'?built:
   sources.map(s=>s===mesh?geometry:s===players?models:s)).join('\n;\n');
  const run=Function(...Object.keys(args),"'use strict';const Math=Object.create(globalThis.Math),addEventListener=window.addEventListener;"+
    "function requestAnimationFrame(f){return window.requestAnimationFrame(f)};("+replay.install+")("+source.seed+");\n"+
@@ -87,7 +88,7 @@ function setup(profile,variant,mode){
   Function('Rink','document',mesh+'\n;'+players)(local,doc);
   return local
  }
- return {g,play,ctx,canvas,mobile,counts,pixels,extra,mark:i=>{active=i},pending:()=>buffer}
+ return {g,play,ctx,win,canvas,mobile,counts,pixels,extra,mark:i=>{active=i},pending:()=>buffer}
 }
 async function trial({variant='base',profile='pc',n=5,side=false,mode='math',scene='crease',stride=18,repeat=1,names=['base','candidate']}={}){
  const {g,play,ctx,canvas,mobile,counts,pixels,extra,mark,pending}=setup(profile,variant,mode);
@@ -164,7 +165,7 @@ async function trial({variant='base',profile='pc',n=5,side=false,mode='math',sce
  }
  return {profile,n,side,variant,mode,scene,hash,pixelsHash,counts,rows,frames}
 }
-module.exports={setup,trial,variants,source};
+module.exports={setup,trial,variants,source,scripts};
 if(require.main===module){
  trial({mode:process.argv[2]||'count',variant:process.argv[3]||'base'}).then(x=>{
   console.log(x.counts,x.rows.length,x.hash,x.pixelsHash,x.rows.slice(-4))

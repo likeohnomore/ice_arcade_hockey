@@ -61,7 +61,7 @@ Rink.interface=(()=>{
   const live=s.phase==='live'&&s.mode==='match'&&s.clubs;
   let cover=false,near=false;
   if(live){
-   const pt=Rink.camera.project(s.p,(s.p.z||0)/Rink.geo.FT),f=view.optics;
+   const pt=Rink.camera.displayedPoint(s.p,(Rink.motion.at(s.p).z||0)/Rink.geo.FT),f=view.optics;
    const distance=Math.abs(pt.sx-f.W/2)*view.w/f.W,y=pt.sy*view.h/f.H;
    cover=y<70&&distance<Math.min(190,view.w*.4);
    near=y<113&&distance<Math.min(215,view.w*.47)

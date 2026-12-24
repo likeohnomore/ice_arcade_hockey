@@ -1,10 +1,13 @@
 // Все координаты сцены в футах. Экранные координаты заданы на высоте 1080.
 'use strict';
 (()=>{
-const {state,view,profiles,scene,clamp,mix,geo:{FT}}=Rink;
+const {state,view,profiles,scene,motion,clamp,mix,geo:{FT}}=Rink;
 const {can,c}=view,rad=Math.PI/180;
 const f=view.optics={W:1920,H:1080,k:20,worldX:0,worldY:100,cx:960,cy:540,cosY:1,sinY:0,Y:.53,Z:.85};
-let sx=0,sy=0,lastRound=-1,transfer=null;
+// Основная камера по-прежнему задаёт преобразование ввода. Вторая ведёт видимую шайбу.
+const track={sx:0,sy:0,lastRound:-1,transfer:null},paintTrack={...track},paint={...f};
+let separate=false;
+const original=m=>m;
 function resize(){
  view.w=innerWidth||1;view.h=innerHeight||1;view.dpr=Math.min(2,devicePixelRatio||1);
  can.width=Math.round(view.w*view.dpr);can.height=Math.round(view.h*view.dpr);updateCam(1)
@@ -38,7 +41,7 @@ function screenHeading(a,s=state.user){
  const y=Math.sin(b)/Math.max(.16,1-d*f.invD);
  return Math.atan2(y*f.Y,Math.cos(b)+l*f.Z*f.invD*y)
 }
-function axes(){
+function axes(f){
  const yaw=(f.sideCam?90-(f.wide?0:f.diag*clamp((100-f.worldY)/56,-1,1)):0)*rad;
  f.cosY=Math.cos(yaw);f.sinY=Math.sin(yaw);
  const dist=f.invD?f.Z/f.invD:0;
@@ -47,6 +50,23 @@ function axes(){
 }
 function updateCam(elapsed){
  view.redraw=true;if(!view.w||!view.h||!state.user)return;
+ if(elapsed>=.25)motion.reset();
+ const show=motion.active&&view.screen==='play';
+ if(show&&!separate){Object.assign(paint,f);Object.assign(paintTrack,track)}
+ follow(elapsed,f,track,original);
+ if(show){
+  try{follow(elapsed,paint,paintTrack,motion.at)}
+  finally{scene.frame(f)}
+ }
+ separate=show;
+ Object.assign(view.camera,{x:f.worldX*FT,y:f.worldY*FT,z:f.k/FT*view.h/f.H,cx:f.cx*view.h/f.H,cy:f.cy*view.h/f.H});
+ if(state.phase==='goal'){
+  const pos=scene.project(0,Rink.opp(state.goalTeam)/FT,1);
+  view.$('banner').style.top=pos.sy>f.H*.5?'24%':'68%';
+ }else view.$('banner').style.top=''
+}
+function follow(elapsed,f,panState,at){
+ let {sx,sy,lastRound,transfer}=panState;
  const p=profiles.current(),home=view.screen==='home',side=!home&&profiles.side;
  const w=view.w,h=view.h,W=1080*w/h,H=1080,phone=view.touch,wide=!home&&p.mode===3;
  const angle=(home?31:p.tilt)*rad,Y=Math.sin(angle),Z=Math.cos(angle);
@@ -71,7 +91,7 @@ function updateCam(elapsed){
  Object.assign(f,{sideCam:side,wide,diag:p.diag,Y,Z,invD,D_clip:invD?.8/invD:1e9,W,H,
    markerMode:home?'off':p.marker||'always',k,cx:home&&w>h?W*.729:W/2,cy:home&&w<=h?H*.245:(H+top-bot)/2});
  const snap=elapsed>=.25||state.serial!==lastRound;lastRound=state.serial;
- const puck=state.mode==='free'?state.user:state.p,owner=state.user;
+ const puck=at(state.mode==='free'?state.user:state.p),owner=at(state.user);
  const vx=clamp(puck.vx*.12/FT,-9,9),vy=clamp(puck.vy*.12/FT,-10,10);
  // Во время свистка игроки ещё на старых местах. На телефоне переводим
  // камеру к следующей точке до расстановки, сохраняя объектив матча.
@@ -90,7 +110,7 @@ function updateCam(elapsed){
  let x=puck.x/FT,y=puck.y/FT;
  if(!wide){
   x+=vx;y+=vy;
-  if(state.p.target){x=mix(x,state.p.target.x/FT,.18);y=mix(y,state.p.target.y/FT,.18)}
+  if(state.p.target){const target=at(state.p.target);x=mix(x,target.x/FT,.18);y=mix(y,target.y/FT,.18)}
   if(!home&&state.mode!=='free'&&state.phase==='live'){
    if(state.p.holder?.t===0)y-=5;else if(state.p.holder?.t===1)y+=5;
    if(!state.aiOnly){x=mix(x,owner.x/FT,.1);y=mix(y,owner.y/FT,.1)}
@@ -103,7 +123,7 @@ function updateCam(elapsed){
   y=clamp(y,edge,200-edge);
   if(close){
    // Ведём пару от средней точки к игроку без рывка вслед за крюком.
-   const u=study.u,m=study.foe;
+   const u=at(study.u),m=at(study.foe);
    x=(u.x+clamp((m.x-u.x)*.34,-22,22))/FT;
    const ahead=side&&study.gate?Math.min(m.y,study.gate.y):m.y;
    y=(u.y+clamp((ahead-u.y)*.49,-109,0)-5)/FT;
@@ -133,12 +153,12 @@ function updateCam(elapsed){
  const attempt=state.penaltyShot&&!wide&&!home&&state.phase==='live'&&view.screen!=='lens';
  if(attempt){
   const q=state.penaltyShot;
-  x=(q.u.x+puck.x)/(4*FT);y=(q.u.y+Rink.opp(q.t))/(2*FT);
+  x=(at(q.u).x+puck.x)/(4*FT);y=(at(q.u).y+Rink.opp(q.t))/(2*FT);
   f.k=Math.min(k*(phone?1.45:1.2),W/40);
  }
  const smooth=snap||wide||spot?1:1-Math.exp(-elapsed*(state.phase==='goal'?8:10));
  f.worldX=mix(f.worldX,x,smooth);f.worldY=mix(f.worldY,y,smooth);
- axes();
+ axes(f);
  // Штрафной бросок. Видны оба участника, створ и шайба. Пока
  // нападающий сближается, кадр постепенно становится крупнее.
  if(attempt){
@@ -146,7 +166,7 @@ function updateCam(elapsed){
   const ceiling=Math.min(h*.29,phone?95:108)*H/h,base=H-Math.min(h*.17,phone?72:62)*H/h;
   const margin=Math.min(W*.135,120);
   let l=Infinity,r=-Infinity,a=Infinity,b=-Infinity;
-  for(const body of [u,g,puck,{x:0,y:Rink.opp(t)}]){
+  for(const body of [at(u),at(g),puck,{x:0,y:Rink.opp(t)}]){
    const w=body===puck?1:4.5;
    for(const dx of [-w,w])for(const z of [0,6.6]){
     const pt=scene.project(body.x/FT+dx,body.y/FT,z);
@@ -234,24 +254,38 @@ function updateCam(elapsed){
   }
  }
  scene.frame(f);
- Object.assign(view.camera,{x:f.worldX*FT,y:f.worldY*FT,z:f.k/FT*h/H,cx:f.cx*h/H,cy:f.cy*h/H});
- if(state.phase==='goal'){
-  const pos=scene.project(0,Rink.opp(state.goalTeam)/FT,1);
-  view.$('banner').style.top=pos.sy>H*.5?'24%':'68%';
- }else view.$('banner').style.top=''
+ panState.sx=sx;panState.sy=sy;panState.lastRound=lastRound;panState.transfer=transfer
+}
+function display(){return separate&&motion.active&&view.screen==='play'?paint:f}
+function displayedPoint(m,height=0){
+ const lens=display();
+ if(lens===f)return project(m,height);
+ scene.frame(lens);
+ try{return project(motion.at(m),height)}
+ finally{scene.frame(f)}
 }
 function render(){
  if(!state.user)return;
+ const lens=display();
+ if(lens===f)return drawScene(f);
+ // Всегда возвращаем точную проекцию для следующего события мыши или стика.
+ view.optics=lens;scene.frame(lens);
+ try{drawScene(lens)}finally{view.optics=f;scene.frame(f)}
+}
+function drawScene(f){
  c.setTransform(can.width/f.W,0,0,can.height/f.H,0,0);
  scene.drawArenaBackdrop();scene.drawIceAndMarkings();
  scene.drawNetShadow(0);scene.drawNetShadow(1);
  Rink.actors.surface();
- const q=state.p,z=view.screen==='lens'&&view.previewFlight?1.2:(q.z||0)/FT;
+ const q=motion.at(state.p),z=view.screen==='lens'&&view.previewFlight?1.2:(q.z||0)/FT;
  const pk={x:q.x/FT,y:q.y/FT,z,state:q.shot||q.rebound>0||z>0?'shot':q.holder?'held':'loose'};
  const puck=state.mode!=='free'&&!q.frozen;
  const items=[],add=(d,paint)=>items.push({d,paint});
  const depth=(x,y,z=0)=>scene.camSpace(x,y,z)[2];
- for(const s of [...state.men,...state.keepers])add(depth(s.x/FT,s.y/FT),()=>Rink.actors.draw(s));
+ for(const s of [...state.men,...state.keepers]){
+  const m=motion.at(s);
+  add(depth(m.x/FT,m.y/FT),()=>Rink.actors.draw(s))
+ }
  for(const t of [0,1]){
   const gy=Rink.own(t)/FT,post=Rink.N/FT;
   const d0=f.sideCam?depth(-post,gy):depth(0,gy);
@@ -271,5 +305,5 @@ function render(){
  if(puck)scene.drawPuckAndMarker(pk,true);
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}
 }
-Object.assign(Rink.camera,{resize,updateCam,render,vector,screenHeading,mouse,project})
+Object.assign(Rink.camera,{resize,updateCam,render,display,displayedPoint,vector,screenHeading,mouse,project})
 })();

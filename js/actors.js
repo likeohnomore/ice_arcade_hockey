@@ -1,9 +1,10 @@
 'use strict';
 (()=>{
-const {state,keys,geo:{FT,modelUnit,keeperUnit,aimLimit},view,scene,actions,clamp}=Rink;
+const {state,keys,motion,geo:{FT,modelUnit,keeperUnit,aimLimit},view,scene,actions,clamp}=Rink;
 const {c}=view;
-const pos=(s,z=0)=>Rink.camera.project(s,z);
+const pos=(s,z=0)=>Rink.camera.project(motion.at(s),z);
 function ring(s,r,ink,w=3,fill=null){
+ s=motion.at(s);
  const pts=scene.iceCirclePts(s.x/FT,s.y/FT,r,30).map(([x,y])=>[x,y,0]);
  scene.fillPoly3D(pts,fill,ink,w)
 }
@@ -25,6 +26,7 @@ function endurance(s,pt,f){
  c.restore()
 }
 function draw(s){
+ const model=motion.at(s);
  const pt=pos(s);
  const f=view.optics;
  if(pt.depth>f.D_clip+9||pt.sx<-f.k*9||pt.sx>f.W+f.k*9||pt.sy< -f.k*9||pt.sy>f.H+f.k*15)return;
@@ -47,7 +49,7 @@ function draw(s){
     ring(s,2.53,'#eda309',lw*1.12);
    if(padCheck&&s.rush>0){
     // Направление толчка остаётся видимым и при поперечной ТВ-камере.
-    const x=s.x/FT,y=s.y/FT,dx=Math.cos(s.face),dy=Math.sin(s.face);
+    const x=model.x/FT,y=model.y/FT,dx=Math.cos(model.face),dy=Math.sin(model.face);
     for(const side of [-1,1])for(const [ink,w] of [['#fff',8],['#ce5100',4]]){
      scene.strokeLine3D(x+dx*3.55,y+dy*3.55,0,
       x+dx*2.35-side*.83*dy,y+dy*2.35+side*.83*dx,0,ink,w)
@@ -57,13 +59,13 @@ function draw(s){
     // Дуга показывает сторону блока, штрихи гаснут к концу стойки.
     for(let i=0;i<Math.ceil(14*s.block/.36);i++){
      const a=s.blockAngle-.96+i*.137,b=a+.137;
-     scene.strokeLine3D(s.x/FT+2.55*Math.cos(a),s.y/FT+2.55*Math.sin(a),0,
-      s.x/FT+2.55*Math.cos(b),s.y/FT+2.55*Math.sin(b),0,'#0063bb',5)
+     scene.strokeLine3D(model.x/FT+2.55*Math.cos(a),model.y/FT+2.55*Math.sin(a),0,
+      model.x/FT+2.55*Math.cos(b),model.y/FT+2.55*Math.sin(b),0,'#0063bb',5)
     }
    }
    if(keys.held&&own){
     const load=Rink.actions.shotPower();
-    const x=s.x/FT,y=s.y/FT;
+    const x=model.x/FT,y=model.y/FT;
     for(let i=0;i<load*40;i++){
      const a=i*Math.PI/20-Math.PI/2,b=a+Math.PI/20;
      scene.strokeLine3D(x+2.42*Math.cos(a),y+2.42*Math.sin(a),0,x+2.42*Math.cos(b),y+2.42*Math.sin(b),0,'#ffb008',5)
@@ -76,7 +78,7 @@ function draw(s){
  f.clipLocal=(f.D_clip-pt.depth)/unit;
  f.qx=(pt.sx-f.cx)/f.k*f.invD;f.qy=(pt.sy-f.cy)/f.k*f.invD;f.qz=unit*sp;
  c.save();c.translate(pt.sx,pt.sy);c.scale(f.k*unit*pt.sp,f.k*unit*pt.sp);
- Rink.players.draw(s);c.restore()
+ Rink.players.draw(s,model);c.restore()
 }
 function badge(s,text,color){
  const pt=pos(s),f=view.optics;
@@ -87,7 +89,7 @@ function badge(s,text,color){
  c.fillStyle='#fff';c.fillText(text,pt.sx,y);c.restore()
 }
 function surface(){
- const p=state.p,f=view.optics;
+ const p=state.p,disc=motion.at(p),f=view.optics;
  for(const m of state.marks){
   c.globalAlpha=clamp(m.life*(m.cut?.069:.035),0,1);
   scene.strokeLine3D(m.x/FT,m.y/FT,0,(m.x-m.vx)/FT,(m.y-m.vy)/FT,0,'#264667',m.cut?2:1)
@@ -113,7 +115,7 @@ function surface(){
  const dump=state.user?.intent?.kind==='dump'&&actions.clearVector();
  const bank=!dump&&Rink.bank.plan(),chip=p.chip;
  if(dump){
-  const {dx,dy}=dump,x=p.x/FT,y=p.y/FT;
+  const {dx,dy}=dump,x=disc.x/FT,y=disc.y/FT;
   const arm=(l,w=0)=>[x+dx*l-dy*w,y+dy*l+dx*w,0];
   for(const [color,width] of [['#fff',6],['#075baf',3]]){
    for(const tip of [arm(1.5),arm(9,1.65),arm(9,-1.65)])
@@ -124,7 +126,7 @@ function surface(){
   const {rail,target,aimed}=bank;
   c.setLineDash([8,5]);
   const line=(a,b,color)=>scene.strokeLine3D(a.x/FT,a.y/FT,0,b.x/FT,b.y/FT,0,color,3);
-  line(p,rail,aimed?'#005baf':'#497398');
+  line(disc,rail,aimed?'#005baf':'#497398');
   line(rail,target,aimed?'#00755d':'#497398');
   c.setLineDash([]);
   ring(rail,1.55,'#693e02',2,'#ffb31e');
@@ -199,7 +201,7 @@ function surface(){
    const from=pos(p),to=pos(target);
    if(loft){
     const time=loft.vz*2/Rink.flight.gravity;
-    const at=u=>[(p.x+.9*u*(route.tipX-p.x))/FT,(p.y+.9*u*(route.tipY-p.y))/FT,
+    const at=u=>[(disc.x+.9*u*(route.tipX-disc.x))/FT,(disc.y+.9*u*(route.tipY-disc.y))/FT,
      Rink.flight.height({vz:loft.vz},u*time)/FT];
     c.setLineDash([]);
     for(let i=0;i<24;i+=2)scene.strokeLine3D(...at(i/24),...at((i+1)/24),color,2.4)
@@ -215,7 +217,7 @@ function surface(){
  if(p.trail.length&&(p.z||p.shot||p.target||p.bounce||chip||p.thread)){
   let prev=p.trail[0];
   for(let i=1;i<=p.trail.length;i++){
-   const a=p.trail[i]||p;
+   const a=p.trail[i]||disc;
    const opacity=p.bounce ? .72*clamp(1-(state.age-p.bounce.at)/.155,0,1) : .44;
    c.globalAlpha=i/p.trail.length*opacity;
    scene.strokeLine3D(prev.x/FT,prev.y/FT,(prev.z||0)/FT,a.x/FT,a.y/FT,(a.z||0)/FT,p.bounce?'#bc510d':p.z?'#cf7004':'#14283c',p.bounce?3.5:2.4);prev=a

@@ -78,8 +78,8 @@ exports.play=async function(opts){
   hook(g.camera,'updateCam','camera');hook(g.ui,'showHUD','hud');hook(g.camera,'render','render');
   hook(g.actors,'draw','actors');hook(g.scene,'drawIceAndMarkings','ice');
   const player=g.players.draw;
-  g.players.draw=m=>{
-   const t=now();player(m);
+  g.players.draw=(m,model)=>{
+   const t=now();player(m,model);
    const name=m.keeper?'keeper':'skater';
    costs[name]+=now()-t;costs[name+'N']++
   }
@@ -101,7 +101,9 @@ exports.play=async function(opts){
   while(eventIndex<s.events.length)events.push([s.tick,structuredClone(s.events[eventIndex++])])
  };
  function sample(){
-  const m=s.user,p=s.p,c=v.camera,uv=g.camera.project(m),pv=g.camera.project(p,p.z/g.geo.FT);
+  const cam=g.camera,at=g.motion?.at||(m=>m),m=at(s.user),p=at(s.p),o=cam.display?.(),ft=g.geo.FT;
+  const c=o?{x:o.worldX*ft,y:o.worldY*ft,z:o.k/ft*v.h/o.H,cx:o.cx*v.h/o.H,cy:o.cy*v.h/o.H}:v.camera;
+  const project=cam.displayedPoint||cam.project,uv=project(s.user),pv=project(s.p,p.z/ft);
   return [s.tick,m.t,m.number,m.x,m.y,p.x,p.y,p.z,c.x,c.y,c.z,c.cx,c.cy,uv.sx,uv.sy,pv.sx,pv.sy]
  }
  let previous,prevPoint=sample(),prevLive=false,first,pausedMs=0;

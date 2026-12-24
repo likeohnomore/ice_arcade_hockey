@@ -118,7 +118,7 @@ Rink.players=(()=>{
   rod(at(grip,heel,.78),at(grip,heel,.86),1.16,white);
   form(heel,tip,up,[[0,1.77,1.52,black],[.68,1.88,1.13,0x1d2c3b],[.81,1.98,1.05,black],[1,1.62,1]],7)
  }
- function skater(s){
+ function skater(s,body){
   const a=s.face,f=forward(a),r=right(a),i=s.side;
   const wind=Rink.visibleWind(s);
   const slide=s.braking,run=s.drive,rate=clamp(speed(s)/286,0,1.2),swing=s.transfer;
@@ -136,7 +136,7 @@ Rink.players=(()=>{
   const sideKick=recoil*((s.bump?.x||0)*r[0]+(s.bump?.y||0)*r[1]);
   const push=recoil*((s.bump?.x||0)*f[0]+(s.bump?.y||0)*f[1]);
   const ready=(state.phase==='ready'||s.drawLock>0)&&!s.i?1:0;
-  const pin=state.pin,press=pin&&(pin.h===s||pin.d===s)?clamp((state.age-pin.at)*12,0,1):0;
+  const pin=state.pin,press=pin&&(pin.h===body||pin.d===body)?clamp((state.age-pin.at)*12,0,1):0;
   const guard=s.shelter,block=Rink.crease.stance(s),box=s.box/.19;
   const squat=14*block+box*3+press*4+s.shield*2.7+slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*4.5+weight*1.9+jab*4.6+(s.stun?5:0)+s.balance*4;
   const lean=4*s.boxSide*box+s.lean*6-guard*3.1+deke*5.7+shoulder*2.7+sideKick*10+check*leadSide*2.7,shift=lean*.59-swing*2.7*(1-weight);
@@ -192,12 +192,12 @@ Rink.players=(()=>{
    arm(shoulder,j===i?lower:grip,j,front,axis,k)
   }
  }
- function keeper(g){
+ function keeper(g,body){
   const d=dir(g.t),k=state.uniform?.sets[g.t]??kits[g.t],a=g.body??d*PI/2;
   const f=forward(a),r=[f[1],-f[0],0],save=g.drop;
   const shift=g.lean*7+g.slide*save*4;
   const hip=[shift*.36,0,26.8-save*11.4],chest=[shift+9*f[0],9*f[1],43.32-save*13.4+sin(state.age*4)*.46];
-  const holding=state.p.frozen===g;
+  const holding=state.p.frozen===body;
   for(const j of [-1,1]){
    const toe=[j*d*(11.7+save*15.25+(g.slide===j*d?g.secondReach*4.6:0)),7*d,0],knee=[j*d*(7.4-save*3.26)+shift*.55,9*d,19.7-save*12.3];
    const ankle=add(toe,up,4.1);
@@ -241,10 +241,10 @@ Rink.players=(()=>{
    }
   }
  }
- function draw(s){
+ function draw(s,model=s){
   ({Y,Z,sinY,cosY}=Rink.view.optics);
   begin();
-  if(s.keeper)keeper(s);else skater(s);
+  if(s.keeper)keeper(model,s);else skater(model,s);
   finish(c,0,0)
  }
  // Обе фигуры попадают в один буфер глубины. Опорная нога остаётся на льду,

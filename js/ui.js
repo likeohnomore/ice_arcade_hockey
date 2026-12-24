@@ -55,7 +55,7 @@ function frameNote(){
  return '<div class="frameNote"><b>За '+num(q.ms/1000)+' с игры · '+Math.round(q.fps)+' кадр/с</b>'+
   '<br>Без шага физики · '+q.zero+' из '+q.frames+' кадров'+
   '<br>95% интервалов до '+num(q.p95)+' мс · 99% до '+num(q.p99)+' мс'+
-  '<small>Экран может обновляться чаще, чем позиции игроков.</small></div>'
+  '<small>Между шагами физики игра плавно перемещает модели и шайбу.</small></div>'
 }
 function paceMenu(){
  pacePaused=view.screen==='pause';view.screen='pace';$('home').hidden=true;
@@ -437,7 +437,7 @@ function showHUD(){
  }
  // Свободный лёд под шайбой важнее временной подсказки у табло.
  if(!$('status').hidden&&!view.demonstrating){
-  const {sx,sy}=lens.project(state.mode==='free'?state.user:state.p);
+  const {sx,sy}=lens.displayedPoint(state.mode==='free'?state.user:state.p);
   const {W,H}=view.optics;
   const covered=sy*view.h/H<112&&Math.abs(sx-W/2)*view.h/H<192;
   $('status').classList.toggle('below',covered)
@@ -596,6 +596,7 @@ function help(fromPause=false){
 }
 
 function pauseGame(){
+ Rink.motion.reset();
  if(state.medical?.choice)return;
  audio.quiet();if(!view.demonstrating)clearInput();view.screen='pause';$('pad').hidden=true;
  if(state.dekeDrill){Rink.dekeSchool.pause(state.dekeDrill);return}

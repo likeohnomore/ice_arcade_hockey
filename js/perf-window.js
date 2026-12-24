@@ -5,6 +5,26 @@
  const {state:s,view:v,profiles}=Rink;
  const warm=10000,target=60000,limit=150000;
  let match,run,last,wasLive,progress;
+ let player,disc,x,y,px,py,pz;
+ // Считаем изменения координат на льду. Один лишь поворот камеры не даёт прироста.
+ function track(active,steps){
+  const u=Rink.motion.at(s.user),p=Rink.motion.at(s.p),q=run.motion;
+  if(active){
+   if(Rink.motion.active)q.interpolated++;
+   if(steps===0){
+    q.zero++;
+    if(player===s.user&&disc===s.p){
+     q.comparable++;
+     const skater=Math.abs(x-u.x)>1e-8||Math.abs(y-u.y)>1e-8;
+     const puck=Math.abs(px-p.x)>1e-8||Math.abs(py-p.y)>1e-8||Math.abs(pz-p.z)>1e-8;
+     if(skater)q.playerMoved++;
+     if(puck)q.puckMoved++;
+     if(skater||puck)q.eitherMoved++
+    }
+   }
+  }
+  player=s.user;disc=s.p;x=u.x;y=u.y;px=p.x;py=p.y;pz=p.z
+ }
  function start(){
   match=s.events;
   const p=profiles.current();
@@ -12,6 +32,7 @@
    rate:v.playRate,players:s.skaterCount,clubs:s.clubs?.map(c=>c.id),rules:s.rules.rulesetId,
    camera:[profiles.key(),p.mode,p.zoom,p.tilt,p.persp,p.diag],device:v.device,
    canvas:[v.can.width,v.can.height],dpr:v.dpr,muted:v.muted,
+   motion:{interpolated:0,zero:0,comparable:0,playerMoved:0,puckMoved:0,eitherMoved:0},
    warmMs:0,activeMs:0,elapsedMs:0,status:'warming',columns:['intervalMs','steps','live'],rows:[]};
   last=null;wasLive=false;progress=''
  }
@@ -32,6 +53,7 @@
   const ms=last===null?0:now-last,active=live&&wasLive;
   last=now;wasLive=live;
   if(ms<=0)return;
+  track(active&&run.status==='running',steps);
   if(run.status==='warming'){
    run.warmMs+=ms;
    if(run.warmMs>=warm)run.status='running';
@@ -64,7 +86,7 @@
   const data={...run,all:summary(false),live:summary(true)};
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  link.download='Led_05.06b_'+Date.now()+'.json';
+  link.download='Led_05.06c_'+Date.now()+'.json';
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
  function options(){

@@ -1,7 +1,7 @@
 // Цикл экрана с фиксированным шагом моделирования.
 'use strict';
 (() => {
-const { camera: lens, controls, dt, match, state, ui, view } = Rink;
+const { camera: lens, controls, dt, match, motion, state, ui, view } = Rink;
 
 let acc=0,last=null;
 const perf=Rink.main.perf;
@@ -59,17 +59,23 @@ function loop(now){
    acc=Math.max(0,acc-dt);steps++;
    // В одном кадре бывает несколько тактов. Для каждого берём момент
    // его окончания, чтобы не включить прессинг раньше порога.
+   if(acc+1e-10<dt)motion.before(scale);
    match.tick(dt/pace,dt/scale,now-acc*1000/scale);
    if(view.screen==='end'||view.screen==='cup'||view.screen==='injury'||state.contactLab?.duel){acc=0;break}
   }
   // Подсказки и шкала замаха обновляются даже на кадре без такта.
   state.inputStamp=now;
+  // При точно синхронном ритме выводим текущий такт без дополнительной задержки.
+  // После первого дробного шага не переключаем режим на каждом совпадении фаз.
+  const aligned=!motion.active&&steps>0&&acc<dt*1e-8&&Math.abs(elapsed*scale/dt-steps)<1e-8;
+  if(ms>80||ms<0||aligned)motion.reset();else motion.prepare(acc/dt,scale);
   if(perf)perf.frame(now,steps,measuring&&state.phase==='live');
   if(measuring&&view.screen==='play'&&state.phase==='live')sample(ms,steps,pace);
   else live=false;
   lens.updateCam(elapsed);ui.showHUD();
   if(view.screen==='play'&&state.contactLab?.duel)Rink.scrumPanel.show()
  }
+ if(view.screen!=='play')motion.reset();
  if(perf&&view.screen!=='play')perf.stop('interrupted');
  if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();
  if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
