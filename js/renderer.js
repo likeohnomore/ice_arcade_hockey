@@ -375,7 +375,7 @@ Rink.renderer=(()=>{
  function prepare(f){
   bitmapFrame=useBitmap&&Rink.main.deviceTest?.current?.transfer!=='direct';
   release();stats.transfer='none';stats.grouped=false;stats.transferMs=0;
-  ready=false;stats.path='cpu';stats.models=stats.triangles=stats.webglModels=0;
+  ready=false;stats.path='cpu';stats.models=stats.triangles=stats.webglModels=stats.compactModels=0;
   stats.drawCalls=stats.atlasPixels=stats.viewportPixels=stats.fullPixels=stats.rectPixels=stats.uploadBytes=0;
   stats.geometryMs=stats.submitMs=0;
   stats.reason=enabled?failure:null;
@@ -396,7 +396,7 @@ Rink.renderer=(()=>{
    ready=true;stats.path='webgl2';stats.triangles=count/3
   }catch(error){
    failure=stats.reason=['unavailable','shader','program','size','framebuffer','allocation','draw','context-lost','index-limit','vertex-limit','too-many-players'].includes(error.message)?error.message:'setup';
-   tiles.clear();ready=false
+   tiles.clear();ready=false;stats.compactModels=0
   }finally{
    collecting=false;
    if(probe?.measuring)probe.models+=performance.now()-begin

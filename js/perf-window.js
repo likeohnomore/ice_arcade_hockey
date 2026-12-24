@@ -158,7 +158,7 @@
    touch:{liveFrames:0,liveMs:0,segments:[]},
    renderer:{requestedTransfer:Rink.renderer.preferBitmap?'bitmap':'direct',transfers:{},groupedFrames:0,
     requested:Rink.renderer.enabled?Rink.renderer.id:'cpu',frames:0,paths:{},models:0,
-    sprites:0,bakes:0,webglModels:0,cpuModels:0,triangles:0,reason:null,peakSpriteBytes:0,
+    sprites:0,bakes:0,webglModels:0,cpuModels:0,compactModels:0,triangles:0,reason:null,peakSpriteBytes:0,
     drawCalls:0,uploadBytes:0,atlasPixels:0,viewportPixels:0,fullPixels:0,rectPixels:0},
    quality:{choice:Rink.quality.choice,label:Rink.quality.names[Rink.quality.choice],segments:[]},
    screen:{css:[v.w,v.h],deviceDpr:devicePixelRatio,canvasPixels:v.can.width*v.can.height},
@@ -215,7 +215,7 @@
   r.transfers[transfer]=(r.transfers[transfer]||0)+1;
   if(d.path==='webgl2'&&d.grouped)r.groupedFrames++;
   r.frames++;r.paths[d.path]=(r.paths[d.path]||0)+1;
-  for(const name of ['models','sprites','bakes','webglModels','triangles',
+  for(const name of ['models','sprites','bakes','webglModels','compactModels','triangles',
    'drawCalls','uploadBytes','atlasPixels','viewportPixels','fullPixels','rectPixels'])r[name]+=d[name]||0;
   r.cpuModels+=d.models-d.webglModels-d.sprites;
   r.peakSpriteBytes=Math.max(r.peakSpriteBytes,d.bytes);
@@ -295,7 +295,7 @@
   if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  download(exportRun(),'Led_05.06e.2_'+run.quality.choice+'_'+route)
+  download(exportRun(),'Led_05.06e.3_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',

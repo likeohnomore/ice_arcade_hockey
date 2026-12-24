@@ -5,7 +5,14 @@ const assert=require('node:assert/strict');
 const {setup,scripts}=require('./mesh-lab.cjs');
 const stages=['drawArenaBackdrop','drawIceAndMarkings','drawNetShadow','drawBoardSegment','netPart','surface','drawPuckAndMarker','overlay'];
 function run(id){
- const app=setup('mobile','base','game',scripts('Led_Rev_'+id+'.html'),{
+ // Зафиксируем экономный режим до старта таймера и при перезапуске каждого этапа.
+ const bundle=scripts('Led_Rev_'+id+'.html');
+ if(id==='05.06e.1'){
+  const i=bundle.findIndex(src=>src.includes("profiles.testView();quality.set('120')"));
+  assert.ok(i>=0);
+  bundle[i]=bundle[i].replace("profiles.testView();quality.set('120')","profiles.testView();quality.set('60')")
+ }
+ const app=setup('mobile','base','game',bundle,{
   innerWidth:360,innerHeight:674,devicePixelRatio:3,globalThis:{Math,location:{hash:'#perf',search:'?test=honor10'}}
  });
  const {g,ctx,win,doc}=app,{state:s,main:{deviceTest:test,perf}}=g;
@@ -38,7 +45,10 @@ function run(id){
  };
  // До F прогоняем все те же такты. Для замера команд используем каждый шестой кадр F.
  start.onclick();
- for(let i=0;i<45000&&test.current;i++)frame(i*1000/60);
+ for(let i=0;i<45000&&test.current;i++){
+  assert.equal(g.quality.active,'60');
+  frame(i*1000/60)
+ }
  assert.equal(test.current,null);assert.ok(painted>550);
  const avg=table=>Object.fromEntries(Object.entries(table).map(([k,n])=>[k,+(n/painted).toFixed(2)]));
  const total=table=>Object.values(table).reduce((a,b)=>a+b,0)/painted;
@@ -47,7 +57,7 @@ function run(id){
 }
 if(process.argv[2])run(process.argv[2]);
 else{
- const a=run('05.06e.1'),b=run('05.06e.2');
+ const a=run('05.06e.1'),b=run('05.06e.3');
  assert.deepEqual(b.signature,a.signature);assert.equal(b.maxMarks,0);
  assert.ok(b.draws<a.draws&&b.pathOps<a.pathOps)
 }

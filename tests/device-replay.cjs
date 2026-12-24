@@ -36,7 +36,7 @@ async function trial(build,n,profile){
 }
 (async()=>{
  const baseline=await trial('05.06e.1',5,'120');
- const a=await trial('05.06e.2',5,'120'),b=await trial('05.06e.2',3,'120'),c=await trial('05.06e.2',5,'60');
+ const a=await trial('05.06e.3',5,'120'),b=await trial('05.06e.3',3,'120'),c=await trial('05.06e.3',5,'60');
  assert.deepEqual({...a,hints:0},{...baseline,hints:0});
  assert.equal(a.hints,baseline.hints);
  assert.equal(a.hash,c.hash);assert.equal(a.frames,c.frames);

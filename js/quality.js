@@ -8,6 +8,8 @@ Rink.quality=(()=>{
  function apply(id){
   if(id===active)return;
   active=id;
+  // Не возвращаем старые штрихи при выходе из экономного режима, включая «Авто».
+  if(id==='60')Rink.state.marks.length=0;
   // Не вызываем resize и updateCam. Ввод и интерполяция сохраняют историю.
   if(v.w)Rink.camera.sizeBuffer();
   v.redraw=true
@@ -38,13 +40,13 @@ Rink.quality=(()=>{
  }
  function dpr(ratio){return Math.min(active==='60'?1.5:2,ratio||1)}
  // Экранная высота модели в центре кадра, без колебаний из-за движения игрока.
- // В разных ракурсах меняется только разрешение растеризации, геометрия та же.
+ // Выбор сетки для каждой модели выполняется отдельно в players.js.
  function scale(f){
   if(active==='full'||!f.W||!f.k||!f.H)return 3;
   const px=6.1*f.k*v.can.height/f.H;
   if(active==='60')return px<=106?1.5:px<=154?2:2.5;
   return px<=65?1.5:px<=118?2:px<=153?2.5:3
  }
- return {names,set,observe,dpr,scale,get choice(){return choice},get active(){return active},
+ return {names,set,observe,dpr,scale,get economy(){return active==='60'}, get choice(){return choice},get active(){return active},
   get label(){return choice==='auto'?'Авто · '+names[active]:names[choice]}}
 })();

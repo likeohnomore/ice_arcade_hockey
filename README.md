@@ -1,4 +1,14 @@
-# Лёд — Аркадный хоккей · Rev 05.06e.2
+# Лёд — Аркадный хоккей · Rev 05.06e.3
+
+[Сравнить модели на Honor 10](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.3/?test=honor10#perf) · [Играть на низких](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.3/?quality=60) · [Обычный запуск](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.3/)
+
+[Измерения и кадры до и после](Performance_Rev_05.06e.3.md) · [План 68](Plan_Rev_05.06e.3-06_review_68.md) · [Автономная игра](Led_Rev_05.06e.3.html)
+
+В профиле «Экономный · 60» детализация хоккеистов и вратарей зависит от их размера на экране. На стенде это сократило число треугольников на 39,5%. В «Высоких» и «Максимуме» сохранены модели и арена 05.06d.6.
+
+Для проверки на телефоне в Chrome нажми **«Сравнить модели»**. Два матча F0 и F при одинаковом разрешении займут около трёх минут. Затем нажми **«Сохранить JSON»**. Полная диагностика A–F доступна отдельно на той же странице.
+
+## История изменений · Rev 05.06e.2
 
 [Диагностика Honor 10 · A–F](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.2/?test=honor10#perf) · [Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.2/) · [Методика](Performance_Rev_05.06e.2.md)
 

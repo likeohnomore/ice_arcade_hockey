@@ -113,6 +113,11 @@ function badge(s,text,color){
 }
 function surface(){
  const p=state.p,disc=motion.at(p),f=view.optics;
+ if(!Rink.quality.economy)for(const m of state.marks){
+  c.globalAlpha=clamp(m.life*(m.cut?.069:.035),0,1);
+  scene.strokeLine3D(m.x/FT,m.y/FT,0,(m.x-m.vx)/FT,(m.y-m.vy)/FT,0,'#264667',m.cut?2:1)
+ }
+ c.globalAlpha=1;
  const r=state.rules;
  if(r&&r.helpLevel===2){
   const q=r.delay||r.ice?.visible&&r.ice;
@@ -244,7 +249,11 @@ function surface(){
 }
 function overlay(){
  const {W,H}=view.optics;
- if(state.dust.length){
+ if(!Rink.quality.economy){
+   for(const a of state.dust){
+    const q=pos(a,.1);if(!q.clipped)scene.oval(c,q.sx,q.sy,2,2,'#ffffffbf')
+   }
+ }else if(state.dust.length){
   c.beginPath();
   for(const a of state.dust){
    const q=pos(a,.1);

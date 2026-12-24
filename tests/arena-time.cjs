@@ -5,11 +5,11 @@ const assert=require('node:assert/strict');
 function load(id){
  const app=setup('mobile','base','game',scripts('Led_Rev_'+id+'.html'),{innerWidth:360,innerHeight:674,devicePixelRatio:3});
  const {g}=app;
- g.view.muted=true;g.profiles.testView();g.quality.set('120');g.controls.device('touch');
+ g.view.muted=true;g.profiles.testView();g.quality.set('60');g.controls.device('touch');
  g.ui.testMatch(5);g.renderer.prepare=()=>{};g.actors.draw=()=>{};
  return {g,ctx:app.ctx,id,ms:[]}
 }
-const old=load('05.06e.1'),next=load('05.06e.2');
+const old=load('05.06e.1'),next=load('05.06e.3');
 function render({g,ctx,ms},warm){
  const start=performance.now();
  g.camera.render();ctx.getImageData(0,0,1,1);

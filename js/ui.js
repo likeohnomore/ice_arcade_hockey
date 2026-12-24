@@ -72,7 +72,9 @@ $('pace').onclick=paceMenu;
 const quality=Rink.quality,graphicsKey='led.graphics.v1';
 // Прямая ссылка для парных замеров. Она не записывает выбор в профиль.
 const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.match(/^\?quality=(120|60|full|auto)(?:&transfer=(?:bitmap|direct))?$/);
-quality.set(testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
+// Можно сыграть на низких без включения замеров и без записи в localStorage.
+const lowLink=globalThis.location?.search==='?quality=60';
+quality.set(lowLink?'60':testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
 let graphicsPaused=false;
 function closeGraphics(){
  if(graphicsPaused){pauseGame();$('panel').querySelector?.('.pauseGraphics')?.focus?.()}
@@ -83,7 +85,7 @@ function graphicsMenu(){
  const help={
   auto:'Старт с профилем «Высокие». Если игра долго идёт медленнее 56 кадров/с, включается экономный режим.',
   '120':'Чёткая площадка и модели с учётом их размера на экране. Цель на быстрых экранах — 120 кадров/с.',
-  '60':'Снижает разрешение сцены и моделей для слабых устройств.',
+  '60':'Серо-голубой лёд без следов коньков. Упрощённые модели вдали и пониженное разрешение.',
   full:'Исходная детализация моделей и площадки, как в 05.06c.'
  };
  panels('Графика','Сейчас · '+quality.label+'. Частота зависит от устройства и браузера.'+
@@ -720,7 +722,7 @@ function redo(){
  }
  if(view.demonstrating)return startGame('pair');
  if(state.trial)return startGame('stop');
- state.resultUntil=0;view.showUntil=0;state.age=0;clearInput();match.resetRound();lens.updateCam(1)
+ state.resultUntil=0;view.showUntil=0;state.age=0;state.marks=[];clearInput();match.resetRound();lens.updateCam(1)
 }
 $('again').onclick=redo;
 function teachPass(){

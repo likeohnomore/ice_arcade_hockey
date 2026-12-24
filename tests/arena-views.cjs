@@ -3,14 +3,16 @@
 // Для сохранения двух исходных кадров можно задать LED_SHOTS.
 const {setup,scripts}=require('./mesh-lab.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const old=scripts('Led_Rev_05.06e.1.html'),next=scripts('Led_Rev_05.06e.2.html');
+const old=scripts('Led_Rev_05.06e.1.html'),next=scripts('Led_Rev_05.06e.3.html');
 const reference=require('./arena-reference.cjs')(old);
 function game(code,side,w,h){
  const app=setup('mobile','base','game',code,{innerWidth:w,innerHeight:h,devicePixelRatio:3});
  const {g}=app;
- g.view.muted=true;g.profiles.testView();g.quality.set('120');g.controls.device('touch');
+ g.view.muted=true;g.profiles.testView();g.quality.set('60');g.controls.device('touch');
  if(!side)g.profiles.switchTo(false);
  g.ui.testMatch(5);
+ // Проверяем именно арену во всех ракурсах. Сравнение моделей — в gl-frames.cjs.
+ g.renderer.prepare=()=>{};g.actors.draw=()=>{};
  return app
 }
 function snapshot(app,zoom,tilt,persp,diag){
@@ -42,5 +44,5 @@ for(const [i,code] of [old,next].entries()){
  g.camera.render();
  if(process.env.LED_SHOTS)fs.writeFileSync(path.join(process.env.LED_SHOTS,'ice-'+(1+i)+'.png'),canvas.toBuffer('image/png'));
  if(!i)assert.ok(g.state.marks.length>0);
- else assert.equal(g.state.marks,undefined)
+ else assert.equal(g.state.marks.length,0)
 }

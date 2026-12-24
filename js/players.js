@@ -8,6 +8,43 @@ Rink.players=(()=>{
   {main:0xe32426,light:0xff4430,dark:0x9e1120,trim:0xffdf96,pants:0x142039,helmet:0xc11520},
   {main:0x0966d3,light:0x168ef2,dark:0x063c95,trim:0x65f7ee,pants:0x0b1c3b,helmet:0x08448f}
  ];
+ // Упрощение выбираем по высоте модели в пикселях игрового буфера.
+ // Два порога исключают мерцание при небольшом движении камеры.
+ const reduced=new WeakSet(),outfits=[new WeakMap(),new WeakMap()];
+ let gear=null;
+ function compact(s,zoom){
+  if(!Rink.quality.economy||!(zoom>0)||Rink.main.deviceTest?.current?.reference)return null;
+  const px=68*zoom*Rink.view.can.height/Rink.view.optics.H;
+  const wasCompact=reduced.has(s);
+  if(px>(wasCompact?116:104)){
+   if(wasCompact)reduced.delete(s);
+   return null
+  }
+  if(!wasCompact)reduced.add(s);
+  const k=state.uniform?.sets[s.t]??kits[s.t],map=outfits[s.keeper?1:0];
+  let item=map.get(k);
+  if(!item){item=equipment(k,!!s.keeper);map.set(k,item)}
+  return item
+ }
+ // Только постоянные сечения. Позу, положение лезвий и освещение вычисляем на каждом кадре.
+ function equipment(k,mask){
+  const shell=mask&&!k.id?white:k.helmet,w=mask?1.11:1;
+  // Перенос рисунка рукава из девяти узлов в шесть с сохранением углов.
+  const a=k.sleeve,sleeve=a&&[a[0],(a[1]+a[2])*.5,a[3],(a[4]+a[5])*.5,a[6],(a[7]+a[8])*.5];
+  const upper=seam=>[[-.3,2.4,2.46,k.light],[-.16,4.98*w,5*w,k.yoke??k.main],[.12,5.51*w,5.15*w,k.main,seam],[.68,4.37,4.49,k.stripe??k.dark,seam],[1.12,4,4]];
+  return {
+   neck:[[0,5.22,4.76,k.pants],[.54,4.5,4.1,k.trim],[.71,4.5,4.1,black],[1,3.44,3.46]],
+   face:[[0,2.84,3.18,mask?white:0x975042],[.31,4.3,4.8,mask?white:skin],[1,4.14,4.01]],
+   cap:[[0,5.35,5.55,mask?shadow:black],[.18,5.8,6.31,shell],[.48,5.8,6.49,shell],[.72,5.26,6,shell],[.92,3.47,4.16,shell],[1,1.51,1.63]],
+   thigh:[[0,5.28,6.44,k.pants],[.38,5.76,6.06,k.pants],[.72,5.27,5.53,k.id?k.trim:0x263752],[.79,5.38,5.6,k.pants],[.88,5.47,5.56]],
+   shin:[[-.23,4.4,4.52,k.dark],[.03,4.99,4.91,k.main],[.24,4.65,4.87,k.second??white],[.35,4.46,4.66,k.pants],[.46,4.4,4.61,k.trim],[.52,4.24,4.5,k.main],[.89,3.55,3.72,white],[1,3.2,3.33]],
+   upper:upper(sleeve),other:k.pattern==='gust'?upper(null):null,
+   lower:[[-.19,3.97,4.03,k.dark],[.05,4.17,4.31,k.second??white],[.22,4.11,4.14,k.id?k.main:k.pants],[.38,4,4.08,k.trim],[.48,3.93,4,k.main],mask?[.88,3.2,3.38]:[.58,3.85,3.9]],
+   glove:[[.5,4.28,4.39,k.pants],[.64,4.37,4.14,k.light],[.72,4.24,4.29,black],[1.17,4.1,3.54,carbon],[1.28,2.35,1.94]]
+  }
+ }
+ const shoe=[[0,2.4,2,carbon],[.26,3.14,2.74,black],[.69,3.2,2.12,carbon],[1,2.58,1.7]];
+ const ankleGuard=[[0,3.22,3.86,carbon],[.74,3.32,3.94,black],[1,3.42,3.63]];
  const pos=(o,x,dx,y,dy,z=0)=>[o[0]+x[0]*dx+y[0]*dy,o[1]+x[1]*dx+y[1]*dy,o[2]+x[2]*dx+y[2]*dy+z];
  const digits=['75557','26227','71747','71717','55711','74717','74757','71111','75757','75717'];
  function printNumber(num,origin,h,v,color){
@@ -32,7 +69,8 @@ Rink.players=(()=>{
    [k.id ? .114 : .102,9.38*w,6.46,k.id?k.trim:white,seam],[.168,9.4*w,6.39,k.main,seam],[.25,8.94*w,6.08,k.main],
    [.36,8.6*w,6.17,k.main],[.7,9.63*w,6.72,k.band??k.main],[.87,10.6*w,6.24,k.yoke??k.dark,k.shoulder],
    [k.id ? .95 : .93,10*w,5.75,k.light,k.shoulder],[1.045,5.4,4.52]],12);
-  form(add(neck,z,-.75),add(neck,z,2.52),r,[[0,5.13,4.65,k.pants],[.54,4.36,3.98,k.trim],[.71,4.36,3.98,black],[1,3.35,3.36]],10);
+  if(gear)form(add(neck,z,-.75),add(neck,z,2.52),r,gear.neck,6);
+  else form(add(neck,z,-.75),add(neck,z,2.52),r,[[0,5.13,4.65,k.pants],[.54,4.36,3.98,k.trim],[.71,4.36,3.98,black],[1,3.35,3.36]],10);
   const mid=at(hip,neck,.58);
   // Спина и грудь не должны показывать плоскую графику с изнанки.
   if((f[0]*sinY+f[1]*cosY)*Z+f[2]*Y<0){
@@ -58,6 +96,19 @@ Rink.players=(()=>{
  function helmet(o,a,k,mask=false){
   const f=forward(a),s=right(a),p=(x,y,z)=>pos(o,s,x,f,y,z);
   const shell=mask&&!k.id?white:k.helmet;
+  if(gear){
+   form(p(0,1.52,-6.8),p(0,1,1.5),s,gear.face,6);
+   form(p(0,0,-1.9),p(0,.15,6),s,gear.cap,8,.48);
+   // Козырёк, решётка вратаря и полоса клуба остаются видимыми с обеих сторон.
+   for(const i of [-1,1]){
+    rod(p(i*4.86,2.76,-.8),p(4.25*i,5.63,-1.06),.83,carbon);
+    rod(p(4.25*i,5.63,-1.06),p(0,6.25,-1.25),1.02,0x263953);
+    if(mask)rod(p(i*3.94,5.8,-1.2),p(2.39*i,5.15,-5.3),.54,carbon)
+   }
+   if(mask)rod(p(-3.8,5.96,-3.46),p(3.8,5.96,-3.46),.5,carbon);
+   rod(p(0,-3.5,5.48),p(0,2.23,6.04),.62,mask&&!k.id?k.main:k.trim);
+   return
+  }
   form(p(0,1.52,-6.8),p(0,1,1.5),s,[[0,2.75,3.1,mask?white:0x975042],[.31,4.2,4.65,mask?white:skin],[.8,4.38,4.28,skin],[1,4,3.9]],10);
   form(p(0,0,-1.9),p(0,.15,6),s,[[0,5.25,5.46,mask?shadow:black],[.18,5.71,6.2,shell],
    [.48,5.71,6.38,shell],[.72,5.16,5.89,shell],[.92,3.4,4.08,shell],[1,1.48,1.6]],12,.48);
@@ -83,6 +134,11 @@ Rink.players=(()=>{
   const f=forward(a),s=right(a),p=(x,y,z)=>pos(o,s,x,f,y,z);
   rod(p(0,-4,.59),p(0,6.45,.59),.62,metal);
   for(const i of [-1,1])rod(p(0,3.8*i,1),p(0,3.8*i,2.8),.9,white);
+  if(gear){
+   form(p(0,-5,4.6),p(0,6.9,4),s,shoe,6,.16);
+   form(p(0,-.8,4),p(0,-1.47,9.2),s,ankleGuard,6);
+   return
+  }
   form(p(0,-5,4.6),p(0,6.9,4),s,[[0,2.33,1.95,carbon],[.26,3.04,2.66,black],[.69,3.1,2.05,carbon],[1,2.5,1.65]],8,.16);
   form(p(0,-.8,4),p(0,-1.47,9.2),s,[[0,3.12,3.74,carbon],[.74,3.22,3.83,black],[1,3.31,3.53]],8);
   for(let i=0;i<3;i++)rod(p(-1.66,1.94+i,7.44-i*.61),p(1.66,1.94+i,7.44-i*.61),.3,shadow)
@@ -90,6 +146,10 @@ Rink.players=(()=>{
  function leg(hip,foot,a,i,dir,k){
   const ankle=add(foot,up,6.8),out=right(a);
   const knee=joint(hip,ankle,15.92,15.34,add(dir,out,i*.18));
+  if(gear){
+   form(hip,knee,out,gear.thigh,6);form(knee,ankle,out,gear.shin,6);
+   boot(foot,a);return
+  }
   form(hip,knee,out,[[0,5.14,6.28,k.pants],[.38,5.58,5.9,k.pants],[.72,5.1,5.37,k.id?k.trim:0x263752],[.79,5.22,5.44,k.pants],[.88,5.31,5.4]],9);
   form(knee,ankle,out,[[-.23,4.26,4.38,k.dark],[.03,4.84,4.76,k.main],[.24,4.52,4.72,k.second??white],[.35,4.33,4.52,k.pants],[.46,4.27,4.47,k.trim],[.52,4.1,4.37,k.main],[.61,3.97,4.16,k.id?k.main:white],[.89,3.44,3.61,white],[1,3.1,3.23]],9);
   boot(foot,a)
@@ -97,6 +157,12 @@ Rink.players=(()=>{
  function arm(shoulder,hand,i,f,r,k,keeper=false){
   const pole=add(add(mul(r,i),f,-.79),up,-.62);
   const elbow=joint(shoulder,hand,11.3,11.25,pole);
+  if(gear){
+   form(shoulder,elbow,f,i===1&&gear.other?gear.other:gear.upper,6);
+   form(elbow,hand,r,gear.lower,6);
+   if(!keeper)form(elbow,hand,r,gear.glove,6,.18);
+   return
+  }
   const w=keeper?1.11:1;
   const sleeve=k.pattern==='gust'&&i===1?null:k.sleeve;
   form(shoulder,elbow,f,[[-.3,2.33,2.4,k.light],[-.16,4.82*w,4.92*w,k.yoke??k.main],[.12,5.36*w,5*w,k.main,sleeve],[.68,4.24,4.36,k.stripe??k.dark,sleeve],[1.12,3.91,3.89]],9);
@@ -243,6 +309,8 @@ Rink.players=(()=>{
  }
  function draw(s,model=s,origin,zoom){
   ({Y,Z,sinY,cosY}=Rink.view.optics);
+  gear=compact(s,zoom);
+  if(gear)Rink.renderer.stats.compactModels++;
   begin(Rink.view.optics,origin,zoom);
   if(s.keeper)keeper(model,s);else skater(model,s);
   finish(c,0,0)
@@ -252,7 +320,7 @@ Rink.players=(()=>{
  const sideView={Y:.295,Z:Math.sqrt(1-.295*.295),sinY:0,cosY:1,qx:0,qy:0,qz:0,clipLocal:999};
  function confrontation(ctx,ids,poses,intervention){
   ({Y,Z,sinY,cosY}=sideView);
-  begin(sideView);
+  gear=null;begin(sideView);
   for(const [t,p] of poses.entries()){
    const d=t?-1:1,k=kits[t],a=(t?PI:0)+d*.22,f=forward(a),r=right(a);
    const {strike,block,grab,recoil,step,breathe,rest}=p;

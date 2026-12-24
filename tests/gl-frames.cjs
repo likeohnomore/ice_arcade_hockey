@@ -7,7 +7,8 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'led-egl-'));
 const file=name=>path.join(dir,name);
 async function trial(build,scene,choice,side,n){
  const sourceCode=scripts('Led_Rev_05.06'+build+'.html');
- const {g,doc,ctx,canvas,play}=setup('p60','base','game',build==='e.1'?require('./arena-reference.cjs')(sourceCode):sourceCode);
+ const {g,doc,ctx,canvas,play}=setup('p60','base','game',sourceCode,choice==='60'?
+  {innerWidth:360,innerHeight:674,devicePixelRatio:3}:{});
  const {state:s,view:v,renderer:r}=g;
  const traceGL=require('./gl-trace.cjs')(doc),{calls}=traceGL;
  const tape=structuredClone(source),pics=[];
@@ -63,20 +64,21 @@ async function trial(build,scene,choice,side,n){
   assert.equal(r.stats.path,'webgl2',r.stats.reason);
   assert.ok(!first&&r.stats.webglModels===r.stats.models);
   const draw=calls.filter(([op])=>op.startsWith('draw')).length;
-  pics.push({crops,tick:s.tick,tri:r.stats.triangles,draw,viewport:r.stats.viewportPixels??r.stats.atlasPixels,area:traceGL.sheet.width*traceGL.sheet.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data})
+  if(process.env.LED_SHOTS&&choice==='60')fs.writeFileSync(path.join(process.env.LED_SHOTS,build+'-'+scene+'-'+s.tick+'.png'),canvas.toBuffer('image/png'));
+  pics.push({compact:r.stats.compactModels||0,crops,tick:s.tick,tri:r.stats.triangles,draw,viewport:r.stats.viewportPixels??r.stats.atlasPixels,area:traceGL.sheet.width*traceGL.sheet.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data})
  };
  await play({mode:'check',scene,hz:120,tape,n,side,mobile:true});
  assert.equal(pics.length,ticks.size);return pics
 }
 (async()=>{
  try{
-  for(const opt of [['crease','120',true,5],['breakout','full',false,5],['diagonal','60',true,3],['saucer','120',false,5],['bench','120',true,5],['power','120',true,5],['return','120',true,5]]){
-   const a=await trial('e.1',...opt),b=await trial('e.2',...opt);
+  for(const opt of [['crease','120',true,5],['breakout','full',false,5],['diagonal','60',true,3],['crease','60',true,5],['breakout','60',false,5],['saucer','120',false,5],['bench','120',true,5],['power','120',true,5],['return','120',true,5]]){
+   const a=await trial(opt[1]==='60'?'e.2':'d.6',...opt),b=await trial('e.3',...opt);
    for(const [i,p] of a.entries()){
-    const q=b[i];assert.equal(q.tick,p.tick);assert.equal(q.tri,p.tri);
+    const q=b[i];assert.equal(q.tick,p.tick);
     let diff=0,strong=0,max=0,raw=0,rawMax=0;
     assert.equal(p.crops.length,q.crops.length);
-    for(const [j,a] of p.crops.entries()){
+    if(opt[1]!=='60')for(const [j,a] of p.crops.entries()){
      const b=q.crops[j];assert.equal(a.length,b.length);
      for(let k=0;k<a.length;k++){raw+=a[k]!==b[k];rawMax=Math.max(rawMax,Math.abs(a[k]-b[k]))}
     }
@@ -85,12 +87,18 @@ async function trial(build,scene,choice,side,n){
      for(let k=j;k<j+4;k++)d=Math.max(d,Math.abs(p.pixels[k]-q.pixels[k]));
      diff+=d>0;strong+=d>20;max=Math.max(max,d)
     }
-    console.log(JSON.stringify({opt,tick:p.tick,tri:p.tri,draw:[p.draw,q.draw],area:[p.area,q.area],diff,strong,max,raw,rawMax}));
-    // Пиксели моделей сравниваем строго. Пересечения линий сетки, стекла и
-    // частиц иногда получают другую альфу при объединении контуров Canvas 2D.
+    console.log(JSON.stringify({opt,tick:p.tick,tri:p.tri,nextTri:q.tri,compact:q.compact,draw:[p.draw,q.draw],area:[p.area,q.area],diff,strong,max,raw,rawMax}));
+    if(opt[1]==='60'){
+     assert.ok(q.compact>0&&q.tri<p.tri&&q.tri>0);
+     assert.equal(p.draw,q.draw);
+     assert.ok(strong/(p.pixels.length/4)<.02);
+     continue
+    }
+    // Для старших профилей сравниваем весь кадр с 05.06d.6.
+    assert.equal(q.tri,p.tri);assert.equal(q.compact,0);
     assert.equal(p.viewport,q.viewport);assert.equal(p.area,q.area);
     assert.equal(p.draw,q.draw);assert.equal(raw,0);
-    assert.ok(strong/(p.pixels.length/4)<.005)
+    assert.equal(diff,0)
    }
   }
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
