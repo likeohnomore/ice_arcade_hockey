@@ -56,6 +56,30 @@ Rink.mesh=(()=>{
    maxY=min(H-2,Math.ceil(91*scale+(f.H-origin.sy)*inv+pad))
   }
  }
+ // Прямоугольник до прохода обводки. Цвет и глубина нужны вместе,
+ // чтобы клюшка могла проходить и перед коньком, и за ним.
+ function saveSprite(a){
+  const w=rightEdge-left+1,h=bottom-top+1,n=w*h;
+  if(w<=0||h<=0||n>32768)return false;
+  if(!a.color||a.color.length<n){
+   const cap=n<=8192?8192:n<=16384?16384:32768;
+   a.color=new Uint32Array(cap);a.z=new Float32Array(cap)
+  }
+  a.w=w;a.h=h;a.x=left;a.y=top;
+  for(let i=0,k=top*W+left;i<n;i+=w,k+=W){
+   a.color.set(pixel.subarray(k,k+w),i);
+   a.z.set(depth.subarray(k,k+w),i)
+  }
+  return true
+ }
+ function loadSprite(a){
+  const {w,h,x,y}=a;
+  left=x;rightEdge=x+w-1;top=y;bottom=y+h-1;
+  for(let i=0,k=y*W+x;i<w*h;i+=w,k+=W){
+   pixel.set(a.color.subarray(i,i+w),k);
+   depth.set(a.z.subarray(i,i+w),k)
+  }
+ }
  function finish(c,x,y){
   if(bottom<top)return;
   // Тонкая кромка по силуэту и контактная тень под выступающими деталями.
@@ -222,5 +246,5 @@ Rink.mesh=(()=>{
  function ball(o,x,y,z,col,normal=[1,0,0],gloss=0){
   form(add(o,up,-z),add(o,up,z),normal,[[0,.31*x,.31*y,col],[.23,.86*x,.86*y,col],[.52,x,y,col],[.8,.82*x,.82*y,col],[1,.27*x,.27*y]],8,gloss)
  }
- return {add,sub,mul,dot,length,unit,cross,dir,right,at,joint,up,begin,finish,form,ball,rod,flat}
+ return {add,sub,mul,dot,length,unit,cross,dir,right,at,joint,up,begin,saveSprite,loadSprite,finish,form,ball,rod,flat}
 })();

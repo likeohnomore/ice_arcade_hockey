@@ -33,6 +33,7 @@ Rink.main.frameStats=()=>{
  return {ms,frames,zero,fps:frames*1000/ms,p95:percentile(.95),p99:percentile(.99)}
 };
 function loop(now){
+ let trackRender=false;
  const sampleCost=perf?.probe();
  const beginCost=sampleCost?performance.now():0;
  const ms=now-(last??now),elapsed=Math.min(.08,ms/1000);last=now;
@@ -77,7 +78,7 @@ function loop(now){
   lens.updateCam(elapsed);
   if(perf){
    const active=perf.frame(now,steps,measuring&&state.phase==='live');
-   perf.measuring=sampleCost&&active
+   trackRender=!!active;perf.measuring=sampleCost&&active
   }
   ui.showHUD();
   if(view.screen==='play'&&state.contactLab?.duel)Rink.scrumPanel.show()
@@ -91,6 +92,7 @@ function loop(now){
   perf.cost(beginCost,paint,performance.now(),perf.models,perf.visible);
   perf.measuring=false
  }else if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();
+ if(trackRender)perf.rendered();
  if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }

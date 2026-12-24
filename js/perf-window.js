@@ -58,6 +58,8 @@
    rate:v.playRate,players:s.skaterCount,clubs:s.clubs?.map(c=>c.id),rules:s.rules.rulesetId,
    camera:[profiles.key(),p.mode,p.zoom,p.tilt,p.persp,p.diag],device:v.device,
    canvas:[v.can.width,v.can.height],dpr:v.dpr,muted:v.muted,
+   renderer:{requested:Rink.renderer.enabled?Rink.renderer.id:'cpu',frames:0,paths:{},models:0,
+    sprites:0,bakes:0,webglModels:0,cpuModels:0,triangles:0,reason:null,peakSpriteBytes:0},
    quality:{choice:Rink.quality.choice,segments:[]},
    motion:{interpolated:0,zero:0,comparable:0,playerMoved:0,puckMoved:0,eitherMoved:0},
    warmMs:0,activeMs:0,elapsedMs:0,status:'warming',columns:['intervalMs','steps','live'],rows:[]};
@@ -94,6 +96,15 @@
   else if(run.elapsedMs>=limit)stop('timeout');
   return active
  }
+ // Считаем фактически выведенные модели только для активных интервалов.
+ function rendered(){
+  const r=run.renderer,d=Rink.renderer.stats;
+  r.frames++;r.paths[d.path]=(r.paths[d.path]||0)+1;
+  for(const name of ['models','sprites','bakes','webglModels','triangles'])r[name]+=d[name];
+  r.cpuModels+=d.models-d.webglModels-d.sprites;
+  r.peakSpriteBytes=Math.max(r.peakSpriteBytes,d.bytes);
+  if(d.reason)r.reason=d.reason
+ }
  function summary(live){
   const times=[],late={};
   let zero=0,total=0;
@@ -116,7 +127,7 @@
   const data={...run,costs:costs(),all:summary(false),live:summary(true)};
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  link.download='Led_05.06d.1_'+Date.now()+'.json';
+  link.download='Led_05.06d.2_'+Date.now()+'.json';
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
  function options(){
@@ -125,9 +136,9 @@
   const ok=run.status==='complete',q=summary(true);
   progress=(ok?'Готово':'Неполное окно')+' · '+Math.floor(run.activeMs/1000)+' из 60 с игры';
   if(q)progress+=' · '+q.rafHz.toFixed(1)+' выз./с · p95 '+q.p95.toFixed(1)+' мс';
-  return [...(run.rows.length?[['Сохранить замер JSON',save,'perfSave',progress]]:[]),
+  return [...(run.rows.length?[['Сохранить замер JSON',save,'perfSave',progress+' · '+Rink.renderer.label]]:[]),
    ['Новый замер',()=>{run=null;Rink.ui.resumeGame()},'perfStart',
     'С начала игры или после этой кнопки · 10 с прогрева и 60 с чистой игры. Пауза прерывает запись.']]
  }
- Rink.main.perf={frame,stop,options,probe,cost,measuring:false,models:0,visible:0}
+ Rink.main.perf={frame,rendered,stop,options,probe,cost,measuring:false,models:0,visible:0}
 })();

@@ -82,6 +82,7 @@ function draw(s){
  // Маркеры и шкалы уже выведены независимо от силуэта.
  if(pt.sx+76*zoom<0||pt.sx-76*zoom>f.W||pt.sy+75*zoom<0||pt.sy-91*zoom>f.H)return;
  c.save();c.translate(pt.sx,pt.sy);c.scale(zoom,zoom);
+ Rink.renderer.stats.models++;
  const probe=Rink.main.perf;
  if(probe?.measuring){
   const start=performance.now();

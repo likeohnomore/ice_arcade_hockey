@@ -13,7 +13,7 @@ const mode=options.mode||'check',dir=path.resolve(options.out||('replay-'+Date.n
 const tape=options.tape?JSON.parse(fs.readFileSync(options.tape)):require('./episodes.json');
 const {scenes}=tape,verify=['check','screen','record'].includes(mode);
 if(!['record','check','screen','ab','detail','trace','shots'].includes(mode))throw Error('Режим');
-const files=[options.base||'Led_Rev_05.06d.html',options.file||'Led_Rev_05.06d.1.html'].map((f,i)=>
+const files=[options.base||'Led_Rev_05.06d.1.html',options.file||'Led_Rev_05.06d.2.html'].map((f,i)=>
  (i?options.file:options.base)?path.resolve(f):path.join(__dirname,'..',f));
 const presets={pc1080:[1920,1080,1],mob390:[390,844,3],mob844:[844,390,3]};
 const list=(key,values,defaults)=>{

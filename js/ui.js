@@ -55,7 +55,7 @@ function frameNote(){
  return '<div class="frameNote"><b>За '+num(q.ms/1000)+' с игры · '+Math.round(q.fps)+' кадр/с</b>'+
   '<br>Без шага физики · '+q.zero+' из '+q.frames+' кадров'+
   '<br>95% интервалов до '+num(q.p95)+' мс · 99% до '+num(q.p99)+' мс'+
-  '<small>Графика · '+quality.label+' · '+view.can.width+'×'+view.can.height+'<br>Интерполяция движения включена.</small></div>'
+  '<small>Графика · '+quality.label+' · '+view.can.width+'×'+view.can.height+'<br>Модели · '+Rink.renderer.label+'<br>Интерполяция движения включена.</small></div>'
 }
 function paceMenu(){
  pacePaused=view.screen==='pause';view.screen='pace';$('home').hidden=true;
@@ -91,6 +91,9 @@ function graphicsMenu(){
   ...['auto','120','60','full'].map(id=>[quality.names[id]+(quality.choice===id?'  ✓':''),
    ()=>{quality.set(id);temporaryGraphics=!remember(graphicsKey,id);preferenceHint();closeGraphics()},
    quality.choice===id?'activeLevel':'',help[id]]),
+  ['Модели · '+Rink.renderer.label,()=>{
+   Rink.renderer.toggle();closeGraphics()
+  },'modelMode',Rink.renderer.enabled?'Вернуть отрисовку 05.06d.1 до перезагрузки.':'Включить эксперимент этой версии.'],
   ['Назад',closeGraphics,'muted']
  ]);
  $('panel').querySelector?.('.activeLevel')?.focus?.({preventScroll:true})

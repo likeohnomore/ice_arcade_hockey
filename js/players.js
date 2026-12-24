@@ -118,7 +118,7 @@ Rink.players=(()=>{
   rod(at(grip,heel,.78),at(grip,heel,.86),1.16,white);
   form(heel,tip,up,[[0,1.77,1.52,black],[.68,1.88,1.13,0x1d2c3b],[.81,1.98,1.05,black],[1,1.62,1]],7)
  }
- function skater(s,body){
+ function skater(s,body,bake){
   const a=s.face,f=forward(a),r=right(a),i=s.side;
   const wind=Rink.visibleWind(s);
   const slide=s.braking,run=s.drive,rate=clamp(speed(s)/286,0,1.2),swing=s.transfer;
@@ -186,11 +186,21 @@ Rink.players=(()=>{
    grip=at(grip,heel,.19*extend);
    lower=at(lower,pos(chest,f,-6,r,i*15,-8),extend)
   }
-  stick(grip,heel,tip,k);
+  if(!bake)stick(grip,heel,tip,k);
   for(const j of [-1,1]){
    const shoulder=add(add(chest,axis,j*9.18),spine,-1.68);
    arm(shoulder,j===i?lower:grip,j,front,axis,k)
   }
+  if(bake){
+   Rink.renderer.bake(body,s,Rink.view.optics,grip);
+   stick(grip,heel,tip,k)
+  }
+ }
+ function cachedStick(s,pose){
+  const u=Rink.geo.modelUnit,h=1.83+(s.bladeZ||0)/u;
+  const back=Rink.contacts.heel(s);
+  const heel=[(back.x-s.x)/u,(back.y-s.y)/u,h],tip=[(s.stick.x-s.x)/u,(s.stick.y-s.y)/u,h];
+  stick(pose.grip,heel,tip,state.uniform?.sets[s.t]??kits[s.t])
  }
  function keeper(g,body){
   const d=dir(g.t),k=state.uniform?.sets[g.t]??kits[g.t],a=g.body??d*PI/2;
@@ -243,8 +253,13 @@ Rink.players=(()=>{
  }
  function draw(s,model=s,origin,zoom){
   ({Y,Z,sinY,cosY}=Rink.view.optics);
-  begin(Rink.view.optics,origin,zoom);
-  if(s.keeper)keeper(model,s);else skater(model,s);
+  const f=Rink.view.optics,atlas=Rink.renderer;
+  const bake=atlas.eligible(s,model,f);
+  const pose=bake&&atlas.find(s,model,f);
+  // Готовим позу целиком, в том числе за краем экрана.
+  begin(f,bake&&!pose?null:origin,zoom);
+  if(pose){Rink.mesh.loadSprite(pose);cachedStick(model,pose)}
+  else if(s.keeper)keeper(model,s);else skater(model,s,bake);
   finish(c,0,0)
  }
  // Обе фигуры попадают в один буфер глубины. Опорная нога остаётся на льду,
