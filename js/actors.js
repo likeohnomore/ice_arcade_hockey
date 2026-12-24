@@ -78,7 +78,13 @@ function draw(s){
  f.clipLocal=(f.D_clip-pt.depth)/unit;
  f.qx=(pt.sx-f.cx)/f.k*f.invD;f.qy=(pt.sy-f.cy)/f.k*f.invD;f.qz=unit*sp;
  c.save();c.translate(pt.sx,pt.sy);c.scale(f.k*unit*pt.sp,f.k*unit*pt.sp);
- Rink.players.draw(s,model);c.restore()
+ const probe=Rink.main.perf;
+ if(probe?.measuring){
+  const start=performance.now();
+  Rink.players.draw(s,model);
+  probe.models+=performance.now()-start;probe.visible++
+ }else Rink.players.draw(s,model);
+ c.restore()
 }
 function badge(s,text,color){
  const pt=pos(s),f=view.optics;

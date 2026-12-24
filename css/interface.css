@@ -327,3 +327,10 @@
  #hud.gameScore .side .crest{width:19px;height:19px}
  #hud.gameScore #banner.faceoff:not(.goal){padding-block:3px;font-size:13px}
 }
+
+/* Четыре нижние команды в один ряд, узкие окна сохраняют область касания. */
+#home .btm{gap:4px}
+#home .btm .textbtn{white-space:nowrap;gap:4px;padding-inline:0}
+#home .btm #graphics{color:#92eddc}
+@container(max-width:370px){#home .btm .textbtn svg{display:none}}
+@container(max-width:283px){#home .btm{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}#home .btm .textbtn{justify-content:center}}

@@ -8,9 +8,14 @@ const f=view.optics={W:1920,H:1080,k:20,worldX:0,worldY:100,cx:960,cy:540,cosY:1
 const track={sx:0,sy:0,lastRound:-1,transfer:null},paintTrack={...track},paint={...f};
 let separate=false;
 const original=m=>m;
+function sizeBuffer(){
+ view.dpr=Rink.quality.dpr(devicePixelRatio);
+ const w=Math.max(1,Math.round(view.w*view.dpr)),h=Math.max(1,Math.round(view.h*view.dpr));
+ if(can.width!==w)can.width=w;
+ if(can.height!==h)can.height=h
+}
 function resize(){
- view.w=innerWidth||1;view.h=innerHeight||1;view.dpr=Math.min(2,devicePixelRatio||1);
- can.width=Math.round(view.w*view.dpr);can.height=Math.round(view.h*view.dpr);updateCam(1)
+ view.w=innerWidth||1;view.h=innerHeight||1;sizeBuffer();updateCam(1)
 }
 function project(s,h=0){return scene.project(s.x/FT,s.y/FT,h)}
 function mouse(x,y){
@@ -296,6 +301,7 @@ function drawScene(f){
  const loop=scene.RINK_LOOP;
  for(let i=0;i<loop.length;i++){
   const a=loop[i],b=loop[(i+1)%loop.length],x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+  if(!scene.visibleBoard(a,b))continue;
   const far=scene.isInnerFacing(x,y,a.nx,a.ny);
   add(depth(x,y)+(far?-1.5:1.5),()=>scene.drawBoardSegment(a,b,far))
  }
@@ -305,5 +311,5 @@ function drawScene(f){
  if(puck)scene.drawPuckAndMarker(pk,true);
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}
 }
-Object.assign(Rink.camera,{resize,updateCam,render,display,displayedPoint,vector,screenHeading,mouse,project})
+Object.assign(Rink.camera,{resize,sizeBuffer,updateCam,render,display,displayedPoint,vector,screenHeading,mouse,project})
 })();

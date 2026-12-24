@@ -33,9 +33,12 @@ Rink.main.frameStats=()=>{
  return {ms,frames,zero,fps:frames*1000/ms,p95:percentile(.95),p99:percentile(.99)}
 };
 function loop(now){
+ const sampleCost=perf?.probe();
+ const beginCost=sampleCost?performance.now():0;
  const ms=now-(last??now),elapsed=Math.min(.08,ms/1000);last=now;
  const measuring=view.screen==='play'&&state.mode==='match'&&state.phase==='live'&&
   !state.lesson&&!state.ruleDrill&&!state.draw?.practice&&!view.demonstrating;
+ Rink.quality.observe(ms,measuring&&live,state.events);
  if(!measuring)live=false;
  if(view.screen==='home')prevMatch=null;
  Rink.pad.poll(now);
@@ -69,15 +72,25 @@ function loop(now){
   // После первого дробного шага не переключаем режим на каждом совпадении фаз.
   const aligned=!motion.active&&steps>0&&acc<dt*1e-8&&Math.abs(elapsed*scale/dt-steps)<1e-8;
   if(ms>80||ms<0||aligned)motion.reset();else motion.prepare(acc/dt,scale);
-  if(perf)perf.frame(now,steps,measuring&&state.phase==='live');
   if(measuring&&view.screen==='play'&&state.phase==='live')sample(ms,steps,pace);
   else live=false;
-  lens.updateCam(elapsed);ui.showHUD();
+  lens.updateCam(elapsed);
+  if(perf){
+   const active=perf.frame(now,steps,measuring&&state.phase==='live');
+   perf.measuring=sampleCost&&active
+  }
+  ui.showHUD();
   if(view.screen==='play'&&state.contactLab?.duel)Rink.scrumPanel.show()
  }
  if(view.screen!=='play')motion.reset();
  if(perf&&view.screen!=='play')perf.stop('interrupted');
- if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();
+ if(perf?.measuring){
+  perf.models=perf.visible=0;
+  const paint=performance.now();
+  lens.render();
+  perf.cost(beginCost,paint,performance.now(),perf.models,perf.visible);
+  perf.measuring=false
+ }else if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();
  if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }

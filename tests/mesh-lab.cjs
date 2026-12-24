@@ -16,14 +16,19 @@ const built=scripts('Led_Rev_05.06b.html');
 const variants={base:[mesh,players],candidate:[built.find(s=>s.includes('Rink.mesh=(()=>')),built.find(s=>s.includes('Rink.players=(()=>'))]};
 assert.equal(built.length,sources.length);
 const profiles={pc:[1920,1080,1,false],mobile:[390,844,2,true],p60:[375,690,2,true]};
-function setup(profile,variant,mode,bundle){
+function setup(profile,variant,mode,bundle,environment={}){
  const [w,h,dpr,mobile]=profiles[profile],pixels=createHash('sha256');
+ const shapes=Object.fromEntries(Array.from(read('index.html').matchAll(/<path id="(letters|dots)"[^>]* d="([^"]+)"/g),m=>[m[1],m[2]]));
  const nodes=new Map(),storage=new Map(),canvas=createCanvas(1,1);
  const element=()=>({hidden:false,style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){}},
   getContext:()=>({}),getAttribute:()=>'',setAttribute(){},addEventListener(){},setPointerCapture(){},
   querySelector:()=>null,querySelectorAll:()=>[],lastChild:{append(){},remove(){}}});
  function el(id){
-  if(!nodes.has(id))nodes.set(id,element());
+  if(!nodes.has(id)){
+   const node=element();
+   if(shapes[id])node.getAttribute=name=>name==='d'?shapes[id]:'';
+   nodes.set(id,node)
+  }
   return nodes.get(id)
  }
  nodes.set('rink',Object.assign(canvas,element(),{getContext:canvas.getContext.bind(canvas)}));
@@ -62,7 +67,7 @@ function setup(profile,variant,mode,bundle){
  const win={addEventListener(){},requestAnimationFrame:()=>1};
  const args={innerWidth:w,innerHeight:h,devicePixelRatio:dpr,window:win,Path2D,document:doc,
   matchMedia:q=>({matches:mobile&&q.includes('coarse')}),navigator:{getGamepads:()=>[]},
-  localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},counts};
+  localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},counts,...environment};
  let [geometry,models]=variants[variant];
  if(mode==='count'){
   geometry=geometry.replace('const axis=sub(b,a),len=','counts.forms++;const axis=sub(b,a),len=')
@@ -88,7 +93,7 @@ function setup(profile,variant,mode,bundle){
   Function('Rink','document',mesh+'\n;'+players)(local,doc);
   return local
  }
- return {g,play,ctx,win,canvas,mobile,counts,pixels,extra,mark:i=>{active=i},pending:()=>buffer}
+ return {g,play,ctx,win,doc,canvas,mobile,counts,pixels,extra,mark:i=>{active=i},pending:()=>buffer}
 }
 async function trial({variant='base',profile='pc',n=5,side=false,mode='math',scene='crease',stride=18,repeat=1,names=['base','candidate']}={}){
  const {g,play,ctx,canvas,mobile,counts,pixels,extra,mark,pending}=setup(profile,variant,mode);

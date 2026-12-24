@@ -82,6 +82,7 @@ function menu(move,press,now,lr){
   else if(view.screen==='cup')Rink.cupPanel.back();
   else if(view.screen==='difficulty')ui.pauseGame();
   else if(view.screen==='pace')ui.closePace();
+  else if(view.screen==='graphics')ui.closeGraphics();
   else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();
   else if(['ruleSchool','ruleCall','ruleCompare'].includes(view.screen))Rink.ruleSchool.back();
   else if(['rules','ruleGuide','ruleConfirm'].includes(view.screen))Rink.rulePanel.back();

@@ -28,7 +28,7 @@ function readPreference(key,options,alt){
 function remember(key,value){
  try{localStorage.setItem(key,value);return true}catch{return false}
 }
-let temporaryPlan=false,temporaryLevel=false,temporaryPace=false;
+let temporaryPlan=false,temporaryLevel=false,temporaryPace=false,temporaryGraphics=false;
 const paces={
  slow:{name:'Медленная',rate:.5,tag:'0,5×',hint:'Вдвое больше времени на выбор действия.'},
  regular:{name:'Обычная',rate:.75,tag:'0,75×',hint:'На треть больше времени для решения.'},
@@ -55,7 +55,7 @@ function frameNote(){
  return '<div class="frameNote"><b>За '+num(q.ms/1000)+' с игры · '+Math.round(q.fps)+' кадр/с</b>'+
   '<br>Без шага физики · '+q.zero+' из '+q.frames+' кадров'+
   '<br>95% интервалов до '+num(q.p95)+' мс · 99% до '+num(q.p99)+' мс'+
-  '<small>Между шагами физики игра плавно перемещает модели и шайбу.</small></div>'
+  '<small>Графика · '+quality.label+' · '+view.can.width+'×'+view.can.height+'<br>Интерполяция движения включена.</small></div>'
 }
 function paceMenu(){
  pacePaused=view.screen==='pause';view.screen='pace';$('home').hidden=true;
@@ -69,8 +69,35 @@ function paceMenu(){
 }
 setPace(readPreference(paceKey,paces,'regular'),false);
 $('pace').onclick=paceMenu;
+const quality=Rink.quality,graphicsKey='led.graphics.v1';
+// Прямая ссылка для парных замеров. Она не записывает выбор в профиль.
+const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.match(/^\?quality=(120|60|full|auto)$/);
+quality.set(testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
+let graphicsPaused=false;
+function closeGraphics(){
+ if(graphicsPaused){pauseGame();$('panel').querySelector?.('.pauseGraphics')?.focus?.()}
+ else{view.screen='home';$('shade').hidden=true;$('home').hidden=false;$('graphics').focus?.()}
+}
+function graphicsMenu(){
+ graphicsPaused=view.screen==='pause';view.screen='graphics';$('home').hidden=true;
+ const help={
+  auto:'Старт с профилем 120. Если игра долго идёт медленнее 56 кадров/с, включается экономный режим.',
+  '120':'Сохраняет чёткость площадки. Детализация хоккеистов зависит от их размера на экране.',
+  '60':'Снижает разрешение сцены и моделей для слабых устройств.',
+  full:'Исходная детализация моделей и площадки, как в 05.06c.'
+ };
+ panels('Графика','Сейчас · '+quality.label+'. Числа обозначают цель в кадрах за секунду. Частота зависит от устройства и браузера.'+
+  (temporaryGraphics?' Настройка действует до закрытия страницы.':''),[
+  ...['auto','120','60','full'].map(id=>[quality.names[id]+(quality.choice===id?'  ✓':''),
+   ()=>{quality.set(id);temporaryGraphics=!remember(graphicsKey,id);preferenceHint();closeGraphics()},
+   quality.choice===id?'activeLevel':'',help[id]]),
+  ['Назад',closeGraphics,'muted']
+ ]);
+ $('panel').querySelector?.('.activeLevel')?.focus?.({preventScroll:true})
+}
+$('graphics').onclick=graphicsMenu;
 function preferenceHint(){
- $('levelTip').textContent=levelHints[state.difficulty]+(temporaryPlan||temporaryLevel||temporaryPace?' Настройки действуют до закрытия страницы.':'')
+ $('levelTip').textContent=levelHints[state.difficulty]+(temporaryPlan||temporaryLevel||temporaryPace||temporaryGraphics?' Настройки действуют до закрытия страницы.':'')
 }
 function setLevel(level,save=true){
  if(!Object.hasOwn(levels,level))level='normal';
@@ -215,7 +242,7 @@ addEventListener('keydown',e=>{
   }
   return
  }
- if(!['injury','cup','roster','dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','scrumMenu','scrum','bench','benchDrills','strategy','specialPlan','difficulty','pace','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!['injury','cup','roster','dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','scrumMenu','scrum','bench','benchDrills','strategy','specialPlan','difficulty','pace','graphics','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
  const step=({ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,Tab:e.shiftKey?-1:1})[e.code];
  if(!step)return;
  const buttons=Array.from($('panel').querySelectorAll('button'));
@@ -497,7 +524,8 @@ function panels(title,blurb,options,tag=document.title){
  const list=panel.lastChild;
  if(view.screen==='pause'&&!view.demonstrating&&!state.dekeDrill?.demo){
   const p=paces[view.pace];
-  options.splice(1,0,['Скорость · '+p.name+' · '+p.tag,paceMenu,'pausePace'])
+  options.splice(1,0,['Скорость · '+p.name+' · '+p.tag,paceMenu,'pausePace'],
+   ['Графика · '+quality.label,graphicsMenu,'pauseGraphics'])
  }
  options.forEach(([text,fn,style='',hint=''])=>{
   const b=document.createElement('button');b.className='btn '+style;
@@ -697,5 +725,5 @@ function teachPass(){
  }
 }
 
-Object.assign(Rink.ui, { levels, setLevel, clearInput, write, showHUD, panels, startGame, lobby, practices, toggleSound, help, pauseGame, resumeGame, redo, teachPass, closePlan, closePace });
+Object.assign(Rink.ui, { levels, setLevel, clearInput, write, showHUD, panels, startGame, lobby, practices, toggleSound, help, pauseGame, resumeGame, redo, teachPass, closePlan, closePace, closeGraphics });
 })();

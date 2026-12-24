@@ -111,6 +111,34 @@ function project(x,y,z=0){
   const [u,ys,depth]=camSpace(x,y,z);
   return projectCS(u,ys,depth);
 }
+// За одной границей должны оказаться все вершины выпуклой оболочки.
+// Проверка до деления на глубину. На ближней плоскости оставляем исходное отсечение.
+function outside(x,y,z,pad){
+  const dx=x-worldX,dy=y-worldY,v=dx*sinY+dy*cosY;
+  const depth=v*Z+z*Y;
+  if(depth>D_clip)return 0;
+  const sp=1-depth*invD,u=(dx*cosY-dy*sinY)*k,h=(v*Y-z*Z)*k;
+  return (u<(-cx-pad)*sp?1:u>(W-cx+pad)*sp?2:0)|
+         (h<(-cy-pad)*sp?4:h>(H-cy+pad)*sp?8:0)
+}
+function hiddenPanel(a,b,low,high,pad){
+  let bits=outside(a.x,a.y,low,pad);
+  if(!bits)return false;
+  bits&=outside(b.x,b.y,low,pad);
+  if(!bits)return false;
+  return !!(bits&outside(a.x,a.y,high,pad)&outside(b.x,b.y,high,pad))
+}
+function visibleBoard(a,b){
+  // Включаем верхнюю ступень стекла и текст рекламной вставки.
+  return !hiddenPanel(a,b,0,11.5,Math.max(16,k*2.5))
+}
+function hiddenBox(x0,y0,x1,y1,h,pad){
+  let bits=outside(x0,y0,0,pad)&outside(x1,y1,0,pad);
+  if(!bits)return false;
+  bits&=outside(x0,y1,0,pad)&outside(x1,y0,0,pad);
+  if(!bits||!h)return !!bits;
+  return !!(bits&outside(x0,y0,h,pad)&outside(x1,y1,h,pad)&outside(x0,y1,h,pad)&outside(x1,y0,h,pad))
+}
 // Точная аналитическая обратная проекция экран -> плоскость льда (z=0)
 function inverseIce(sx,sy){
   if(Y<0.015)return null;
@@ -195,11 +223,27 @@ function drawIceCircle(cx,cy,r,fill,stroke,lwFt=1/6,segs=48){
   if(fill){c.fillStyle=fill;c.fill();}
   if(stroke){c.strokeStyle=stroke;c.lineWidth=pxW;c.stroke();}
 }
+// Кэшируем только статические координаты разметки в футах. Ракурс может
+// меняться каждый кадр. Рисунки катка и движущихся объектов здесь не хранятся.
+const lineGeometry=[],circleGeometry=[];
+let lineIndex,circleIndex;
+function fixedCircle(x,y,r,fill,stroke,width,n){
+  const i=circleIndex++;
+  if(hiddenBox(x-r,y-r,x+r,y+r,0,k+4))return;
+  const pts=circleGeometry[i]||=iceCirclePts(x,y,r,n).map(([a,b])=>[a,b,0]);
+  fillPoly3D(pts,fill,stroke,Math.max(1,width*k*project(x,y).sp))
+}
 function drawIceLine(x0,y0,x1,y1,stroke,lwFt=1/6){
-  // Проецируем обе кромки полосы. Толщина на льду одинакова вдоль обеих осей.
-  const dx=x1-x0,dy=y1-y0,ratio=lwFt*.5/(Math.hypot(dx,dy)||1);
-  const u=-dy*ratio,v=dx*ratio;
-  fillPoly3D([[x0-u,y0-v,0],[x1-u,y1-v,0],[x1+u,y1+v,0],[x0+u,y0+v,0]],stroke);
+  const i=lineIndex++;
+  if(hiddenBox(Math.min(x0,x1)-1,Math.min(y0,y1)-1,Math.max(x0,x1)+1,Math.max(y0,y1)+1,0,4))return;
+  let points=lineGeometry[i];
+  if(!points){
+    // Проецируем обе кромки полосы. Толщина на льду одинакова вдоль обеих осей.
+    const dx=x1-x0,dy=y1-y0,ratio=lwFt*.5/(Math.hypot(dx,dy)||1);
+    const u=-dy*ratio,v=dx*ratio;
+    points=lineGeometry[i]=[[x0-u,y0-v,0],[x1-u,y1-v,0],[x1+u,y1+v,0],[x0+u,y0+v,0]]
+  }
+  fillPoly3D(points,stroke);
   if(lwFt*k*Y<1)strokeLine3D(x0,y0,0,x1,y1,0,stroke,.72,'butt')
 }
 function isInnerFacing(x,y,nx,ny){
@@ -227,6 +271,7 @@ function drawArenaBackdrop(){
       // Отбираем дальние участки (чьи внутренние нормали смотрят в сторону камеры)
       if(!isInnerFacing((a.x+b.x)*.5,(a.y+b.y)*.5,a.nx,a.ny))continue;
       const z0=ring.z-2.5,z1=ring.z;
+      if(hiddenPanel(a,b,z0,z1,Math.max(6,k*3.3)))continue;
       fillPoly3D(
         [[a.x,a.y,z0],[b.x,b.y,z0],[b.x,b.y,z1],[a.x,a.y,z1]],
         ring.col,'rgba(64,95,126,0.22)',0.8
@@ -245,16 +290,19 @@ function drawArenaBackdrop(){
   }
 }
 
-function drawLogoOnIce(polys,fill){
-  const csList=polys.map(poly=>poly.map(([px,py])=>{
+function logoPaths(polys,side){
+  return polys.map(poly=>poly.map(([px,py])=>{
     // Переводим координаты SVG (360×152, skew -12°) в центр льда (0, 100)
     const lx=(px-149)*0.062;
     const ly=(py-72)*0.062;
     const sx=lx-ly*0.21;
     const sy=ly;
     // Поворот вместе с камерой, чтобы логотип читался горизонтально и в «За воротами», и «С трибуны»
-    return sideCam?[sy,100-sx,0]:[sx,100+sy,0];
+    return side?[sy,100-sx,0]:[sx,100+sy,0];
   }));
+}
+const logo=[false,true].map(side=>[logoPaths(LOGO_LETTER_POLYS,side),logoPaths(LOGO_DOT_POLYS,side)]);
+function drawLogoOnIce(csList,fill){
   c.beginPath();
   for(const poly of csList){
     const cs=clipPolyNear(poly);
@@ -295,14 +343,18 @@ function drawIceAndMarkings(){
   c.lineWidth=1;
   c.strokeStyle='rgba(70,115,152,0.08)';
   c.beginPath();
+  const economy=Rink.quality.active==='60';
   for(let i=0;i<SCRATCHES.length;i++){
     const s=SCRATCHES[i];
     const p0=project(s[0],s[1],0),p1=project(s[2],s[3],0);
-    if(p0.clipped||p1.clipped)continue;
+    if(p0.clipped||p1.clipped||economy&&(
+      (p0.sx<-3&&p1.sx<-3)||(p0.sx>W+3&&p1.sx>W+3)||
+      (p0.sy<-3&&p1.sy<-3)||(p0.sy>H+3&&p1.sy>H+3)))continue;
     c.moveTo(p0.sx,p0.sy);c.lineTo(p1.sx,p1.sy);
   }
   c.stroke();
 
+  lineIndex=circleIndex=0;
   const red='#d63d52',blue='#1e6eb4';
   // Центральная красная линия (12″ = 1 фт) с шашками
   drawIceLine(-RH,100,RH,100,red,1.0,20);
@@ -316,11 +368,11 @@ function drawIceAndMarkings(){
     c.strokeStyle=red;c.lineWidth=Math.max(1,1/6*k*project(-RH,100,0).sp);c.stroke();
   }
   // Центральный круг (R=15 фт) + точка (Ø 12″)
-  drawIceCircle(0,100,15,null,blue,1/6,52);
-  drawIceCircle(0,100,0.5,blue,null,0,16);
+  fixedCircle(0,100,15,null,blue,1/6,52);
+  fixedCircle(0,100,0.5,blue,null,0,16);
   // Векторный логотип «ЛЁД» по центру в точной перспективе
-  drawLogoOnIce(LOGO_LETTER_POLYS,'rgba(25,73,117,0.24)');
-  drawLogoOnIce(LOGO_DOT_POLYS,'rgba(213,53,67,0.38)');
+  drawLogoOnIce(logo[+sideCam][0],'rgba(25,73,117,0.24)');
+  drawLogoOnIce(logo[+sideCam][1],'rgba(213,53,67,0.38)');
 
   // Обе зоны НХЛ (синие линии на 75 фт, линии ворот на 11 фт, круги, усы, трапеция, площадь ворот)
   for(let end=0;end<2;end++){
@@ -333,12 +385,12 @@ function drawIceAndMarkings(){
     // Трапеция НХЛ (22 фт по линии ворот, 28 фт у борта)
     for(const d of [-1,1])drawIceLine(d*11,mapY(11),d*14,mapY(0),red,1/6,4);
     // Нейтральные точки (5 фт от синей линии)
-    for(const d of [-1,1])drawIceCircle(d*22,mapY(80),1.0,red,red,0.06,20);
+    for(const d of [-1,1])fixedCircle(d*22,mapY(80),1.0,red,red,0.06,20);
     // Торцевые круги (R=15 фт, центры ±22, 31)
     for(const d of [-1,1]){
       const cx=d*22,cy=mapY(31);
-      drawIceCircle(cx,cy,15,null,red,1/6,44);
-      drawIceCircle(cx,cy,1.0,red,red,0.06,20);
+      fixedCircle(cx,cy,15,null,red,1/6,44);
+      fixedCircle(cx,cy,1.0,red,red,0.06,20);
       // L-метки и «усы»
       for(const b of [-1,1]){
         for(const f of [-1,1]){
@@ -433,6 +485,7 @@ function drawNetShadow(t){
 function netPart(t,part){
   const sy=Rink.dir(t),gy=Rink.own(t)/FT;
   const a=Rink.N/FT,h=Rink.flight.barZ/FT;
+  if(hiddenBox(-a,gy,a,gy-sy*netDepth/FT,h,k+6))return;
   const wAt=(x,y,z)=>[x,gy+y*sy,z];
   const pRef=project(0,gy,2);
   const wS=size=>Math.max(1,size*k*pRef.sp);
@@ -533,5 +586,5 @@ function oval(g,x,y,rx,ry,fill,stroke,w=1){
 }
 
 return {frame,camSpace,project,inverseIce,drawArenaBackdrop,drawIceAndMarkings,drawNetShadow,netPart,
- drawBoardSegment,isInnerFacing,drawPuckAndMarker,RINK_LOOP,fillPoly3D,iceCirclePts,strokeLine3D,drawIceCircle,oval};
+ drawBoardSegment,visibleBoard,isInnerFacing,drawPuckAndMarker,RINK_LOOP,fillPoly3D,iceCirclePts,strokeLine3D,drawIceCircle,oval};
 })();

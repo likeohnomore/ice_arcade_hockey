@@ -20,14 +20,17 @@ Rink.mesh=(()=>{
   return add(add(a,u,along),unit(add(pole,u,-dot(u,pole))),reach)
  }
  const canv=document.createElement('canvas'),ctx=canv.getContext('2d');
- let W,H,scale,frame,pixel,depth,top,left,rightEdge,bottom;
+ let W,H,scale,frame,pixel,depth,top,left,rightEdge,bottom,outline;
  const points=Array.from({length:64},()=>new Float32Array(4));
  const circles={};
  function begin(optics=Rink.view.optics){
   ({Y,Z,sinY,cosY,qx,qy,qz,clipLocal}=optics);
-  const rate=3;
+  const rate=Rink.quality.scale(optics);
   if(scale!==rate){
-   scale=rate;W=canv.width=152*scale;H=canv.height=166*scale;
+   scale=rate;
+   // Один рабочий холст на всех игроков. Тоньше кромка в меньшем буфере.
+   outline=(round(199*scale/3)<<24)|0x2d1809;
+   W=canv.width=152*scale;H=canv.height=166*scale;
    frame=ctx.createImageData(W,H);pixel=new Uint32Array(frame.data.buffer);
    depth=new Float32Array(W*H);depth.fill(-1000)
   }else if(bottom>=top){
@@ -46,7 +49,7 @@ Rink.mesh=(()=>{
    for(let j=yy*W+lo,end=yy*W+hi;j<=end;j++){
     const z=db[j];
     if(z===-1000){
-     if(db[j-1]>-999||db[j+1]>-999||db[j-W]>-999||db[j+W]>-999)arr[j]=0xc72d1809;
+     if(db[j-1]>-999||db[j+1]>-999||db[j-W]>-999||db[j+W]>-999)arr[j]=outline;
     }else if(db[j-W]>z+4||db[j-1]>z+4){
      const n=arr[j];arr[j]=0xff000000|((n&0xfcfcfc)>>>2)+((n&0xfefefe)>>>1)
     }

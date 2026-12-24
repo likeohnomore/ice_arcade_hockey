@@ -6,6 +6,32 @@
  const warm=10000,target=60000,limit=150000;
  let match,run,last,wasLive,progress;
  let player,disc,x,y,px,py,pz;
+ let samples,sequence=0;
+ // Отдельные выборки времени кода. Ожидание дисплея и завершение GPU сюда не входят.
+ function probe(){
+  return run?.status==='running'&&wasLive&&++sequence%11===0
+ }
+ function cost(start,paint,end,models,visible){
+  if(!samples)return;
+  samples.push([paint-start,end-paint,models,visible])
+ }
+ function costs(){
+  const stats={samples:samples.length};
+  if(!samples.length)return stats;
+  for(const [i,name] of ['beforeRenderMs','renderMs','modelsMs','visibleModels'].entries()){
+   const a=samples.map(r=>r[i]).sort((a,b)=>a-b);
+   stats[name]={mean:a.reduce((x,y)=>x+y,0)/a.length,p95:a[Math.ceil(.95*a.length)-1]}
+  }
+  return stats
+ }
+ function profile(active){
+  const q=run.quality,l=q.segments.at(-1),id=Rink.quality.active;
+  const scale=Rink.quality.scale(Rink.camera.display());
+  if(!l||l.id!==id||l.scale!==scale){
+   q.segments.push({from:run.rows.length,id,scale,canvas:[v.can.width,v.can.height],dpr:v.dpr,live:0})
+  }
+  if(active)q.segments.at(-1).live++
+ }
  // Считаем изменения координат на льду. Один лишь поворот камеры не даёт прироста.
  function track(active,steps){
   const u=Rink.motion.at(s.user),p=Rink.motion.at(s.p),q=run.motion;
@@ -26,12 +52,13 @@
   player=s.user;disc=s.p;x=u.x;y=u.y;px=p.x;py=p.y;pz=p.z
  }
  function start(){
-  match=s.events;
+  match=s.events;samples=[];sequence=0;
   const p=profiles.current();
   run={version:document.querySelector('.revision').textContent,source:'requestAnimationFrame',
    rate:v.playRate,players:s.skaterCount,clubs:s.clubs?.map(c=>c.id),rules:s.rules.rulesetId,
    camera:[profiles.key(),p.mode,p.zoom,p.tilt,p.persp,p.diag],device:v.device,
    canvas:[v.can.width,v.can.height],dpr:v.dpr,muted:v.muted,
+   quality:{choice:Rink.quality.choice,segments:[]},
    motion:{interpolated:0,zero:0,comparable:0,playerMoved:0,puckMoved:0,eitherMoved:0},
    warmMs:0,activeMs:0,elapsedMs:0,status:'warming',columns:['intervalMs','steps','live'],rows:[]};
   last=null;wasLive=false;progress=''
@@ -47,7 +74,7 @@
   }
   if(!run||match!==s.events)start();
   if(document.hidden)return stop('hidden');
-  if(run.rate!==v.playRate||run.device!==v.device||run.muted!==v.muted||
+  if(run.quality.choice!==Rink.quality.choice||run.rate!==v.playRate||run.device!==v.device||run.muted!==v.muted||
    profiles.key()!==run.camera[0]||profiles.current().mode!==run.camera[1])return stop('settings');
   if(!['warming','running'].includes(run.status))return;
   const ms=last===null?0:now-last,active=live&&wasLive;
@@ -59,10 +86,13 @@
    if(run.warmMs>=warm)run.status='running';
    return
   }
+  if(!run.rows.length){run.canvas=[v.can.width,v.can.height];run.dpr=v.dpr}
+  profile(active);
   run.rows.push([ms,steps,+active]);run.elapsedMs+=ms;
   if(active)run.activeMs+=ms;
   if(run.activeMs>=target)stop('complete');
-  else if(run.elapsedMs>=limit)stop('timeout')
+  else if(run.elapsedMs>=limit)stop('timeout');
+  return active
  }
  function summary(live){
   const times=[],late={};
@@ -83,10 +113,10 @@
    zeroPct:100*zero/times.length,over50ms:times.filter(x=>x>50).length,late}
  }
  function save(){
-  const data={...run,all:summary(false),live:summary(true)};
+  const data={...run,costs:costs(),all:summary(false),live:summary(true)};
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  link.download='Led_05.06c_'+Date.now()+'.json';
+  link.download='Led_05.06d_'+Date.now()+'.json';
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
  function options(){
@@ -99,5 +129,5 @@
    ['Новый замер',()=>{run=null;Rink.ui.resumeGame()},'perfStart',
     'С начала игры или после этой кнопки · 10 с прогрева и 60 с чистой игры. Пауза прерывает запись.']]
  }
- Rink.main.perf={frame,stop,options}
+ Rink.main.perf={frame,stop,options,probe,cost,measuring:false,models:0,visible:0}
 })();
