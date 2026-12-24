@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {boot,storage}=require('./fixture.cjs');
 const {setup,scripts}=require('./mesh-lab.cjs');
-const bundle=scripts('Led_Rev_05.06e.3.html');
+const bundle=scripts('Led_Rev_05.06f.html');
 function menu(){
  storage.clear();
  const {game:g,el,key,items,ctx}=boot(375,690,true);
@@ -57,7 +57,7 @@ async function recording(choice){
  loop(0);
  for(let j=1;j<=7000;j++)loop(j*10);
  g.main.perf.options()[0][1]();
- assert.match(link.download,/^Led_05\.06e\.3_/);
+ assert.match(link.download,/^Led_05\.06f_/);
  const data=JSON.parse(await require('node:buffer').resolveObjectURL(link.href).text());
  URL.revokeObjectURL(link.href);
  assert.ok(marked);
@@ -66,19 +66,22 @@ async function recording(choice){
  assert.equal(data.cadence.samples[0].at(-1),10);
  assert.deepEqual(data.cadence.runsNear60,[]);
  assert.equal(data.status,'complete');assert.equal(data.live.frames,6000);
- const r=data.renderer;
- assert.equal(r.requested,g.renderer.id);assert.equal(r.frames,data.live.frames);
+ const r=data.renderer,low=choice==='60',frames=low?3600:6000;
+ assert.equal(data.render.frames,frames);assert.equal(data.render.hz,low?60:100);
+ assert.equal(data.render.skipped,6000-frames);assert.equal(data.quality.segments[0].limitHz,low?60:null);
+ assert.equal(data.rows.filter(r=>r[3]).length,frames);
+ assert.equal(r.requested,g.renderer.id);assert.equal(r.frames,frames);
  assert.equal(Object.values(r.paths).reduce((a,b)=>a+b),r.frames);
  assert.ok(r.models>0);assert.equal(r.models,r.sprites+r.cpuModels+r.webglModels);
  if(r.requested==='webgl2'){assert.equal(r.reason,'unavailable');assert.equal(r.cpuModels,r.models)}
  else{assert.ok(r.sprites>0);assert.ok(r.peakSpriteBytes<=8*1024*1024)}
- assert.equal(data.live.rafHz,100);assert.equal(data.motion.zero,600);
- assert.equal(data.motion.eitherMoved,600);assert.equal(data.quality.choice,choice);
+ assert.equal(data.live.rafHz,100);assert.equal(data.motion.zero,low?0:600);
+ assert.equal(data.motion.eitherMoved,low?0:600);assert.equal(data.quality.choice,choice);
  assert.equal(data.quality.segments.length,1);const record=data.quality.segments[0];
  assert.equal(record.live,6000);assert.equal(record.id,choice==='auto'?'120':choice);
  assert.equal(record.scale,choice==='60'?1.5:choice==='full'?3:2);
  assert.deepEqual(data.canvas,choice==='60'?[563,1035]:[750,1380]);
- assert.equal(data.costs.samples,Math.floor(6000/11));
+ assert.equal(data.costs.samples,Math.floor(frames/11));
  assert.ok(data.costs.visibleModels.mean>0);assert.ok(data.costs.renderMs.mean>=data.costs.modelsMs.mean);
  const perf=g.main.perf;
  g.ui.resumeGame=()=>{};

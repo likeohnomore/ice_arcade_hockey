@@ -72,9 +72,9 @@ $('pace').onclick=paceMenu;
 const quality=Rink.quality,graphicsKey='led.graphics.v1';
 // Прямая ссылка для парных замеров. Она не записывает выбор в профиль.
 const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.match(/^\?quality=(120|60|full|auto)(?:&transfer=(?:bitmap|direct))?$/);
-// Можно сыграть на низких без включения замеров и без записи в localStorage.
-const lowLink=globalThis.location?.search==='?quality=60';
-quality.set(lowLink?'60':testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
+// Можно сыграть на выбранном профиле без включения замеров и без записи в localStorage.
+const quickProfile=globalThis.location?.search?.match(/^\?quality=(120|60)$/);
+quality.set(quickProfile?quickProfile[1]:testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
 let graphicsPaused=false;
 function closeGraphics(){
  if(graphicsPaused){pauseGame();$('panel').querySelector?.('.pauseGraphics')?.focus?.()}
@@ -83,12 +83,12 @@ function closeGraphics(){
 function graphicsMenu(){
  graphicsPaused=view.screen==='pause';view.screen='graphics';$('home').hidden=true;
  const help={
-  auto:'Старт с профилем «Высокие». Если игра долго идёт медленнее 56 кадров/с, включается экономный режим.',
-  '120':'Чёткая площадка и модели с учётом их размера на экране. Цель на быстрых экранах — 120 кадров/с.',
-  '60':'Серо-голубой лёд без следов коньков. Упрощённые модели вдали и пониженное разрешение.',
-  full:'Исходная детализация моделей и площадки, как в 05.06c.'
+  auto:'Старт на высоких. При длительном снижении частоты ниже 56 кадров/с игра включает экономный режим до 60 кадров/с.',
+  '120':'Детальная арена и модели. Частота экрана без лимита игры, включая 120 и 144 Гц.',
+  '60':'До 60 кадров/с. Мягкий лёд без следов коньков, упрощённые модели вдали.',
+  full:'Полная детализация площадки и моделей. Частота экрана без лимита игры.'
  };
- panels('Графика','Сейчас · '+quality.label+'. Частота зависит от устройства и браузера.'+
+ panels('Графика','Сейчас · '+quality.label+'. Частота кадров не меняет темп матча.'+
   (temporaryGraphics?' Настройка действует до закрытия страницы.':''),[
   ...['auto','120','60','full'].map(id=>[quality.names[id]+(quality.choice===id?'  ✓':''),
    ()=>{quality.set(id);temporaryGraphics=!remember(graphicsKey,id);preferenceHint();closeGraphics()},

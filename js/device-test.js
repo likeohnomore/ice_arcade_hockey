@@ -82,7 +82,7 @@
     fields:['tick','phase','score0','score1','puckXYZ','skatersXY','keepersXY'],coordinateScale:100},
    checks:{sameViewport,commonCheckpoints:common,sameEpisode,
     directVsBitmap:paired?null:comparable,geometryPair:paired?matched:null},
-   runs,partial},'Led_05.06e.3_Honor10_low_'+(paired?'F0_F':'ABCDEF')+(complete?'':'_partial'))
+   runs,partial},'Led_05.06f_Honor10_low_'+(paired?'F0_F':'ABCDEF')+(complete?'':'_partial'))
  }
  function menu(reason=''){
   v.screen='deviceTest';v.can.hidden=true;
@@ -97,14 +97,14 @@
   if(runs.length||partial)buttons.push(['Сохранить JSON',save,next?'':'hot',next?'Неполная серия':paired?'Оба матча одним файлом':'Все 6 тестов одним файлом']);
   const rows=cases.map((c,i)=>{
    const r=runs[i];
-   return '<div><b>'+c.id+'</b><span>'+c.label+'</span><strong>'+(r?num(r.live.rafHz)+(r.routeOK===false?' *':''):'')+'</strong></div>'
+   return '<div><b>'+c.id+'</b><span>'+c.label+'</span><strong>'+(r?num(r.render?.hz??r.live.rafHz)+(r.routeOK===false?' *':''):'')+'</strong></div>'
   }).join('');
   const warning=runs.some(r=>r.routeOK===false)?'<small>* Способ вывода изменился. Подробности в JSON.</small>':'';
   const note=next?(reason?reason+(runs.length?' Завершённые тесты сохранены во вкладке.':''):
    'Оставь телефон вертикально. Не сворачивай Chrome и не касайся экрана. В серии A–F первые два теста идут без поля.'):
-   'Частота вызовов браузера в секунду. Сохрани файл до закрытия страницы.';
+   'Частота отрисовки в кадрах/с. В A и B — вызовы браузера в секунду. Сохрани файл до закрытия страницы.';
   ui.panels(next?'Диагностика 60 FPS':'Серия готова',note+'<div class="benchRows">'+rows+'</div>'+warning,buttons,
-   'Лёд · 05.06e.3 · Honor 10 · Экономный · '+runs.length+' из '+cases.length);
+   'Лёд · 05.06f · Honor 10 · Экономный · '+runs.length+' из '+cases.length);
   $('panel').querySelector?.('.hot')?.focus?.({preventScroll:true})
  }
  function pause(){

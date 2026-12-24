@@ -48,7 +48,7 @@ async function trial(build){
  return {frames,models,area,draws,triangles,bytes,vram,tex,geometry:hash.digest('hex')}
 }
 (async()=>{
- const a=await trial('d.6'),b=await trial('e.3');
+ const a=await trial('d.6'),b=await trial('f');
  for(const key of ['frames','models','triangles','bytes','geometry'])assert.equal(a[key],b[key]);
  assert.ok(a.frames>0&&a.models>0&&b.area<=a.area*320*152/(288*152)&&a.draws===b.draws);
  assert.equal(b.vram,4);assert.equal(b.tex,2);

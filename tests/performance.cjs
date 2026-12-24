@@ -22,7 +22,7 @@ function integer(name,fallback,min,max){
 }
 const suite=pick('suite',['pilot','native','clock','budget'],'pilot');
 const seconds=integer('seconds',suite==='native'?30:5,1,100),warm=integer('warm',3,1,12),repeat=integer('repeat',1,1,10);
-const file=path.resolve(argv.file||path.join(__dirname,'../Led_Rev_05.06e.3.html'));
+const file=path.resolve(argv.file||path.join(__dirname,'../Led_Rev_05.06f.html'));
 const dest=path.resolve(argv.out||('perf-'+Date.now()+'.json'));
 if(fs.existsSync(dest))throw Error('Укажи новый --out, файл уже есть: '+dest);
 const presets={

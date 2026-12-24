@@ -26,12 +26,12 @@ function sample(a,record){
  assert.ok(s.geometryMs>0);
  const count=trace.calls.find(e=>e[0]==='drawArraysInstanced').at(-1);
  assert.ok(count>0);
- assert.equal(s.compactModels||0,a.build==='e.3'&&!a.control?count:0);
+ assert.equal(s.compactModels||0,a.build==='f'&&!a.control?count:0);
  if(!record)return;
  a.models+=count;a.reduced+=s.compactModels||0;a.triangles+=s.triangles;a.bytes+=s.uploadBytes;
  a.times.push(s.geometryMs)
 }
-const builds=[load('e.2'),load('e.3'),load('e.3',true)];
+const builds=[load('e.2'),load('f'),load('f',true)];
 let frames=0;
 for(let t=1;t<=8800;t++){
  for(const {g} of builds){

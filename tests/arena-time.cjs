@@ -9,7 +9,7 @@ function load(id){
  g.ui.testMatch(5);g.renderer.prepare=()=>{};g.actors.draw=()=>{};
  return {g,ctx:app.ctx,id,ms:[]}
 }
-const old=load('05.06e.1'),next=load('05.06e.3');
+const old=load('05.06e.1'),next=load('05.06f');
 function render({g,ctx,ms},warm){
  const start=performance.now();
  g.camera.render();ctx.getImageData(0,0,1,1);

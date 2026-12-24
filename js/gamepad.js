@@ -96,7 +96,18 @@ function menu(move,press,now,lr){
   else if(view.screen==='example')available.at(-1).click()
  }else if(press(0)||press(9)&&view.screen!=='injury')selection.click()
 }
+// Внутри одного вызова браузера стики сохраняют отклонение.
+// Повторяем только преобразование координат, без новых нажатий.
+let axesReady=false,moveX=0,moveY=0,aimX=0,aimY=0;
+function projectAxes(){
+ if(!axesReady||state.phase==='whistle'||state.phase==='goal')return;
+ controls.setMotion(moveX,moveY);
+ const [ax,ay]=Rink.camera.inputVector(aimX,aimY);
+ const across=Rink.profiles.side?aimY:aimX;
+ controls.setAim(ax,ay,aimX||aimY?clamp(across*1.35,-1,1):null)
+}
 function poll(now){
+ axesReady=false;
  if(!enabled||document.hidden||!document.hasFocus()||!navigator.getGamepads)return;
  let pads;
  try{pads=Array.from(navigator.getGamepads()).filter(p=>p&&p.connected!==false&&p.buttons.length>=4)}
@@ -147,14 +158,12 @@ function poll(now){
    screen='';
    const x=Number(down('right'))-Number(down('left')),y=Number(down('down'))-Number(down('up'));
    const len=Math.hypot(x,y);
-   controls.setMotion(len?x/len:lx,len?y/len:ly);
+   moveX=len?x/len:lx;moveY=len?y/len:ly;aimX=rx;aimY=ry;axesReady=true;
+   projectAxes();
    // Допуск на неполный ход стика. Отпускаем ниже порога включения.
    view.padBoost=Rink.bind.casual&&!len&&Math.hypot(p.axes[0],p.axes[1])>=(view.padBoost?.76:.81);
    keys.run=view.padBoost||down('run')||state.mode==='free'&&down('shoot');
    keys.brake=down('brake')||state.mode==='free'&&down('pass');
-   const [ax,ay]=Rink.camera.vector(rx,ry);
-   const across=Rink.profiles.side?ry:rx;
-   controls.setAim(ax,ay,rx||ry?clamp(across*1.35,-1,1):null);
    if(state.mode!=='free'){
     // В защите каждая физическая кнопка имеет свой фронт. Одновременное
     // нажатие двух дублей всё равно даёт только одну команду.
@@ -175,5 +184,5 @@ function poll(now){
  }
 }
 addEventListener('gamepaddisconnected',e=>{samples.delete(e.gamepad.index);if(e.gamepad.index===active)disconnect()});
-Object.assign(Rink.pad,{poll,axis});
+Object.assign(Rink.pad,{poll,axis,projectAxes});
 })();

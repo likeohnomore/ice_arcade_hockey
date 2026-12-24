@@ -1,4 +1,4 @@
-// Профиль меняет только рабочие буферы и отрисовку. Частоту rAF задаёт браузер.
+// Профиль выбирает графику и частоту отрисовки. Шаг симуляции остаётся фиксированным.
 'use strict';
 Rink.quality=(()=>{
  const {view:v}=Rink;
@@ -47,6 +47,6 @@ Rink.quality=(()=>{
   if(active==='60')return px<=106?1.5:px<=154?2:2.5;
   return px<=65?1.5:px<=118?2:px<=153?2.5:3
  }
- return {names,set,observe,dpr,scale,get economy(){return active==='60'}, get choice(){return choice},get active(){return active},
+ return {names,set,observe,dpr,scale,get frameLimit(){return active==='60'?60:0},get economy(){return active==='60'}, get choice(){return choice},get active(){return active},
   get label(){return choice==='auto'?'Авто · '+names[active]:names[choice]}}
 })();

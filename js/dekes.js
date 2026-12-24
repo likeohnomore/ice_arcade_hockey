@@ -17,7 +17,8 @@ Rink.dekes=(()=>{
  // Восемь направлений для подсказок, кнопочных связок и клавиатуры.
  function axis(a){
   const screen=k.screenX!=null&&view.optics;
-  const yaw=screen?Math.atan2(view.optics.sinY,view.optics.cosY):0;
+  const ref=screen&&Rink.camera.controlsFrame();
+  const yaw=screen?Math.atan2(ref.sinY,ref.cosY):0;
   return {a,screen:!!screen,base:round(a+yaw)*PI/4}
  }
  function sector(b){
@@ -189,7 +190,7 @@ Rink.dekes=(()=>{
   }
   let a=course(m);
   if(turning){
-   const [vx,vy]=b.screen?Rink.camera.vector(cos(h.dir),sin(h.dir),m):[x,y];
+   const [vx,vy]=b.screen?Rink.camera.inputVector(cos(h.dir),sin(h.dir),m):[x,y];
    a=Math.atan2(vy,vx)
   }
   k.combo=null;

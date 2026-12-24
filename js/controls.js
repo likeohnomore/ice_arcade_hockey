@@ -22,7 +22,7 @@ function setMotion(x,y){
  // Поперечное отклонение для броска оставляем в координатах кнопок.
  // Поворот ТВ-камеры сам по себе не должен менять выбранную штангу.
  keys.screenX=x;keys.screenY=y;keys.across=Rink.profiles.side?y:x;
- [keys.x,keys.y]=lens.vector(x,y);
+ [keys.x,keys.y]=lens.inputVector(x,y);
  // В первом уроке с ТВ-камерой направление → на подсказке ведёт вдоль льда.
  // В матче и серии без подсказок остаётся обычная проекция на экран.
  const q=state.dekeDrill;
@@ -296,7 +296,7 @@ $('main').onpointermove=e=>{
  if(!g||view.buttonID!==e.pointerId||e.timeStamp-g.time>260||!keys.held||state.p.holder!==g.player)return;
  const dx=e.clientX-g.x,dy=e.clientY-g.y;
  if(hyp(dx,dy)<38)return;
- const [x,y]=lens.vector(dx,dy),s=g.player;
+ const [x,y]=lens.inputVector(dx,dy),s=g.player;
  const side=-Math.sin(s.face)*x+Math.cos(s.face)*y;
  if(Math.abs(side)<.65*hyp(x,y))return;
  view.shotGesture=null;keys.held=false;actions.trick(Math.sign(side))

@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {resolveObjectURL}=require('node:buffer');
 const {setup,scripts}=require('./mesh-lab.cjs');
-const bundle=scripts('Led_Rev_05.06e.3.html');
+const bundle=scripts('Led_Rev_05.06f.html');
 const fallback=process.argv.includes('--no-bitmap'),paired=process.argv.includes('--pair');
 function lab(search='?test=honor10',hash='#perf'){
  const saved=new Map([['led.graphics.v1','full'],['led.pace.v1','turbo'],['led.difficulty.v1','rookie'],
@@ -35,6 +35,9 @@ async function test(){
   const {g}=lab(search,hash);assert.equal(g.view.screen,'home');assert.equal(g.main.deviceTest,undefined);
   assert.equal(g.quality.choice,search.startsWith('?quality=')?'120':'full')
  }
+ const high=lab('?quality=120','');
+ assert.equal(high.g.quality.choice,'120');assert.equal(high.g.main.perf,undefined);
+ assert.ok(!high.writes.some(([key])=>key==='led.graphics.v1'));
  const quick=lab('?quality=60','');
  assert.equal(quick.g.quality.choice,'60');assert.equal(quick.g.view.screen,'home');
  assert.equal(quick.g.main.perf,undefined);

@@ -73,7 +73,7 @@ async function trial(build,scene,choice,side,n){
 (async()=>{
  try{
   for(const opt of [['crease','120',true,5],['breakout','full',false,5],['diagonal','60',true,3],['crease','60',true,5],['breakout','60',false,5],['saucer','120',false,5],['bench','120',true,5],['power','120',true,5],['return','120',true,5]]){
-   const a=await trial(opt[1]==='60'?'e.2':'d.6',...opt),b=await trial('e.3',...opt);
+   const a=await trial(opt[1]==='60'?'e.2':'d.6',...opt),b=await trial('f',...opt);
    for(const [i,p] of a.entries()){
     const q=b[i];assert.equal(q.tick,p.tick);
     let diff=0,strong=0,max=0,raw=0,rawMax=0;

@@ -1,4 +1,18 @@
-# Лёд — Аркадный хоккей · Rev 05.06e.3
+# Лёд — Аркадный хоккей · Rev 05.06f
+
+**Предрелизная альфа · 24 декабря 2026 года**
+
+[Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/) · [Высокие](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/?quality=120) · [Экономный · 60](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/?quality=60)
+
+[Автономная игра](Led_Rev_05.06f.html) · [Проверка игрового времени и графики](Performance_Rev_05.06f.md) · [План 69](Plan_Rev_05.06f-06_review_69.md)
+
+В «Высоких» сохранена графика 05.06d.6. Игра следует частоте экрана без дополнительного лимита. В «Экономном» сохранена графика 05.06e.3, отрисовка ограничена 60 кадрами/с. Обычная ссылка учитывает сохранённый выбор. По умолчанию действует «Авто». Прямые ссылки меняют качество на один запуск.
+
+Темп матча выбирается отдельно в меню «Скорость». В повторах на 60, 90, 120 и 144 Гц совпали часы матча, состояние шайбы, игроков и вратарей. Для повтора с вводом игра рассчитывает направление по положению камеры на каждом шаге физики.
+
+[Замер на высоких](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/?quality=120#perf) · [Замер на низких](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/?quality=60#perf) · [Диагностика Honor 10](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/?test=honor10#perf)
+
+## История изменений · Rev 05.06e.3
 
 [Сравнить модели на Honor 10](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.3/?test=honor10#perf) · [Играть на низких](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.3/?quality=60) · [Обычный запуск](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.3/)
 

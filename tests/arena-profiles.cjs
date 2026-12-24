@@ -25,19 +25,18 @@ function image({g,canvas,ctx}){
  return Buffer.from(ctx.getImageData(0,0,canvas.width,canvas.height).data)
 }
 for(const choice of ['120','full','60']){
- const base=open(choice==='60'?'e.2':'d.6',choice),current=open('e.3',choice);
+ const base=open(choice==='60'?'e.3':'d.6',choice),current=open('f',choice);
  for(let start=1;start<2000;){
   const stop=[1,650,1020,1500,2000].find(x=>x>=start);
   for(const app of [base,current])advance(app,start,stop);
-  // Эталон на низких оставляет старые модели, как в F0.
-  if(choice==='60')current.g.main.deviceTest={current:{reference:true,models:true,arena:true}};
   const original=image(base);
   assert.ok(original.equals(image(current)),choice+' · tick '+stop);
-  assert.equal(current.g.renderer.stats.compactModels,0);
+  assert.equal(current.g.renderer.stats.compactModels>0,choice==='60');
   if(choice==='60'){
-   current.g.main.deviceTest=null;
+   current.g.main.deviceTest={current:{reference:true,models:true,arena:true}};
    const pixels=image(current);
-   assert.ok(current.g.renderer.stats.compactModels>0);
+   assert.equal(current.g.renderer.stats.compactModels,0);
+   current.g.main.deviceTest=null;
    assert.ok(!pixels.equals(original))
   }
   if(stop===650)assert.equal(current.g.state.marks.length===0,choice==='60');
@@ -45,7 +44,7 @@ for(const choice of ['120','full','60']){
  }
  console.log('Кадры совпадают',choice,5)
 }
-const app=open('e.3','120'),{g}=app,{quality:q,state:s}=g;
+const app=open('f','120'),{g}=app,{quality:q,state:s}=g;
 advance(app,1,650);assert.ok(s.marks.length>0);
 const before=JSON.stringify([s.tick,s.p.x,s.p.y,s.user.x,s.user.y]);
 const compare=()=>JSON.stringify([s.tick,s.p.x,s.p.y,s.user.x,s.user.y]);

@@ -4,8 +4,22 @@
 const {state,view,profiles,scene,motion,clamp,mix,geo:{FT}}=Rink;
 const {can,c}=view,rad=Math.PI/180;
 const f=view.optics={W:1920,H:1080,k:20,worldX:0,worldY:100,cx:960,cy:540,cosY:1,sinY:0,Y:.53,Z:.85};
-// Основная камера по-прежнему задаёт преобразование ввода. Вторая ведёт видимую шайбу.
+// Камеры экрана ведут настоящую и интерполированную шайбу.
 const track={sx:0,sy:0,lastRound:-1,transfer:null},paintTrack={...track},paint={...f};
+// Для ввода воспроизводим ту же проекцию один раз на такт. Иначе при
+// удержании одной клавиши направление зависело бы от числа кадров экрана.
+const input={...f},inputTrack={...track};
+let inputMatch=null;
+function stepInput(seconds){
+ if(view.screen!=='play'||!state.user||!view.w||!view.h||view.demonstrating)return;
+ if(inputMatch!==state.events){
+  Object.assign(input,f);Object.assign(inputTrack,track);inputMatch=state.events
+ }
+ try{follow(seconds,input,inputTrack,original)}finally{scene.frame(f)}
+}
+function controlsFrame(){
+ return inputMatch&&inputMatch===state.events&&view.screen==='play'?input:f
+}
 let separate=false;
 const original=m=>m;
 function sizeBuffer(){
@@ -19,32 +33,39 @@ function resize(){
 }
 function project(s,h=0){return scene.project(s.x/FT,s.y/FT,h)}
 function mouse(x,y){
- if(f.Y<.015)return null;
- const p=scene.inverseIce(x*f.W/view.w,y*f.H/view.h);
- return p&&{x:p[0]*FT,y:p[1]*FT}
+ const ref=controlsFrame();
+ if(ref.Y<.015)return null;
+ if(ref!==f)scene.frame(ref);
+ try{
+  const p=scene.inverseIce(x*ref.W/view.w,y*ref.H/view.h);
+  return p&&{x:p[0]*FT,y:p[1]*FT}
+ }finally{if(ref!==f)scene.frame(f)}
 }
 // Обратное дифференциальное преобразование в точке игрока.
 // Сохраняем отклонение стика и скорость при любом угле и приближении.
-function vector(x,y,s=state.user){
+function vector(x,y,s=state.user,ref=f){
  if(!x&&!y)return [0,0];
- const {cosY:a,sinY:b,Y,Z,invD}=f;
+ const {cosY:a,sinY:b,Y,Z,invD,worldX,worldY}=ref;
  let u=x,v=y;
  if(s&&Y>=.015){
-  const [l,,d]=scene.camSpace(s.x/FT,s.y/FT);
+  const dx=s.x/FT-worldX,dy=s.y/FT-worldY;
+  const l=dx*a-dy*b,d=(dx*b+dy*a)*Z;
   u=x*Y-l*Z*invD*y;v=y*Math.max(.16,1-d*invD)
  }
  const norm=Math.hypot(x,y)/(Math.hypot(u,v)||1);
  const clean=n=>Math.abs(n)<1e-10?0:n;
  return [clean((u*a+v*b)*norm),clean((-u*b+v*a)*norm)]
 }
-// Тот же локальный базис, что в vector(), но из координат льда на экран.
+function inputVector(x,y,s){return vector(x,y,s,controlsFrame())}
+// Тот же локальный базис, что в inputVector(), но из координат льда на экран.
 // Направление движения на диагонали отличается от простого поворота на yaw.
 function screenHeading(a,s=state.user){
- const yaw=Math.atan2(f.sinY,f.cosY),b=a+yaw;
- if(!s||f.Y<.015)return b;
- const [l,,d]=scene.camSpace(s.x/FT,s.y/FT);
- const y=Math.sin(b)/Math.max(.16,1-d*f.invD);
- return Math.atan2(y*f.Y,Math.cos(b)+l*f.Z*f.invD*y)
+ const ref=controlsFrame(),yaw=Math.atan2(ref.sinY,ref.cosY),b=a+yaw;
+ if(!s||ref.Y<.015)return b;
+ const dx=s.x/FT-ref.worldX,dy=s.y/FT-ref.worldY;
+ const l=dx*ref.cosY-dy*ref.sinY,d=(dx*ref.sinY+dy*ref.cosY)*ref.Z;
+ const y=Math.sin(b)/Math.max(.16,1-d*ref.invD);
+ return Math.atan2(y*ref.Y,Math.cos(b)+l*ref.Z*ref.invD*y)
 }
 function axes(f){
  const yaw=(f.sideCam?90-(f.wide?0:f.diag*clamp((100-f.worldY)/56,-1,1)):0)*rad;
@@ -59,6 +80,7 @@ function updateCam(elapsed){
  const show=motion.active&&view.screen==='play';
  if(show&&!separate){Object.assign(paint,f);Object.assign(paintTrack,track)}
  follow(elapsed,f,track,original);
+ if(elapsed>=.25||view.screen!=='play')inputMatch=null;
  if(show){
   try{follow(elapsed,paint,paintTrack,motion.at)}
   finally{scene.frame(f)}
@@ -363,5 +385,5 @@ function drawScene(f){
  if(measure)probe.overlay=performance.now()-at;
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}
 }
-Object.assign(Rink.camera,{resize,sizeBuffer,updateCam,render,display,displayedPoint,vector,screenHeading,mouse,project})
+Object.assign(Rink.camera,{resize,sizeBuffer,updateCam,stepInput,render,display,displayedPoint,vector,inputVector,controlsFrame,screenHeading,mouse,project})
 })();

@@ -57,7 +57,7 @@ function run(id){
 }
 if(process.argv[2])run(process.argv[2]);
 else{
- const a=run('05.06e.1'),b=run('05.06e.3');
+ const a=run('05.06e.1'),b=run('05.06f');
  assert.deepEqual(b.signature,a.signature);assert.equal(b.maxMarks,0);
  assert.ok(b.draws<a.draws&&b.pathOps<a.pathOps)
 }

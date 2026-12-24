@@ -11,7 +11,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
    p.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
    p.setDefaultTimeout(4500);
    await p.addInitScript(()=>window.requestAnimationFrame=f=>window.frame=f);
-   const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'..',width===844?'index.html':'Led_Rev_05.06e.3.html')).href;
+   const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'..',width===844?'index.html':'Led_Rev_05.06f.html')).href;
    await p.goto(url,{timeout:25000});await p.evaluate(()=>{frame(0);frame(25);frame(50)});
    const loc=selector=>p.locator(selector),click=async target=>touch?target.tap():target.click();
    const tap=selector=>click(loc(selector)),btn=label=>click(loc('#panel button').filter({hasText:label}).first());
@@ -58,11 +58,11 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
    assert.match(await loc('#numbers').textContent(),/1 пер. · 5×5/);
    await provoke();await bars(60,82);await check('contact');
    assert.ok(await p.evaluate(()=>{
-    const g=Rink,h=document.getElementById('hud'),old=g.camera.project;
+    const g=Rink,h=document.getElementById('hud'),old=g.camera.displayedPoint;
     try{
-     g.camera.project=()=>({sx:g.view.optics.W/2,sy:1});g.interface.avoidPuck();
+     g.camera.displayedPoint=()=>({sx:g.view.optics.W/2,sy:1});g.interface.avoidPuck();
      return h.classList.contains('puckTop')
-    }finally{g.camera.project=old;g.interface.avoidPuck()}
+    }finally{g.camera.displayedPoint=old;g.interface.avoidPuck()}
    }));
    if(touch)await tap('#pause');else await p.keyboard.press('Escape');
    await check('details');assert.equal(await loc('.teamHeat').count(),2);

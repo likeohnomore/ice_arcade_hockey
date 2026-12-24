@@ -6,7 +6,7 @@
  const warm=10000,target=60000,limit=150000;
  let match,run,last,wasLive,progress;
  let player,disc,x,y,px,py,pz;
- let samples,sequence=0;
+ let samples,sequence=0,stepsSinceDraw=0;
  // Фиксируем именно вызовы выделения хранилища. Во время прогрева ещё нет
  // строки интервала. У проверяемой строки задержка может проявиться позже.
  let recordingRow=-1;
@@ -116,7 +116,7 @@
   const q=run.quality,l=q.segments.at(-1),id=Rink.quality.active;
   const scale=Rink.quality.scale(Rink.camera.display());
   if(!l||l.id!==id||l.scale!==scale){
-   q.segments.push({from:run.rows.length,id,scale,canvas:[v.can.width,v.can.height],dpr:v.dpr,live:0})
+   q.segments.push({from:run.rows.length,id,scale,limitHz:Rink.quality.frameLimit||null,canvas:[v.can.width,v.can.height],dpr:v.dpr,live:0})
   }
   if(active)q.segments.at(-1).live++
  }
@@ -147,7 +147,7 @@
  }
  function start(){
   reset();
-  match=s.events;samples=[];sequence=0;
+  match=s.events;samples=[];sequence=0;stepsSinceDraw=0;
   const p=profiles.current();
   run={version:document.querySelector('.revision').textContent,source:'requestAnimationFrame',
    rate:v.playRate,players:s.skaterCount,clubs:s.clubs?.map(c=>c.id),rules:s.rules.rulesetId,
@@ -164,7 +164,7 @@
    screen:{css:[v.w,v.h],deviceDpr:devicePixelRatio,canvasPixels:v.can.width*v.can.height},
    difficulty:s.difficulty,periodMinutes:s.rules.length,periods:s.rules.periods,
    motion:{interpolated:0,zero:0,comparable:0,playerMoved:0,puckMoved:0,eitherMoved:0},
-   warmMs:0,activeMs:0,elapsedMs:0,status:'warming',columns:['intervalMs','steps','live'],rows:[]};
+   warmMs:0,activeMs:0,elapsedMs:0,status:'warming',columns:['intervalMs','steps','live','drawn'],rows:[]};
   const test=Rink.main.deviceTest?.current;
   if(test){
    run.renderer.requestedTransfer=test.transfer;
@@ -177,7 +177,7 @@
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('hidden')});
  window.addEventListener('resize',()=>stop('resize'));
- function frame(now,steps,live){
+ function frame(now,steps,live,drawn=true){
   recordingRow=-1;
   if(v.screen!=='play'||!s.rules||s.mode!=='match'||s.aiOnly||s.lesson||s.ruleDrill||s.draw?.practice||v.demonstrating){
    stop('interrupted');return
@@ -190,7 +190,11 @@
   const ms=last===null?0:now-last,active=live&&wasLive;
   last=now;wasLive=live;
   if(ms<=0)return;
-  if(Rink.main.deviceTest?.current?.sim!==false)track(active&&run.status==='running',steps);
+  stepsSinceDraw+=steps;
+  if(drawn){
+   if(Rink.main.deviceTest?.current?.sim!==false)track(active&&run.status==='running',stepsSinceDraw);
+   stepsSinceDraw=0
+  }
   if(run.status==='warming'){
    run.warmMs+=ms;
    if(run.warmMs>=warm)run.status='running';
@@ -199,7 +203,7 @@
   if(!run.rows.length){run.canvas=[v.can.width,v.can.height];run.dpr=v.dpr}
   recordingRow=run.rows.length;
   profile(active);touchSample(active,ms);
-  run.rows.push([ms,steps,+active]);run.elapsedMs+=ms;
+  run.rows.push([ms,steps,+active,+drawn]);run.elapsedMs+=ms;
   if(active)run.activeMs+=ms;
   if(run.activeMs>=target){stop('complete');markReady(true)}
   else if(run.elapsedMs>=limit)stop('timeout');
@@ -275,6 +279,26 @@
     return [...a.map(x=>typeof x==='number'?Math.round(x*1000)/1000:x),next?.[2]?next[0]:null]
    })}
  }
+ // Интервалы rAF остаются в live. В render учитываем только отрисовки
+ // игрового холста. Остановки матча и границы записи не склеиваем.
+ function output(live){
+  if(!live||!run.renderer.frames)return null;
+  let previous=false,gap=0;
+  const times=[];
+  for(const [ms,,active,drawn] of run.rows){
+   if(!active){previous=false;gap=0;continue}
+   gap+=ms;
+   if(!drawn)continue;
+   if(previous)times.push(gap);
+   gap=0;previous=true
+  }
+  times.sort((a,b)=>a-b);
+  const q=p=>times[Math.ceil(times.length*p)-1]??null;
+  const frames=run.renderer.frames;
+  return {frames,hz:1000*frames/live.ms,skipped:live.frames-frames,
+   intervals:times.length,p95:q(.95),p99:q(.99),over25ms:times.filter(t=>t>25).length,
+   over50ms:times.filter(t=>t>50).length}
+ }
  function exportRun(){
   if(!run||match!==s.events)return null;
   const events=run.buffers.events.map(e=>({...e,
@@ -283,7 +307,7 @@
   const target60=live?{hz:60,over25ms:run.rows.filter(([ms,,active])=>active&&ms>25).length,
    passesRafWindow:run.status==='complete'&&live.rafHz>=59.4&&live.p95<=1100/60&&live.p99<=25&&
     live.late[60].pct<=1&&live.late[60].longest<=2&&live.over50ms===0}:null;
-  return {...run,buffers:{...run.buffers,events},costs:costs(),cadence:cadence(),all:summary(false),live,target60}
+  return {...run,buffers:{...run.buffers,events},costs:costs(),cadence:cadence(),all:summary(false),live,render:output(live),target60}
  }
  function download(data,filename){
   const link=document.createElement('a');
@@ -295,7 +319,7 @@
   if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  download(exportRun(),'Led_05.06e.3_'+run.quality.choice+'_'+route)
+  download(exportRun(),'Led_05.06f_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',
@@ -304,7 +328,9 @@
   stop('pause');
   const ok=run.status==='complete',q=summary(true);
   progress=(ok?'Готово':'Неполное окно')+' · '+Math.floor(run.activeMs/1000)+' из 60 с игры';
-  if(q)progress+=' · '+q.rafHz.toFixed(1)+' выз./с · p95 '+q.p95.toFixed(1)+' мс';
+  const out=output(q);
+  if(out)progress+=' · '+out.hz.toFixed(1)+' кадр/с · '+q.rafHz.toFixed(1)+' выз./с';
+  else if(q)progress+=' · '+q.rafHz.toFixed(1)+' выз./с';
   return [...(run.rows.length?[['Сохранить замер JSON',save,'perfSave',progress+' · '+Rink.quality.names[run.quality.choice]+' · '+Rink.renderer.label]]:[]),
    again]
  }
