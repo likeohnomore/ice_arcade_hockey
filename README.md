@@ -4,7 +4,7 @@
 
 [Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/) · [Высокие](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/?quality=120) · [Экономный · 60](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/?quality=60)
 
-[Автономная игра](Led_Rev_05.06f.html) · [Проверка игрового времени и графики](Performance_Rev_05.06f.md) · [План 69](Plan_Rev_05.06f-06_review_69.md)
+[Автономная игра](Led_Rev_05.06f.html) · [Проверка игрового времени и графики](Performance_Rev_05.06f.md) · [План 70](Plan_Rev_05.06f-07_review_70.md)
 
 В «Высоких» сохранена графика 05.06d.6. Игра следует частоте экрана без дополнительного лимита. В «Экономном» сохранена графика 05.06e.3, отрисовка ограничена 60 кадрами/с. Обычная ссылка учитывает сохранённый выбор. По умолчанию действует «Авто». Прямые ссылки меняют качество на один запуск.
 
@@ -68,7 +68,7 @@
 
 ## История изменений · Rev 05.06d.1
 
-[Играть в 05.06d.1](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.1/) · [P60 · Плавность](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.1/?quality=120#perf) · [P60 · Максимум](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.1/?quality=full#perf) · [Играть в 05.06d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d/) · [Тест «120»](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d/?quality=120#perf) · [Тест «Максимум»](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d/?quality=full#perf) · [Играть в 05.06c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06c/) · [Замер 05.06c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06c/#perf) · [Играть в 05.06b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06b/) · [Замер 05.06b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06b/#perf) · [Играть в 05.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/) · [Замер 05.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/#perf) · [Играть в 05.06](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/) · [Играть в 05.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.05/) · [Примерочная](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/#kits) · [Все 64 комплекта](Kits_Rev_05.05.svg) · [Играть в 05.04a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.04a/) · [Автономная игра](Led_Rev_05.06d.html) · [Силовой приём · 05.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-d/#physics) · [Лаборатория 05.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-c/) · [Лаборатория 05.01b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-b/) · [Лаборатория 05.01a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-a/) · [Первая лаборатория](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab/) · [Матч 04.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/lab.html) · [План развития · ред. 59](Plan_Rev_05.06d-06_review_59.md) · [10 финтов и тренировки](Hockey_Dekes_Rev_03_12.md) · [Матч 04.04](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.04/)
+[Играть в 05.06d.1](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.1/) · [P60 · Плавность](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.1/?quality=120#perf) · [P60 · Максимум](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d.1/?quality=full#perf) · [Играть в 05.06d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d/) · [Тест «120»](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d/?quality=120#perf) · [Тест «Максимум»](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06d/?quality=full#perf) · [Играть в 05.06c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06c/) · [Замер 05.06c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06c/#perf) · [Играть в 05.06b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06b/) · [Замер 05.06b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06b/#perf) · [Играть в 05.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/) · [Замер 05.06a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06a/#perf) · [Играть в 05.06](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/) · [Играть в 05.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.05/) · [Примерочная](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06/#kits) · [Все 64 комплекта](Kits_Rev_05.05.svg) · [Играть в 05.04a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.04a/) · [Автономная игра](Led_Rev_05.06d.html) · [Силовой приём · 05.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-d/#physics) · [Лаборатория 05.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-c/) · [Лаборатория 05.01b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-b/) · [Лаборатория 05.01a](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab-a/) · [Первая лаборатория](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.01-lab/) · [Матч 04.05](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/) · [Лаборатория вратарей](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/goalies.html) · [Тактическая доска](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.05/lab.html) · [Архив плана · ред. 59](Plan_Rev_05.06d-06_review_59.md) · [10 финтов и тренировки](Hockey_Dekes_Rev_03_12.md) · [Матч 04.04](https://likeohnomore.github.io/ice_arcade_hockey/Rev_04.04/)
 
 ## Rev 05.06d.1 · Отрисовка хоккеистов
 
@@ -134,7 +134,7 @@
 - **Правила и время → Ответы ИИ на грубость.** По умолчанию выключено. Шкалы видны при обоих значениях. Если ответы включены, ИИ учитывает обидчика, ситуацию, счёт и риск. Возможны прессинг, силовой или сохранение позиции. Даже при 100 из 100 дополнительного штрафа, стычки или драки нет. Драки остаются в экспериментальной тренировке и плане DLC.
 - **Тренировка → Напряжение команд.** Синие начинают с 82 после двух приёмов против №97. Следи за его решением в начале эпизода. В паузе нажми «Сравнить · чистая борьба» для выхода из той же позиции с нулевыми шкалами. Параметры клубного матча не меняются.
 
-**Дальше по плану** — производительность в 05.06b–05.06e, затем проверка правил и баланса в 05.07. Финальная полировка интерфейса по ориентирам ТВ, EA NHL и EA FIFA — в 06.06a, управление — в 06.07. Мультиплеер остаётся в DLC.
+**Дальше по [плану 70](Plan_Rev_05.06f-07_review_70.md)** — диагностика и баланс в 05.07–05.07e. Графику 05.06f сохраняем. В V06 сначала перерабатываем интерфейс и управление, затем добавляем движение после свистка, отключаемые трибуны, повторы и катсцены. Звук завершает V06. Подготовка к выпуску 1.0 — в V07. [Индивидуальная статистика и награды](Plan_Rev_05.06f-07_review_70.md#dlc-индивидуальная-статистика-и-награды) отложены до DLC.
 
 ## Rev 05.05 · Клубная форма и эмблемы
 
@@ -448,7 +448,7 @@ node tests/ratings-check.cjs
 
 **Как проверить плавность.** Сыграй несколько секунд в матче, открой **Пауза → Скорость**. Под описанием появятся частота кадров, число кадров без шага физики и интервалы между кадрами. Для сравнения 60, 120 и 144 Гц оставь ту же скорость и камеру. Меню показывает замер последних пяти секунд активной игры. Для показа нужна хотя бы секунда. Пауза не входит в замер. Данные остаются на устройстве до смены скорости или матча.
 
-Сравнение с играми-ориентирами запланировано на 05.07. Финальная проверка управления на физических устройствах пройдёт в 06.07.
+Сравнение с играми-ориентирами запланировано на 05.07e. Финальная проверка управления на физических устройствах пройдёт в 06.09.
 
 [Проверки 03.13](tests/results/command-time_03.13.json) · [Сценарии](tests/command-time.cjs) · [Предыдущая версия](https://likeohnomore.github.io/ice_arcade_hockey/Rev_03.12e/)
 
@@ -686,7 +686,7 @@ node tests/ratings-check.cjs
 
 Автоматическая проверка охватывает 384 прохождения (8 эпизодов × 2 фланга × 3 уровня × 4 тактики × 2 варианта паса), ошибки, таймер и выход в матч. Удобство и перенос навыка в матч проверяем в живой игре.
 
-**Проверка схем на реальных устройствах** перенесена в 06.07.
+**Проверка схем на реальных устройствах** перенесена в 06.09.
 
 **[Отложенные задачи по плавности и оформлению](Plan_Rev_05.04a-06_review_52.md#отложенные-задачи-по-плавности-и-оформлению)**. На ПК рывки заметны при 144 Гц и исчезают при 120 и 60 Гц. На Huawei P60 игра идёт плавно, на Honor 10 сильно тормозит. Это наблюдения игрока, причины предстоит проверить.
 
