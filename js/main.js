@@ -104,6 +104,7 @@ function loop(now){
  if(perf&&view.screen!=='play')perf.stop('interrupted');
  if(perf?.measuring){
   perf.models=perf.visible=perf.arena=perf.composite=0;
+  perf.stands=perf.ice=perf.surface=perf.sort=perf.board=perf.net=perf.puck=perf.overlay=0;
   const paint=performance.now();
   if(paintGame)lens.render();
   perf.cost(beginCost,paint,paintGame?performance.now():paint,perf.models,perf.visible,now,simMs,hudMs);

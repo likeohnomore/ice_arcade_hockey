@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {boot,storage}=require('./fixture.cjs');
 const {setup,scripts}=require('./mesh-lab.cjs');
-const bundle=scripts('Led_Rev_05.06e.1.html');
+const bundle=scripts('Led_Rev_05.06e.2.html');
 function menu(){
  storage.clear();
  const {game:g,el,key,items,ctx}=boot(375,690,true);
@@ -57,7 +57,7 @@ async function recording(choice){
  loop(0);
  for(let j=1;j<=7000;j++)loop(j*10);
  g.main.perf.options()[0][1]();
- assert.match(link.download,/^Led_05\.06e\.1_/);
+ assert.match(link.download,/^Led_05\.06e\.2_/);
  const data=JSON.parse(await require('node:buffer').resolveObjectURL(link.href).text());
  URL.revokeObjectURL(link.href);
  assert.ok(marked);
@@ -119,7 +119,7 @@ async function glRecording(){
  assert.equal(data.cadence.runsNear60[0].frames,33);
  assert.equal(data.cadence.samples.length,3);assert.equal(data.cadence.samples.at(-1).at(-1),null);
  assert.ok(data.cadence.samples.every(a=>a.at(-2)==='webgl2'));
- for(const name of ['geometryMs','submitMs','compositeMs','arenaMs'])assert.ok(data.costs[name].mean>0);
+ for(const name of ['geometryMs','submitMs','compositeMs','arenaMs','iceMs','standsMs','boardsMs','netsMs','surfaceMs','depthQueueMs','puckMs','overlayMs'])assert.ok(data.costs[name].mean>0);
  assert.ok(trace.sheet.width>0);
  console.log('OK · запись команд WebGL, привязка затрат к следующему интервалу')
 }

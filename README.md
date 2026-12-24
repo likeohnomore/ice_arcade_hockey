@@ -1,4 +1,14 @@
-# Лёд — Аркадный хоккей · Rev 05.06e.1
+# Лёд — Аркадный хоккей · Rev 05.06e.2
+
+[Диагностика Honor 10 · A–F](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.2/?test=honor10#perf) · [Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.2/) · [Методика](Performance_Rev_05.06e.2.md)
+
+[План, редакция 67](Plan_Rev_05.06e.2-06_review_67.md) · [Автономная игра](Led_Rev_05.06e.2.html) · [Сравнить оттенок льда](Ice_Rev_05.06e.2.png)
+
+Убраны следы коньков и фоновые царапины. Лёд получил мягкий серо-голубой оттенок. Оптимизированы трибуны, разметка, борта, стекло, сетки ворот и отрисовка шайбы. Модели сохраняют WebGL 2 и ImageBitmap.
+
+В Chrome на Honor 10 нажми «Начать 6 тестов», оставь телефон вертикально и примерно через 9–10 минут сохрани общий JSON. Для сравнения с 05.06e.1 особенно важны C и F.
+
+## История изменений · Rev 05.06e.1
 
 [Диагностика Honor 10 · A–F](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.1/?test=honor10#perf) · [Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.1/) · [Методика](Performance_Rev_05.06e.1.md)
 

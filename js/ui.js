@@ -720,7 +720,7 @@ function redo(){
  }
  if(view.demonstrating)return startGame('pair');
  if(state.trial)return startGame('stop');
- state.resultUntil=0;view.showUntil=0;state.age=0;state.marks=[];clearInput();match.resetRound();lens.updateCam(1)
+ state.resultUntil=0;view.showUntil=0;state.age=0;clearInput();match.resetRound();lens.updateCam(1)
 }
 $('again').onclick=redo;
 function teachPass(){

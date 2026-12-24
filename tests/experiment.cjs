@@ -1,10 +1,11 @@
 'use strict';
-// Общая лента для 05.06e и экспериментальной сборки. node tests/experiment.cjs [time|frames|logic]
+// Общая лента для 05.06e.1 и экспериментальной сборки. node tests/experiment.cjs [time|frames|logic]
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {setup,scripts,source}=require('./mesh-lab.cjs');
 const mode=process.argv[2]||'logic',out=process.env.LED_SHOTS;
 const current=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').match(/name="version" content="Rev ([^"]+)/)[1];
-const builds=['05.06e',current].map(id=>scripts('Led_Rev_'+id+'.html'));
+const builds=['05.06e.1',current].map(id=>scripts('Led_Rev_'+id+'.html'));
+if(mode==='frames')builds[0]=require('./arena-reference.cjs')(builds[0]);
 const hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
 async function trial(build,{scene='crease',profile='p60',side=true,n=5,hz=120,rate=.75,quality='120',off=false}={}){
  const {g,play,ctx,canvas,mobile}=setup(profile,'base',mode==='time'?'math':'game',builds[build]);
@@ -74,7 +75,8 @@ async function trial(build,{scene='crease',profile='p60',side=true,n=5,hz=120,ra
      if(x)count++;if(x>32)large++;total++
     }
    }
-   if(off||current==="05.06e.1"){assert.equal(count,0);assert.equal(b.metrics.sprites+b.metrics.webglModels,0)}
+   assert.equal(b.metrics.sprites+b.metrics.webglModels,0);
+   assert.ok(large/total<.005,large+' / '+total);
    console.log(JSON.stringify({off,frames:b.pics.length,count,large,total,metrics:b.metrics}))
   }
  }else{

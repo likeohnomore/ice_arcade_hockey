@@ -1,4 +1,4 @@
-// Опорная нога, ускорение, поворот, следы лезвий и физическая точка крюка.
+// Опорная нога, ускорение, поворот, снежная пыль и физическая точка крюка.
 'use strict';
 (() => {
 const { G, H, N, PI, abs, angle, approach, clamp, cos, diff, dir, dist, dt, goal, hyp, impact, keys, mix, physics, playSound, sin, speed, state, tune, turn } = Rink;
@@ -67,7 +67,7 @@ function spray(s,n){
  }
 }
 
-// Одни координаты для коньков и царапин. Возвращаем свободную ногу над льдом.
+// Положение лезвия для модели и короткого выброса снега при торможении.
 function blade(s,i){
  const phi=s.step+(i<0?PI:0),stop=s.braking;
  const lean=s.movePuck?.id==='shoulder'?Rink.dekes.lean(s):0;
@@ -95,16 +95,16 @@ function blade(s,i){
 
 }
 
-function cutIce(s){
+function brakeSpray(s){
  if(s.glide>0)return;
  s.glide=.042;
  if(s.down>0||speed(s)<60){s.edges=null;return}
  const now=[blade(s,-1),blade(s,1)];
+ if(!s.brake){s.edges=now;return}
  for(let i=0;i<2;i++){
   const b=now[i],a=s.edges?.[i];
   if(!a||b.lift>.52||a.lift>.52||dist(a,b)>28)continue;
-  state.marks.push({x:b.x,y:b.y,vx:b.x-a.x,vy:b.y-a.y,life:4.2,cut:s.brake});
-  if(s.brake&&state.dust.length<100){
+  if(state.dust.length<100){
    for(let j=0;j<3;j++){
     const off=(i?1:-1)*(24+j*18);
     state.dust.push({x:b.x,y:b.y,vx:.22*s.vx-sin(s.course)*off,vy:.22*s.vy+cos(s.course)*off-12*j,life:.17+j*.02})
@@ -112,7 +112,6 @@ function cutIce(s){
   }
  }
  s.edges=now;
- while(state.marks.length>540)state.marks.shift()
 }
 
 function move(s,x,y,fast,focus,brake=false){
@@ -188,7 +187,7 @@ function move(s,x,y,fast,focus,brake=false){
  s.glance=turn(s.glance,glanceAim,dt*13);
  if(s.movePuck)Rink.dekes.rotate(s);
  s.x+=s.vx*dt;s.y+=s.vy*dt;
- cutIce(s)
+ brakeSpray(s)
 }
 
 Object.assign(Rink.skating, { stickPos, spray, blade, move });

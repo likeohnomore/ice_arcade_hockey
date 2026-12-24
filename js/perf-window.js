@@ -90,14 +90,16 @@
   return run?.status==='running'&&wasLive&&++sequence%11===0
  }
  const columns=['beforeRenderMs','renderMs','modelsMs','visibleModels','geometryMs','submitMs',
-  'compositeMs','arenaMs','callbackLagMs','drawCalls','atlasPixels','uploadBytes','transferMs','viewportPixels','simulationMs','hudMs','cpuTotalMs'];
+  'compositeMs','arenaMs','callbackLagMs','drawCalls','atlasPixels','uploadBytes','transferMs','viewportPixels','simulationMs','hudMs','cpuTotalMs',
+  'standsMs','iceMs','surfaceMs','depthQueueMs','boardsMs','netsMs','puckMs','overlayMs'];
  function cost(start,paint,end,models,visible,stamp,simulationMs,hudMs){
   if(!samples)return;
   const test=Rink.main.deviceTest?.current;
   const d=test&&!test.models?{path:test.id==='B'?'simulation':'arena'}:Rink.renderer.stats,probe=Rink.main.perf;
   samples.push([paint-start,end-paint,models,visible,d.geometryMs||0,d.submitMs||0,
    probe.composite,probe.arena,Math.max(0,start-stamp),d.drawCalls||0,d.atlasPixels||0,d.uploadBytes||0,d.transferMs||0,d.viewportPixels||0,
-   simulationMs,hudMs,end-start,run.rows.length-1,d.path])
+   simulationMs,hudMs,end-start,probe.stands,probe.ice,probe.surface,probe.sort,probe.board,probe.net,probe.puck,probe.overlay,
+   run.rows.length-1,d.path])
  }
  function costs(){
   const stats={samples:samples.length};
@@ -293,7 +295,7 @@
   if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  download(exportRun(),'Led_05.06e.1_'+run.quality.choice+'_'+route)
+  download(exportRun(),'Led_05.06e.2_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',

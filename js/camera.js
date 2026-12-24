@@ -298,15 +298,24 @@ function drawScene(f){
  const test=Rink.main.deviceTest?.current;
  const models=!test||test.models,arena=!test||test.arena,full=models&&arena;
  if(models)Rink.renderer.prepare(f);
- const probe=Rink.main.perf,started=probe?.measuring?performance.now():0;
+ const probe=Rink.main.perf,measure=probe?.measuring;
+ const started=measure?performance.now():0;
+ let at=started;
  if(arena){
-  scene.drawArenaBackdrop();scene.drawIceAndMarkings();
+  scene.drawArenaBackdrop();
+  if(measure){at=performance.now();probe.stands=at-started}
+  scene.drawIceAndMarkings();
   scene.drawNetShadow(0);scene.drawNetShadow(1);
+  if(measure){const end=performance.now();probe.ice=end-at;at=end}
   if(full)Rink.actors.surface()
  }else{
   c.fillStyle='#d9e8ef';c.fillRect(0,0,f.W,f.H)
  }
- if(probe?.measuring)probe.arena=performance.now()-started;
+ if(measure){
+  const end=performance.now();probe.arena=end-started;
+  if(full)probe.surface=end-at;
+  at=end
+ }
  const q=motion.at(state.p),z=view.screen==='lens'&&view.previewFlight?1.2:(q.z||0)/FT;
  const pk=puckFrame;
  pk.x=q.x/FT;pk.y=q.y/FT;pk.z=z;
@@ -331,21 +340,27 @@ function drawScene(f){
  if(puck)queue(depth(pk.x,pk.y,pk.z)+.5,'puck',pk);
  try{
   ordered.sort(byDepth);
-  for(const o of ordered){
+  if(measure)probe.sort=performance.now()-at;
+  for(let i=0;i<ordered.length;i++){
+   const o=ordered[i];
+   if(measure&&o.kind!=='player')at=performance.now();
    switch(o.kind){
     case 'player':Rink.actors.draw(o.a);break;
     case 'net':scene.netPart(o.a,o.b);break;
-    case 'board':scene.drawBoardSegment(o.a,o.b,o.far);break;
+    case 'board':i=scene.drawBoardSegment(ordered,i);break;
     case 'puck':scene.drawPuckAndMarker(o.a);break
    }
+   if(measure&&o.kind!=='player')probe[o.kind]+=performance.now()-at
   }
  }finally{
   if(models)Rink.renderer.release();
   for(const o of ordered)o.a=o.b=null
  }
  if(!full)return;
+ if(measure)at=performance.now();
  Rink.actors.overlay();
  if(puck)scene.drawPuckAndMarker(pk,true);
+ if(measure)probe.overlay=performance.now()-at;
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}
 }
 Object.assign(Rink.camera,{resize,sizeBuffer,updateCam,render,display,displayedPoint,vector,screenHeading,mouse,project})

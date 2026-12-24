@@ -6,7 +6,8 @@ const {setup,scripts,source}=require('./mesh-lab.cjs');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'led-egl-'));
 const file=name=>path.join(dir,name);
 async function trial(build,scene,choice,side,n){
- const {g,doc,ctx,canvas,play}=setup('p60','base','game',scripts(build==='e.1'?'Led_Rev_05.06e.1.html':'Led_Rev_05.06e.html'));
+ const sourceCode=scripts('Led_Rev_05.06'+build+'.html');
+ const {g,doc,ctx,canvas,play}=setup('p60','base','game',build==='e.1'?require('./arena-reference.cjs')(sourceCode):sourceCode);
  const {state:s,view:v,renderer:r}=g;
  const traceGL=require('./gl-trace.cjs')(doc),{calls}=traceGL;
  const tape=structuredClone(source),pics=[];
@@ -70,7 +71,7 @@ async function trial(build,scene,choice,side,n){
 (async()=>{
  try{
   for(const opt of [['crease','120',true,5],['breakout','full',false,5],['diagonal','60',true,3],['saucer','120',false,5],['bench','120',true,5],['power','120',true,5],['return','120',true,5]]){
-   const a=await trial('e',...opt),b=await trial('e.1',...opt);
+   const a=await trial('e.1',...opt),b=await trial('e.2',...opt);
    for(const [i,p] of a.entries()){
     const q=b[i];assert.equal(q.tick,p.tick);assert.equal(q.tri,p.tri);
     let diff=0,strong=0,max=0,raw=0,rawMax=0;
@@ -85,11 +86,11 @@ async function trial(build,scene,choice,side,n){
      diff+=d>0;strong+=d>20;max=Math.max(max,d)
     }
     console.log(JSON.stringify({opt,tick:p.tick,tri:p.tri,draw:[p.draw,q.draw],area:[p.area,q.area],diff,strong,max,raw,rawMax}));
-    assert.ok(q.area<=p.area*(320*152)/(288*152)&&q.draw===p.draw);
-    // При такой же проекции совпадает каждый пиксель. Для другой упаковки
-    // допускаем округление каналов готового кадра только на единицу.
-    if(p.viewport===q.viewport){assert.equal(raw,0);assert.equal(diff,0)}
-    else assert.ok(max<=1&&diff<=250&&raw<=150)
+    // Пиксели моделей сравниваем строго. Пересечения линий сетки, стекла и
+    // частиц иногда получают другую альфу при объединении контуров Canvas 2D.
+    assert.equal(p.viewport,q.viewport);assert.equal(p.area,q.area);
+    assert.equal(p.draw,q.draw);assert.equal(raw,0);
+    assert.ok(strong/(p.pixels.length/4)<.005)
    }
   }
  }finally{fs.rmSync(dir,{recursive:true,force:true})}

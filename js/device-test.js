@@ -76,7 +76,7 @@
     fields:['tick','phase','score0','score1','puckXYZ','skatersXY','keepersXY'],coordinateScale:100},
    checks:{sameViewport,commonCheckpoints:common,sameEpisode,
     directVsBitmap:comparable},
-   runs,partial},'Led_05.06e.1_Honor10_'+(complete?'ABCDEF':'partial'))
+   runs,partial},'Led_05.06e.2_Honor10_'+(complete?'ABCDEF':'partial'))
  }
  function menu(reason=''){
   v.screen='deviceTest';v.can.hidden=true;

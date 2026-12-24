@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {resolveObjectURL}=require('node:buffer');
 const {setup,scripts}=require('./mesh-lab.cjs');
-const bundle=scripts('Led_Rev_05.06e.1.html');
+const bundle=scripts('Led_Rev_05.06e.2.html');
 const fallback=process.argv.includes('--no-bitmap');
 function lab(search='?test=honor10',hash='#perf'){
  const saved=new Map([['led.graphics.v1','full'],['led.pace.v1','turbo'],['led.difficulty.v1','rookie'],

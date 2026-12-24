@@ -28,7 +28,7 @@ const posts=[{x:N,y:G},{x:-N,y:G},{x:N,y:H-G},{x:-N,y:H-G}];
 const state = {
  mode:'match', difficulty:'normal', phase:'ready', age:0, inputTime:0, inputStamp:null, serial:0, stageTime:0, time:90, ot:false,
  score:[0,0], shots:[0,0], saves:[0,0], stats:{}, men:[], keepers:[], p:null, user:null,
- notice:null, noticeT:0, marks:[], dust:[], aiOnly:false,
+ notice:null, noticeT:0, dust:[], aiOnly:false,
  resultText:'', resultUntil:0, shotStyle:'', goalTeam:-1, scorer:null,
  kick:0, flash:0, eventText:'', eventUntil:0, goalLabel:'', trial:null
 };
