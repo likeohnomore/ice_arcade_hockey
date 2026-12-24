@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {boot,storage}=require('./fixture.cjs');
 const {setup,scripts}=require('./mesh-lab.cjs');
-const bundle=scripts('Led_Rev_05.06d.4.html');
+const bundle=scripts('Led_Rev_05.06d.5.html');
 function menu(){
  storage.clear();
  const {game:g,el,key,items,ctx}=boot(375,690,true);
@@ -56,7 +56,7 @@ async function recording(choice){
  loop(0);
  for(let j=1;j<=7000;j++)loop(j*10);
  g.main.perf.options()[0][1]();
- assert.match(link.download,/^Led_05\.06d\.4_/);
+ assert.match(link.download,/^Led_05\.06d\.5_/);
  const data=JSON.parse(await require('node:buffer').resolveObjectURL(link.href).text());
  URL.revokeObjectURL(link.href);
  assert.ok(marked);
@@ -111,7 +111,7 @@ async function glRecording(){
  const data=JSON.parse(await require('node:buffer').resolveObjectURL(link.href).text());
  URL.revokeObjectURL(link.href);
  assert.equal(data.renderer.paths.webgl2,33);
- assert.equal(data.renderer.drawCalls,data.renderer.models+33);
+ assert.equal(data.renderer.drawCalls,66);
  assert.ok(data.renderer.atlasPixels<data.renderer.fullPixels);
  assert.ok(data.renderer.rectPixels<=data.renderer.atlasPixels);
  assert.equal(data.renderer.cpuModels,0);assert.ok(data.renderer.uploadBytes>0);

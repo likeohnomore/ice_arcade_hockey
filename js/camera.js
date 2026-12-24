@@ -310,7 +310,8 @@ function drawScene(f){
   add(depth(x,y)+(far?-1.5:1.5),()=>scene.drawBoardSegment(a,b,far))
  }
  if(puck)add(depth(pk.x,pk.y,pk.z)+.5,()=>scene.drawPuckAndMarker(pk));
- for(const o of items.sort((a,b)=>a.d-b.d))o.paint();
+ try{for(const o of items.sort((a,b)=>a.d-b.d))o.paint()}
+ finally{Rink.renderer.release()}
  Rink.actors.overlay();
  if(puck)scene.drawPuckAndMarker(pk,true);
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}

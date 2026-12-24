@@ -71,7 +71,7 @@ setPace(readPreference(paceKey,paces,'regular'),false);
 $('pace').onclick=paceMenu;
 const quality=Rink.quality,graphicsKey='led.graphics.v1';
 // Прямая ссылка для парных замеров. Она не записывает выбор в профиль.
-const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.match(/^\?quality=(120|60|full|auto)$/);
+const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.match(/^\?quality=(120|60|full|auto)(?:&transfer=bitmap)?$/);
 quality.set(testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
 let graphicsPaused=false;
 function closeGraphics(){

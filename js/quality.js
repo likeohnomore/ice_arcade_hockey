@@ -15,7 +15,8 @@ Rink.quality=(()=>{
  function set(id){
   if(!Object.hasOwn(names,id))id='auto';
   choice=id;retried=false;hold=0;reset();
-  apply(id==='auto'?'120':id)
+  apply(id==='auto'?'120':id);
+  Rink.main.perf?.graphicsChanged()
  }
  function observe(ms,live,events){
   if(choice!=='auto')return;

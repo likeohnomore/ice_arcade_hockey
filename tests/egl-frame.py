@@ -43,8 +43,11 @@ vao=gen('VertexArrays');g.glBindVertexArray(vao)
 for target,name in [(0x8892,'ARRAY_BUFFER'),(0x8893,'ELEMENT_ARRAY_BUFFER')]:
  blob=open(name+'.bin','rb').read()
  g.glBindBuffer(target,gen('Buffers'));g.glBufferData(target,len(blob),blob,0x88e8)
+placement=next((a[2] for a in trace if a[0]=='uniform2fv' and a[1]=='placement[0]'),None)
 for loc,num,ofs in [(0,3,0),(1,1,12),(2,1,16)]:
- g.glEnableVertexAttribArray(loc);g.glVertexAttribPointer(loc,num,0x1406,0,20,D(ofs))
+ g.glEnableVertexAttribArray(loc)
+ if loc==2 and placement:g.glVertexAttribIPointer(loc,num,0x1405,20,D(ofs))
+ else:g.glVertexAttribPointer(loc,num,0x1406,0,20,D(ofs))
 g.glDisable(0xbd0);g.glClearColor(F(0),F(0),F(0),F(0));g.glClearDepthf(F(0));g.glDepthFunc(0x206)
 fb=0x8d40; tex=0xde1
 g.glBindFramebuffer(fb,gen('Framebuffers'))
@@ -65,6 +68,9 @@ for op,*a in trace:
   values=(I*len(a[1]))(*a[1]);g.glUniform4iv(g.glGetUniformLocation(edge,a[0].encode()),len(a[1])//4,values)
 check()
 g.glUseProgram(shade)
+if placement:
+ values=(F*len(placement))(*placement)
+ g.glUniform2fv(g.glGetUniformLocation(shade,b'placement[0]'),len(placement)//2,values)
 size=next(a[2:] for a in trace if a[:2]==['uniform2f','size'])
 g.glUniform2f(g.glGetUniformLocation(shade,b'size'),*map(F,size))
 g.glEnable(0xb71);g.glClear(0x4100)

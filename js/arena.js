@@ -356,11 +356,16 @@ function drawIceAndMarkings(){
   const economy=Rink.quality.active==='60';
   for(let i=0;i<SCRATCHES.length;i++){
     const s=SCRATCHES[i];
-    const p0=project(s[0],s[1],0),p1=project(s[2],s[3],0);
-    if(p0.clipped||p1.clipped||economy&&(
-      (p0.sx<-3&&p1.sx<-3)||(p0.sx>W+3&&p1.sx>W+3)||
-      (p0.sy<-3&&p1.sy<-3)||(p0.sy>H+3&&p1.sy>H+3)))continue;
-    c.moveTo(p0.sx,p0.sy);c.lineTo(p1.sx,p1.sy);
+    // Обе точки лежат на льду. Сохраняем порядок вычислений project без
+    // создания массивов и объектов для каждого конца отрезка.
+    const ax=s[0]-worldX,ay=s[1]-worldY,bx=s[2]-worldX,by=s[3]-worldY;
+    const va=ax*sinY+ay*cosY,vb=bx*sinY+by*cosY,da=va*Z,db=vb*Z;
+    if(invD>0&&(da>D_clip||db>D_clip))continue;
+    const sa=invD>0?1/Math.max(.16,1-da*invD):1,sb=invD>0?1/Math.max(.16,1-db*invD):1;
+    const x0=cx+(ax*cosY-ay*sinY)*k*sa,y0=cy+va*Y*k*sa;
+    const x1=cx+(bx*cosY-by*sinY)*k*sb,y1=cy+vb*Y*k*sb;
+    if(economy&&((x0<-3&&x1<-3)||(x0>W+3&&x1>W+3)||(y0<-3&&y1<-3)||(y0>H+3&&y1>H+3)))continue;
+    c.moveTo(x0,y0);c.lineTo(x1,y1);
   }
   c.stroke();
 

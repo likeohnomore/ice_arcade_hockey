@@ -21,5 +21,5 @@ module.exports=function trace(doc){
   el.addEventListener=(name,fn)=>listeners[name]=fn;
   return el
  };
- return {calls,listeners,get sheet(){return sheet}}
+ return {gl,calls,listeners,get sheet(){return sheet}}
 };

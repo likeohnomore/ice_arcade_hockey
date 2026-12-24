@@ -7,17 +7,70 @@
  let match,run,last,wasLive,progress;
  let player,disc,x,y,px,py,pz;
  let samples,sequence=0;
+ // Время GPU — только для отправленного пакета моделей и контуров.
+ // Один запрос в полёте. Запрашиваем результат на последующих выборках, без ожидания.
+ let timer=null;
+ function dropTimer(){
+  if(timer?.query)try{timer.gl.deleteQuery(timer.query)}catch{}
+  timer=null
+ }
+ function gpuLost(){
+  timer=null;
+  if(run&&['warming','running'].includes(run.status))run.gpu.status='context-lost'
+ }
+ function beginGpu(gl){
+  if(!run||!['warming','running'].includes(run.status))return false;
+  const gpu=run.gpu;
+  try{
+   if(timer?.gl!==gl){
+    dropTimer();
+    timer={gl,ext:gl.getExtension?.('EXT_disjoint_timer_query_webgl2')};
+    gpu.status=timer.ext?'available':'unsupported'
+   }
+   if(!timer.ext||!Rink.main.perf.measuring)return false;
+   const ext=timer.ext;
+   if(timer.query){
+    if(!gl.getQueryParameter(timer.query,gl.QUERY_RESULT_AVAILABLE))return false;
+    if(gl.getParameter(ext.GPU_DISJOINT_EXT))gpu.disjoint++;
+    else{
+     const ns=gl.getQueryParameter(timer.query,gl.QUERY_RESULT);
+     if(Number.isFinite(ns)&&ns>0)gpu.samples.push([timer.row,ns/1e6]);
+     else gpu.invalid++
+    }
+    gl.deleteQuery(timer.query);timer.query=null
+   }
+   if(sequence%55!==0)return false;
+   // Сбрасываем признак смены частоты до начала нового интервала.
+   if(gl.getParameter(ext.GPU_DISJOINT_EXT)){gpu.disjoint++;return false}
+   timer.query=gl.createQuery();
+   if(!timer.query)throw Error('query');
+   timer.row=run.rows.length-1;
+   gl.beginQuery(ext.TIME_ELAPSED_EXT,timer.query);
+   return true
+  }catch{dropTimer();timer={gl};gpu.status='error';return false}
+ }
+ function endGpu(){
+  try{timer.gl.endQuery(timer.ext.TIME_ELAPSED_EXT)}
+  catch{const gl=timer?.gl;dropTimer();timer={gl};run.gpu.status='error'}
+ }
+ function reset(){
+  dropTimer();run=null;markReady(false)
+ }
+ function graphicsChanged(){
+  if(run&&(run.quality.choice!==Rink.quality.choice||
+    run.renderer.requested!==(Rink.renderer.enabled?Rink.renderer.id:'cpu')))reset()
+ }
  // Отдельные выборки времени кода. Ожидание дисплея и завершение GPU сюда не входят.
  function probe(){
   return run?.status==='running'&&wasLive&&++sequence%11===0
  }
  const columns=['beforeRenderMs','renderMs','modelsMs','visibleModels','geometryMs','submitMs',
-  'compositeMs','arenaMs','callbackLagMs','drawCalls','atlasPixels','uploadBytes'];
+  'compositeMs','arenaMs','callbackLagMs','drawCalls','atlasPixels','uploadBytes','transferMs'];
  function cost(start,paint,end,models,visible,stamp){
   if(!samples)return;
   const d=Rink.renderer.stats,probe=Rink.main.perf;
   samples.push([paint-start,end-paint,models,visible,d.geometryMs||0,d.submitMs||0,
-   probe.composite,probe.arena,Math.max(0,start-stamp),d.drawCalls||0,d.atlasPixels||0,d.uploadBytes||0,
+   probe.composite,probe.arena,Math.max(0,start-stamp),d.drawCalls||0,d.atlasPixels||0,d.uploadBytes||0,d.transferMs||0,
    run.rows.length-1,d.path])
  }
  function costs(){
@@ -30,6 +83,7 @@
   return stats
  }
  function profile(active){
+  if(run.phases.at(-1)?.phase!==s.phase)run.phases.push({fromRow:run.rows.length,phase:s.phase});
   const q=run.quality,l=q.segments.at(-1),id=Rink.quality.active;
   const scale=Rink.quality.scale(Rink.camera.display());
   if(!l||l.id!==id||l.scale!==scale){
@@ -63,14 +117,16 @@
   button?.setAttribute?.('aria-label',value?'Пауза, замер готов':'Пауза')
  }
  function start(){
-  markReady(false);
+  reset();
   match=s.events;samples=[];sequence=0;
   const p=profiles.current();
   run={version:document.querySelector('.revision').textContent,source:'requestAnimationFrame',
    rate:v.playRate,players:s.skaterCount,clubs:s.clubs?.map(c=>c.id),rules:s.rules.rulesetId,
    camera:[profiles.key(),p.mode,p.zoom,p.tilt,p.persp,p.diag],device:v.device,
    canvas:[v.can.width,v.can.height],dpr:v.dpr,muted:v.muted,
-   renderer:{requested:Rink.renderer.enabled?Rink.renderer.id:'cpu',frames:0,paths:{},models:0,
+   phases:[],gpu:{status:'unavailable',columns:['row','modelsGpuMs'],disjoint:0,invalid:0,samples:[]},
+   renderer:{requestedTransfer:Rink.renderer.bitmapTest?'bitmap':'direct',transfers:{},groupedFrames:0,
+    requested:Rink.renderer.enabled?Rink.renderer.id:'cpu',frames:0,paths:{},models:0,
     sprites:0,bakes:0,webglModels:0,cpuModels:0,triangles:0,reason:null,peakSpriteBytes:0,
     drawCalls:0,uploadBytes:0,atlasPixels:0,fullPixels:0,rectPixels:0},
    quality:{choice:Rink.quality.choice,segments:[]},
@@ -112,6 +168,9 @@
  // Считаем фактически выведенные модели только для активных интервалов.
  function rendered(){
   const r=run.renderer,d=Rink.renderer.stats;
+  const transfer=d.path==='webgl2'?d.transfer:'cpu';
+  r.transfers[transfer]=(r.transfers[transfer]||0)+1;
+  if(d.path==='webgl2'&&d.grouped)r.groupedFrames++;
   r.frames++;r.paths[d.path]=(r.paths[d.path]||0)+1;
   for(const name of ['models','sprites','bakes','webglModels','triangles',
    'drawCalls','uploadBytes','atlasPixels','fullPixels','rectPixels'])r[name]+=d[name]||0;
@@ -153,28 +212,46 @@
    }
    if(row?.[2])at+=row[0]
   }
-  return {runsNear60:runs,columns:[...columns,'row','path','nextLiveIntervalMs'],
+  // При сохранении сравниваем по секунде вокруг каждой смены фазы матча.
+  function windowAt(i,dir){
+   let ms=0,frames=0,near60=0;
+   while(ms<1000&&run.rows[i]){
+    const dt=run.rows[i][0];ms+=dt;frames++;
+    if(dt>=15.5&&dt<=17.8)near60++;
+    i+=dir
+   }
+   return {ms,frames,near60,rafHz:ms?1000*frames/ms:null}
+  }
+  const transitions=run.phases.slice(1).map(({fromRow,phase},i)=>({
+   row:fromRow,from:run.phases[i].phase,to:phase,
+   before:windowAt(fromRow-1,-1),after:windowAt(fromRow,1)
+  }));
+  return {runsNear60:runs,transitions,columns:[...columns,'row','path','nextLiveIntervalMs'],
    samples:samples.map(a=>{
     const next=run.rows[a[columns.length]+1];
     return [...a.map(x=>typeof x==='number'?Math.round(x*1000)/1000:x),next?.[2]?next[0]:null]
    })}
  }
  function save(){
+  if(!run||match!==s.events||!run.rows.length)return;
   const data={...run,costs:costs(),cadence:cadence(),all:summary(false),live:summary(true)};
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  link.download='Led_05.06d.4_'+Date.now()+'.json';
+  const paths=Object.keys(run.renderer.transfers);
+  const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
+  link.download='Led_05.06d.5_'+run.quality.choice+'_'+route+'_'+Date.now()+'.json';
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
  function options(){
-  if(!run||match!==s.events)return [];
+  const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',
+   'После возобновления · 10 с прогрева и 60 с чистой игры. Пауза прерывает запись.'];
+  if(!run||match!==s.events)return s.mode==='match'?[again]:[];
   stop('pause');
   const ok=run.status==='complete',q=summary(true);
   progress=(ok?'Готово':'Неполное окно')+' · '+Math.floor(run.activeMs/1000)+' из 60 с игры';
   if(q)progress+=' · '+q.rafHz.toFixed(1)+' выз./с · p95 '+q.p95.toFixed(1)+' мс';
-  return [...(run.rows.length?[['Сохранить замер JSON',save,'perfSave',progress+' · '+Rink.renderer.label]]:[]),
-   ['Новый замер',()=>{run=null;markReady(false);Rink.ui.resumeGame()},'perfStart',
-    'С начала игры или после этой кнопки · 10 с прогрева и 60 с чистой игры. Пауза прерывает запись.']]
+  return [...(run.rows.length?[['Сохранить замер JSON',save,'perfSave',progress+' · '+Rink.quality.names[run.quality.choice]+' · '+Rink.renderer.label]]:[]),
+   again]
  }
- Rink.main.perf={frame,rendered,stop,options,probe,cost,measuring:false,models:0,visible:0,arena:0,composite:0}
+ Rink.main.perf={graphicsChanged,beginGpu,endGpu,gpuLost,frame,rendered,stop,options,probe,cost,measuring:false,models:0,visible:0,arena:0,composite:0}
 })();

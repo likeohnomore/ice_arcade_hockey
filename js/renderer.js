@@ -8,17 +8,26 @@ Rink.renderer=(()=>{
  let sheet=null,context=null;
  const tiles=new Map(),pool=[],columns=4,rows=3;
  let batch,count=0,used=0;
+ // Тест B активируется только явным параметром диагностической ссылки.
+ const bitmapTest=globalThis.location?.hash==='#perf'&&/[?&]transfer=bitmap(?:&|$)/.test(globalThis.location.search);
+ let useBitmap=bitmapTest&&typeof OffscreenCanvas!=='undefined'&&typeof OffscreenCanvas.prototype.transferToImageBitmap==='function';
+ let bitmap=null;
+ function release(){
+  if(bitmap){bitmap.close();bitmap=null}
+ }
  // Три координаты, освещённость и 24-битный цвет. Индекс вершины
  // переиспользуется до следующего цвета или изменения проекции.
  const vertices=new Float32Array(65535*5),indices=new Uint16Array(65536*3);
+ // Номер модели помещается в свободный байт рядом с исходным цветом RGB.
+ const paintIds=new Uint32Array(vertices.buffer);
  function point(p,ink){
   if(p[4]>=0&&p[5]===ink)return p[4];
   const i=used;
   if(i>=vertices.length)throw Error('vertex-limit');
-  vertices[i]=p[0];vertices[i+1]=p[1];vertices[i+2]=p[2];vertices[i+3]=p[3];vertices[i+4]=ink;
+  vertices[i]=p[0];vertices[i+1]=p[1];vertices[i+2]=p[2];vertices[i+3]=p[3];paintIds[i+4]=batch.tag|(ink&0xffffff);
   used=i+5;p[4]=i/5;p[5]=ink;
-  batch.l=Math.min(batch.l,p[0]);batch.r=Math.max(batch.r,p[0]);
-  batch.t=Math.min(batch.t,p[1]);batch.b=Math.max(batch.b,p[1]);
+  if(p[0]<batch.l)batch.l=p[0];if(p[0]>batch.r)batch.r=p[0];
+  if(p[1]<batch.t)batch.t=p[1];if(p[1]>batch.b)batch.b=p[1];
   return p[4]
  }
  function triangle(a,b,c,ink){
@@ -29,14 +38,15 @@ Rink.renderer=(()=>{
  precision highp float;
  layout(location=0) in vec3 position;
  layout(location=1) in float light;
- layout(location=2) in float pigment;
+ layout(location=2) in highp uint pigment;
+ uniform vec2 placement[12];
  uniform vec2 size;
  out float lum;
  flat out vec3 rgb;
  void main(){
-  vec2 p=(position.xy+0.5)/size;
+  vec2 p=(position.xy+0.5+placement[pigment>>24u])/size;
   gl_Position=vec4(2.0*p.x-1.0,1.0-2.0*p.y,position.z/512.0,1.0);
-  uint c=uint(pigment);
+  highp uint c=pigment&0xffffffu;
   rgb=vec3(float(c>>16u),float((c>>8u)&255u),float(c&255u));
   lum=light;
  }`;
@@ -92,11 +102,17 @@ Rink.renderer=(()=>{
  }`;
  function init(){
   if(!sheet){
-   sheet=document.createElement('canvas');
+   if(useBitmap){
+    try{sheet=new OffscreenCanvas(1,1)}catch{useBitmap=false}
+   }
+   if(!sheet)sheet=document.createElement('canvas');
+   const own=sheet;
    sheet.addEventListener?.('webglcontextlost',event=>{
-    event.preventDefault();lost=true;device=null;ready=false;failure='context-lost'
+    if(sheet!==own)return;
+    event.preventDefault();release();Rink.main.perf?.gpuLost();lost=true;device=null;ready=false;failure='context-lost'
    });
    sheet.addEventListener?.('webglcontextrestored',()=>{
+    if(sheet!==own)return;
     lost=false;failure=null;device=null;ready=false
    })
   }
@@ -104,8 +120,11 @@ Rink.renderer=(()=>{
   try{
    gl=sheet.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,
     preserveDrawingBuffer:false,depth:false,stencil:false})
-  }catch{throw Error('unavailable')}
-  if(!gl||!gl.createShader)throw Error('unavailable');
+  }catch{gl=null}
+  if(!gl||!gl.createShader){
+   if(useBitmap){useBitmap=false;sheet=null;return init()}
+   throw Error('unavailable')
+  }
   context=gl;
   function program(vertex,fragment){
    const p=gl.createProgram();
@@ -129,7 +148,9 @@ Rink.renderer=(()=>{
    gl.bindBuffer(gl.ARRAY_BUFFER,vb);
    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
    for(const [loc,length,offset] of [[0,3,0],[1,1,12],[2,1,16]]){
-    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,length,gl.FLOAT,false,20,offset)
+    gl.enableVertexAttribArray(loc);
+    if(loc===2)gl.vertexAttribIPointer(loc,length,gl.UNSIGNED_INT,20,offset);
+    else gl.vertexAttribPointer(loc,length,gl.FLOAT,false,20,offset)
    }
    gl.bindVertexArray(null);
    return {scene,vb,vsize:0,isize:0}
@@ -159,7 +180,9 @@ Rink.renderer=(()=>{
   const boxes=gl.getUniformLocation(edge,'rects[0]');
   const frameSize=gl.getUniformLocation(edge,'frameSize');
   const edgeColor=gl.getUniformLocation(edge,'outline');
-  const size=gl.getUniformLocation(shade,'size');
+  const size=gl.getUniformLocation(shade,'size'),placement=gl.getUniformLocation(shade,'placement[0]');
+  const offsets=new Float32Array(24);
+  let grouped=false;
   function texture(t,unit,internal,format,type,attachment){
    gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
    for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.NEAREST);
@@ -177,7 +200,6 @@ Rink.renderer=(()=>{
    texture(depth,1,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.DEPTH_ATTACHMENT);
    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('framebuffer');
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-   gl.useProgram(shade);gl.uniform2f(size,152*rate,166*rate);
    gl.useProgram(edge);gl.uniform2f(frameSize,width,height);
    // Canvas 2D получает уже умноженный на альфу цвет контура.
    const alpha=Math.round(199*rate/3)/255;
@@ -188,7 +210,7 @@ Rink.renderer=(()=>{
   // Раскладываем реальные прямоугольники по полкам. Масштаб, координаты
   // проекции, защитная рамка и порядок вывода на лёд остаются прежними.
   const sorted=[],shelves=new Int32Array(24),rects=new Int32Array(12*8);
-  const sizes=[[352,232],[448,320],[152*columns,166*rows]];
+  const sizes=[[288,152],[352,232],[448,320],[152*columns,166*rows]];
   function pack(w,h){
    let n=0,top=0;
    for(const t of sorted){
@@ -205,9 +227,12 @@ Rink.renderer=(()=>{
   }
   function layout(rate){
    const w=152*rate,h=166*rate;
-   sorted.length=0;
+   sorted.length=0;grouped=true;
    for(const t of tiles.values()){
     if(!t.length)continue;
+    // Проекция за границы локального холста требует аппаратного отсечения
+    // в отдельном viewport. Иначе вершины попадут на соседнюю модель.
+    if(t.l<0||t.t<0||t.r>w-1||t.b>h-1)grouped=false;
     const l=Math.max(0,Math.floor(t.l)-2),top=Math.max(0,Math.floor(t.t)-2);
     const right=Math.min(w,Math.ceil(t.r)+3),bottom=Math.min(h,Math.ceil(t.b)+3);
     if(right<=l||bottom<=top)continue;
@@ -220,19 +245,23 @@ Rink.renderer=(()=>{
    if(!sorted.length)return;
    if(rate!==scale)level=smallFrames=0;
    let needed=0;
-   while(needed<2&&!pack(sizes[needed][0]*rate,sizes[needed][1]*rate))needed++;
+   while(needed<sizes.length-1&&!pack(sizes[needed][0]*rate,sizes[needed][1]*rate))needed++;
    if(needed>=level){level=needed;smallFrames=0}
    else if(++smallFrames>=240){level=needed;smallFrames=0}
-   if(needed===2){
+   if(needed===sizes.length-1){
     // Любая допустимая поза помещается в исходную сетку, включая крупный план.
     let i=0;
     for(const t of sorted){t.x=(i%columns)*w;t.y=Math.floor(i/columns)*h;i++}
    }
    resize(rate,sizes[level][0]*rate,sizes[level][1]*rate);
    let i=0;
+   if(!grouped)offsets.fill(0);
    for(const t of sorted){
     const x=t.x,y=t.y;
     t.vx=x-t.left;t.vy=y-t.bottom;
+    if(grouped){
+     offsets[t.slot*2]=t.vx;offsets[t.slot*2+1]=height-t.vy-h
+    }
     // Соседние пиксели читаются только внутри старой области модели.
     rects[i]=x;rects[i+1]=y;rects[i+2]=t.w;rects[i+3]=t.h;
     rects[i+4]=t.vx;rects[i+5]=t.vy;rects[i+6]=t.vx+w-1;rects[i+7]=t.vy+h-1;
@@ -247,16 +276,24 @@ Rink.renderer=(()=>{
    upload();
    gl.useProgram(shade);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
    gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   for(const t of sorted){
-    gl.viewport(t.vx,t.vy,152*scale,166*scale);
-    gl.drawElements(gl.TRIANGLES,t.length,gl.UNSIGNED_SHORT,t.offset*2)
+   gl.uniform2fv(placement,offsets);
+   if(grouped){
+    gl.viewport(0,0,width,height);gl.uniform2f(size,width,height);
+    gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
+   }else{
+    gl.uniform2f(size,152*scale,166*scale);
+    for(const t of sorted){
+     gl.viewport(t.vx,t.vy,152*scale,166*scale);
+     gl.drawElements(gl.TRIANGLES,t.length,gl.UNSIGNED_SHORT,t.offset*2)
+    }
+    gl.viewport(0,0,width,height)
    }
    gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clear(gl.COLOR_BUFFER_BIT);
-   gl.useProgram(edge);gl.viewport(0,0,width,height);
+   gl.useProgram(edge);
    gl.uniform4iv(boxes,rects,0,sorted.length*8);
    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,sorted.length);
-   stats.drawCalls=sorted.length+1;stats.atlasPixels=width*height;
+   stats.grouped=grouped;stats.drawCalls=grouped?2:sorted.length+1;stats.atlasPixels=width*height;
    stats.fullPixels=152*166*columns*rows*scale*scale;
    stats.uploadBytes=4*used+2*count;
    // Не вызываем синхронный getError на каждом 120-м кадре матча.
@@ -267,12 +304,14 @@ Rink.renderer=(()=>{
  function start(body){
   if(tiles.size>=columns*rows)throw Error('too-many-players');
   batch=pool[tiles.size]||={};
+  batch.slot=tiles.size;batch.tag=batch.slot<<24;
   batch.offset=count;batch.length=0;batch.visible=false;
   batch.l=batch.t=Infinity;batch.b=batch.r=-Infinity;
   tiles.set(body,batch)
  }
  function end(){batch.length=count-batch.offset}
  function prepare(f){
+  release();stats.transfer='none';stats.grouped=false;stats.transferMs=0;
   ready=false;stats.path='cpu';stats.models=stats.triangles=stats.webglModels=0;
   stats.drawCalls=stats.atlasPixels=stats.fullPixels=stats.rectPixels=stats.uploadBytes=0;
   stats.geometryMs=stats.submitMs=0;
@@ -288,8 +327,10 @@ Rink.renderer=(()=>{
    for(const m of s.keepers)Rink.actors.draw(m,true);
    collecting=false;
    const built=probe?.measuring?performance.now():0;
-   device.submit(Rink.quality.scale(f));
+   const timer=probe?.beginGpu?.(context);
+   try{device.submit(Rink.quality.scale(f))}finally{if(timer)probe.endGpu()}
    if(probe?.measuring){stats.geometryMs=built-begin;stats.submitMs=performance.now()-built}
+   stats.transfer=useBitmap?'bitmap':'direct';
    ready=true;stats.path='webgl2';stats.triangles=count/3
   }catch(error){
    failure=stats.reason=['unavailable','shader','program','size','framebuffer','allocation','draw','context-lost','index-limit','vertex-limit','too-many-players'].includes(error.message)?error.message:'setup';
@@ -305,12 +346,19 @@ Rink.renderer=(()=>{
   if(!t)return false;
   if(t.visible){
    const rate=t.scale;
-   c.drawImage(sheet,t.x,t.sy,t.w,t.h,t.left/rate-76,t.top/rate-91,t.w/rate,t.h/rate)
+   // Передача по требованию после подготовки льда, один снимок на весь кадр.
+   if(useBitmap&&!bitmap){
+    const measuring=Rink.main.perf?.measuring,started=measuring?performance.now():0;
+    try{bitmap=sheet.transferToImageBitmap()}
+    catch{useBitmap=false;stats.transfer='direct'}
+    if(measuring)stats.transferMs=performance.now()-started
+   }
+   c.drawImage(bitmap||sheet,t.x,t.sy,t.w,t.h,t.left/rate-76,t.top/rate-91,t.w/rate,t.h/rate)
   }
   stats.webglModels++;return true
  }
- return {id:'webgl2',prepare,stats,triangle,start,end,paint,get collecting(){return collecting},
-  toggle(){enabled=!enabled;ready=false;if(enabled&&!lost)failure=null},
+ return {id:'webgl2',prepare,release,bitmapTest,stats,triangle,start,end,paint,get collecting(){return collecting},
+  toggle(){enabled=!enabled;ready=false;if(enabled&&!lost)failure=null;Rink.main.perf?.graphicsChanged()},
   get enabled(){return enabled},
-  get label(){return !enabled?'CPU · 05.06d.1':failure?'CPU · WebGL 2 недоступен':'WebGL 2'}}
+  get label(){return !enabled?'CPU · 05.06d.1':failure?'CPU · WebGL 2 недоступен':useBitmap?'WebGL 2 · Bitmap':'WebGL 2'}}
 })();

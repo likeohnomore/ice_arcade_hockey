@@ -88,6 +88,12 @@ Rink.mesh=(()=>{
   out[2]=fround(dep);out[3]=fround(lum);out[4]=-1
  }
  function tri(a,b,c,col,solid=false){
+  if(gpu&&clipLocal>=100){
+   // Обычная проекция WebGL. Пропускаем большой растеризатор CPU.
+   const det=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+   if((!solid||det<=0)&&abs(det)>=.001)Rink.renderer.triangle(a,b,c,col);
+   return
+  }
   if(clipLocal<100&&(a[2]>clipLocal||b[2]>clipLocal||c[2]>clipLocal)){
    // Отсекаем пересекающие плоскость грани до растеризации.
    const face=[a,b,c],cut=[];

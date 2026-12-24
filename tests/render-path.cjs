@@ -2,7 +2,7 @@
 // Проверка маршрута отрисовки и переключения. Для WebGL записываем команды,
 // исполнение шейдеров на настоящем устройстве проверяется отдельно.
 const {setup,scripts}=require('./mesh-lab.cjs'), assert=require('node:assert/strict');
-const {g,doc,ctx,canvas}=setup('p60','base','game',scripts('Led_Rev_05.06d.4.html'));
+const {g,doc,ctx,canvas}=setup('p60','base','game',scripts('Led_Rev_05.06d.5.html'));
 const {state:s,view:v,renderer:r}=g;
 const traceGL=require('./gl-trace.cjs')(doc),{calls,listeners}=traceGL;
 v.muted=true;g.quality.set('120');g.profiles.switchTo(true);
@@ -15,7 +15,7 @@ const a=render();assert.equal(a.path,'webgl2',a.reason);assert.ok(a.models>0);
 assert.equal(a.models,a.webglModels);assert.ok(a.triangles>0);
 assert.equal(calls.filter(([op])=>op==='drawElements').reduce((n,[op,kind,size])=>n+size,0),3*a.triangles);
 assert.equal(calls.filter(([op])=>op==='drawArraysInstanced').length,1);
-assert.equal(a.drawCalls,a.models+1);
+assert.equal(a.drawCalls,2);assert.equal(a.grouped,true);
 assert.equal(a.atlasPixels,traceGL.sheet.width*traceGL.sheet.height);assert.ok(a.atlasPixels<a.fullPixels);
 assert.equal(a.fullPixels,1216*996);
 assert.equal(a.uploadBytes,calls.filter(([op])=>op==='bufferSubData').reduce((n,c)=>n+c[5]*c[3].BYTES_PER_ELEMENT,0));
@@ -58,7 +58,7 @@ g.actors.draw=(body,collect)=>{
  r.triangle([0,0,1,1,-1],[304,0,1,1,-1],[0,332,1,1,-1],0xffffff);
  r.end()
 };
-calls.length=0;render();validate();assert.equal(r.stats.atlasPixels,r.stats.fullPixels);
+calls.length=0;render();validate();assert.equal(r.stats.atlasPixels,r.stats.fullPixels);assert.equal(r.stats.grouped,false);
 g.actors.draw=actors;
 for(let i=1;i<=240;i++){
  calls.length=0;r.prepare(v.optics);validate();

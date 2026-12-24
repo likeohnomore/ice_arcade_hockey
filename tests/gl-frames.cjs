@@ -29,6 +29,7 @@ async function trial(build,scene,choice,side,n){
      fs.writeFileSync(file(a[0]+'.bin'),Buffer.from(view.buffer,view.byteOffset,a[4]*view.BYTES_PER_ELEMENT))
     }
     if(['uniform2f','uniform1f','uniform2i','uniform4f'].includes(op))uniforms.set(a[0],[op,...a]);
+    if(op==='uniform2fv')uniforms.set(a[0],[op,a[0],Array.from(a[1])]);
     if(op==='uniform4iv')uniforms.set(a[0],[op,a[0],Array.from(a[1].subarray(0,a[3]))]);
     if(['viewport','drawArrays','drawElements','drawArraysInstanced'].includes(op))trace.push([op,...a])
    }
@@ -37,7 +38,7 @@ async function trial(build,scene,choice,side,n){
    execFileSync('python3',[path.join(__dirname,'egl-frame.py')],{cwd:dir});
    const data=fs.readFileSync(file('out.rgba'));
    // У контура один исходный цвет. Сверяем компоненты с учётом умножения на альфу.
-   if(build===4)for(let i=3;i<data.length;i+=4){
+   for(let i=3;i<data.length;i+=4){
     const alpha=data[i];if(alpha===0||alpha===255)continue;
     for(const [j,color] of [[3,9],[2,24],[1,45]]){
      assert.ok(Math.abs(data[i-j]-Math.round(color*alpha/255))<=1);
@@ -69,7 +70,7 @@ async function trial(build,scene,choice,side,n){
 (async()=>{
  try{
   for(const opt of [['crease','120',true,5],['breakout','full',false,5],['diagonal','60',true,3],['saucer','120',false,5],['bench','120',true,5],['power','120',true,5],['return','120',true,5]]){
-   const a=await trial(3,...opt),b=await trial(4,...opt);
+   const a=await trial(4,...opt),b=await trial(5,...opt);
    for(const [i,p] of a.entries()){
     const q=b[i];assert.equal(q.tick,p.tick);assert.equal(q.tri,p.tri);
     let diff=0,strong=0,max=0,raw=0,rawMax=0;
