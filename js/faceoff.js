@@ -39,7 +39,7 @@ Rink.faceoff=(()=>{
   s.stageTime=s.aiOnly?.06:practice?2.45:1.55;
   // Решение соперника известно до ввода пользователя. При повторе тренировки
   // с той же точки оно сохраняется, в матчах чередуется.
-  if(!s.aiOnly&&!practice&&reason==='start')opening=(opening+1)%12;
+  if(!s.aiOnly&&!practice&&reason==='start')opening=Rink.main.deviceTest?.opening??(opening+1)%12;
   const seed=practice?index+s.skaterCount:opening+3*s.serial+Math.floor(s.age*1.72);
   const side=seed%2?1:-1;
   const rival={kind:['back','wing','tie','wing','back','tie','back'][seed%7],side,

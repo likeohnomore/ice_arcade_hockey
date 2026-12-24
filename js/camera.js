@@ -295,20 +295,26 @@ function queuePlayers(group){
 function drawScene(f){
  c.setTransform(can.width/f.W,0,0,can.height/f.H,0,0);
  // Сначала отправляем модели. Пока GPU занят, готовим лёд и борта без чтения атласа.
- Rink.renderer.prepare(f);
+ const test=Rink.main.deviceTest?.current;
+ const models=!test||test.models,arena=!test||test.arena,full=models&&arena;
+ if(models)Rink.renderer.prepare(f);
  const probe=Rink.main.perf,started=probe?.measuring?performance.now():0;
- scene.drawArenaBackdrop();scene.drawIceAndMarkings();
- scene.drawNetShadow(0);scene.drawNetShadow(1);
- Rink.actors.surface();
+ if(arena){
+  scene.drawArenaBackdrop();scene.drawIceAndMarkings();
+  scene.drawNetShadow(0);scene.drawNetShadow(1);
+  if(full)Rink.actors.surface()
+ }else{
+  c.fillStyle='#d9e8ef';c.fillRect(0,0,f.W,f.H)
+ }
  if(probe?.measuring)probe.arena=performance.now()-started;
  const q=motion.at(state.p),z=view.screen==='lens'&&view.previewFlight?1.2:(q.z||0)/FT;
  const pk=puckFrame;
  pk.x=q.x/FT;pk.y=q.y/FT;pk.z=z;
  pk.state=q.shot||q.rebound>0||z>0?'shot':q.holder?'held':'loose';
- const puck=state.mode!=='free'&&!q.frozen;
+ const puck=full&&state.mode!=='free'&&!q.frozen;
  ordered.length=0;
- queuePlayers(state.men);queuePlayers(state.keepers);
- for(let t=0;t<2;t++){
+ if(models){queuePlayers(state.men);queuePlayers(state.keepers)}
+ if(arena)for(let t=0;t<2;t++){
   const gy=Rink.own(t)/FT,post=Rink.N/FT;
   const d0=f.sideCam?depth(-post,gy):depth(0,gy);
   const d1=f.sideCam?depth(post,gy):depth(0,gy-Rink.dir(t)*Rink.geo.netDepth/FT);
@@ -316,7 +322,7 @@ function drawScene(f){
   queue(Math.max(d0,d1),'net',t,'near')
  }
  const loop=scene.RINK_LOOP;
- for(let i=0;i<loop.length;i++){
+ if(arena)for(let i=0;i<loop.length;i++){
   const a=loop[i],b=loop[(i+1)%loop.length],x=(a.x+b.x)/2,y=(a.y+b.y)/2;
   if(!scene.visibleBoard(a,b))continue;
   const far=scene.isInnerFacing(x,y,a.nx,a.ny);
@@ -334,9 +340,10 @@ function drawScene(f){
    }
   }
  }finally{
-  Rink.renderer.release();
+  if(models)Rink.renderer.release();
   for(const o of ordered)o.a=o.b=null
  }
+ if(!full)return;
  Rink.actors.overlay();
  if(puck)scene.drawPuckAndMarker(pk,true);
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}

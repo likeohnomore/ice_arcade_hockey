@@ -6,7 +6,7 @@ const {setup,scripts,source}=require('./mesh-lab.cjs');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'led-egl-'));
 const file=name=>path.join(dir,name);
 async function trial(build,scene,choice,side,n){
- const {g,doc,ctx,canvas,play}=setup('p60','base','game',scripts(build==='e'?'Led_Rev_05.06e.html':'Led_Rev_05.06d.'+build+'.html'));
+ const {g,doc,ctx,canvas,play}=setup('p60','base','game',scripts(build==='e.1'?'Led_Rev_05.06e.1.html':'Led_Rev_05.06e.html'));
  const {state:s,view:v,renderer:r}=g;
  const traceGL=require('./gl-trace.cjs')(doc),{calls}=traceGL;
  const tape=structuredClone(source),pics=[];
@@ -70,7 +70,7 @@ async function trial(build,scene,choice,side,n){
 (async()=>{
  try{
   for(const opt of [['crease','120',true,5],['breakout','full',false,5],['diagonal','60',true,3],['saucer','120',false,5],['bench','120',true,5],['power','120',true,5],['return','120',true,5]]){
-   const a=await trial(6,...opt),b=await trial('e',...opt);
+   const a=await trial('e',...opt),b=await trial('e.1',...opt);
    for(const [i,p] of a.entries()){
     const q=b[i];assert.equal(q.tick,p.tick);assert.equal(q.tri,p.tri);
     let diff=0,strong=0,max=0,raw=0,rawMax=0;

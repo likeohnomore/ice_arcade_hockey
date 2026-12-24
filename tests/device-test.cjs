@@ -3,16 +3,30 @@
 const assert=require('node:assert/strict');
 const {resolveObjectURL}=require('node:buffer');
 const {setup,scripts}=require('./mesh-lab.cjs');
-const bundle=scripts('Led_Rev_05.06e.html');
+const bundle=scripts('Led_Rev_05.06e.1.html');
+const fallback=process.argv.includes('--no-bitmap');
 function lab(search='?test=honor10',hash='#perf'){
  const saved=new Map([['led.graphics.v1','full'],['led.pace.v1','turbo'],['led.difficulty.v1','rookie'],
    ['led.view.v36','{"active":"end"}'],['led.team.red.v1','press']]);
  const writes=[],listeners={};
  const win={requestAnimationFrame:()=>1,addEventListener:(k,cb)=>(listeners[k]??=[]).push(cb)};
+ class OffscreenCanvas{
+  constructor(){
+   const canvas=x.doc.createElement('canvas');
+   canvas.transferToImageBitmap=OffscreenCanvas.prototype.transferToImageBitmap;return canvas
+  }
+  transferToImageBitmap(){
+   if(fallback)throw Error('unsupported');
+   assert.equal(win.made,win.closed);win.made++;
+   const image=x.doc.createElement('canvas');image.width=this.width;image.height=this.height;
+   image.close=()=>win.closed++;return image
+  }
+ }
+ win.made=win.closed=0;
  const x=setup('mobile','base','game',bundle,{
   globalThis:{Math,location:{search,hash}},setTimeout(){},
   localStorage:{getItem:k=>saved.get(k)||null,setItem:(k,v)=>writes.push([k,v])},
-  window:win
+  window:win,OffscreenCanvas
  });
  return {...x,win,writes,listeners}
 }
@@ -38,47 +52,79 @@ async function test(){
  }
  let time=0;
  const frame=ms=>win.gameFrame(time+=ms);
- const paint=g.camera.render;
- let painted=0;
- g.camera.render=()=>{if(painted++<2)paint()};
- g.match.tick=()=>{s.tick++;s.age+=g.dt};
- const play=id=>{
-  painted=0;click(id+' · ');
-  assert.equal(v.screen,'play');assert.equal(s.rules.rulesetId,'simple');assert.equal(s.rules.length,2);
-  assert.equal(s.difficulty,'normal');assert.equal(s.skaterCount,id==='B'?3:5);assert.equal(v.playRate,.75);
-  assert.equal(g.quality.active,id==='C'?'60':'120');
+ const paint=g.camera.render,frames={},arena={},players={},sheets=new Set();
+ const wrap=(owner,name,counts)=>{
+  const prior=owner[name];
+  owner[name]=(...args)=>{
+   const {id}=test.current;
+   counts[id]=(counts[id]||0)+1;
+   return prior(...args)
+  }
+ };
+ wrap(g.scene,'drawIceAndMarkings',arena);wrap(g.actors,'draw',players);
+ // Время виртуальное. Все такты настоящие. Рисуем выборочные кадры каждого режима.
+ g.camera.render=()=>{
+  const {id}=test.current;
+  frames[id]=(frames[id]||0)+1;
+  if(frames[id]<3||frames[id]%400===0){
+   paint();
+   if(trace.sheet)sheets.add(trace.sheet)
+  }
+ };
+ click('Начать 6 тестов');frame(10);frame(10000);frame(17);
+ assert.equal(s.tick,0);assert.equal(v.can.hidden,true);ui.pauseGame();
+ assert.equal(v.screen,'deviceTest');
+ const partial=await save();assert.equal(partial.complete,false);assert.equal(partial.partial.status,'pause');
+ click('Продолжить с теста A');
+ const ids='ABCDEF',hz=[60,60,30,40,24,30];
+ for(const [i,id] of [...ids].entries()){
+  assert.equal(v.screen,'play');assert.equal(test.current.id,id);assert.equal(s.tick,0);
+  assert.equal(s.rules.rulesetId,'simple');assert.equal(s.difficulty,'normal');
+  assert.equal(s.skaterCount,5);assert.equal(v.playRate,.75);assert.equal(g.quality.active,'120');
   assert.equal(g.profiles.key(),'side');assert.equal(g.profiles.current().zoom,150);
   assert.deepEqual(s.clubs.map(c=>c.id),['aurora','wolves']);
-  s.phase='live';s.draw.done=true;
-  frame(10);frame(10000);assert.equal(perf.current.status,'running');
- };
- play('A');frame(17);ui.pauseGame();assert.equal(v.screen,'deviceTest');
- let partial=await save();assert.equal(partial.runs.length,0);assert.equal(partial.partial.status,'pause');
- play('A');frame(17);listeners.resize.forEach(f=>f());frame(17);assert.equal(v.screen,'deviceTest');
- assert.equal((await save()).partial.status,'resize');
- for(const [k,id] of ['A','B','C'].entries()){
-  play(id);
-  for(let n=0;n<3800&&v.screen==='play';n++)frame(id==='B'&&n===300?65:1000/60);
-  assert.equal(v.screen,'deviceTest');
-  const data=await save();assert.equal(data.complete,k===2);assert.equal(data.partial,null);
-  assert.equal(data.runs.length,k+1);assert.deepEqual(data.runs.map(r=>r.caseId),['A','B','C'].slice(0,k+1));
-  const run=data.runs[k];assert.equal(run.status,'complete');assert.ok(run.activeMs>=60000);
-  assert.equal(run.target60.passesRafWindow,id!=='B');
-  assert.equal(run.live.over50ms,id==='B'?1:0);
-  assert.equal(run.renderer.frames,run.live.frames);
-  assert.equal(run.renderer.paths.webgl2,run.live.frames);
-  assert.deepEqual(run.canvas,id==='C'?[585,1266]:[780,1688]);
-  assert.ok(run.costs.simulationMs.mean>=0&&run.costs.hudMs.mean>=0);
-  assert.ok(run.costs.cpuTotalMs.p95>=run.costs.renderMs.p95);
-  assert.equal(run.buffers.liveReallocations,0);
-  assert.equal(run.cadence.samples.length,run.costs.samples);
-  console.log(id,run.canvas,run.quality.segments,run.target60);
+  if(id==='B'){
+   frame(17);listeners.resize.forEach(f=>f());frame(17);
+   const p=await save();assert.equal(p.runs.length,1);assert.equal(p.partial.status,'resize');
+   click('Продолжить с теста B')
+  }
+  const made=win.made;
+  for(let n=0;n<10000&&test.current?.id===id;n++)frame(id==='B'&&n===825?65:1000/hz[i]);
+  assert.equal(win.made,win.closed);
+  assert.equal(win.made>made,!fallback&&(id==='D'||id==='F'));
+  assert.equal(!!frames[id],i>=2);
+  assert.equal(!!arena[id],i===2||i>=4);
+  assert.equal(!!players[id],i>=3);
+  assert.equal(test.current?.id,ids[i+1]);
  }
- assert.equal(trace.sheet.width>0,true);assert.match(link.download,/Honor10_ABC_/);
+ assert.equal(v.screen,'deviceTest');assert.equal(sheets.size,1);
+ const data=await save();
+ assert.equal(data.complete,true);assert.equal(data.partial,null);
+ assert.deepEqual(data.runs.map(r=>r.caseId),[...ids]);
+ assert.equal(data.checks.sameViewport,true);assert.ok(data.checks.commonCheckpoints>=6);
+ for(const [i,run] of data.runs.entries()){
+  const id=run.caseId;
+  assert.equal(run.status,'complete');assert.ok(run.activeMs>=60000&&run.warmMs>=10000);
+  assert.equal(run.target60.passesRafWindow,id==='A');
+  assert.equal(run.live.over50ms,id==='B'?1:0);
+  assert.equal(run.renderer.frames,i<2?0:run.live.frames);
+  if(i>=3)assert.equal(run.renderer.paths.webgl2,run.live.frames);
+  if(i>=2)assert.equal(run.renderer.transfers[fallback&&i>=3?'direct':run.workload.transfer],run.live.frames);
+  if(i>=3)assert.equal(run.routeOK,!fallback||id==='E');
+  if(i<3)assert.equal(run.renderer.models,0);
+  assert.deepEqual(run.canvas,[780,1688]);
+  if(i){
+   assert.ok(run.costs.simulationMs.mean>=0&&run.costs.hudMs.mean>=0);
+   assert.ok(run.costs.cpuTotalMs.p95>=run.costs.renderMs.p95);
+   assert.ok(new Set(run.checkpoints.map(a=>a[4])).size>2);
+  }else assert.equal(run.endTick,0);
+  if(i===1)assert.equal(run.costs.renderMs.mean,0);
+  assert.equal(run.cadence.samples.length,run.costs.samples);
+  console.log(id,run.endTick,run.renderer.transfers,run.checkpoints.length,run.live.rafHz,run.live.p95)
+ }
+ console.log(data.checks);assert.ok(data.checks.sameEpisode);assert.equal(data.checks.directVsBitmap,!fallback);
+ assert.match(link.download,/Honor10_ABCDEF_/);
  assert.ok(!writes.some(([k])=>['led.graphics.v1','led.view.v36','led.difficulty.v1','led.pace.v1','led.team.red.v1'].includes(k)));
- // Прерванный повтор не стирает ни один из трёх уже завершённых тестов.
- play('A');frame(20);ui.pauseGame();
- const all=await save();assert.equal(all.runs.length,3);assert.equal(all.runs[0].status,'complete');assert.equal(all.partial.caseId,'A');
- console.log('OK · одна выгрузка, три режима, повторы и прерывания')
+ console.log('OK · одна выгрузка, шесть режимов, пауза, смена размера и повтор')
 }
 test().catch(e=>{console.error(e);process.exitCode=1});

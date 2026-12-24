@@ -340,9 +340,24 @@
 #hud #pause.perfReady::after{content:"✓";position:absolute;right:-3px;bottom:-4px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;font:900 12px/1 system-ui;color:#052c30;background:#71ffce;box-shadow:0 0 0 2px #071e31}
 
 /* Режим замера на устройстве. */
-#hud #pause[data-meter]::after{content:attr(data-meter);position:absolute;right:0;top:calc(100% + 4px);border:1px solid #65d8ca55;border-radius:6px;background:#08243e;color:#a6f5e1;padding:2px 6px;font:700 12px/1.2 system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
 #panel[data-screen=deviceTest]{padding:clamp(16px,5vw,25px);max-height:calc(100vh - 30px);max-height:calc(100dvh - 30px)}
 #panel[data-screen=deviceTest] h2{font-size:clamp(23px,6.8vw,30px)}
 #panel[data-screen=deviceTest] .btn{font-size:16px;text-align:left}
 #panel[data-screen=deviceTest] .hot .hint{color:inherit}
 #panel[data-screen=deviceTest] .hint{font-variant-numeric:tabular-nums;font-size:12px}
+/* Панель диагностики. Управление матчем недоступно только во время серии. */
+.benchActive #rink,.benchActive #pad,.benchActive #pad *, .benchActive #hud *{pointer-events:none!important}
+.benchActive #pause{display:none}
+#benchIdle{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;background:radial-gradient(ellipse at center,#113957,#071528 75%)}
+#benchIdle b{font-size:23px}
+#benchIdle span{font-size:14px;color:#bed3e9}
+#benchTrack{width:204px;margin-bottom:12px;border-top:2px solid #6394bc}
+#benchPuck{display:block;width:24px;height:24px;margin:-13px auto 0;background:#83f1dd;border:3px solid #082740;border-radius:50%;will-change:transform}
+#benchStop{position:fixed;z-index:4;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:95vw;min-height:44px;padding:9px 14px;border:1px solid #65d8ca99;border-radius:14px;background:#08243efa;color:#bbf6ef;font:700 clamp(11px,3.55vw,15px)/1.25 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+#benchStop b{padding-left:6px;color:white}
+.benchRows{margin:13px 0 2px;font-size:clamp(13px,3.7vw,16px);font-variant-numeric:tabular-nums}
+.benchRows>div{display:grid;grid-template-columns:24px auto max-content;gap:5px;align-items:center;text-align:left;border-top:1px solid #82aaca36;padding:6px 0}
+.benchRows b{color:#7ce6d6}
+.benchRows strong{color:#fff}
+#panel[data-screen=deviceTest] .note{font-size:clamp(13px,3.8vw,16px);line-height:1.35}
+@media (max-height:540px){.benchRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:13px;font-size:12px}.benchRows>div{padding:4px 0;grid-template-columns:14px auto max-content}}

@@ -134,6 +134,10 @@ function releaseShot(cancel=false,touch=false,stamp){
  else actions.actionUp(stamp)
 }
 addEventListener('keydown',e=>{
+ if(Rink.main.deviceTest){
+  if(e.code==='Escape'&&view.screen==='play')ui.pauseGame();
+  return
+ }
  if(e.ctrlKey||e.altKey||e.metaKey||view.screen==='bindings')return;
  if(view.screen==='injury'){
   // Тормоз на пробеле и удерживаемая клавиша броска не подтверждают сменщика.
@@ -148,8 +152,9 @@ addEventListener('keydown',e=>{
  if(e.repeat)return;
  device('keyboard');press(e.code,false,e.timeStamp)
 });
-addEventListener('keyup',e=>release(e.code,false,e.timeStamp));
+addEventListener('keyup',e=>{if(!Rink.main.deviceTest)release(e.code,false,e.timeStamp)});
 function initPad(e){
+ if(Rink.main.deviceTest)return;
  if(view.screen==='bindings'||view.screen==='lens')return;
  const was=view.touch;device(e.pointerType==='touch'?'touch':'keyboard');
  if(was!==view.touch)lens.updateCam(1)

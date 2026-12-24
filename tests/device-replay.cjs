@@ -35,10 +35,10 @@ async function trial(build,n,profile){
  console.log(JSON.stringify({build,n,profile,...m}));return m
 }
 (async()=>{
- const baseline=await trial('05.06d.6',5,'120');
- const a=await trial('05.06e',5,'120'),b=await trial('05.06e',3,'120'),c=await trial('05.06e',5,'60');
+ const baseline=await trial('05.06e',5,'120');
+ const a=await trial('05.06e.1',5,'120'),b=await trial('05.06e.1',3,'120'),c=await trial('05.06e.1',5,'60');
  assert.deepEqual({...a,hints:0},{...baseline,hints:0});
- assert.ok(a.hints<baseline.hints);
+ assert.equal(a.hints,baseline.hints);
  assert.equal(a.hash,c.hash);assert.equal(a.frames,c.frames);
  assert.deepEqual(b.canvas,a.canvas);assert.ok(c.canvas[0]<a.canvas[0]&&c.atlas<a.atlas)
 })().catch(err=>{console.error(err);process.exitCode=1});

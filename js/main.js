@@ -33,6 +33,16 @@ Rink.main.frameStats=()=>{
  return {ms,frames,zero,fps:frames*1000/ms,p95:percentile(.95),p99:percentile(.99)}
 };
 function loop(now){
+ const test=deviceTest?.current;
+ if(deviceTest){
+  if(!test){requestAnimationFrame(loop);return}
+  if(!perf.current){acc=0;last=now;live=false}
+  if(!test.sim){
+   perf.frame(now,0,true);
+   deviceTest.afterRender(now);requestAnimationFrame(loop);return
+  }
+ }
+ const paintGame=!test||test.arena||test.models;
  let trackRender=false,simStart=0,simMs=0,hudStart=0,hudMs=0;
  const sampleCost=perf?.probe();
  const beginCost=sampleCost?performance.now():0;
@@ -42,9 +52,9 @@ function loop(now){
  Rink.quality.observe(ms,measuring&&live,state.events);
  if(!measuring)live=false;
  if(view.screen==='home')prevMatch=null;
- Rink.pad.poll(now);
+ if(!test)Rink.pad.poll(now);
  if(view.screen==='play'||view.screen==='home'){
-  if(view.screen==='play'&&view.stickID===null&&!view.demonstrating&&view.device!=='pad'&&state.phase!=='goal')controls.dirKeys();
+  if(!test&&view.screen==='play'&&view.stickID===null&&!view.demonstrating&&view.device!=='pad'&&state.phase!=='goal')controls.dirKeys();
   if(view.stickID!==null)controls.stickMove();
   const slowContact=(state.checkDrill?.kind||state.boardDrill&&state.pin)&&!view.reduce;
   const drill=state.dekeDrill;
@@ -64,8 +74,9 @@ function loop(now){
    acc=Math.max(0,acc-dt);steps++;
    // В одном кадре бывает несколько тактов. Для каждого берём момент
    // его окончания, чтобы не включить прессинг раньше порога.
-   if(acc+1e-10<dt)motion.before(scale);
+   if(paintGame&&acc+1e-10<dt)motion.before(scale);
    match.tick(dt/pace,dt/scale,now-acc*1000/scale);
+   if(test)deviceTest.checkpoint();
    if(view.screen==='end'||view.screen==='cup'||view.screen==='injury'||state.contactLab?.duel){acc=0;break}
   }
   if(sampleCost)simMs=performance.now()-simStart;
@@ -74,17 +85,19 @@ function loop(now){
   // При точно синхронном ритме выводим текущий такт без дополнительной задержки.
   // После первого дробного шага не переключаем режим на каждом совпадении фаз.
   const aligned=!motion.active&&steps>0&&acc<dt*1e-8&&Math.abs(elapsed*scale/dt-steps)<1e-8;
-  if(ms>80||ms<0||aligned)motion.reset();else motion.prepare(acc/dt,scale);
+  if(paintGame){
+   if(ms>80||ms<0||aligned)motion.reset();else motion.prepare(acc/dt,scale)
+  }
   if(measuring&&view.screen==='play'&&state.phase==='live')sample(ms,steps,pace);
   else live=false;
-  lens.updateCam(elapsed);
+  if(paintGame)lens.updateCam(elapsed);
   if(perf){
    const active=perf.frame(now,steps,measuring&&state.phase==='live');
    trackRender=!!active;perf.measuring=sampleCost&&active
   }
   if(sampleCost)hudStart=performance.now();
-  ui.showHUD();
-  if(sampleCost)hudMs=performance.now()-hudStart;
+  if(!test||test.hud)ui.showHUD();
+  if(sampleCost&&(!test||test.hud))hudMs=performance.now()-hudStart;
   if(view.screen==='play'&&state.contactLab?.duel)Rink.scrumPanel.show()
  }
  if(view.screen!=='play')motion.reset();
@@ -92,12 +105,12 @@ function loop(now){
  if(perf?.measuring){
   perf.models=perf.visible=perf.arena=perf.composite=0;
   const paint=performance.now();
-  lens.render();
-  perf.cost(beginCost,paint,performance.now(),perf.models,perf.visible,now,simMs,hudMs);
+  if(paintGame)lens.render();
+  perf.cost(beginCost,paint,paintGame?performance.now():paint,perf.models,perf.visible,now,simMs,hudMs);
   perf.measuring=false
- }else if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();
- if(trackRender)perf.rendered();
- if(deviceTest&&view.screen==='play')deviceTest.afterRender();
+ }else if(paintGame&&(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw))lens.render();
+ if(trackRender&&paintGame)perf.rendered();
+ if(test)deviceTest.afterRender(now);
  if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }

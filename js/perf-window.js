@@ -93,7 +93,8 @@
   'compositeMs','arenaMs','callbackLagMs','drawCalls','atlasPixels','uploadBytes','transferMs','viewportPixels','simulationMs','hudMs','cpuTotalMs'];
  function cost(start,paint,end,models,visible,stamp,simulationMs,hudMs){
   if(!samples)return;
-  const d=Rink.renderer.stats,probe=Rink.main.perf;
+  const test=Rink.main.deviceTest?.current;
+  const d=test&&!test.models?{path:test.id==='B'?'simulation':'arena'}:Rink.renderer.stats,probe=Rink.main.perf;
   samples.push([paint-start,end-paint,models,visible,d.geometryMs||0,d.submitMs||0,
    probe.composite,probe.arena,Math.max(0,start-stamp),d.drawCalls||0,d.atlasPixels||0,d.uploadBytes||0,d.transferMs||0,d.viewportPixels||0,
    simulationMs,hudMs,end-start,run.rows.length-1,d.path])
@@ -108,6 +109,7 @@
   return stats
  }
  function profile(active){
+  if(Rink.main.deviceTest?.current?.sim===false)return;
   if(run.phases.at(-1)?.phase!==s.phase)run.phases.push({fromRow:run.rows.length,phase:s.phase});
   const q=run.quality,l=q.segments.at(-1),id=Rink.quality.active;
   const scale=Rink.quality.scale(Rink.camera.display());
@@ -161,6 +163,11 @@
    difficulty:s.difficulty,periodMinutes:s.rules.length,periods:s.rules.periods,
    motion:{interpolated:0,zero:0,comparable:0,playerMoved:0,puckMoved:0,eitherMoved:0},
    warmMs:0,activeMs:0,elapsedMs:0,status:'warming',columns:['intervalMs','steps','live'],rows:[]};
+  const test=Rink.main.deviceTest?.current;
+  if(test){
+   run.renderer.requestedTransfer=test.transfer;
+   if(!test.models){run.renderer.requested='none';run.gpu.status='not-requested'}
+  }
   last=null;wasLive=false;progress=''
  }
  function stop(reason){
@@ -181,7 +188,7 @@
   const ms=last===null?0:now-last,active=live&&wasLive;
   last=now;wasLive=live;
   if(ms<=0)return;
-  track(active&&run.status==='running',steps);
+  if(Rink.main.deviceTest?.current?.sim!==false)track(active&&run.status==='running',steps);
   if(run.status==='warming'){
    run.warmMs+=ms;
    if(run.warmMs>=warm)run.status='running';
@@ -199,6 +206,9 @@
  // Считаем фактически выведенные модели только для активных интервалов.
  function rendered(){
   const r=run.renderer,d=Rink.renderer.stats;
+  if(Rink.main.deviceTest?.current?.models===false){
+   r.frames++;r.paths.arena=r.frames;r.transfers.none=r.frames;return
+  }
   const transfer=d.path==='webgl2'?d.transfer:'cpu';
   r.transfers[transfer]=(r.transfers[transfer]||0)+1;
   if(d.path==='webgl2'&&d.grouped)r.groupedFrames++;
@@ -283,7 +293,7 @@
   if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  download(exportRun(),'Led_05.06e_'+run.quality.choice+'_'+route)
+  download(exportRun(),'Led_05.06e.1_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',

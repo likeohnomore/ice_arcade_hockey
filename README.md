@@ -1,4 +1,12 @@
-# Лёд — Аркадный хоккей · Rev 05.06e
+# Лёд — Аркадный хоккей · Rev 05.06e.1
+
+[Диагностика Honor 10 · A–F](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.1/?test=honor10#perf) · [Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e.1/) · [Методика](Performance_Rev_05.06e.1.md)
+
+[План, редакция 66](Plan_Rev_05.06e.1-06_review_66.md) · [Автономная игра](Led_Rev_05.06e.1.html)
+
+На Honor 10 открой диагностику в Chrome и нажми «Начать 6 тестов». Оставь телефон вертикально на 9–10 минут. В первых двух тестах двигается только индикатор. После завершения нажми «Сохранить JSON». Если пришлось свернуть вкладку, можно повторить прерванный этап, сохранив предыдущие результаты.
+
+## История изменений · Rev 05.06e
 
 [Тесты Honor 10](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e/?test=honor10#perf) · [Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06e/) · [Методика и стенд](Performance_Rev_05.06e.md)
 

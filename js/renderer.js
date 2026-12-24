@@ -12,7 +12,7 @@ Rink.renderer=(()=>{
  // несовместимых устройств и для отдельного контрольного замера.
  const preferBitmap=!(globalThis.location?.hash==='#perf'&&/[?&]transfer=direct(?:&|$)/.test(globalThis.location.search));
  let useBitmap=preferBitmap&&typeof OffscreenCanvas!=='undefined'&&typeof OffscreenCanvas.prototype.transferToImageBitmap==='function';
- let bitmap=null;
+ let bitmap=null,bitmapFrame=false;
  function release(){
   if(bitmap){bitmap.close();bitmap=null}
  }
@@ -373,6 +373,7 @@ Rink.renderer=(()=>{
  }
  function end(){batch.length=count-batch.offset}
  function prepare(f){
+  bitmapFrame=useBitmap&&Rink.main.deviceTest?.current?.transfer!=='direct';
   release();stats.transfer='none';stats.grouped=false;stats.transferMs=0;
   ready=false;stats.path='cpu';stats.models=stats.triangles=stats.webglModels=0;
   stats.drawCalls=stats.atlasPixels=stats.viewportPixels=stats.fullPixels=stats.rectPixels=stats.uploadBytes=0;
@@ -408,7 +409,7 @@ Rink.renderer=(()=>{
   if(t.visible){
    const rate=t.scale;
    // Передача по требованию после подготовки льда, один снимок на весь кадр.
-   if(useBitmap&&!bitmap){
+   if(bitmapFrame&&useBitmap&&!bitmap){
     const measuring=Rink.main.perf?.measuring,started=measuring?performance.now():0;
     try{bitmap=sheet.transferToImageBitmap()}
     catch{useBitmap=false}
