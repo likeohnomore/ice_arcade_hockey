@@ -86,10 +86,10 @@ function loop(now){
  if(view.screen!=='play')motion.reset();
  if(perf&&view.screen!=='play')perf.stop('interrupted');
  if(perf?.measuring){
-  perf.models=perf.visible=0;
+  perf.models=perf.visible=perf.arena=perf.composite=0;
   const paint=performance.now();
   lens.render();
-  perf.cost(beginCost,paint,performance.now(),perf.models,perf.visible);
+  perf.cost(beginCost,paint,performance.now(),perf.models,perf.visible,now);
   perf.measuring=false
  }else if(view.screen==='play'||view.screen==='home'||lastScreen!==view.screen||view.redraw)lens.render();
  if(trackRender)perf.rendered();

@@ -20,7 +20,7 @@ Rink.mesh=(()=>{
   return add(add(a,u,along),unit(add(pole,u,-dot(u,pole))),reach)
  }
  const canv=document.createElement('canvas'),ctx=canv.getContext('2d');
- let W,H,scale,frame,pixel,depth,top,left,rightEdge,bottom,outline;
+ let W,H,scale,cpuScale,frame,pixel,depth,top,left,rightEdge,bottom,outline;
  // Координаты храним в однотипных массивах, точность Float32 задаём в vertex.
  const points=Array.from({length:64},()=>[0,0,0,0,-1,0]);
  const circles={};
@@ -33,8 +33,10 @@ Rink.mesh=(()=>{
   ({Y,Z,sinY,cosY,qx,qy,qz,clipLocal}=optics);
   gpu=Rink.renderer.collecting;
   const rate=Rink.quality.scale(optics);
-  if(scale!==rate){
-   scale=rate;
+  scale=rate;
+  if(gpu)return;
+  if(cpuScale!==rate){
+   cpuScale=rate;
    // Один рабочий холст на всех игроков. Тоньше кромка в меньшем буфере.
    outline=(round(199*scale/3)<<24)|0x2d1809;
    W=canv.width=152*scale;H=canv.height=166*scale;

@@ -334,3 +334,7 @@
 #home .btm #graphics{color:#92eddc}
 @container(max-width:370px){#home .btm .textbtn svg{display:none}}
 @container(max-width:283px){#home .btm{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}#home .btm .textbtn{justify-content:center}}
+
+/* #perf. Отметка появляется только после 60 секунд чистой игры. */
+#hud #pause.perfReady{border-color:#67f8cc;background:#0a4b49;color:#e3fff8}
+#hud #pause.perfReady::after{content:"✓";position:absolute;right:-3px;bottom:-4px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;font:900 12px/1 system-ui;color:#052c30;background:#71ffce;box-shadow:0 0 0 2px #071e31}

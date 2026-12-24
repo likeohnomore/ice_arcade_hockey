@@ -3,10 +3,15 @@
 const {state,keys,motion,geo:{FT,modelUnit,keeperUnit,aimLimit},view,scene,actions,clamp}=Rink;
 const {c}=view;
 const pos=(s,z=0)=>Rink.camera.project(motion.at(s),z);
+// Круг живёт только до синхронного вызова fillPoly3D. Точки строим без временных массивов.
+const angles=scene.iceCirclePts(0,0,1,30),markers=angles.map(()=>[0,0,0]);
 function ring(s,r,ink,w=3,fill=null){
  s=motion.at(s);
- const pts=scene.iceCirclePts(s.x/FT,s.y/FT,r,30).map(([x,y])=>[x,y,0]);
- scene.fillPoly3D(pts,fill,ink,w)
+ const x=s.x/FT,y=s.y/FT;
+ for(let i=0;i<angles.length;i++){
+  markers[i][0]=x+angles[i][0]*r;markers[i][1]=y+angles[i][1]*r
+ }
+ scene.fillPoly3D(markers,fill,ink,w)
 }
 // Передняя дуга вокруг коньков. Зазор сверху оставляет открытыми свитер и клюшку.
 // Минимальная толщина задана в экранных пикселях при любом масштабе камеры.
@@ -90,8 +95,11 @@ function draw(s,collect=false){
  const probe=Rink.main.perf;
  if(probe?.measuring){
   const start=performance.now();
-  if(!renderer.paint(s,c))Rink.players.draw(s,model,pt,zoom);
-  probe.models+=performance.now()-start;probe.visible++
+  const gl=renderer.paint(s,c);
+  if(!gl)Rink.players.draw(s,model,pt,zoom);
+  const duration=performance.now()-start;
+  if(gl)probe.composite+=duration;
+  probe.models+=duration;probe.visible++
  }else if(!renderer.paint(s,c))Rink.players.draw(s,model,pt,zoom);
  c.restore()
 }

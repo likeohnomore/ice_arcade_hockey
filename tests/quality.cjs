@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {boot,storage}=require('./fixture.cjs');
 const {setup,scripts}=require('./mesh-lab.cjs');
-const bundle=scripts('Led_Rev_05.06d.3.html');
+const bundle=scripts('Led_Rev_05.06d.4.html');
 function menu(){
  storage.clear();
  const {game:g,el,key,items,ctx}=boot(375,690,true);
@@ -50,13 +50,20 @@ async function recording(choice){
  const render=l.render;
  let painted=0;
  l.render=()=>{if(g.main.perf.measuring&&painted++<2)render()};
+ let marked=false;
+ doc.getElementById('pause').classList.toggle=(id,value)=>{if(id==='perfReady')marked=value};
  const loop=win.gameFrame;
  loop(0);
  for(let j=1;j<=7000;j++)loop(j*10);
  g.main.perf.options()[0][1]();
- assert.match(link.download,/^Led_05\.06d\.3_/);
+ assert.match(link.download,/^Led_05\.06d\.4_/);
  const data=JSON.parse(await require('node:buffer').resolveObjectURL(link.href).text());
  URL.revokeObjectURL(link.href);
+ assert.ok(marked);
+ assert.equal(data.cadence.samples.length,data.costs.samples);
+ assert.equal(data.cadence.samples[0].length,data.cadence.columns.length);
+ assert.equal(data.cadence.samples[0].at(-1),10);
+ assert.deepEqual(data.cadence.runsNear60,[]);
  assert.equal(data.status,'complete');assert.equal(data.live.frames,6000);
  const r=data.renderer;
  assert.equal(r.requested,g.renderer.id);assert.equal(r.frames,data.live.frames);
@@ -72,8 +79,49 @@ async function recording(choice){
  assert.deepEqual(data.canvas,choice==='60'?[563,1035]:[750,1380]);
  assert.equal(data.costs.samples,Math.floor(6000/11));
  assert.ok(data.costs.visibleModels.mean>0);assert.ok(data.costs.renderMs.mean>=data.costs.modelsMs.mean);
+ const perf=g.main.perf;
+ g.ui.resumeGame=()=>{};
+ perf.options().at(-1)[1]();assert.equal(marked,false);
+ perf.frame(0,1,true);perf.frame(10000,1,true);
+ let t=10000;
+ for(const n of [11,157]){
+  for(let i=0;i<n;i++)perf.frame(t+=1000/60,1,true);
+  perf.frame(t+=10,1,false);perf.frame(t+=10,1,true)
+ }
+ perf.options()[0][1]();
+ const test=JSON.parse(await require('node:buffer').resolveObjectURL(link.href).text());
+ URL.revokeObjectURL(link.href);
+ assert.deepEqual(test.cadence.runsNear60.map(a=>[a.firstRow,a.frames]),[[13,157]]);
+ assert.equal(marked,false);
  console.log('OK · JSON',choice,record,data.costs.samples)
 }
+async function glRecording(){
+ const {g,doc,win}=setup('p60','base','game',bundle,{globalThis:{Math,location:{hash:'#perf',search:'?quality=120'}},setTimeout(){}});
+ const trace=require('./gl-trace.cjs')(doc),create=doc.createElement,link={click(){}};
+ doc.createElement=tag=>tag==='a'?link:create(tag);
+ const {state:s,view:v}=g;
+ v.muted=true;g.profiles.switchTo(true);Object.assign(g.profiles.current(),{mode:-1,zoom:150,tilt:30,persp:62,diag:16});
+ g.ui.startGame('match',false,5,null,{rulesetId:'nhl',clubs:['brook','wolves'],periods:3,length:2});
+ s.phase='live';s.draw.done=true;
+ g.match.tick=()=>{s.tick++;s.age+=g.dt};
+ const loop=win.gameFrame;
+ loop(0);loop(10000);
+ for(let j=1;j<=33;j++)loop(10000+j*1000/60);
+ g.main.perf.options()[0][1]();
+ const data=JSON.parse(await require('node:buffer').resolveObjectURL(link.href).text());
+ URL.revokeObjectURL(link.href);
+ assert.equal(data.renderer.paths.webgl2,33);
+ assert.equal(data.renderer.drawCalls,data.renderer.models+33);
+ assert.ok(data.renderer.atlasPixels<data.renderer.fullPixels);
+ assert.ok(data.renderer.rectPixels<=data.renderer.atlasPixels);
+ assert.equal(data.renderer.cpuModels,0);assert.ok(data.renderer.uploadBytes>0);
+ assert.equal(data.cadence.runsNear60[0].frames,33);
+ assert.equal(data.cadence.samples.length,3);assert.equal(data.cadence.samples.at(-1).at(-1),null);
+ assert.ok(data.cadence.samples.every(a=>a.at(-2)==='webgl2'));
+ for(const name of ['geometryMs','submitMs','compositeMs','arenaMs'])assert.ok(data.costs[name].mean>0);
+ assert.ok(trace.sheet.width>0);
+ console.log('OK · запись команд WebGL, привязка затрат к следующему интервалу')
+}
 (async()=>{
- menu();for(const id of ['auto','60','120','full'])await recording(id)
+ menu();await glRecording();for(const id of ['auto','60','120','full'])await recording(id)
 })().catch(err=>{console.error(err);process.exitCode=1});

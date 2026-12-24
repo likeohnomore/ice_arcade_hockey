@@ -6,7 +6,7 @@ Rink.renderer=(()=>{
  const stats={path:'cpu',models:0,sprites:0,bakes:0,webglModels:0,triangles:0,bytes:0,reason:null};
  let enabled=true,collecting=false,ready=false,failure=null,lost=false,device=null;
  let sheet=null,context=null;
- const tiles=new Map(),columns=4,rows=3;
+ const tiles=new Map(),pool=[],columns=4,rows=3;
  let batch,count=0,used=0;
  // Три координаты, освещённость и 24-битный цвет. Индекс вершины
  // переиспользуется до следующего цвета или изменения проекции.
@@ -51,26 +51,36 @@ Rink.renderer=(()=>{
   paint=vec4(floor(c)/255.0,1.0);
  }`;
  const passSource=`#version 300 es
+ precision highp float;
+ precision highp int;
+ uniform ivec4 rects[24];
+ uniform vec2 frameSize;
+ flat out ivec4 bounds;
  void main(){
-  vec2 v=vec2(gl_VertexID==1?3.0:-1.0,gl_VertexID==2?3.0:-1.0);
-  gl_Position=vec4(v,0.0,1.0);
+  int i=2*gl_InstanceID;
+  ivec4 box=rects[i];
+  bounds=rects[i+1];
+  ivec2 corner=ivec2(gl_VertexID&1,gl_VertexID>>1);
+  vec2 p=vec2(box.xy+corner*box.zw)/frameSize;
+  gl_Position=vec4(2.0*p-1.0,0.0,1.0);
  }`;
  const edgeSource=`#version 300 es
  precision highp float;
+ precision highp int;
  precision highp sampler2D;
  uniform sampler2D colors;
  uniform sampler2D depths;
- uniform float alpha;
- uniform ivec2 tile;
+ uniform vec4 outline;
+ flat in ivec4 bounds;
  out vec4 paint;
  float z(ivec2 p){return texelFetch(depths,p,0).r;}
  void main(){
-  ivec2 p=ivec2(gl_FragCoord.xy),q=p%tile;
-  if(q.x==0||q.y==0||q.x==tile.x-1||q.y==tile.y-1){paint=vec4(0.0);return;}
+  ivec2 p=ivec2(gl_FragCoord.xy);
+  if(any(lessThanEqual(p,bounds.xy))||any(greaterThanEqual(p,bounds.zw))){paint=vec4(0.0);return;}
   float d=z(p),left=z(p-ivec2(1,0)),above=z(p+ivec2(0,1));
   if(d==0.0){
    float adjacent=max(max(left,above),max(z(p+ivec2(1,0)),z(p-ivec2(0,1))));
-   paint=adjacent>0.0?vec4(vec3(9.0,24.0,45.0)/255.0,alpha):vec4(0.0);
+   paint=adjacent>0.0?outline:vec4(0.0);
   }else{
    vec3 color=texelFetch(colors,p,0).rgb;
    if(max(above,left)>d+4.0/1024.0){
@@ -92,7 +102,7 @@ Rink.renderer=(()=>{
   }
   let gl;
   try{
-   gl=sheet.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:false,
+   gl=sheet.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,
     preserveDrawingBuffer:false,depth:false,stencil:false})
   }catch{throw Error('unavailable')}
   if(!gl||!gl.createShader)throw Error('unavailable');
@@ -111,82 +121,161 @@ Rink.renderer=(()=>{
    return p
   }
   const shade=program(vertexSource,shadeSource),edge=program(passSource,edgeSource);
-  const scene=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();
-  gl.bindVertexArray(scene);
-  gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,vertices.byteLength,gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices.byteLength,gl.DYNAMIC_DRAW);
-  for(const [loc,length,offset] of [[0,3,0],[1,1,12],[2,1,16]]){
-   gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,length,gl.FLOAT,false,20,offset)
+  // Два потока позволяют заполнять очередной буфер, пока GPU читает предыдущий.
+  // Хранилище растёт по факту использования. За один кадр отправляем только занятый префикс.
+  function stream(){
+   const scene=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();
+   gl.bindVertexArray(scene);
+   gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+   for(const [loc,length,offset] of [[0,3,0],[1,1,12],[2,1,16]]){
+    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,length,gl.FLOAT,false,20,offset)
+   }
+   gl.bindVertexArray(null);
+   return {scene,vb,vsize:0,isize:0}
   }
-  gl.bindVertexArray(null);gl.disable(gl.DITHER);gl.clearColor(0,0,0,0);
+  const streams=[stream(),stream()];
+  let turn=0;
+  function upload(){
+   const slot=streams[turn];turn^=1;
+   gl.bindVertexArray(slot.scene);gl.bindBuffer(gl.ARRAY_BUFFER,slot.vb);
+   if(slot.vsize<used){
+    slot.vsize=Math.min(vertices.length,Math.ceil(used/32768)*32768);
+    gl.bufferData(gl.ARRAY_BUFFER,slot.vsize*4,gl.STREAM_DRAW)
+   }
+   if(slot.isize<count){
+    slot.isize=Math.min(indices.length,Math.ceil(count/16384)*16384);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,slot.isize*2,gl.STREAM_DRAW)
+   }
+   gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices,0,used);
+   gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,indices,0,count)
+  }
+  gl.disable(gl.DITHER);gl.clearColor(0,0,0,0);
   gl.clearDepth(0);gl.depthFunc(gl.GEQUAL);
   const fbo=gl.createFramebuffer(),color=gl.createTexture(),depth=gl.createTexture();
   gl.useProgram(edge);
   gl.uniform1i(gl.getUniformLocation(edge,'colors'),0);
   gl.uniform1i(gl.getUniformLocation(edge,'depths'),1);
-  let w=0,h=0,scale=0;
-  function resize(rate){
-   if(rate===scale)return;
-   w=152*rate;h=166*rate;
-   const width=w*columns,height=h*rows;
-   sheet.width=width;sheet.height=height;
-   if(gl.drawingBufferWidth!==width||gl.drawingBufferHeight!==height)throw Error('size');
+  const boxes=gl.getUniformLocation(edge,'rects[0]');
+  const frameSize=gl.getUniformLocation(edge,'frameSize');
+  const edgeColor=gl.getUniformLocation(edge,'outline');
+  const size=gl.getUniformLocation(shade,'size');
+  function texture(t,unit,internal,format,type,attachment){
+   gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+   for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.NEAREST);
+   gl.texImage2D(gl.TEXTURE_2D,0,internal,width,height,0,format,type,null);
+   gl.framebufferTexture2D(gl.FRAMEBUFFER,attachment,gl.TEXTURE_2D,t,0)
+  }
+  let width=0,height=0,scale=0,level=0,smallFrames=0,check=false;
+  function resize(rate,x,y){
+   if(width===x&&height===y&&scale===rate)return;
+   scale=rate;width=x;height=y;
+   sheet.width=x;sheet.height=y;
+   if(gl.drawingBufferWidth!==x||gl.drawingBufferHeight!==y)throw Error('size');
    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
-   function texture(t,unit,internal,format,type,attachment){
-    gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
-    for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.NEAREST);
-    gl.texImage2D(gl.TEXTURE_2D,0,internal,width,height,0,format,type,null);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER,attachment,gl.TEXTURE_2D,t,0)
-   }
    texture(color,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.COLOR_ATTACHMENT0);
    texture(depth,1,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.DEPTH_ATTACHMENT);
    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('framebuffer');
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-   gl.useProgram(shade);gl.uniform2f(gl.getUniformLocation(shade,'size'),w,h);
-   gl.useProgram(edge);gl.uniform2i(gl.getUniformLocation(edge,'tile'),w,h);
-   gl.uniform1f(gl.getUniformLocation(edge,'alpha'),Math.round(199*rate/3)/255);
+   gl.useProgram(shade);gl.uniform2f(size,152*rate,166*rate);
+   gl.useProgram(edge);gl.uniform2f(frameSize,width,height);
+   // Canvas 2D получает уже умноженный на альфу цвет контура.
+   const alpha=Math.round(199*rate/3)/255;
+   gl.uniform4f(edgeColor,9*alpha/255,24*alpha/255,45*alpha/255,alpha);
    if(gl.getError()!==gl.NO_ERROR)throw Error('allocation');
-   scale=rate
+   check=true
   }
-  let frames=0;
-  function submit(){
+  // Раскладываем реальные прямоугольники по полкам. Масштаб, координаты
+  // проекции, защитная рамка и порядок вывода на лёд остаются прежними.
+  const sorted=[],shelves=new Int32Array(24),rects=new Int32Array(12*8);
+  const sizes=[[352,232],[448,320],[152*columns,166*rows]];
+  function pack(w,h){
+   let n=0,top=0;
+   for(const t of sorted){
+    if(t.w>w)return false;
+    let j=0;
+    while(j<n&&shelves[j]+t.w>w)j+=2;
+    if(j===n){
+     if(top+t.h>h)return false;
+     shelves[n++]=0;shelves[n++]=top;top+=t.h
+    }
+    t.x=shelves[j];t.y=shelves[j+1];shelves[j]+=t.w
+   }
+   return true
+  }
+  function layout(rate){
+   const w=152*rate,h=166*rate;
+   sorted.length=0;
+   for(const t of tiles.values()){
+    if(!t.length)continue;
+    const l=Math.max(0,Math.floor(t.l)-2),top=Math.max(0,Math.floor(t.t)-2);
+    const right=Math.min(w,Math.ceil(t.r)+3),bottom=Math.min(h,Math.ceil(t.b)+3);
+    if(right<=l||bottom<=top)continue;
+    t.left=l;t.top=top;t.w=right-l;t.h=bottom-top;
+    t.bottom=h-bottom;
+    let j=sorted.length;
+    while(j>0&&sorted[j-1].h<t.h){sorted[j]=sorted[j-1];j--}
+    sorted[j]=t
+   }
+   if(!sorted.length)return;
+   if(rate!==scale)level=smallFrames=0;
+   let needed=0;
+   while(needed<2&&!pack(sizes[needed][0]*rate,sizes[needed][1]*rate))needed++;
+   if(needed>=level){level=needed;smallFrames=0}
+   else if(++smallFrames>=240){level=needed;smallFrames=0}
+   if(needed===2){
+    // Любая допустимая поза помещается в исходную сетку, включая крупный план.
+    let i=0;
+    for(const t of sorted){t.x=(i%columns)*w;t.y=Math.floor(i/columns)*h;i++}
+   }
+   resize(rate,sizes[level][0]*rate,sizes[level][1]*rate);
+   let i=0;
+   for(const t of sorted){
+    const x=t.x,y=t.y;
+    t.vx=x-t.left;t.vy=y-t.bottom;
+    // Соседние пиксели читаются только внутри старой области модели.
+    rects[i]=x;rects[i+1]=y;rects[i+2]=t.w;rects[i+3]=t.h;
+    rects[i+4]=t.vx;rects[i+5]=t.vy;rects[i+6]=t.vx+w-1;rects[i+7]=t.vy+h-1;
+    t.sy=height-y-t.h;t.visible=true;t.scale=rate;i+=8;
+    stats.rectPixels+=t.w*t.h
+   }
+  }
+  function submit(rate){
    if(!count)return;
-   gl.bindVertexArray(scene);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
-   gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices,0,used);
-   gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,indices,0,count);
+   layout(rate);
+   if(!sorted.length)return;
+   upload();
    gl.useProgram(shade);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
    gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   let i=0;
-   for(const tile of tiles.values()){
-    const x=i%columns*w,y=Math.floor(i/columns)*h;i++;
-    tile.x=x;tile.y=y;
-    if(!tile.length)continue;
-    gl.viewport(x,y,w,h);gl.drawElements(gl.TRIANGLES,tile.length,gl.UNSIGNED_SHORT,tile.offset*2)
+   for(const t of sorted){
+    gl.viewport(t.vx,t.vy,152*scale,166*scale);
+    gl.drawElements(gl.TRIANGLES,t.length,gl.UNSIGNED_SHORT,t.offset*2)
    }
    gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clear(gl.COLOR_BUFFER_BIT);
-   gl.useProgram(edge);
-   for(const tile of tiles.values()){
-    if(!tile.length)continue;
-    const l=Math.max(0,Math.floor(tile.l)-2),t=Math.max(0,Math.floor(tile.t)-2);
-    const right=Math.min(w,Math.ceil(tile.r)+3),bottom=Math.min(h,Math.ceil(tile.b)+3);
-    const a=right-l,b=bottom-t;
-    if(a<=0||b<=0)continue;
-    gl.viewport(tile.x+l,tile.y+h-bottom,a,b);gl.drawArrays(gl.TRIANGLES,0,3);
-    tile.rect=[tile.x+l,sheet.height-tile.y-h+t,a,b,l/scale-76,t/scale-91,a/scale,b/scale]
-   }
-   if((frames++%120)===0&&gl.getError()!==gl.NO_ERROR)throw Error('draw')
+   gl.useProgram(edge);gl.viewport(0,0,width,height);
+   gl.uniform4iv(boxes,rects,0,sorted.length*8);
+   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,sorted.length);
+   stats.drawCalls=sorted.length+1;stats.atlasPixels=width*height;
+   stats.fullPixels=152*166*columns*rows*scale*scale;
+   stats.uploadBytes=4*used+2*count;
+   // Не вызываем синхронный getError на каждом 120-м кадре матча.
+   if(check){check=false;if(gl.getError()!==gl.NO_ERROR)throw Error('draw')}
   }
-  return {resize,submit}
+  return {submit}
  }
  function start(body){
   if(tiles.size>=columns*rows)throw Error('too-many-players');
-  batch={offset:count,length:0,l:Infinity,t:Infinity,b:-Infinity,r:-Infinity};
+  batch=pool[tiles.size]||={};
+  batch.offset=count;batch.length=0;batch.visible=false;
+  batch.l=batch.t=Infinity;batch.b=batch.r=-Infinity;
   tiles.set(body,batch)
  }
  function end(){batch.length=count-batch.offset}
  function prepare(f){
   ready=false;stats.path='cpu';stats.models=stats.triangles=stats.webglModels=0;
+  stats.drawCalls=stats.atlasPixels=stats.fullPixels=stats.rectPixels=stats.uploadBytes=0;
+  stats.geometryMs=stats.submitMs=0;
   stats.reason=enabled?failure:null;
   tiles.clear();count=used=0;
   if(!enabled||failure||lost||v.screen!=='play')return;
@@ -194,10 +283,13 @@ Rink.renderer=(()=>{
   try{
    if(!device)device=init();
    if(context.isContextLost())throw Error('context-lost');
-   device.resize(Rink.quality.scale(f));collecting=true;
+   collecting=true;
    for(const m of s.men)Rink.actors.draw(m,true);
    for(const m of s.keepers)Rink.actors.draw(m,true);
-   collecting=false;device.submit();
+   collecting=false;
+   const built=probe?.measuring?performance.now():0;
+   device.submit(Rink.quality.scale(f));
+   if(probe?.measuring){stats.geometryMs=built-begin;stats.submitMs=performance.now()-built}
    ready=true;stats.path='webgl2';stats.triangles=count/3
   }catch(error){
    failure=stats.reason=['unavailable','shader','program','size','framebuffer','allocation','draw','context-lost','index-limit','vertex-limit','too-many-players'].includes(error.message)?error.message:'setup';
@@ -208,9 +300,13 @@ Rink.renderer=(()=>{
   }
  }
  function paint(body,c){
-  if(!ready||!tiles.has(body))return false;
-  const tile=tiles.get(body);
-  if(tile.rect)c.drawImage(sheet,...tile.rect);
+  if(!ready)return false;
+  const t=tiles.get(body);
+  if(!t)return false;
+  if(t.visible){
+   const rate=t.scale;
+   c.drawImage(sheet,t.x,t.sy,t.w,t.h,t.left/rate-76,t.top/rate-91,t.w/rate,t.h/rate)
+  }
   stats.webglModels++;return true
  }
  return {id:'webgl2',prepare,stats,triangle,start,end,paint,get collecting(){return collecting},

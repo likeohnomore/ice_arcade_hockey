@@ -11,7 +11,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
    p.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
    p.setDefaultTimeout(4500);
    await p.addInitScript(()=>window.requestAnimationFrame=f=>window.frame=f);
-   const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'..',width===844?'index.html':'Led_Rev_05.06d.3.html')).href;
+   const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'..',width===844?'index.html':'Led_Rev_05.06d.4.html')).href;
    await p.goto(url,{timeout:25000});await p.evaluate(()=>{frame(0);frame(25);frame(50)});
    const loc=selector=>p.locator(selector),click=async target=>touch?target.tap():target.click();
    const tap=selector=>click(loc(selector)),btn=label=>click(loc('#panel button').filter({hasText:label}).first());

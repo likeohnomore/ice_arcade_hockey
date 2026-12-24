@@ -11,14 +11,19 @@
  function probe(){
   return run?.status==='running'&&wasLive&&++sequence%11===0
  }
- function cost(start,paint,end,models,visible){
+ const columns=['beforeRenderMs','renderMs','modelsMs','visibleModels','geometryMs','submitMs',
+  'compositeMs','arenaMs','callbackLagMs','drawCalls','atlasPixels','uploadBytes'];
+ function cost(start,paint,end,models,visible,stamp){
   if(!samples)return;
-  samples.push([paint-start,end-paint,models,visible])
+  const d=Rink.renderer.stats,probe=Rink.main.perf;
+  samples.push([paint-start,end-paint,models,visible,d.geometryMs||0,d.submitMs||0,
+   probe.composite,probe.arena,Math.max(0,start-stamp),d.drawCalls||0,d.atlasPixels||0,d.uploadBytes||0,
+   run.rows.length-1,d.path])
  }
  function costs(){
   const stats={samples:samples.length};
   if(!samples.length)return stats;
-  for(const [i,name] of ['beforeRenderMs','renderMs','modelsMs','visibleModels'].entries()){
+  for(const [i,name] of columns.entries()){
    const a=samples.map(r=>r[i]).sort((a,b)=>a-b);
    stats[name]={mean:a.reduce((x,y)=>x+y,0)/a.length,p95:a[Math.ceil(.95*a.length)-1]}
   }
@@ -51,7 +56,14 @@
   }
   player=s.user;disc=s.p;x=u.x;y=u.y;px=p.x;py=p.y;pz=p.z
  }
+ // Отметка видна только по ссылке #perf и только после полного окна.
+ function markReady(value){
+  const button=document.getElementById('pause');
+  button?.classList?.toggle('perfReady',value);
+  button?.setAttribute?.('aria-label',value?'Пауза, замер готов':'Пауза')
+ }
  function start(){
+  markReady(false);
   match=s.events;samples=[];sequence=0;
   const p=profiles.current();
   run={version:document.querySelector('.revision').textContent,source:'requestAnimationFrame',
@@ -59,7 +71,8 @@
    camera:[profiles.key(),p.mode,p.zoom,p.tilt,p.persp,p.diag],device:v.device,
    canvas:[v.can.width,v.can.height],dpr:v.dpr,muted:v.muted,
    renderer:{requested:Rink.renderer.enabled?Rink.renderer.id:'cpu',frames:0,paths:{},models:0,
-    sprites:0,bakes:0,webglModels:0,cpuModels:0,triangles:0,reason:null,peakSpriteBytes:0},
+    sprites:0,bakes:0,webglModels:0,cpuModels:0,triangles:0,reason:null,peakSpriteBytes:0,
+    drawCalls:0,uploadBytes:0,atlasPixels:0,fullPixels:0,rectPixels:0},
    quality:{choice:Rink.quality.choice,segments:[]},
    motion:{interpolated:0,zero:0,comparable:0,playerMoved:0,puckMoved:0,eitherMoved:0},
    warmMs:0,activeMs:0,elapsedMs:0,status:'warming',columns:['intervalMs','steps','live'],rows:[]};
@@ -92,7 +105,7 @@
   profile(active);
   run.rows.push([ms,steps,+active]);run.elapsedMs+=ms;
   if(active)run.activeMs+=ms;
-  if(run.activeMs>=target)stop('complete');
+  if(run.activeMs>=target){stop('complete');markReady(true)}
   else if(run.elapsedMs>=limit)stop('timeout');
   return active
  }
@@ -100,7 +113,8 @@
  function rendered(){
   const r=run.renderer,d=Rink.renderer.stats;
   r.frames++;r.paths[d.path]=(r.paths[d.path]||0)+1;
-  for(const name of ['models','sprites','bakes','webglModels','triangles'])r[name]+=d[name];
+  for(const name of ['models','sprites','bakes','webglModels','triangles',
+   'drawCalls','uploadBytes','atlasPixels','fullPixels','rectPixels'])r[name]+=d[name]||0;
   r.cpuModels+=d.models-d.webglModels-d.sprites;
   r.peakSpriteBytes=Math.max(r.peakSpriteBytes,d.bytes);
   if(d.reason)r.reason=d.reason
@@ -123,11 +137,33 @@
   return {frames:times.length,ms:total,rafHz:1000*times.length/total,p95:q(.95),p99:q(.99),
    zeroPct:100*zero/times.length,over50ms:times.filter(x=>x>50).length,late}
  }
+ // Связываем работу в кадре i с последующим интервалом i+1.
+ // Остановки и границы записи не объединяем в серию.
+ function cadence(){
+  let at=0,start=0,n=0,duration=0;
+  const runs=[];
+  for(let i=0;i<=run.rows.length;i++){
+   const row=run.rows[i];
+   if(row&&row[2]&&row[0]>=15.5&&row[0]<=17.8){
+    if(!n)start=at;
+    duration+=row[0];n++
+   }else if(n){
+    if(n>=12)runs.push({firstRow:i-n,frames:n,fromActiveMs:start,durationMs:duration});
+    duration=n=0
+   }
+   if(row?.[2])at+=row[0]
+  }
+  return {runsNear60:runs,columns:[...columns,'row','path','nextLiveIntervalMs'],
+   samples:samples.map(a=>{
+    const next=run.rows[a[columns.length]+1];
+    return [...a.map(x=>typeof x==='number'?Math.round(x*1000)/1000:x),next?.[2]?next[0]:null]
+   })}
+ }
  function save(){
-  const data={...run,costs:costs(),all:summary(false),live:summary(true)};
+  const data={...run,costs:costs(),cadence:cadence(),all:summary(false),live:summary(true)};
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  link.download='Led_05.06d.3_'+Date.now()+'.json';
+  link.download='Led_05.06d.4_'+Date.now()+'.json';
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
  function options(){
@@ -137,8 +173,8 @@
   progress=(ok?'Готово':'Неполное окно')+' · '+Math.floor(run.activeMs/1000)+' из 60 с игры';
   if(q)progress+=' · '+q.rafHz.toFixed(1)+' выз./с · p95 '+q.p95.toFixed(1)+' мс';
   return [...(run.rows.length?[['Сохранить замер JSON',save,'perfSave',progress+' · '+Rink.renderer.label]]:[]),
-   ['Новый замер',()=>{run=null;Rink.ui.resumeGame()},'perfStart',
+   ['Новый замер',()=>{run=null;markReady(false);Rink.ui.resumeGame()},'perfStart',
     'С начала игры или после этой кнопки · 10 с прогрева и 60 с чистой игры. Пауза прерывает запись.']]
  }
- Rink.main.perf={frame,rendered,stop,options,probe,cost,measuring:false,models:0,visible:0}
+ Rink.main.perf={frame,rendered,stop,options,probe,cost,measuring:false,models:0,visible:0,arena:0,composite:0}
 })();

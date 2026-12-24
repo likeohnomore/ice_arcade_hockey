@@ -11,7 +11,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
    p.on('pageerror',e=>errors.push(e.message));
    p.on('console',e=>{if(e.type()==='error'&&/svg|path|attribute/i.test(e.text()))errors.push(e.text())});
    await p.addInitScript(()=>window.requestAnimationFrame=f=>window.nextFrame=f);
-   const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'..',width===844?'index.html':'Led_Rev_05.06d.3.html')).href;
+   const url=process.argv[2]||pathToFileURL(path.resolve(__dirname,'..',width===844?'index.html':'Led_Rev_05.06d.4.html')).href;
    await p.goto(url+'#kits');
    await p.evaluate(()=>window.nextFrame(0));
    p.setDefaultTimeout(4500);

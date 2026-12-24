@@ -3,7 +3,7 @@
 // Внешний файл по желанию задаёт только интервалы, без передачи данных по сети.
 const {setup,scripts}=require('./mesh-lab.cjs'),assert=require('node:assert/strict');
 const fs=require('node:fs');
-const bundle=scripts('Led_Rev_05.06d.3.html');
+const bundle=scripts('Led_Rev_05.06d.4.html');
 const near=(x,y)=>assert.ok(Number.isFinite(x)&&Math.abs(x-y)<1e-6,x+' != '+y);
 function fixture(perf=false){
  const game=setup('p60','base','game',perf?bundle.map(s=>s.replace("globalThis.location?.hash!=='#perf'","false")):bundle);

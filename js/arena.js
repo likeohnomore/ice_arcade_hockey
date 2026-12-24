@@ -168,15 +168,36 @@ function clipPolyNear(pts3d){
   }
   return out;
 }
-function fillPoly3D(pts3d,fill,stroke,lw=1){
-  const cs=clipPolyNear(pts3d);
-  if(cs.length<3)return;
-  c.beginPath();
-  for(let i=0;i<cs.length;i++){
-    const p=projectCS(cs[i][0],cs[i][1],cs[i][2]);
-    if(i===0)c.moveTo(p.sx,p.sy);else c.lineTo(p.sx,p.sy);
+// Один буфер проекции на полигон. Для пересечения с ближней плоскостью
+// оставляем исходный алгоритм и порядок обхода вершин.
+let projected=new Float64Array(512);
+function tracePolygon(pts,ice=false){
+  const n=pts.length;
+  if(n<3)return false;
+  if(projected.length<2*n)projected=new Float64Array(4*n);
+  for(let i=0;i<n;i++){
+    const p=pts[i],dx=p[0]-worldX,dy=p[1]-worldY,z=ice?0:p[2];
+    const v=dx*sinY+dy*cosY,depth=v*Z+z*Y;
+    if(invD>0&&depth>D_clip){
+      const cs=clipPolyNear(ice?pts.map(([x,y])=>[x,y,0]):pts);
+      if(cs.length<3)return false;
+      c.beginPath();
+      for(let j=0;j<cs.length;j++){
+        const q=projectCS(cs[j][0],cs[j][1],cs[j][2]);
+        if(j)c.lineTo(q.sx,q.sy);else c.moveTo(q.sx,q.sy)
+      }
+      c.closePath();return true
+    }
+    const sp=invD>0?1/Math.max(.16,1-depth*invD):1;
+    projected[i*2]=cx+(dx*cosY-dy*sinY)*k*sp;
+    projected[i*2+1]=cy+(v*Y-z*Z)*k*sp
   }
-  c.closePath();
+  c.beginPath();c.moveTo(projected[0],projected[1]);
+  for(let j=2;j<n*2;j+=2)c.lineTo(projected[j],projected[j+1]);
+  c.closePath();return true
+}
+function fillPoly3D(pts3d,fill,stroke,lw=1){
+  if(!tracePolygon(pts3d))return;
   if(fill){c.fillStyle=fill;c.fill();}
   if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}
 }
@@ -195,18 +216,7 @@ function strokeLine3D(x0,y0,z0,x1,y1,z1,stroke,lw=1,cap='round'){
   c.beginPath();c.moveTo(pa.sx,pa.sy);c.lineTo(pb.sx,pb.sy);
   c.lineCap=cap;c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();
 }
-function tracePolyIce(pts2d){
-  const pts3d=pts2d.map(([x,y])=>[x,y,0]);
-  const cs=clipPolyNear(pts3d);
-  if(cs.length<3)return false;
-  c.beginPath();
-  for(let i=0;i<cs.length;i++){
-    const p=projectCS(cs[i][0],cs[i][1],cs[i][2]);
-    if(i===0)c.moveTo(p.sx,p.sy);else c.lineTo(p.sx,p.sy);
-  }
-  c.closePath();
-  return true;
-}
+function tracePolyIce(pts2d){return tracePolygon(pts2d,true)}
 function iceCirclePts(cx,cy,r,segs=48){
   const pts=[];
   for(let i=0;i<segs;i++){
