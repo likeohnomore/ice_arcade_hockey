@@ -136,7 +136,7 @@ Rink.flight=(()=>{
   if((y-edge)*d>=0||(p.y-edge)*d<0)return false;
   const f=(edge-y)/dy;
   if(!inside(x+(p.x-x)*f,z+(p.z-z)*f))return false;
-  Rink.physics.goalFor(t);return true
+  Rink.physics.goalFor(t,x+(p.x-x)*f,z+(p.z-z)*f);return true
  }
  return {gravity,bladeTop,skateTop,highPower,barZ,floor,height,descent,chase,step,shoot,passPlan,saucer,bar,overNet,inside,crossed}
 })();

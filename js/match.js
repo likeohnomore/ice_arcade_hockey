@@ -28,6 +28,7 @@ function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null
  Rink.squad?.init(settings?.medical);
  Rink.stamina?.init();Rink.bench.init();Rink.reactions.init();
  state.stats={responses:[0,0],changes:[0,0],pulls:[0,0],emptyGoals:[0,0],highShots:[0,0],saucers:[0,0],checks:[0,0],late:[0,0],rough:[0,0],draws:[0,0],activeBlocks:[0,0],clears:[0,0],boxes:[0,0],secondSaves:[0,0],pins:[0,0],scrums:[0,0],lead:[0,0],stick:[0,0],catches:[0,0],outlets:[0,0],rebounds:[0,0],followShots:[0,0],followGoals:[0,0],pass:[0,0],complete:[0,0],intercept:[0,0],hits:[0,0],dislodged:[0,0],falls:[0,0],pokes:[0,0],one:[0,0],blocks:[0,0],steals:[0,0]};
+ hooks.resetLog?.();
  state.marks=[];state.dust=[];
  if(type==='match'&&Number.isInteger(practiceSpot)&&Rink.faceoff.spots[practiceSpot])resetRound(practiceSpot,'practice',true);
  else resetRound()

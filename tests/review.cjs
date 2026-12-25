@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('n
 (async()=>{
  const browser=await chromium.launch({...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'},headless:true});
  try{
- for(const [w,h,file]of [[390,844,'Led_Rev_05.07.html'],[844,390,'index.html'],[320,568,'Led_Rev_05.07.html'],[1280,720,'index.html']]){
+ for(const [w,h,file]of [[390,844,'Led_Rev_05.07a.html'],[844,390,'index.html'],[320,568,'Led_Rev_05.07a.html'],[1280,720,'index.html']]){
   const errors=[],touch=w<1000;
   const p=await browser.newPage({viewport:{width:w,height:h},isMobile:touch,hasTouch:touch,offline:!process.argv[2]});
   p.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
@@ -21,14 +21,31 @@ const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('n
    const prev=await screen();
    await tap('.matchReview');assert.equal(await screen(),'review');
    await p.evaluate(()=>frame(80));
-   assert.equal(await p.locator('.reviewRow').count(),13);
+   assert.equal(await p.locator('.reviewRow:visible').count(),13);
    assert.equal(await p.evaluate(()=>{let panel=document.querySelector('#panel');return panel.scrollWidth>panel.clientWidth+1||[...panel.querySelectorAll('.reviewRow b,button,.reviewRow span')].some(b=>b.scrollWidth>b.clientWidth+1)}),false);
    if(process.env.LED_SHOTS&&!finished)await p.screenshot({path:path.join(process.env.LED_SHOTS,w+'-review.png')});
+   await tap('.reviewSwitch button:nth-child(2)');
+   assert.ok(await p.locator('.shotMap svg').isVisible());
+   const dots=await p.locator('.shotMap svg title').count();
+   let subtotal=0;
+   for(const i of [2,3]){
+    await tap('.shotFilters button:nth-child('+i+')');
+    subtotal+=await p.locator('.shotMap svg title').count()
+   }
+   assert.equal(dots,subtotal);
+   await tap('.reviewSwitch button:nth-child(3)');
+   assert.equal(await p.locator('.reviewRow:visible').count(),10);
+   assert.ok(await p.locator('.who').isVisible());
+   assert.equal(await p.evaluate(()=>{const root=document.querySelector('#panel');return root.scrollWidth>root.clientWidth+1}),false);
    const wait=p.waitForEvent('download');await tap('.reviewExport');const dl=await wait;
-   assert.match(dl.suggestedFilename(),/^Led_05\.07_match_/);
+   assert.match(dl.suggestedFilename(),/^Led_05\.07a_match_/);
    const report=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
    assert.equal(report.finished,finished);assert.equal(report.mode,kind);
-   assert.equal(report.version,'05.07');
+   assert.equal(report.version,'05.07a');
+   assert.equal(report.shots.length,dots);
+   assert.equal(report.tracking.partial,false);
+   assert.ok(report.possession.liveSeconds>=0);
+   assert.ok(report.controlled.shots<=report.totals.shots[0]);
    assert.equal(report.settings.difficulty,'normal');
    assert.equal(report.clubs.length,2);
    assert.deepEqual(report.totals.score,await p.evaluate(()=>Rink.state.score));
@@ -47,7 +64,11 @@ const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('n
   await p.evaluate(()=>{const g=Rink;for(let i=0;i<1300;i++)g.match.tick(g.dt/.75);g.ui.showHUD()});
   await tap('#pause');const result=await inspect();assert.equal(result.settings.players,5);
   await tap('.saveMatch');await btn('В главное меню');await tap('#resumeQuick');await tap('#pause');
-  await tap('.matchReview');assert.deepEqual(await p.evaluate(()=>Rink.review.capture().totals.score),result.totals.score);await tap('.reviewBack');
+  await tap('.matchReview');
+  const loaded=await p.evaluate(()=>Rink.review.capture());
+  for(const key of ['goals','shots','controlled','possession','whistles','faceoffs','fouls'])assert.deepEqual(loaded[key],result[key]);
+  assert.equal(loaded.tracking.segments,2);assert.deepEqual(loaded.totals.score,result.totals.score);
+  await tap('.reviewBack');
   await btn('Продолжить');await finish();await inspect(true);
   await btn('Реванш');await tap('#pause');assert.equal(await p.evaluate(()=>Rink.review.capture().totals.score.join()),'0,0');
   await btn('В главное меню');await tap('#cup');await btn('Жеребьёвка');await btn('Начать Кубок');await btn('Играть 5×5');await finish();await inspect(true,'cup');

@@ -74,7 +74,7 @@ function stop(g,part){
  const repeat=shot&&p.putBack&&p.last?.t!==g.t&&p.savedAttempt!==attempt;
  if(repeat){state.stats.secondSaves[g.t]++;Rink.record('secondSave',{team:g.t,attempt})}
  const onGoal=shot||attempt!=null&&p.last?.t!==g.t&&p.savedAttempt!==attempt&&p.vy*d<0;
- if(onGoal&&(!attempt||p.savedAttempt!==attempt)){state.saves[g.t]++;p.savedAttempt=attempt;impact(.52)}
+ if(onGoal&&(!attempt||p.savedAttempt!==attempt)){state.saves[g.t]++;p.savedAttempt=attempt;Rink.hooks.saveAttempt?.(attempt);impact(.52)}
  g.sideLoad=Math.sign(g.vx*.025+offset);g.shooting=false;g.coolPush=0;g.plant=0;
  g.outletAt=null;g.transfer=null;g.choice=catchable?'hold':'save';
  g.secondReach=0;g.lastTouch=state.age;g.cover=0;g.lunge=0;

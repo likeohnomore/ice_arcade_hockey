@@ -111,13 +111,15 @@ Rink.official=(()=>{
   if(Math.abs(s.p.x)>.01)r.side=Math.sign(s.p.x);
   for(const m of s.men){m.ruleTick=s.tick;m.ruleY=blade(m,m.t)}
   if(timed()&&s.time<1e-8){horn();return false}
+  Rink.hooks.possessionStart?.()
   return true
  }
  function after(){
   const r=s.rules;
   penalties.sync(s.phase==='live'?1:r.fraction,s.phase==='live');
+  const f=s.phase==='live'?1:r.fraction;
+  Rink.hooks.possessionStep?.(timed()?Math.min(s.time,s.clockStep*f):s.clockStep*f);
   if(timed()){
-   const f=s.phase==='live'?1:r.fraction;
    s.time=Math.max(0,s.time-s.clockStep*f);
    if(s.phase==='whistle')r.last.time=s.time;
    if(s.time<1e-8&&s.phase==='live'){horn();return}
@@ -287,7 +289,7 @@ Rink.official=(()=>{
     r.fraction=frac(a);
     if(timed()&&r.fraction*s.clockStep>=s.time-1e-10)return true;
     if(Rink.flight.inside(x+dx*a,z+(p.z-z)*a)){
-     Rink.physics.goalFor(t);return true
+     Rink.physics.goalFor(t,x+dx*a,z+(p.z-z)*a);return true
     }
     if(icing(r,p))return true
    }

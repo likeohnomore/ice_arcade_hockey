@@ -129,7 +129,7 @@ function battle(){
  puckStep()
 }
 
-function goalFor(t){
+function goalFor(t,lineX=state.p.x,lineZ=state.p.z){
  if(state.rules&&!Rink.official.allowGoal(t))return;
  Rink.boards.finish('goal');
  if(state.p.holder)state.p.holder.shield=state.p.holder.shelter=0;
@@ -137,6 +137,7 @@ function goalFor(t){
  const empty=!!(state.bench&&!state.penaltyShot&&!Rink.bench.goalie(1-t));
  if(empty)state.stats.emptyGoals[t]++;
  Rink.bench.stop('goal',null);
+ Rink.hooks.logGoal?.(t,empty,lineX,lineZ);
  Rink.record('goal',{team:t,empty,z:state.p.z,attempt:state.p.attempt,last:state.p.last?.number||null,x:state.p.x,y:state.p.y});
  state.score[t]++;state.phase='goal';state.stageTime=tune.goalPause;state.goalTeam=t;
  state.scorer=state.p.last?.t===t?state.p.last:null;

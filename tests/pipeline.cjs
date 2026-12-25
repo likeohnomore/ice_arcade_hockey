@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict');
 const {setup,scripts}=require('./mesh-lab.cjs');
 const {resolveObjectURL}=require('node:buffer');
-const bundle=scripts('Led_Rev_05.07.html');
+const bundle=scripts('Led_Rev_05.07a.html');
 async function trial(mode){
  let made=0,closed=0,attempts=0,frame=0;
  class OffscreenCanvas{

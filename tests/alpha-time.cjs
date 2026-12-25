@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict');
 const {setup,scripts}=require('./mesh-lab.cjs');
 const {createHash}=require('node:crypto');
-const build=scripts('Led_Rev_05.07.html');
+const build=scripts('Led_Rev_05.07a.html');
 const rates=[30,60,90,120,144,240];
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' != '+y);
 function fixture(choice,rate=.75,device='keyboard'){

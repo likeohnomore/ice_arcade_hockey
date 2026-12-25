@@ -12,7 +12,8 @@ const geo=Object.freeze({FT,puckR,puckH,postR,goalH,goalEdge,netDepth,aimLimit,b
 const record=(type,data={})=>{
  if(!state.events)return;
  if(state.events.length>=2400)state.events.splice(0,200);
- state.events.push({time:+state.age.toFixed(4),round:state.serial,type,...data})
+ state.events.push({time:+state.age.toFixed(4),round:state.serial,type,...data});
+ hooks.matchEvent?.(type,data)
 };
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)), mix=(a,b,t)=>a+(b-a)*t, approach=(a,b,d)=>a+clamp(b-a,-d,d);
 const diff=(a,b)=>Math.atan2(sin(a-b),cos(a-b)),turn=(a,b,d)=>a+clamp(diff(b,a),-d,d);

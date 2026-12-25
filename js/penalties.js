@@ -138,6 +138,7 @@ Rink.penalties=(()=>{
   const b=box(),against=1-t,shortHanded=active(against).length>active(t).length;
   b.calls=b.calls.filter(q=>!q.wait);
   const q=shortHanded&&active(against).filter(a=>!a.major&&!a.paired).sort((a,c)=>a.left-c.left||a.id-c.id)[0];
+  Rink.hooks.goalStrength?.(shortHanded);
   if(shortHanded)b.pp[t]++;
   if(q)finish(q,true,false);
   // Проходит только одна отмена. Если снят действующий малый, новый остаётся.

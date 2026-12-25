@@ -57,13 +57,14 @@ function play(version,device){
   assert.equal(review.finished,true);
   assert.deepEqual(review.totals.score,s.score);
   assert.deepEqual(review.totals.draws,s.stats.draws);
-  assert.deepEqual(review.totals.shots,s.shots)
+  assert.deepEqual(review.totals.shots,s.shots);
+  if(version==='05.07a')require('./diagnostics.cjs')(review)
  }
  digest.update(JSON.stringify([s.stats,s.rules.history,s.events]));
  return {ticks,draws,actions,score:s.score,shots:s.shots,drawWins:s.stats.draws,ot:s.ot,hash:digest.digest('hex')}
 }
 for(const device of ['keyboard','touch','pad']){
- const reference=play('05.06f',device),current=play('05.07',device);
+ const reference=play('05.07',device),current=play('05.07a',device);
  assert.deepEqual(current,reference);
  console.log(device,JSON.stringify(current))
 }

@@ -19,7 +19,7 @@ Rink.shoulder=(()=>{
   s.checkAt=state.age;s.checkStick=s.poke>.05||state.age-s.lastJab<.68||s.bladeZ>12;s.poke=0;
   s.closeTarget=near;s.checkCarrier=state.p.holder;
   s.cpuCheck=state.aiOnly||s!==state.user;
-  if(state.mode==='match')state.stats.checks[s.t]++;
+  if(state.mode==='match'){state.stats.checks[s.t]++;Rink.hooks.checkStart?.(s)}
   const v=pace(s,a,0,!!near);
   s.runIn=clamp((s.vx*cos(a)+s.vy*sin(a))/tune.sprint,0,1);
   const h=state.p.holder;

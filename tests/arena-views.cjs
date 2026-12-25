@@ -3,7 +3,7 @@
 // Для сохранения двух исходных кадров можно задать LED_SHOTS.
 const {setup,scripts}=require('./mesh-lab.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const old=scripts('Led_Rev_05.06e.1.html'),next=scripts('Led_Rev_05.07.html');
+const old=scripts('Led_Rev_05.06e.1.html'),next=scripts('Led_Rev_05.07a.html');
 const reference=require('./arena-reference.cjs')(old);
 function game(code,side,w,h){
  const app=setup('mobile','base','game',code,{innerWidth:w,innerHeight:h,devicePixelRatio:3});

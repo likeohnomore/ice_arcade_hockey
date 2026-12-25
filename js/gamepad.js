@@ -54,7 +54,12 @@ function menu(move,press,now,lr){
  const spatial=['home','drills','pause','end','review'].includes(view.screen);
  if(spatial&&view.screen==='home')ui.write($('device'),Rink.bind.label(0,'pad')+' Выбрать   ·   '+Rink.bind.label(1,'pad')+' Назад');
  if(move&&(!nav||nav!==move||now>lastNav)){
-  if(spatial)selection=Rink.interface.navigate(available,selection,0,move);
+  if(screen==='review'&&((move>0&&root.scrollTop+root.clientHeight<root.scrollHeight-1)||(move<0&&root.scrollTop>0))){
+   const next=Rink.interface.navigate(available,selection,0,move);
+   if(move*(next.getBoundingClientRect().top-selection.getBoundingClientRect().top)<=0)
+    root.scrollTop+=move*Math.round(root.clientHeight*.65);
+   else selection=next
+  }else if(spatial)selection=Rink.interface.navigate(available,selection,0,move);
   else{
    const offset=view.screen==='bench'?Rink.benchPanel.step(available,selection,0,move):['roster','cup','injury'].includes(view.screen)?Rink.rosterPanel.step(available,selection,0,move):move;
    selection=available[(available.indexOf(selection)+offset+available.length)%available.length]

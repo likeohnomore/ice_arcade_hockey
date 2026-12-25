@@ -21,3 +21,31 @@
 .reviewRow span{line-height:1.25}
 .reviewRow b{font-variant-numeric:tabular-nums}
 .reviewBody p{text-align:left;margin:12px 0 2px}
+.reviewPage[hidden]{display:none}
+.reviewSwitch,.shotFilters,.shotTypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0}
+#panel[data-screen=review] :is(.reviewSwitch,.shotFilters) button{font:inherit;font-weight:750;background:#0b243c;border:1px solid #335571;border-radius:8px;color:#bfd6e8;min-height:40px;padding:6px 1px;cursor:pointer}
+#panel[data-screen=review] .reviewSwitch [aria-pressed=true]{background:#226593;border-color:#5eb3e7;color:white}
+#panel[data-screen=review] .shotFilters [aria-pressed=true]{background:#164b51;border-color:#50c9bc;color:#c7fff6}
+#panel[data-screen=review] :is(.reviewSwitch,.shotFilters) button:focus-visible{outline:2px solid #ffca6c;outline-offset:-2px}
+.puckTime{padding:9px 10px 8px;background:#071e32;border-radius:9px}
+.puckTime>div,.shotDirs,.mapKey,.who{display:flex;align-items:center;justify-content:space-between}
+.posRail{border-radius:8px;overflow:hidden;height:6px;background:#354d64;margin:6px auto}
+.posRail i{height:100%;background:#58ddcd}
+.posRail i+i{background:#ff986e}
+.puckTime b,.shotDirs b{color:#74eee0}
+.puckTime b+b,.puckTime b:last-child,.shotDirs b:last-child{color:#ffac84}
+.puckTime div:last-child,.shotTypes,.mapKey,.held,.goalTime,.mapEmpty{font-size:.92em;color:#adc6de}
+.shotMap svg{display:block;width:100%;margin:7px 0 9px}
+.shotTypes{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.shotTypes span{background:#092038;padding:5px 8px;border-radius:6px;display:flex;justify-content:space-between}
+.shotTypes b,.held b{color:white}
+.reviewBody .goalList li{display:grid;grid-template-columns:1fr 1.65fr auto;align-items:center;gap:4px}
+.goalList small{display:block;font-size:.92em;color:#afcde5;line-height:1.28}
+.goalList li>b{font-size:1.14em}
+.who{color:#7de6d7;gap:12px;line-height:1.25}
+.held{padding:10px 0}
+.held b{white-space:nowrap}
+.reviewBody .reviewLocal{padding-top:10px;border-top:1px solid #40658066}
+.reviewBody .partial{color:#ffd39e}
+.reviewPage .reviewRow b{font-size:clamp(11px,3.05vw,14px)}
+.reviewPage .reviewRow{grid-template-columns:minmax(0,1.15fr) minmax(0,2.1fr) minmax(0,1.15fr)}
