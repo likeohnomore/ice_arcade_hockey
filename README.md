@@ -1,4 +1,12 @@
-# Лёд — Аркадный хоккей · Rev 06.01c
+# Лёд — Аркадный хоккей · Rev 06.01d
+
+[Играть в 06.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_06.01d/) · [Экраны и проверки](Interface_Rev_06.01d.md) · [План 77](Plan_Rev_06.01d-07_review_77.md) · [Альфа 05.06f](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/)
+
+Открой [Led_Rev_06.01d.html](Led_Rev_06.01d.html). Для повторной сборки выполни `node prototype-d/build.cjs`. Корневой index.html остаётся архивной основой. Проба работает отдельно от предыдущих версий и их сохранений.
+
+Стик или крестовина перемещают золотую рамку. A / ✕ выбирает пункт. B / ○ возвращает на шаг назад, из паузы — на лёд. LB / RB или L1 / R1 переключают вкладки. Для проверки открой «Пауза» → «Замены», пройди по звеньям вниз, переключись на «Игроки», выбери хоккеиста и вернись к нему из списка запасных.
+
+## История · Rev 06.01c
 
 [Играть в 06.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_06.01c/) · [Экраны и проверки](Interface_Rev_06.01c.md) · [План 76](Plan_Rev_06.01c-07_review_76.md) · [Альфа 05.06f](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/)
 

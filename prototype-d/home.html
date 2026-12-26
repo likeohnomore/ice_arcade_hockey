@@ -1,0 +1,39 @@
+<section id="home" class="revA">
+<div class="frontA">
+ <header><!--LOGO--><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">ИНТЕРФЕЙС   /   06.01d</small></div></header>
+ <nav aria-label="Главное меню">
+  <button data-front="playA" aria-pressed="true">Игра</button>
+  <button data-front="settingsA" aria-pressed="false">Параметры</button>
+  <button id="help">Управление</button>
+ </nav>
+ <div id="playA">
+  <button id="resumeQuick" hidden></button>
+  <div class="matchA">
+   <div class="pairA">
+    <button id="choose0" data-team="0"></button>
+    <button id="flipA" aria-label="Поменять клубы местами" title="Поменять местами">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg>
+    </button>
+    <button id="choose1" data-team="1"></button>
+   </div>
+   <div class="detailsA"><button id="clubs">Составы ›</button><button id="styleA">Форма ›</button></div>
+  </div>
+  <div class="modesA"><button id="playFive">Играть 5×5 <span>›</span></button><button id="play">3×3</button></div>
+  <div class="moreA"><button id="cup"><b>Кубок</b><small id="cupStage">16 / 32 клуба</small><!--CUP--></button>
+   <button id="practice"><b>Тренировка</b><small>Упражнения</small><!--SCHOOL--></button></div>
+ </div>
+ <div id="settingsA" hidden>
+  <div class="subA">Матч</div>
+  <div class="optionsA"><button id="rules">Правила <span id="ruleName"></span></button>
+   <button id="pace">Скорость <span id="paceName"></span></button>
+   <button id="teamPlan">Тактика <span id="planName"></span></button></div>
+  <div class="subA">Сложность</div>
+  <div class="levelsA"><button id="rookie">Новичок</button><button id="normal">Обычный</button><button id="pro">Профи</button></div>
+  <p id="levelTip"></p>
+  <div class="subA">Изображение и звук</div>
+  <div class="levelsA"><button id="cameraButton">Камера</button><button id="graphics">Графика</button><button id="sound" aria-pressed="true"><span id="soundLabel">Звук включён</span></button></div>
+  <div class="returnC"><button id="playBackC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 12H4l7-7m-7 7 7 7"/></svg>Назад</button><button id="sampleA">Пример итогов матча <span>›</span></button></div>
+ </div>
+ <div id="device" hidden></div>
+</div>
+</section>
