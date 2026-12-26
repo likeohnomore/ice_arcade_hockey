@@ -1,4 +1,12 @@
-# Лёд — Аркадный хоккей · Rev 06.01b
+# Лёд — Аркадный хоккей · Rev 06.01c
+
+[Играть в 06.01c](https://likeohnomore.github.io/ice_arcade_hockey/Rev_06.01c/) · [Экраны и проверки](Interface_Rev_06.01c.md) · [План 76](Plan_Rev_06.01c-07_review_76.md) · [Альфа 05.06f](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/)
+
+Открой [Led_Rev_06.01c.html](Led_Rev_06.01c.html). Для повторной сборки выполни `node prototype-c/build.cjs`. Корневой index.html остаётся архивной основой. Проба работает отдельно от предыдущих версий и их сохранений.
+
+На внутренних экранах слева внизу находится возврат или отмена, справа — главное действие. В паузе слева можно открыть замены, справа — продолжить матч. Для примера послематчевой статистики открой «Параметры» → «Пример итогов матча».
+
+## История · Rev 06.01b
 
 [Открыть 06.01b](https://likeohnomore.github.io/ice_arcade_hockey/Rev_06.01b/) · [Аудит интерфейса и замеры](Audit_Rev_06.01b.md) · [План 75](Plan_Rev_06.01b-07_review_75.md) · [Альфа 05.06f](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/)
 
