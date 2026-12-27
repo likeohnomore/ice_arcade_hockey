@@ -14,7 +14,7 @@
  addEventListener('appinstalled',()=>{done=true;invite=null;update()});
  update();
  function info(){
-  view.screen='install';
+  view.screen='install';view.$('home').hidden=true;
   const how=ios?'В Safari нажми «Поделиться» → «На экран Домой». Если есть переключатель «Открыть как веб-приложение», включи его.':
    'Открой меню браузера и выбери «Установить приложение». Если видишь только создание ярлыка, открой игру в Chrome и выбери установку.';
   const full=document.fullscreenEnabled&&!document.fullscreenElement;
@@ -24,7 +24,8 @@
     catch{ui.write(view.$('panel').querySelector('.note'),'Браузер не открыл полный экран. Попробуй установку через меню браузера.')}
    },'hot']]:[]),
    ['Назад',ui.lobby]
-  ],'Установка')
+  ],'Установка');
+  view.$('panel').querySelector?.('.backC')?.focus({preventScroll:true})
  }
  button.onclick=async()=>{
   if(!invite)return info();

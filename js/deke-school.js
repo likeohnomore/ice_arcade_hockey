@@ -5,15 +5,15 @@ Rink.dekeSchool=(()=>{
  const storage='led.dekes.v1',{lessons,titles}=d,arrows=['↑','↗','→','↘','↓','↙','←','↖'];
  let selected=0,prev,progress={},allowLoose=false,saved=true;
  try{
-  const data=JSON.parse(localStorage.getItem(storage));
+  const data=JSON.parse(Rink.storage.getItem(storage));
   if(data){allowLoose=data.loose===true;progress=data.progress||{}}
  }catch{}
  function save(){
-  try{localStorage.setItem(storage,JSON.stringify({loose:allowLoose,progress}))}catch{saved=false}
+  try{Rink.storage.setItem(storage,JSON.stringify({loose:allowLoose,progress}))}catch{saved=false}
  }
  function panel(screen,title,text,opts,tag,back,focus=0){
   prev=back;v.screen=screen;ui.panels(title,text,opts,tag);
-  const el=$('panel').querySelectorAll('button')[focus];
+  const el=($('panel')._actions||$('panel').querySelectorAll('button'))[focus];
   el?.focus?.({preventScroll:true});if(focus)el?.scrollIntoView?.({block:'nearest'})
  }
  function back(){prev?.()}

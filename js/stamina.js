@@ -13,10 +13,10 @@ Rink.stamina=(()=>{
   if(s.stamina)for(let t=0;t<2;t++)for(const n of s.clubs[t].numbers)admit(t,n)
  }
  function preference(){
-  try{return localStorage.getItem(pref)!=='off'}catch{return true}
+  try{return Rink.storage.getItem(pref)!=='off'}catch{return true}
  }
  function remember(on){
-  try{localStorage.setItem(pref,on?'on':'off')}catch{}
+  try{Rink.storage.setItem(pref,on?'on':'off')}catch{}
  }
  const value=(t,n)=>s.stamina?.[t][n]?.value??100;
  // Одинаковый источник для обводки, доступного текста и скамейки.

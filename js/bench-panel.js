@@ -2,16 +2,6 @@
 'use strict';
 Rink.benchPanel=(()=>{
  const {bench:b,state:s,view,ui,match}=Rink,{$}=view;
- let from=null,origin=false;
- const current=()=>b.entry(0);
- const info=n=>Rink.rosterPanel?.brief(s.clubs?.[0].byNo.get(n))||'';
- const energy=n=>s.stamina?' · '+Rink.stamina.percent(0,n)+'%':'';
- const teams=()=>s.lines.map(l=>l.all.length).join('×');
- const title=()=>{
-  const c=current();
-  if(c.queue.length)return 'Идёт смена';
-  return c.order.every((n,i)=>n===b.line(0,c.index)[i])?'Звено '+(c.index+1):'Свой состав'
- };
  function step(buttons,selected,dx,dy){
   const i=buttons.indexOf(selected);
   if(i<0||buttons.length<2||buttons[0].offsetTop!==buttons[1].offsetTop)return dx||dy;
@@ -20,14 +10,19 @@ Rink.benchPanel=(()=>{
   if(i+dy*2>=buttons.length)return i%2-i;
   return dy*2
  }
- function panel(name,copy,buttons,tag=(s.clubs?.[0].name??'Красные')+'  /  '+teams()){
-  view.screen='bench';
-  ui.panels(name,(s.clubs?Rink.interface.clubLine(s.clubs[0]):'')+copy,buttons,tag);
-  $('panel').querySelector?.('button')?.focus?.({preventScroll:true})
- }
+ // Called inside bench-panel. Single navigation path for HUD, pause, keyboard and pad.
+ let section='lines',from=null,origin=false;
+ const current=()=>b.entry(0);
+ const info=n=>Rink.rosterPanel?.brief(s.clubs?.[0].byNo.get(n))||'';
+ const energy=n=>s.stamina?' · '+Rink.stamina.percent(0,n)+'%':'';
+ const title=()=>{
+  const c=current();
+  if(c.queue.length)return 'Идёт смена';
+  return c.order.every((n,i)=>n===b.line(0,c.index)[i])?'Звено '+(c.index+1):'Свой состав'
+ };
  function back(){
   if(view.screen==='benchDrills'){ui.lobby();ui.practices();return}
-  if(from!==null){if(from===0)show();else players();return}
+  if(from!==null){from=null;show();return}
   if(origin)ui.pauseGame();else ui.resumeGame()
  }
  function command(ok){
@@ -37,8 +32,11 @@ Rink.benchPanel=(()=>{
  function open(){
   if(!b.open())return;
   origin=view.screen==='pause';
-  if(!origin)ui.pauseGame();
-  show()
+  if(!origin){
+   Rink.motion.reset();Rink.audio.quiet();ui.clearInput();$('pad').hidden=true;
+   if(s.rules?.stage==='cup')Rink.cupPanel.checkpoint()
+  }
+  from=null;section='lines';show()
  }
  function quick(){
   if(!b.open())return;
@@ -46,63 +44,87 @@ Rink.benchPanel=(()=>{
    Rink.accent(b.blocked(0)?'ПРОБРОС · СМЕНА ЗАКРЫТА':'ДОЖДИСЬ ПРОДОЛЖЕНИЯ',1)
   }
  }
- function show(warning=''){
-  from=null;
+ function show(warning='',target=''){
   const c=current(),on=b.base(0),plus=b.extra(0),g=b.goalie(0),locked=b.blocked(0);
-  const live=s.phase==='live',before=s.phase==='ready';
-  const warningText=warning||(locked?'После проброса состав зафиксирован до вбрасывания.':
-   live?'Смена у борта по очереди. Владелец шайбы сначала отдаёт пас.':
-   'Состав обновится до ввода шайбы.');
-  const shirt=(n,isExtra=false)=>{
-   const v=Rink.stamina.percent(0,n);
-   return '<span class="jersey'+(n===s.user.number?' own':'')+(isExtra?' plus':'')+'">'+
-    (isExtra?'+':'')+n+(s.stamina?'<small class="'+(v<30?'low':v<60?'mid':'fit')+'">'+v+'%</small>':'')+'</span>'
+  const live=s.phase==='live',before=s.phase==='ready',canPick=!locked&&(live||before);
+  const choices=[],tabs=[['lines','Звенья'],['players','Игроки'],['net','Вратарь']];
+  const bar='<div class="tabsA" role="group" aria-label="Замены">'+tabs.map(([id,text])=>
+   '<button data-tab="'+id+'" aria-pressed="'+(section===id)+'">'+text+'</button>').join('')+'</div>';
+  const shirt=m=>{
+   const n=m.number,v=Rink.stamina.percent(0,n);
+   return '<span class="jersey'+(n===s.user.number?' own':'')+(m.extra?' plus':'')+'">'+
+    (m.extra?'+':'')+n+(s.stamina?'<small class="'+(v<30?'low':v<60?'mid':'fit')+'">'+v+'%</small>':'')+'</span>'
   };
-  const ice='<div class="onIce">'+on.map(m=>shirt(m.number)).join('')+(plus?shirt(plus.number,true):'')+
-   '<b class="netState">'+(!g?'Пустые ворота':g.transit?'ВР в пути':'ВР №'+c.goal)+'</b></div>';
-  const note=c.queue.length?'Осталось замен · '+c.queue.length+'<br>':'';
-  const choices=[];
-  if(c.pull||!locked&&(live||before)&&s.p.frozen?.t!==0){
-   const label=c.pull?'Вернуть вратаря':'Снять вратаря';
-   const hint=c.pull?g?'Отменить выезд к скамейке.':'Один полевой уступит место голкиперу.':
-    (on.length===5?'Шестой полевой.':'Добавить одного полевого.')+' Ворота останутся пустыми.';
-   choices.push([label,()=>command(b.toggle(0,!c.pull)),c.pull?'hot':'pullAction',hint])
-  }
-  if(!locked){
-   if(c.queue.length)choices.push(['Отменить оставшиеся замены',()=>command(b.keep(0)),'muted']);
+  const kit=s.uniform?.sets[0];
+  const colors=kit?' style="--jerseyB:'+Rink.kits.hex(kit.main)+';--inkB:'+Rink.kits.hex(kit.number)+'"':'';
+  const ice='<div class="iceLabelB">На льду <span>'+(!g?'Пустые ворота':g.transit?'Вратарь в пути':'Вратарь №'+c.goal)+'</span></div>'+
+   '<div class="onIce"'+colors+'>'+on.map(shirt).join('')+(plus?shirt(plus):'')+'</div>';
+  let note=locked?'После проброса состав зафиксирован до вбрасывания.':
+   live?'Смена на ходу у борта. Игрок с шайбой сначала отдаст пас.':'Смена до вбрасывания.';
+  const queue=c.queue.length?'<div class="queueB">Осталось замен · '+c.queue.length+'</div>':'';
+  if(!locked&&c.queue.length&&section==='lines')choices.push(['Отменить оставшиеся замены',()=>command(b.keep(0)),'stopB']);
+  if(section==='lines'&&!locked){
    for(const k of [0,1,2]){
     const target=b.line(0,k).slice(0,s.skaterCount);
     const chosen=k===c.index&&target.every((n,i)=>n===c.order[i]);
-    const nums=target.map(n=>s.rules.box.calls.some(q=>q.t===0&&q.number===n)?'<s>№'+n+'</s>':'№'+n);
     const ids=b.available(0,b.line(0,k),Rink.penalties.sizes()[0]);
-    const avg=s.stamina?' · '+Math.round(Rink.stamina.mean(0,ids))+'%':'';
-    choices.push(['Звено '+(k+1)+avg+(chosen?'  ✓':''),()=>command(b.choose(0,k)),
-     'linePick'+(chosen?' selected':''),s.stamina?ids.map(n=>'№'+n).join('  '):nums.join('  ')])
+    const avg=s.stamina?Math.round(Rink.stamina.mean(0,ids))+'%':'';
+    const label='Звено '+(k+1)+(chosen?(c.queue.length?' · в пути':' · выбрано'):'');
+    choices.push([label+'<b class="avgB">'+avg+'</b>',()=>command(b.choose(0,k)),
+     'linePick'+(chosen?' selected':''),ids.map(n=>'№'+n).join('  ')])
    }
-   if(live||before)choices.push(['Заменить игрока',players,'','Выбери, кто уходит и кто выходит.']);
-   if(!live&&!c.pull)choices.push(['Сменить голкипера · №'+(c.goal===1?30:1),()=>command(b.replaceGoalie(0)),'',info(c.goal===1?30:1)]);
+   if(s.stamina)note='У звена указан средний запас сил. '+note;
    choices.push(['Автосмена звеньев · '+(c.auto?'Вкл':'Выкл'),()=>{
-    b.setAuto(0,!c.auto);show()
-   },'',s.stamina?'По усталости, при безопасном владении или свистке. Вратарь вручную.':'При владении или на остановке. Вратарь вручную.'])
+    b.setAuto(0,!c.auto);show('','.autoB')
+   },'autoB'])
   }
-  if(s.medical)choices.push(['Автозамена при травме · '+(Rink.squad.auto?'Вкл':'Выкл'),()=>{
-   Rink.squad.setAuto(!Rink.squad.auto);show();
-   $('panel').querySelector?.('.injuryToggle')?.focus?.()
-  },'injuryToggle',Rink.squad.auto?'Сменщика выбирает тренер.':'Пауза и выбор запасного вручную.']);
-  choices.push(['Продолжить',ui.resumeGame,'hot'],['Назад',back,'muted']);
-  panel('Замены',ice+(Rink.squad?.report()||'')+note+(s.stamina?'Запас сил в % · у звена показано среднее.<br>':'')+warningText,choices)
- }
- function players(){
-  from=0;
-  panel('Кого заменить?','Выбери полевого по номеру на свитере.',[
-   ...b.base(0).map(m=>['№'+m.number+energy(m.number)+(m===s.user?' · Под управлением':'')+(m===s.p.holder?' · С шайбой':''),()=>reserve(m.number),'linePick',info(m.number)]),
-   ['Назад',back,'muted']])
- }
- function reserve(n){
-  from=n;
-  panel('Вместо №'+n,'На скамейке доступны свободные игроки. Удалённые вернутся по таймеру.',[
-   ...b.reserve(0).map(a=>['№'+a+energy(a)+(s.stamina&&Rink.stamina.percent(0,a)>=85?' · Готов':'')+' · Звено '+(1+Math.floor(Rink.penalties.roster(0).indexOf(a)/5)),
-    ()=>command(b.swap(0,n,a)),'linePick',info(a)]),['Назад',back,'muted']])
+  if(section==='players'){
+   if(!locked&&!canPick)note='Дождись расстановки перед вбрасыванием, чтобы заменить одного игрока.';
+   if(canPick&&from===null){
+    note='Кого заменить? Выбери игрока на льду.';
+    for(const m of on)choices.push(['№'+m.number+energy(m.number)+(m===s.user?' · Ты':'')+(m===s.p.holder?' · С шайбой':''),
+     ()=>{from=m.number;show()},'linePick',info(m.number)]);
+   }else if(canPick){
+    const spare=b.reserve(0).sort((a,d)=>s.stamina?Rink.stamina.percent(0,d)-Rink.stamina.percent(0,a):0);
+    note='Кто выйдет вместо №'+from+'? '+(!spare.length?'Свободных игроков нет.':s.stamina?'Сначала самые свежие.':'');
+    choices.push(['Выбрать другого на льду',back,'reselectB']);
+    for(const n of spare)choices.push(['№'+n+energy(n)+' · Звено '+(1+Math.floor(Rink.penalties.roster(0).indexOf(n)/5)),
+     ()=>command(b.swap(0,from,n)),'linePick',info(n)])
+   }
+   if(s.medical&&from===null)choices.push(['Автозамена при травме · '+(Rink.squad.auto?'Вкл':'Выкл'),()=>{
+    Rink.squad.setAuto(!Rink.squad.auto);show('','.injuryToggle')
+   },'injuryToggle',Rink.squad.auto?'Сменщика выбирает тренер.':'Пауза и выбор запасного вручную.'])
+  }
+  if(section==='net'){
+   const next=c.goal===1?30:1;
+   if(c.pull){
+    note=g?'Вратарь едет на смену.':'Ворота пустые.';
+    choices.push(['Вернуть вратаря',()=>command(b.toggle(0,false)),'hot',g?'Отменить выезд к скамейке.':'Один полевой уступит место вратарю.'])
+   }else if(!locked){
+    note=live?'Сменить одного вратаря на другого можно на остановке.':'В воротах №'+c.goal+' · '+info(c.goal);
+    if(!live)choices.push(['Выпустить вратаря №'+next,()=>command(b.replaceGoalie(0)),'linePick',info(next)]);
+    if(canPick&&s.p.frozen?.t!==0&&!b.reserve(0).length)note+=' На скамейке нет свободного полевого.';
+    else if(canPick&&s.p.frozen?.t!==0)choices.push(['Снять вратаря',()=>command(b.toggle(0,true)),'pullAction',
+     (on.length===5?'Выйдет шестой полевой.':on.length===3?'Выйдет четвёртый полевой.':'Выйдет ещё один полевой.')+' Ворота останутся пустыми.']);
+    else note+=' Снять вратаря можно перед вбрасыванием или в игре, пока он не держит шайбу.'
+   }
+  }
+  if(from===null){
+   if(origin)choices.push(['Назад к паузе',back,'muted']);
+   choices.push(['Продолжить',()=>ui.resumeGame(),'resumeC']);
+  }
+  view.screen='bench';
+  const team=(s.clubs?.[0].name??'Красные')+' · '+s.lines.map(l=>l.all.length).join('×');
+  const alert=warning||note;
+  ui.panels('Замены',ice+bar+queue+'<div class="tipB" role="status">'+alert+'</div>'+
+   (section==='players'?(Rink.squad?.report()||''):''),choices,team);
+  const root=$('panel');
+  root.querySelectorAll?.('[data-tab]').forEach(btn=>btn.onclick=()=>{
+   section=btn.dataset.tab;from=null;show('','[data-tab="'+section+'"]')
+  });
+  const selected=root.querySelector?.(target||'.list .selected')||root.querySelector?.('.list .hot,.list .linePick,.list .muted');
+  selected?.focus?.({preventScroll:true});
+  if(target||view.device==='pad'||!view.touch)selected?.scrollIntoView?.({block:'nearest'})
  }
  // Отдельное решение на свистке. Выход из обычного меню паузы не подтверждает замену.
  Rink.hooks.chooseReserve=()=>{

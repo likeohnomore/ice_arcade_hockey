@@ -8,13 +8,13 @@ Rink.lensPanel=(()=>{
  let origin='pause';
  const sliders=[['zoom','Приближение',25,150,'%'],['tilt','Наклон',0,90,'°'],['persp','Перспектива',0,100,'%'],['diag','Диагональ ТВ',0,24,'°']];
  const options=(arr,key)=>arr.map((label,i)=>'<button data-'+key+'="'+i+'">'+label+'</button>').join('');
- panel.innerHTML='<div class="lens-top"><div><small>ЛЁД &nbsp; / &nbsp; Rev 05.07a</small><h2>Камера</h2></div><button id="camClose" aria-label="Закрыть">×</button></div>'+
+ panel.innerHTML='<div class="lens-top"><div><small>ЛЁД &nbsp; / &nbsp; ИЗОБРАЖЕНИЕ</small><h2>Камера</h2></div><button id="camClose" aria-label="Закрыть">×</button></div>'+
  '<div class="lens-tabs">'+options(['За воротами','С трибуны · ТВ'],'view')+'</div>'+
  '<div class="lens-presets">'+options(presets,'preset')+'</div>'+
  '<div class="lens-sliders">'+sliders.map(([id,text,min,max])=>'<label class="lens-slider" id="row-'+id+'">'+text+'<output id="out-'+id+'"></output><input type="range" id="cam-'+id+'" min="'+min+'" max="'+max+'" step="1"></label>').join('')+'</div>'+
  '<button id="camMarker"><span>Метка шайбы</span><strong></strong></button>'+
  '<button id="camFlight" aria-pressed="false">Проба полёта · 1,2 фута</button>'+
- '<div id="camNote"></div><div class="lens-bottom"><button id="camReset">Сбросить ракурс</button><button id="camDone">Готово</button></div>';
+ '<div id="camNote"></div><div class="lens-bottom"><button id="camReset">Сбросить ракурс</button><button id="camDone">‹　Назад</button></div>';
  function refresh(){
   const p=P.current();
   for(const b of panel.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',+b.dataset.view===+P.side);

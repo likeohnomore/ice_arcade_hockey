@@ -3,7 +3,7 @@
 Rink.rulePanel=(()=>{
  const {official:o,state:s,view,ui}=Rink,{$}=view,key='led.match.rules.v1';
  let draft,fromPause=false,course=false,injuryAuto=0;
- const read=()=>{try{return o.config(JSON.parse(localStorage.getItem(key))||{})}catch{return o.config()}};
+ const read=()=>{try{return o.config(JSON.parse(Rink.storage.getItem(key))||{})}catch{return o.config()}};
  let saved=read();
  const fmt=r=>r.periods+' × '+r.length+' мин';
  const clock=()=>Math.ceil(s.time*s.rules.clockScale-1e-8);
@@ -12,7 +12,7 @@ Rink.rulePanel=(()=>{
  }
  function persist(cfg){
   saved=o.config(cfg);
-  try{localStorage.setItem(key,JSON.stringify(saved))}catch{$('ruleName').title='Сохранено только до перезагрузки'}
+  try{Rink.storage.setItem(key,JSON.stringify(saved))}catch{$('ruleName').title='Сохранено только до перезагрузки'}
   update()
  }
  const guide={
@@ -47,7 +47,7 @@ Rink.rulePanel=(()=>{
    (r.lastNote?(q?'<br>':'')+r.lastNote:'')+'</div>'
  }
  function focus(id){
-  const el=id?$(id):$('panel').querySelectorAll('button')[0];el?.focus?.({preventScroll:true})
+  const el=id?$(id):($('panel')._actions||$('panel').querySelectorAll('button'))[0];el?.focus?.({preventScroll:true})
  }
  function back(){
   if(view.screen==='ruleGuide'){if(course){ui.practices();return}paint();focus('guideOpen');return}
@@ -68,7 +68,7 @@ Rink.rulePanel=(()=>{
   focus()
  }
  function paint(remember=''){
-  const r=draft,scroll=remember?$('panel').scrollTop:0;
+  const r=draft,scroll=remember?($('panel').querySelector('.bodyC')||$('panel')).scrollTop:0;
   view.screen='rules';$('home').hidden=true;
   const row=(field,items,name,extra='')=>'<div class="ruleRow '+extra+'" role="group" aria-label="'+name+'">'+
    items.map(([id,text])=>'<button type="button" id="opt-'+field+'-'+id+'" data-field="'+field+'" data-value="'+id+'" aria-pressed="'+((field==='injuryAuto'?injuryAuto:r[field])===id)+'">'+text+'</button>').join('')+'</div>';
@@ -116,8 +116,8 @@ Rink.rulePanel=(()=>{
    else draft=o.config({...draft,[field]:field==='rulesetId'||field==='discipline'?value:Number(value)});
    paint(b.id)
   };
-  const nav=$('panel').querySelectorAll('.list button');if(nav[1])nav[1].id='guideOpen';
-  $('panel').scrollTop=scroll;
+  const guide=Array.from($('panel')._items||$('panel').querySelectorAll('.list button')).find(b=>b.textContent?.includes('Справка'));if(guide)guide.id='guideOpen';
+  ($('panel').querySelector('.bodyC')||$('panel')).scrollTop=scroll;
   focus(remember);
   if(remember)$(remember)?.scrollIntoView?.({block:'nearest'})
  }
@@ -198,20 +198,22 @@ Rink.rulePanel=(()=>{
   if(q.reason==='icing')return q.team?'Останься в атаке после розыгрыша':'До длинного выноса пройди центр';
   return q.team?'При отскоке готовь добивание':'Выиграй точку и отдай пас на фланг'
  }
- function hud(){
+ function hud(status=$('status')){
   const r=s.rules;if(!r)return;
-  const status=$('status'),q=r.last;
+  const q=r.last;
   if(s.penaltyShot&&s.phase==='live')return shotHUD(s.penaltyShot);
   if(!s.penaltyShot&&(s.phase==='ready'||s.phase==='live')){
    const msg=Rink.penalties.message(),el=$('strength');
+   if(el.hidden===!!msg)el.hidden=!msg;
+   $('hud').classList.toggle('uneven',!!msg);
    if(msg){
-    ui.write(el,msg);el.hidden=false;
-    el.dataset.kind=r.box.pending.length?'delay':s.lines[0].all.length>s.lines[1].all.length?'power':s.lines[0].all.length<s.lines[1].all.length?'kill':'even';
-    $('hud').classList.add('uneven')
+    ui.write(el,msg);
+    const kind=r.box.pending.length?'delay':s.lines[0].all.length>s.lines[1].all.length?'power':s.lines[0].all.length<s.lines[1].all.length?'kill':'even';
+    if(el.dataset.kind!==kind)el.dataset.kind=kind
    }
   }
   if(s.phase==='whistle'){
-   $('pad').hidden=true;status.hidden=true;
+   if(!$('pad').hidden)$('pad').hidden=true;status.hidden=true;
    const title=caption(q);
    const detail=q.reason==='period'?(q.detail?q.detail+'<br>':'')+(q.ot?'Далее · овертайм '+(q.ot+1):'Далее · '+(q.period+1)+'-й период'):
     q.reason==='penaltyShot'?q.detail+'<br>'+advice(q):
@@ -221,9 +223,9 @@ Rink.rulePanel=(()=>{
    const banner=$('banner');
    const body=q.injury?(q.reason==='injury'?'':detail+'<br>')+'<span class="hurtText">'+(q.reason==='injury'?'':'Травма · ')+q.injury+'</span>':detail;
    if(view.lastUi!==title+body){banner.innerHTML=title+'<small>'+body+'</small>';view.lastUi=title+body}
-   banner.hidden=false;return
+   if(banner.hidden)banner.hidden=false;return
   }
-  if(s.phase==='ready'){$('pad').hidden=!view.touch;return}
+  if(s.phase==='ready'){if($('pad').hidden===view.touch)$('pad').hidden=!view.touch;return}
   if(s.phase!=='live'||r.helpLevel===0)return;
   let text='';
   if(r.delay){
@@ -234,7 +236,7 @@ Rink.rulePanel=(()=>{
    text='Возможен проброс'+(r.hybrid?' · гонка к шайбе':'')
   }else if(s.age<r.noticeUntil)text=r.note;
   if(!text&&status.hidden)text=Rink.reactions.label();
-  if(text){status.hidden=false;ui.write(status,text)}
+  if(text){if(status.hidden)status.hidden=false;ui.write(status,text)}
  }
  function heading(){
   const r=s.rules,q=r?.last;

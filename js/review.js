@@ -19,7 +19,7 @@ Rink.review=(()=>{
    recent.push({type:e.type,team:e.team,round:e.round,reason:e.reason,kind:e.kind,attempt:e.attempt,empty:e.empty,
     period:e.period,at:e.time,decision:e.decision,number:e.number,last:e.last,minutes:e.minutes})
   }
-  return {version:'05.07a',mode:r.stage,finished:s.phase==='end',period:r.period,ot:s.ot,otNumber:r.otNumber,
+  return {version:'06.02',mode:r.stage,finished:s.phase==='end',period:r.period,ot:s.ot,otNumber:r.otNumber,
    clockSeconds:clock(s.time,s.ot),phase:s.phase,strength:Rink.penalties.sizes(),goalies:[0,1].map(t=>!!Rink.bench.goalie(t)),
    clubs:s.clubs.map((c,t)=>({id:c.id,abbr:c.abbr,rating:+c.average.toFixed(1),home:s.uniform?.host===t})),
    settings:{players:s.skaterCount,rules:r.rulesetId,length:r.length,periods:r.periods,
@@ -109,7 +109,7 @@ Rink.review=(()=>{
    root.querySelector('.shotMap').innerHTML=shotMap(data,i-1)
   })
  }
- function markup(data){
+ function markup(data,full){
   const q=data.settings,t=data.totals;
   function row(name,value){
    return '<div class="reviewRow"><b>'+value(0)+'</b><span>'+name+'</span><b>'+value(1)+'</b></div>'
@@ -127,7 +127,7 @@ Rink.review=(()=>{
   return '<section class="reviewBody"><div class="reviewCaption">'+caption+'</div>'+
    '<div class="reviewScore"><b>'+data.clubs[0].abbr+'<small>Твой клуб</small></b><strong>'+t.score.join(' : ')+'</strong><b>'+data.clubs[1].abbr+'<small>Соперник</small></b></div>'+
    (data.tracking.partial?'<p class="partial">Неполный отчёт. Карта, владение и личные действия доступны с момента, когда игра начала вести подробный журнал. Счёт и командные итоги за весь матч.</p>':'')+
-   '<div class="reviewSwitch" role="group" aria-label="Раздел разбора"><button aria-pressed="true">Команды</button><button aria-pressed="false">Броски</button><button aria-pressed="false">Моя игра</button></div>'+
+   '<div class="reviewSwitch" role="group" aria-label="Раздел разбора"><button aria-pressed="true">Команды</button><button aria-pressed="false">Броски</button><button aria-pressed="false">Моя игра</button>'+(full?'<button aria-pressed="false">Протокол</button>':'')+'</div>'+
    '<div class="reviewPage">'+possession(data)+'<h3>Атака</h3>'+
    row('Броски',i=>t.shots[i])+row('Голы с добиваний / попытки',i=>t.followGoals[i]+' / '+t.followShots[i])+
    row('Сейвы вратаря',i=>t.saves[i])+row('Точность пасов',i=>share(t.complete[i],t.pass[i]))+
@@ -139,13 +139,13 @@ Rink.review=(()=>{
    (recent?'<h3>Последние события</h3><ul>'+recent+'</ul>':'')+
    '<p>Проценты владения учитывают время с шайбой у полевых и вратарей. Последние события показаны с момента загрузки.</p></div>'+
    '<div class="reviewPage" hidden><div class="shotFilters" role="group" aria-label="Выбор команды"><button aria-pressed="true">Обе</button><button aria-pressed="false">'+data.clubs[0].abbr+'</button><button aria-pressed="false">'+data.clubs[1].abbr+'</button></div><div class="shotMap"></div></div>'+
-   '<div class="reviewPage" hidden>'+personal(data)+'</div>'+
+   '<div class="reviewPage" hidden>'+personal(data)+'</div>'+(full?'<div class="reviewPage" hidden>'+full+'</div>':'')+
    '<p class="reviewLocal">JSON содержит все разделы. Файл сохраняется на устройстве без отправки данных.</p></section>'
  }
  function save(data){
   const el=document.createElement('a');
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-  el.href=url;el.download='Led_05.07a_match_'+Date.now()+'.json';
+  el.href=url;el.download='Led_06.02_match_'+Date.now()+'.json';
   try{el.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
  }
  function close(){
@@ -153,13 +153,13 @@ Rink.review=(()=>{
   const fn=back;back=null;fn();
   v.$('panel').querySelector?.('.matchReview')?.focus()
  }
- function options(returnTo,data=capture()){
+ function options(returnTo,data=capture(),full=''){
   if(!data)return [];
   return [['Разбор матча',()=>{
    back=returnTo;v.screen='review';
-   ui.panels('Разбор матча',markup(data),[
-    ['Назад',close,'reviewBack'],['Скачать JSON',()=>save(data),'hot reviewExport']
-   ],'Лёд  /  Команды  /  05.07a');
+   ui.panels('Разбор матча',markup(data,full),[
+    ['Назад',close,'reviewBack'],['Скачать отчёт (.json)',()=>save(data),'reviewExport']
+   ],'Лёд  /  Аналитика  /  06.02');
    bindReview(data);
    v.$('panel').querySelector?.('.reviewBack')?.focus({preventScroll:true})
   },'matchReview']]

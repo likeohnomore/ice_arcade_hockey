@@ -22,15 +22,15 @@ function due(now,limit){
  nextDraw+=interval;
  return true
 }
-let sampleTime=null,sampleSteps=0,prevQuality;
+let prevCap, sampleTime=null,sampleSteps=0,prevQuality;
 
 // Небольшой локальный буфер. Сортируем только при открытии меню в паузе.
 // Интервалы между отрисовками. Все такты на пропущенных обновлениях учитываются.
 const capacity=1440,intervals=new Float64Array(capacity),idle=new Uint8Array(capacity);
 let count=0,head=0,prevMatch=null,prevRate=0,live=false;
 function sample(now,steps,pace,paint){
- if(prevMatch!==state.events||prevRate!==pace||prevQuality!==Rink.quality.choice){
-  count=head=0;prevMatch=state.events;prevRate=pace;prevQuality=Rink.quality.choice;live=false
+ if(prevMatch!==state.events||prevRate!==pace||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped){
+  count=head=0;prevMatch=state.events;prevRate=pace;prevQuality=Rink.quality.choice;prevCap=Rink.quality.capped;live=false
  }
  if(!live){sampleTime=null;sampleSteps=0}
  live=true;sampleSteps+=steps;
@@ -43,7 +43,7 @@ function sample(now,steps,pace,paint){
  sampleTime=now;sampleSteps=0
 }
 Rink.main.frameStats=()=>{
- if(!count||prevMatch!==state.events||prevRate!==view.playRate)return null;
+ if(!count||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped||prevMatch!==state.events||prevRate!==view.playRate)return null;
  const times=[];
  let ms=0,zero=0;
  for(let j=1;j<=count&&ms<5000-1e-6;j++){
@@ -52,7 +52,7 @@ Rink.main.frameStats=()=>{
  }
  times.sort((a,b)=>a-b);
  const frames=times.length,percentile=q=>times[Math.ceil(q*frames)-1];
- return {ms,frames,zero,fps:frames*1000/ms,p95:percentile(.95),p99:percentile(.99)}
+ return {ms,frames,zero,fps:frames*1000/ms,p95:percentile(.95),p99:percentile(.99),slow:times.filter(x=>x>25).length,max:times[frames-1]}
 };
 function loop(now){
  const test=deviceTest?.current;
@@ -148,7 +148,10 @@ function loop(now){
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }
 ui.lobby();lens.resize();deviceTest?.menu();
-if(globalThis.location?.hash==='#kits')Rink.rosterPanel.studio();
+if(!deviceTest&&!Rink.storage.offer()){
+ if(globalThis.location?.hash==='#cup')Rink.cupPanel.preview();
+ if(globalThis.location?.hash==='#kits')Rink.rosterPanel.studio();
+}
 requestAnimationFrame(loop)
 
 })();

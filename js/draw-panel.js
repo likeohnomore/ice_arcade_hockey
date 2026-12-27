@@ -15,7 +15,7 @@ Rink.drawPanel=(()=>{
   return spot.label+(spot.side?' '+arrow(spot.side):'')
  }
  function focus(n=0){
-  const buttons=$('panel').querySelectorAll('button');
+  const buttons=$('panel')._actions||$('panel').querySelectorAll('button');
   buttons[n]?.focus({preventScroll:true})
  }
  function exit(){ui.lobby();ui.practices()}
@@ -81,8 +81,8 @@ Rink.drawPanel=(()=>{
   focus()
  }
  function back(){if(view.screen==='drawReport')menu();else exit()}
- function hud(q){
-  const ready=s.phase==='ready',banner=$('banner'),status=$('status');
+ function hud(q,status=$('status')){
+  const ready=s.phase==='ready',banner=$('banner');
   if(q.practice){
    ui.write($('clock'),label(q.index).replace('Средняя · к ','К '));
    if(q.done){
@@ -111,14 +111,14 @@ Rink.drawPanel=(()=>{
    const windowStart=100*(1-tune.faceoffWindow/q.duration);
    banner.style.setProperty('--gate',windowStart+'%');
    banner.style.setProperty('--cursor',Math.min(100,100*(1-(q.accepted?.remaining??s.stageTime)/q.duration))+'%');
-   banner.dataset.signal=q.accepted?'ok':signal?'go':early?'early':'wait';
-   banner.hidden=false;
-   status.hidden=true;
+   const signalB=q.accepted?'ok':signal?'go':early?'early':'wait';if(banner.dataset.signal!==signalB)banner.dataset.signal=signalB;
+   if(banner.hidden)banner.hidden=false;
+   if(!status.hidden)status.hidden=true;
    ui.write($('keys'),pass+' · назад     '+steer+' + '+pass+' · фланг     '+tie+' · борьба');
    return
   }
   if(!q.released||s.phase!=='live'||s.noticeT>0||s.p.frozen||q.done&&s.age>q.until)return;
-  status.hidden=false;
+  if(status.hidden)status.hidden=false;
   const note=q.accepted&&q.team===0?timing(q):f.feedback(q);
   ui.write(status,outcome(q)+' · '+note)
  }

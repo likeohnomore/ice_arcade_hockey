@@ -71,8 +71,9 @@ function press(code,mouse=false,stamp){
   else if(['drawMenu','drawReport'].includes(view.screen))Rink.drawPanel.back();
   else if(['school','lessonCard','report'].includes(view.screen))Rink.lessons.back();
   else if(view.screen==='penaltyMenu'){ui.lobby();ui.practices()}
+  else if(view.screen==='transfer')Rink.storage.close();
   else if(view.screen==='drills'||view.screen==='end'||view.screen==='install')ui.lobby();
-  else if(view.screen==='help')$('panel').querySelector('.list button').click();
+  else if(view.screen==='help')$('panel').querySelector('.dockC button').click();
   return
  }
  if(view.screen==='play'&&!view.demonstrating&&action==='bench')return Rink.benchPanel.open();
@@ -135,6 +136,9 @@ function releaseShot(cancel=false,touch=false,stamp){
  else actions.actionUp(stamp)
 }
 addEventListener('keydown',e=>{
+ if(e.code==='Escape'&&view.screen==='example'){$('panel').querySelector('.backC')?.click();return}
+ if(e.code==='Escape'&&Rink.design.back()){e.preventDefault();return}
+ if(view.screen==='catalog'&&e.target?.tagName==='INPUT')return;
  if(Rink.main.deviceTest){
   if(e.code==='Escape'&&view.screen==='play')ui.pauseGame();
   return

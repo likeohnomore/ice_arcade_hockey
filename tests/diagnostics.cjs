@@ -3,9 +3,9 @@
 const assert=require('node:assert/strict');
 const {setup,scripts}=require('./mesh-lab.cjs');
 const clone=v=>JSON.parse(JSON.stringify(v));
-function validate(r){
+function validate(r,version='05.07a'){
  const {totals:t,possession:p,controlled:c,tracking,shots,goals,fouls,faceoffs}=r;
- assert.equal(r.version,'05.07a');assert.equal(tracking.partial,false);
+ assert.equal(r.version,version);assert.equal(tracking.partial,false);
  assert.ok(Math.abs(p.teamSeconds[0]+p.teamSeconds[1]+p.looseSeconds-p.liveSeconds)<.0021);
  assert.ok(p.controlledSeconds<=p.teamSeconds[0]);
  if(p.percent[0]!=null)assert.ok(Math.abs(p.percent[0]+p.percent[1]-100)<.002);
@@ -40,12 +40,14 @@ function validate(r){
 }
 module.exports=validate;
 if(require.main===module){
- const {g}=setup('pc','base','game',scripts('Led_Rev_05.07a.html'),{window:{requestAnimationFrame:()=>1,addEventListener(){}},navigator:{getGamepads:()=>[]}});
+ const version=process.argv[2]||'05.07a';
+ const check=r=>validate(r,version);
+ const {g}=setup('pc','base','game',scripts('Led_Rev_'+version+'.html'),{window:{requestAnimationFrame:()=>1,addEventListener(){}},navigator:{getGamepads:()=>[]}});
  const {state:s,view:v}=g;
  const start=()=>g.ui.startGame('match',false,5,null,{rulesetId:'khl',periods:3,length:1,clubs:['aurora','wolves']});
  const report=()=>clone(g.review.capture()),live=()=>{s.phase='live';s.draw.done=true};
  const restore=q=>g.checkpoint.restore(g.checkpoint.decode(clone(q)));
- start();validate(report());assert.equal(report().possession.percent[0],null);
+ start();check(report());assert.equal(report().possession.percent[0],null);
  live();
  for(const h of [s.user,s.men.find(x=>x.t===1),null]){
   s.p.holder=h;g.official.before();g.official.after()
@@ -55,14 +57,14 @@ if(require.main===module){
  const shot=(m,pow)=>{live();s.p.holder=s.p.last=m;g.actions.arm(m,'shot',pow);g.actions.fire(m)};
  shot(s.user,.9);g.physics.goalFor(0,.6,1.2);
  for(let i=0;i<2500;i++)g.record('marker',{number:77});
- assert.equal(report().recent.length,0);validate(report());
+ assert.equal(report().recent.length,0);check(report());
  assert.deepEqual(report().goals[0].crossing,{x:.1,y:10.792,z:.2});
  assert.equal(report().controlled.goals,1);
  g.match.resetRound(0,'goal');const cp=clone(g.checkpoint.snapshot()),prev=report();restore(cp);
  assert.equal(report().tracking.segments,2);assert.deepEqual(report().shots,prev.shots);assert.deepEqual(report().possession,p);
  shot(s.men.find(x=>x.t===1),.3);g.physics.goalFor(1);g.match.resetRound(0,'goal');
  live();s.p.holder=s.p.last=s.user;g.physics.goalFor(0);
- const d=report();validate(d);
+ const d=report();check(d);
  assert.deepEqual(d.goals.map(a=>a.shotId),[1,2,null]);assert.equal(d.goals[2].type,'carry');
  assert.equal(d.shots[1].type,'wrist');assert.equal(d.shots[1].controlled,false);
  const panel=v.$('panel'),map={},group=()=>Array.from({length:3},()=>({setAttribute(){}}));
@@ -79,6 +81,6 @@ if(require.main===module){
  g.actions.jab(u);s.user=s.men.find(x=>x!==u&&!x.t);g.record('pokeSteal',{team:0,number:u.number});
  assert.equal(report().controlled.steals,1);
  g.penalties.signal(u,'trip',null,{stop:true});assert.equal(report().controlled.penalties,1);
- start();assert.equal(report().controlled.penalties,0);validate(report());
+ start();assert.equal(report().controlled.penalties,0);check(report());
  console.log('OK · часы, голы, журнал, карта, фильтры, смена игрока, штрафы, загрузка, реванш')
 }

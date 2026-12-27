@@ -5,7 +5,7 @@ Rink.ruleSchool=(()=>{
  const key='led.ruleSchool.v1',groups=Object.keys(o.profiles);
  let profile,count=5,side=1,selected='entry',previous,progress={},saved=true;
  try{
-  const raw=JSON.parse(localStorage.getItem(key)||'{}');
+  const raw=JSON.parse(Rink.storage.getItem(key)||'{}');
   for(const name of groups)progress[name]=drills.ids.filter(id=>Array.isArray(raw?.[name])&&raw[name].includes(id))
  }catch{}
  const completed=()=>progress[profile]??=[];
@@ -36,7 +36,7 @@ Rink.ruleSchool=(()=>{
  };
  function panel(screen,title,text,options,tag,back,index=0){
   previous=back;v.screen=screen;ui.panels(title,text,options,tag);
-  const el=$('panel').querySelectorAll('button')[index];el?.focus?.({preventScroll:true});
+  const el=($('panel')._actions||$('panel').querySelectorAll('button'))[index];el?.focus?.({preventScroll:true});
   if(index)el?.scrollIntoView?.({block:'nearest'})
  }
  function back(){previous?.()}
@@ -146,7 +146,7 @@ Rink.ruleSchool=(()=>{
   ui.clearInput();Rink.audio.quiet();$('hud').hidden=$('pad').hidden=true;
   if(q.ok&&!more&&!completed().includes(id)){
    completed().push(id);
-   try{localStorage.setItem(key,JSON.stringify(progress))}catch{saved=false}
+   try{Rink.storage.setItem(key,JSON.stringify(progress))}catch{saved=false}
   }
   const opts=[];
   if(q.ok&&more)opts.push([part?'К прессингу':'К силовому',()=>brief(id,part+1),'hot']);

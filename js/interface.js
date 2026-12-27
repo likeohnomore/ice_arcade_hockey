@@ -14,11 +14,7 @@ Rink.interface=(()=>{
     '<span class="fullName">'+c.name+'</span><span class="attributes">'+lines(c)+'</span></span>'
   }).join('')
  }
- function home(clubs,pair){
-  $('clubs').innerHTML='<span class="matchHead"><span>Быстрый матч</span><em>Составы и форма ›</em></span>'+
-   '<span class="matchPair">'+matchup(clubs,pair)+'</span>'+
-   (pair.switched?'<span class="swapHint">'+(pair.sets[pair.host].index?'Хозяева в выездной форме':'Гости в домашней форме')+' для контраста</span>':'')
- }
+ function home(clubs,pair){Rink.design.home(clubs,pair)}
  function resume(){
   const button=$('resumeQuick'),v=Rink.checkpoint.read(),load=Rink.checkpoint.loadOption(v)[0];
   button.hidden=!load;
@@ -114,7 +110,7 @@ Rink.interface=(()=>{
  function navigate(buttons,from,dx,dy){
   if(!buttons.length)return;
   if(!buttons.includes(from))return buttons.includes($('playFive'))?$('playFive'):buttons[0];
-  const rects=buttons.map(b=>{const r=b.getBoundingClientRect();return {b,x:r.left+r.width/2,y:r.top+r.height/2}});
+  const rects=buttons.map(Rink.chromeUI.point);
   const a=rects[buttons.indexOf(from)];
   const same=p=>Math.abs(p.y-a.y)<10;
   if(dx){

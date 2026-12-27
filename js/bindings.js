@@ -38,25 +38,20 @@ Rink.bind=(()=>{
  const valid=(dev,code)=>dev==='pad'?Number.isInteger(code)&&code>=0&&code<pads.length:
   typeof code==='string'&&(Object.hasOwn(labels,code)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Enter|Backspace|CapsLock|Delete|Insert|Home|End|PageUp|PageDown)$/.test(code));
  function set(dev,group){
-  // Миграция 04.03. Старое назначение важнее новой горячей клавиши.
+  // Сохраняем старые назначения и явные пропуски. Свободную кнопку выбирает игрок.
   if(group&&typeof group==='object'){
    group={...group};
    for(const action of ['bench','goalie']){
     if(!defaults[dev][action])continue;
     const occupied=Object.entries(group).filter(([a])=>a!==action&&Object.hasOwn(defaults[dev],a)).flatMap(([,v])=>v);
-    if(!group[action]||occupied.includes(group[action][0])){
-     const choices=dev==='pad'?[10,3,1,4,11,5,0,2,6,7,8,9,12,13,14,15]:
-      [defaults[dev][action][0],...Array.from('BGFHTNYMAVXDRWQJKLSOZCPIUE',a=>'Key'+a)];
-     const free=choices.find(v=>!occupied.includes(v));
-     if(free!==undefined)group[action]=[free]
-    }
+    if(!group[action]||group[action][0]!=null&&occupied.includes(group[action][0]))group[action]=[null]
    }
   }
   const fresh=new Map();
   for(const [a,items] of Object.entries(defaults[dev])){
    const list=group?.[a];
    if(!Array.isArray(list)||list.length!==items.length)return false;
-   for(const val of list){
+   for(const val of list){if(val===null)continue;
     if(!valid(dev,val)||fresh.has(val))return false;
     fresh.set(val,a)
    }
@@ -64,12 +59,11 @@ Rink.bind=(()=>{
   map[dev]=Object.fromEntries(Object.keys(defaults[dev]).map(a=>[a,group[a].slice()]));
   lookup[dev]=fresh;return true
  }
- function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+ function read(k){try{return JSON.parse(Rink.storage.getItem(k))}catch{return null}}
  const saved=read(key),old=read('led.input.v1');
  // Старые страницы продолжают читать собственные настройки.
  if(old?.pad&&typeof old.pad==='object'&&!old.pad.slap){
-  const taken=Object.values(old.pad).flat();
-  old.pad.slap=[pads.findIndex((_,i)=>!taken.includes(i))]
+  old.pad.slap=[null]
  }
  if(saved?.profiles?.legacy||old?.pc||old?.pad){
   presets.legacy=legacy;profiles.legacy=old
@@ -85,7 +79,7 @@ Rink.bind=(()=>{
  activate(Object.hasOwn(presets,saved?.scheme)?saved.scheme:presets.legacy?'legacy':'standard');
  function save(){
   profiles[scheme]=copy(map);
-  try{localStorage.setItem(key,JSON.stringify({scheme,glyph,profiles,mobileDeke,mobileAssist}));writable=true}catch{writable=false}
+  try{Rink.storage.setItem(key,JSON.stringify({scheme,glyph,profiles,mobileDeke,mobileAssist}));writable=true}catch{writable=false}
  }
  function select(name){
   if(!Object.hasOwn(presets,name)||name===scheme)return;
@@ -104,15 +98,15 @@ Rink.bind=(()=>{
   if(['off','button','swipe'].includes(mode)){mobileDeke=mode;save()}
   return writable
  }
- function label(code,dev=current){
+ function label(code,dev=current){if(code==null)return 'Не назначено';
   if(dev==='pad')return (glyphMode()==='ps'?sony:pads)[code];
   return labels[code]||code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ')
  }
  function hint(action,dev=view.device==='pad'?'pad':'pc'){
-  return map[dev][action]?label(map[dev][action][0],dev):''
+  return map[dev][action]?label(map[dev][action].find(v=>v!=null),dev):''
  }
  const lookupCode=(dev,code)=>lookup[dev].get(code);
- const held=(dev,a,test)=>map[dev][a]?.some(test)??false;
+ const held=(dev,a,test)=>map[dev][a]?.some(v=>v!=null&&test(v))??false;
  function note(text,style=''){
   const el=$('bindNote');
   if(!el)return;
@@ -132,7 +126,7 @@ Rink.bind=(()=>{
   if(!editing&&!resetting&&!testing)return false;
   testing=false;
   clearTimeout(expires);editing=null;resetting=false;
-  $('bindCover').hidden=true;$('bindReset').textContent='Сбросить';
+  if($('emptyA'))$('emptyA').remove();$('bindCover').hidden=true;$('bindReset').textContent='Сбросить';
   idle();return true
  }
  function close(){
@@ -155,11 +149,11 @@ Rink.bind=(()=>{
    'Золотое кольцо под игроком показывает ускорение. '+
    'Правый уточняет прицел. В меню '+label(0)+' подтверждает выбор, '+label(1)+' возвращает назад. ')+
    (scheme==='casual'?'На ходу быстро покажи движение в одну сторону и уйди в другую. ':hint('trick',current)+' + направление — финт. Для связки удерживай кнопку. ')+
-   'Смотри «Тренировка → Школа финтов». '+
+   'Смотри «Тренировка → Атака → Школа финтов». '+
    'Вбрасывание по сигналу «Сейчас!». '+hint('pass',current)+' — назад, с направлением поперёк льда — на фланг. '+hint('shoot',current)+' — борьба. '+
    hint('shoot',current)+' — коротко низом, удерживай для броска верхом. Синий пунктир паса означает подкидку через крюк. '+
    'За своей синей короткое нажатие броска даёт вынос вдоль борта, от 0,23 с — бросок по воротам. Для точного выноса в любой зоне зажми бросок, укажи направление и нажми пас. '+
-   'В защите '+(scheme==='casual'?map[current].pass.map(n=>label(n)).join(' или '):hint('hit',current)||hint('trick',current))+' — коротко для силового, держи от 0,18 с для прессинга клюшкой. Отпускание завершает прессинг. Оранжевое кольцо отмечает игрока с шайбой, фиолетовое — без шайбы. '+
+   'В защите '+(scheme==='casual'?map[current].pass.filter(n=>n!=null).map(n=>label(n)).join(' или ')||'Не назначено':hint('hit',current)||hint('trick',current))+' — коротко для силового, держи от 0,18 с для прессинга клюшкой. Отпускание завершает прессинг. Оранжевое кольцо отмечает игрока с шайбой, фиолетовое — без шайбы. '+
    'Направление движения выбирает соперника без шайбы. '+
    (scheme==='casual'?'Умный пас выбирает передачу под крюк или на ход. Укажи направление, чтобы выбрать партнёра. ':'')+
    'Смени направление во время паса для поправки приёма. '+
@@ -170,7 +164,13 @@ Rink.bind=(()=>{
   cancel();editing={action,index,dev:current};
   $('bindCover').hidden=false;
   $('bindCancel').textContent='Отмена · Esc';
-  $('bindExplanation').textContent='Если кнопка занята, действия обменяются кнопками.';
+   if(!$('emptyA'))$('bindCancel').insertAdjacentHTML('beforebegin','<button class="btn" id="emptyA">Очистить</button>');
+   $('emptyA').onclick=()=>{
+    if(!editing)return;
+    const group=copy(map[current]);group[action][index]=null;
+    if(set(current,group)){save();cancel();paint();note(actionName(action)+' · '+hint(action,current),'warn')}
+   };
+  $('bindExplanation').textContent='Если кнопка занята, прежнее назначение очистится.';
   $('bindName').textContent=actionName(action);
   $('bindPrompt').textContent=current==='pc'?'Нажми клавишу или кнопку мыши':'Нажми кнопку геймпада';
   expires=setTimeout(cancel,14000)
@@ -182,19 +182,19 @@ Rink.bind=(()=>{
    return true
   }
   const {action,index}=editing,group=copy(map[current]);
-  const from=lookupCode(dev,code),old=group[action][index];
-  if(from)group[from][group[from].indexOf(code)]=old;
+  const from=lookupCode(dev,code);
+  if(from)group[from][group[from].indexOf(code)]=null;
   group[action][index]=code;
   if(!set(dev,group))return true;
   save();cancel();paint();
-  const msg=from&&from!==action?actionName(action)+' — '+label(code)+'   ·   '+actionName(from)+' — '+label(old):actionName(action)+' — '+label(code);
+  const msg=from&&from!==action?actionName(action)+' — '+label(code)+'   ·   '+actionName(from)+' — '+hint(from,current):actionName(action)+' — '+label(code);
   note(msg+(writable?'  ✓':'  ·  Только до закрытия страницы'),writable?'ok':'warn');
   $('bindRows').querySelector('[data-action="'+action+'"][data-idx="'+index+'"]').focus({preventScroll:true});
   return true
  }
  function show(fromPause,tab=view.device==='pad'?'pad':'pc'){
   if(!fromPause||!view.demonstrating)ui.clearInput();
-  current=tab;back=fromPause?ui.pauseGame:ui.lobby;view.screen='bindings';
+  current=tab;back=()=>Rink.design.guide(fromPause,current);view.screen='bindings';
   ui.panels('Управление','',[]);
   const panel=$('panel');panel.classList.add('mapping');panel.querySelector('.list').remove();
   panel.insertAdjacentHTML('beforeend',`
@@ -238,7 +238,7 @@ Rink.bind=(()=>{
   $('bindDone').onclick=close;
   $('bindCancel').onclick=cancel;
   paint();
-  panel.scrollTop=0
+  panel.scrollTop=0;Rink.chromeUI.mount(panel,'bindings')
  }
  addEventListener('keydown',e=>{
   if(view.screen!=='bindings')return;
@@ -253,7 +253,7 @@ Rink.bind=(()=>{
   if(!e.repeat)capture('pc',e.code)
  },true);
  addEventListener('pointerdown',e=>{
-  if(!editing||e.target===$('bindCancel'))return;
+  if(!editing||e.target===$('emptyA')||e.target===$('bindCancel'))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(e.pointerType==='mouse'&&current==='pc'){
    // Убираем перекрытие только после отпускания, чтобы щелчок не изменил соседний пункт.

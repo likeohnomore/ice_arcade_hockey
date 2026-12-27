@@ -29,7 +29,7 @@ function clean(p,k){
  if(q.mode!==-1)Object.assign(q,PRESETS[k][q.mode]);return q
 }
 try{
- const data=JSON.parse(localStorage.getItem(storage));
+ const data=JSON.parse(Rink.storage.getItem(storage));
  if(data){
   side=data.active==='side';
   for(const cam of ['end','side']){
@@ -40,7 +40,7 @@ try{
  }
 }catch{}
 function save(){
- try{localStorage.setItem(storage,JSON.stringify({...profiles,active:key()}))}catch{}
+ try{Rink.storage.setItem(storage,JSON.stringify({...profiles,active:key()}))}catch{}
  Rink.view.viewWide=current().mode===3;
  if(Rink.view.w)Rink.camera.updateCam(1);
  Rink.view.redraw=true

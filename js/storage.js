@@ -1,0 +1,172 @@
+// Старая игра и проба интерфейса остаются доступными по прежним адресам.
+// В 06.02 только читаем их слоты. Последующие записи идут в отдельную область.
+'use strict';
+Rink.storage=(()=>{
+ const prefix='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
+ const match='led.match.save.0501',cup='led.cup.0502';
+ const legacy=['0405','0404','0403','0402'].map(n=>'led.match.save.'+n);
+ const groups=[
+  ['Матч',[match]],['Кубок',[cup]],
+  ['Управление',['led.input.v2','led.input.v1']],
+  ['Тренировки',['led.school.v1','led.ruleSchool.v1','led.dekes.v1']],
+  ['Параметры',['led.clubs.0501','led.view.v36','led.match.rules.v1','led.difficulty.v1',
+   'led.graphics.v1','led.drawcap.v1','led.pace.v1','led.team.red.v1','led.special.power',
+   'led.special.kill','led.injury.auto.0504a','led.lines.auto.0503']]
+ ];
+ const keys=groups.flatMap(([,list])=>list);
+ const read=k=>localStorage.getItem(k);
+ const parse=v=>{try{return JSON.parse(v)}catch{return null}};
+ function raw(source,key){
+  const value=read(source+key);
+  if(value!==null||key!==match)return value;
+  for(const old of legacy){
+   const item=read(source+old);if(item!==null)return item
+  }
+  return null
+ }
+ function getItem(key){
+  const current=read(prefix+key);
+  if(current!==null||read(accepted))return current;
+  return raw('',key)??raw(study,key)
+ }
+ function setItem(key,value){localStorage.setItem(prefix+key,value)}
+ const pick=(fn,list=keys)=>Object.fromEntries(list.map(k=>[k,fn(k)]).filter(([,v])=>typeof v==='string'));
+ function describe(index,items){
+  const c=Rink.cup;
+  if(index===0){
+   const v=Rink.checkpoint.decode(parse(items[match]));
+   if(!v||v.cfg.stage==='cup')return;
+   const teams=v.clubs?Rink.rosters.pair(v.clubs).map(q=>q.abbr).join(' – '):v.n+'×'+v.n;
+   return teams+' · '+v.score.join(' : ')+' · '+(v.ot?'ОТ':v.period+' пер.')
+  }
+  if(index===1){
+   const v=parse(items[cup]);
+   if(!c.valid(v))return;
+   const end=c.champion(v),stage=end?(end===v.user?'Чемпион':'Итоги'):c.title(v.field.length/2**v.rounds.length);
+   const score=Rink.checkpoint.decode(v.checkpoint)?.score;
+   return c.club(v.user).abbr+' · '+v.field.length+' · '+stage+(score?' · '+score.join(' : '):'')
+  }
+  if(index===2){
+   const input=parse(items['led.input.v2'])||parse(items['led.input.v1']);
+   if(!input||typeof input!=='object')return;
+   return ({casual:'Казуал',standard:'Стандарт',legacy:'Моя схема'})[input.scheme]||'Моя схема'
+  }
+  if(index===3)return 'Разделов с прогрессом · '+Object.keys(items).length;
+  const ids=parse(items['led.clubs.0501']);
+  const pair=Rink.rosters.valid(ids)?Rink.rosters.pair(ids).map(c=>c.abbr).join(' – '):'Настройки';
+  return pair+({slow:' · 0,5×',regular:' · 0,75×',turbo:' · 1×'}[items['led.pace.v1']]||'')
+ }
+ function snapshot(){
+  const local=pick(k=>read(prefix+k)),base=pick(k=>raw('',k)),demo=pick(k=>raw(study,k));
+  const backup=parse(read(previous))||{};
+  return {local,base,demo,backup,chosen:read(accepted)}
+ }
+ function choices(data){
+  return groups.map(([title,list],i)=>{
+   const variants=[];
+   function add(label,values){
+    const value=pick(k=>values[k],list);
+    if(!Object.keys(value).length||variants.some(v=>JSON.stringify(v.value)===JSON.stringify(value)))return;
+    let desc;
+    try{desc=describe(i,value)}catch{return}
+    if(desc)variants.push({label,value,desc})
+   }
+   if(list.some(k=>k in data.local))add('Текущая',pick(getItem,list));
+   add('05.06f – 05.07a',data.base);
+   add('06.01e',data.demo);
+   add('Копия',data.backup);
+   const needsImport=variants.length===1&&Object.entries(variants[0].value).some(([k,v])=>v!==getItem(k));
+   return {title,variants,at:0,needsImport}
+  }).filter(row=>row.variants.length)
+ }
+ function close(){
+  Rink.ui.lobby();
+  const b=Rink.view.$('transfer');if(b.offsetHeight)b.focus?.()
+ }
+ // До изменения проверяем все источники и место для резервной копии.
+ // В случае отказа хранилища возвращаем только что записанные поля.
+ function apply(data,rows){
+  if(JSON.stringify(data)!==JSON.stringify(snapshot()))return 'Сохранения изменились в другой вкладке. Открой выбор заново.';
+  const before=pick(getItem),after={...before};
+  for(const row of rows){
+   const next=row.variants[row.at].value;
+   // Старый профиль управления без v2 должен иметь возможность заменить v2.
+   if(next['led.input.v1']&&!next['led.input.v2'])delete after['led.input.v2'];
+   Object.assign(after,next)
+  }
+  const changes=[];
+  if(JSON.stringify(after)!==JSON.stringify(before)||!data.chosen&&rows.some(r=>r.variants.length>1))changes.push([previous,JSON.stringify(before)]);
+  for(const [k,v]of Object.entries(after))if(data.local[k]!==v)changes.push([prefix+k,v]);
+  if(data.local['led.input.v2']&&!after['led.input.v2'])changes.push([prefix+'led.input.v2',null]);
+  changes.push([accepted,'1']);
+  const undo=[];
+  try{
+   for(const [key,value]of changes){
+    const was=read(key);
+    if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);
+    undo.push([key,was])
+   }
+  }catch{
+   for(const [key,was]of undo.reverse()){
+    try{if(was===null)localStorage.removeItem(key);else localStorage.setItem(key,was)}catch{}
+   }
+   return 'Не удалось сохранить выбор. Проверь доступ к памяти браузера. Исходные версии сохранены.'
+  }
+ }
+ function open(data,rows){
+  const {ui,view}=Rink,{$}=view;
+  view.screen='transfer';$('home').hidden=true;
+  const choose=(row,j)=>{
+   const {label,desc}=row.variants[row.at];
+   return [row.title+' · '+label,()=>{
+    if(row.variants.length===1)return;
+    row.at=(row.at+1)%row.variants.length;
+    render(j)
+   },'sourceChoice',desc+(row.variants.length>1?' · '+(row.at+1)+' из '+row.variants.length:' · к переносу')]
+  };
+  const different=rows.filter(row=>row.variants.length>1||row.needsImport);
+  function render(focus=0,error=''){
+   const note=different.length?(different.some(r=>r.variants.length>1)?'Нажимай на раздел, чтобы выбрать версию. ':'Доступна копия из другой версии. ')+'После применения игра перезапустится. Старые сохранения останутся доступны.':
+    'Доступные сохранения уже подключены. Новые результаты записываются отдельно от старых версий.';
+   const fixed=rows.filter(r=>!different.includes(r)).map(r=>'<p>'+r.title+' · '+r.variants[0].label+' · '+r.variants[0].desc+'</p>').join('');
+   ui.panels('Сохранения',note+(error?'<p class="transferWarn" role="alert">'+error+'</p>':'')+fixed,[
+    ...different.map(choose),
+    ...(different.length?[['Применить',()=>{
+     let error;
+     try{error=apply(data,rows)}catch{error='Нет доступа к памяти браузера. Изменения не применены.'}
+     if(error){render(0,error);return}
+     location.reload()
+    },'hot']]:[]),
+    ['Назад',close,'muted']
+   ],'Лёд  /  Перенос прогресса');
+   $('panel')._items?.[focus]?.focus?.({preventScroll:true})
+  }
+  render()
+ }
+ function offer(){
+  const b=Rink.view.$('transfer');
+  let data,rows;
+  try{
+   data=snapshot();
+   if(!Object.keys(data.base).length&&!Object.keys(data.demo).length&&!Object.keys(data.backup).length)return false;
+   rows=choices(data)
+  }catch{return false}
+  if(!rows.length)return false;
+  b.hidden=false;
+  b.onclick=()=>{
+   try{const source=snapshot();open(source,choices(source))}
+   catch{b.textContent='Память недоступна'}
+  };
+  if(!data.chosen){
+   if(rows.some(r=>r.variants.length>1||r.needsImport)){
+    open(data,rows);return true
+   }
+   // Единственный источник копируем один раз. Не показываем выбор при каждом обновлении счёта.
+   let failure;
+   try{failure=apply(data,rows)}catch{failure=true}
+   if(failure)b.textContent='Не сохранено'
+  }
+  return false
+ }
+ return {getItem,setItem,offer,close}
+})();

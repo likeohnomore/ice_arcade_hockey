@@ -2,7 +2,7 @@
 // node tests/rules-cup.cjs
 const assert=require('node:assert/strict');
 const {boot,storage}=require('./fixture.cjs');
-const key='led.cup.0502',quick='led.match.save.0501',read=()=>JSON.parse(storage.get(key));
+const key='led.0602.led.cup.0502',quick='led.0602.led.match.save.0501',read=()=>JSON.parse(storage.get(key));
 const {cup:C,rosters}=boot().game;
 const clone=x=>JSON.parse(JSON.stringify(x));
 let paths=0;
@@ -53,22 +53,16 @@ function restart(){
 }
 function finish(a,b){
  s.score=[a,b];s.rules.period=s.rules.periods;horn();
- assert.equal(view.screen,'cup');assert.equal(s.phase,'end')
+ assert.equal(s.phase,'end');assert.equal(view.screen,'end');click('К Кубку');assert.equal(view.screen,'cup')
 }
 function menu(){env.el('cup').onclick();assert.equal(view.screen,'cup')}
 for(const [size,w,h] of [[16,390,844],[32,844,390],[32,1280,720]]){
  storage.clear();load(w,h);
  env.el('playFive').onclick();s.score=[7,5];g.checkpoint.saveOption()[0][1].call({});g.ui.lobby();
  const fast=storage.get(quick);
- menu();click(size===16?'16 клубов':'32 клуба');click('Выбрать клуб');click('Предыдущие');click('Ручей');
+ menu();click(size===16?'16 клубов':'32 клуба');g.design.choose=(side,club,done)=>done(C.club('brook'));click('Выбрать клуб');
  click('Сложность · Обычный');click('Правила · КХЛ');click('Период · 2');click('Жеребьёвка');
- click('Вся сетка');
- const pages=new Set();
- for(let i=0;i<size/8;i++){
-  const sheet=html();pages.add(sheet);assert.equal(sheet.split('class="cupGame').length-1,4);click('Матчи ›')
- }
- assert.equal(pages.size,size/8);assert.ok(html().includes('myClub'));
- env.items[1].onclick();assert.ok(html().includes('Победитель №1'));env.key('Escape');
+ // Все раунды и предварительный просмотр сетки проверяет tests/cup-0602.cjs в Chromium.
  click('Перемешать');assert.ok(!storage.has(key));click('Начать Кубок');
  const initial=read();assert.equal(initial.user,'brook');assert.equal(initial.field.length,size);
  assert.equal(initial.cfg.length,3);assert.equal(initial.cfg.rulesetId,'nhl');
@@ -100,9 +94,9 @@ for(const [size,w,h] of [[16,390,844],[32,844,390],[32,1280,720]]){
  g.ui.pauseGame();click('К сетке Кубка');load(w,h);menu();click('Продолжить матч');
  assert.equal(s.rules.otNumber,2);assert.equal(s.time,180);assert.equal(env.el('clock').dataset.period,'ОТ 2');
  live();g.physics.goalFor(0);assert.equal(s.phase,'goal');s.stageTime=0;g.match.tick();
- assert.equal(view.screen,'cup');assert.ok(!read().checkpoint);assert.equal(read().rounds.length,1);
+ assert.equal(view.screen,'end');click('Расширенная статистика');assert.match(html(),/Овертайм 2/);click('Назад');click('К Кубку');assert.equal(view.screen,'cup');assert.ok(!read().checkpoint);assert.equal(read().rounds.length,1);
  assert.equal(C.run(read())[0].ot,2);assert.deepEqual(clone(C.run(read())[0].goals),[3,2]);
- click('Статистика матча');assert.match(html(),/Овертайм 2/);click('К Кубку');
+ click('Разбор матча');assert.match(html(),/Овертайм 2/);click('Назад');
  for(let i=1;i<Math.log2(size);i++){
   const before=read();
   click('Главное меню');load(w,h);menu();assert.deepEqual(read(),before);
@@ -113,8 +107,8 @@ for(const [size,w,h] of [[16,390,844],[32,844,390],[32,1280,720]]){
  }
  assert.match(html(),/Кубок твой!/);assert.equal(C.champion(read()),'brook');
  assert.equal(read().rounds.flat().length,size-1);const done=storage.get(key);
- load(w,h);menu();assert.match(html(),/Кубок твой!/);click('Сетка Кубка');assert.match(html(),/Финал/);
- click('Назад');click('Новый Кубок');click('Жеребьёвка');click('К настройкам');click('Назад');
+ load(w,h);menu();assert.match(html(),/Кубок твой!/);assert.ok(env.items.some(i=>i.innerHTML.includes('Сетка Кубка')));
+ click('Новый Кубок');click('Жеребьёвка');click('К настройкам');click('Назад');
  assert.equal(storage.get(key),done);click('Новый Кубок');click(size===16?'32 клуба':'16 клубов');
  click('Правила · КХЛ');click('Правила · NHL');click('Три периода');click('Жеребьёвка');
  click('Заменить Кубок');assert.notEqual(read().field.length,size);click('Играть 5×5');

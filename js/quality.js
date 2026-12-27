@@ -3,7 +3,7 @@
 Rink.quality=(()=>{
  const {view:v}=Rink;
  const names={auto:'Авто','120':'Высокие','60':'Экономный · 60',full:'Максимум'};
- let choice='auto',active='120',elapsed=0,count=0,streak=0,hold=0,retried=false,match;
+ let cap=false,choice='auto',active='120',elapsed=0,count=0,streak=0,hold=0,retried=false,match;
  function reset(){elapsed=count=streak=0}
  function apply(id){
   if(id===active)return;
@@ -47,6 +47,6 @@ Rink.quality=(()=>{
   if(active==='60')return px<=106?1.5:px<=154?2:2.5;
   return px<=65?1.5:px<=118?2:px<=153?2.5:3
  }
- return {names,set,observe,dpr,scale,get frameLimit(){return active==='60'?60:0},get economy(){return active==='60'}, get choice(){return choice},get active(){return active},
+ return {names,set,observe,dpr,scale,get capped(){return cap},setCap(value){cap=!!value},get frameLimit(){return cap||active==='60'?60:0},get economy(){return active==='60'}, get choice(){return choice},get active(){return active},
   get label(){return choice==='auto'?'Авто · '+names[active]:names[choice]}}
 })();

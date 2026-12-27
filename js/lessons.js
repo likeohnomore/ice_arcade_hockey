@@ -6,7 +6,7 @@ Rink.lessons=(()=>{
  const progress={};
  let saved=true,selected=0;
  try{
-  const source=JSON.parse(localStorage.getItem(key)||'{}');
+  const source=JSON.parse(Rink.storage.getItem(key)||'{}');
   for(const id of list)if([1,2].includes(source?.[id]))progress[id]=source[id]
  }catch{}
  const count=()=>list.filter(id=>progress[id]).length;
@@ -40,7 +40,7 @@ Rink.lessons=(()=>{
  function dialog(screen,title,note,items,label,focus=0){
   view.screen=screen;
   ui.panels(title,note,items,label);
-  const buttons=$('panel').querySelectorAll('button');
+  const buttons=$('panel')._actions||$('panel').querySelectorAll('button');
   buttons[focus]?.focus({preventScroll:true});
   if(focus)buttons[focus]?.scrollIntoView({block:'nearest'})
  }
@@ -103,7 +103,7 @@ Rink.lessons=(()=>{
   const {id,title}=q.play,i=plays.indexOf(q.play),last=i===plays.length-1;
   if(q.ok){
    progress[id]=Math.max(progress[id]||0,q.helped?1:2);
-   try{localStorage.setItem(key,JSON.stringify(progress))}catch{saved=false}
+   try{Rink.storage.setItem(key,JSON.stringify(progress))}catch{saved=false}
   }
   audio.quiet();ui.clearInput();$('pad').hidden=$('hud').hidden=true;
   const lead=q.ok?'Задание выполнено':'Попробуй ещё раз';

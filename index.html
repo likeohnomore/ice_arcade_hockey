@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 05.07a</title>
+<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 06.02</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Лёд">
@@ -12,19 +12,21 @@
 <meta name="description" content="Аркадный хоккей 5 на 5 и 3 на 3. Выбери команды из 32 клубов, изучи составы и выходи на лёд.">
 <meta name="theme-color" content="#06162d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23071730'/%3E%3Cg transform='translate(12 4) skewX(-12)'%3E%3Cpath fill='%23ff4838' d='M3 0h7v6H3zM14 0h7v6h-7z'/%3E%3Cpath fill='%23effcff' d='M0 9h23v6H8v3h12v5H8v3h15v6H0z'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="version" content="Rev 05.07a">
+<meta name="version" content="Rev 06.02">
 <link href="css/rink.css" rel="stylesheet">
 <link href="css/lens.css" rel="stylesheet">
 <link href="css/kits.css" rel="stylesheet">
 <link href="css/interface.css" rel="stylesheet">
 <link href="css/review.css" rel="stylesheet">
+<link href="css/menu.css" rel="stylesheet">
 </head>
 <body>
 <canvas id="rink" aria-label="Хоккейная площадка"></canvas>
 <div id="benchIdle" hidden><div id="benchTrack"><i id="benchPuck"></i></div><b id="benchTitle"></b><span id="benchNote"></span></div>
 <button id="benchStop" hidden aria-label="Прервать текущий тест"><span id="benchClock"></span> <b>Ⅱ</b></button>
-<section id="home"><div class="intro">
-<div class="opening"><div class="brand"><h1 class="name" aria-label="Лёд">
+<section id="home" class="revA">
+<div class="frontA">
+ <header><h1 class="logoA" aria-label="Лёд">
  <svg viewBox="0 0 360 152" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
    <linearGradient id="frost" x1="0" x2=".07" y1="0" y2="1">
@@ -42,54 +44,59 @@
    <use href="#dots" fill="#ff4939"/>
   </g>
  </svg>
-</h1>
-<div class="genre">Аркадный<br>хоккей</div>
-<div class="buildLabel" aria-label="Предрелизная альфа, ревизия 05.07a"><span class="stage">Альфа</span><span class="revision">Rev 05.07a</span></div></div>
-<div class="clubBar">
- <button class="teams" id="clubs" aria-haspopup="dialog">Составы</button>
-</div>
-<button id="resumeQuick" hidden></button>
-</div>
-<div class="actions">
- <div class="formats" role="group" aria-label="Формат матча">
-  <button id="playFive" class="btn hot">Играть 5×5<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3Q5 1 7 2L22 11Q23 12 22 13L7 22Q5 23 5 21Z"/></svg></button>
-  <button id="play" class="btn">Играть 3×3<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3Q5 1 7 2L22 11Q23 12 22 13L7 22Q5 23 5 21Z"/></svg></button>
+</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">АЛЬФА   /   REV 06.02</small></div></header>
+ <nav aria-label="Главное меню">
+  <button data-front="playA" aria-pressed="true">Игра</button>
+  <button data-front="settingsA" aria-pressed="false">Параметры</button>
+  <button id="help">Управление</button>
+ </nav>
+ <div id="playA">
+  <button id="resumeQuick" hidden></button>
+  <div class="matchA">
+   <div class="pairA">
+    <button id="choose0" data-team="0"></button>
+    <button id="flipA" aria-label="Поменять клубы местами" title="Поменять местами">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg>
+    </button>
+    <button id="choose1" data-team="1"></button>
+   </div>
+   <div class="detailsA"><button id="clubs">Составы ›</button><button id="styleA">Форма ›</button></div>
+  </div>
+  <div class="modesA"><button id="playFive">Играть 5×5 <span>›</span></button><button id="play">3×3</button></div>
+  <div class="moreA"><button id="cup"><b>Кубок</b><small id="cupStage">16 / 32 клуба</small><svg class="art trophy" viewBox="0 0 160 148" fill="none" aria-hidden="true">
+ <defs><linearGradient id="gold"><stop stop-color="#f99631"/><stop offset=".25" stop-color="#ffe3a2"/><stop offset=".36" stop-color="#fffad5"/><stop offset=".7" stop-color="#ef9b27"/><stop offset="1" stop-color="#ffd67b"/></linearGradient></defs>
+ <g transform="rotate(10 80 74)">
+ <path d="M56 29H20Q21 77 70 77M103 29h36Q138 77 90 77" stroke="url(#gold)" stroke-width="9"/>
+ <path fill="url(#gold)" d="M42 13h76l-7 44Q108 76 90 84L87 99l11 8v7H62v-7l11-8-3-15Q52 76 49 57Z"/>
+ <path fill="#8a390d" opacity=".34" d="M107 13h11l-7 44Q106 81 83 84Q104 69 107 13M74 89h12l-1 6H75Z"/>
+ <path fill="#a24a18" d="m80 29 5 11 13 1-10 9 2 12-10-6-10 6 2-12-10-9 13-1Z"/>
+ <path fill="#251e35" stroke="#ffce77" stroke-width="3" d="M54 111h52l5 22H49Z"/>
+ <path fill="url(#gold)" d="M63 117h34v10H63Z"/><path stroke="#fff1cd" stroke-width="6" d="M39 14h82"/></g></svg></button>
+   <button id="practice"><b>Тренировка</b><small>Упражнения</small><svg class="art school" viewBox="0 0 160 148" fill="none" aria-hidden="true">
+ <g transform="rotate(17 75 84)"><rect x="34" y="12" width="93" height="132" rx="11" fill="#095376" stroke="#91f7ff" stroke-width="4"/>
+ <path d="M39 89h83M39 82h83" stroke="#599cc1" stroke-width="2"/><rect x="60" y="4" width="42" height="17" rx="4" fill="#cdf9fc"/>
+ <g stroke="#70f8fa" stroke-width="4"><circle cx="57" cy="105" r="7"/><circle cx="100" cy="52" r="7"/><path d="m53 42 13 13m0-13L53 55m43 52 13 13m0-13-13 13"/></g>
+ <path d="M70 105C95 94 65 79 90 62" stroke="white" stroke-width="3" stroke-dasharray="6 4"/><path fill="white" d="m78 62 17-5-5 17Z"/></g></svg></button></div>
  </div>
-<div class="formats extras">
- <button id="cup" aria-haspopup="dialog">
-  <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M8 4h16v6c0 8-4 12-8 12s-8-4-8-12V4Z" fill="currentColor"/><path d="M8 7H3c0 6 2 9 7 9m14-9h5c0 6-2 9-7 9m-6 5v6m-5 1h10" stroke="currentColor" fill="none" stroke-width="2.6" stroke-linecap="round"/><path d="M11 7h3v7l-3-3Z" fill="#fff5c8"/></svg>
-  <span>Кубок<small id="cupStage">16 / 32</small></span>
- </button>
-   <button id="practice" class="btn">Тренировка<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M8 3L17 12 8 21"/></svg></button>
+ <div id="settingsA" hidden>
+  <div class="subA">Матч</div>
+  <div class="optionsA"><button id="rules">Правила <span id="ruleName"></span></button>
+   <button id="pace">Скорость <span id="paceName"></span></button>
+   <button id="teamPlan">Тактика <span id="planName"></span></button></div>
+  <div class="subA">Сложность</div>
+  <div class="levelsA"><button id="rookie">Новичок</button><button id="normal">Обычный</button><button id="pro">Профи</button></div>
+  <p id="levelTip"></p>
+  <div class="subA">Изображение и звук</div>
+  <div class="levelsA"><button id="cameraButton">Камера</button><button id="graphics">Графика</button><button id="sound" aria-pressed="true"><span id="soundLabel">Звук включён</span></button></div>
+  <div class="returnC"><button id="playBackC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 12H4l7-7m-7 7 7 7"/></svg>Назад</button><button id="install" hidden>Установить игру</button><button id="transfer" hidden>Сохранения</button></div>
+ </div>
+ <div id="device" hidden></div>
 </div>
-</div>
-<div class="options">
-<div class="difficulty" role="group" aria-label="Сложность соперника">
- <span>Сложность</span>
- <button id="rookie" aria-pressed="false" title="Свободнее фланги, больше времени на пас и возврат в защиту">Новичок</button>
- <button id="normal" aria-pressed="true" title="Плотная опека и быстрые контратаки">Обычный</button>
- <button id="pro" aria-pressed="false" title="Раннее давление, быстрые диагонали и броски в касание">Профи</button>
-</div>
-<div class="gameSetup">
- <button id="rules" aria-haspopup="dialog"><b>Правила и время</b><span id="ruleName"></span><i aria-hidden="true">›</i></button>
- <button id="pace" aria-haspopup="dialog"><b>Скорость</b><span id="paceName"></span><i aria-hidden="true">›</i></button>
-  <button id="teamPlan" class="btn" aria-haspopup="dialog"><b>Тактика</b><span id="planName">Баланс</span><i aria-hidden="true">›</i></button>
-</div>
-<div id="levelTip" aria-live="polite"></div>
-<div class="btm">
- <button class="textbtn" id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8c3 0 4 2 5 6l1 5c.5 3-2.5 4-4.2 2L15 16H9l-2.8 3c-1.7 2-4.7 1-4.2-2l1-5q1-6 5-6Z"/><path d="M6 11h4m-2-2v4m7-1h.4m2.1-2h.4"/></svg>Управление</button>
- <button class="textbtn" id="cameraButton">Камера</button>
- <button class="textbtn" id="graphics" aria-haspopup="dialog">Графика</button>
- <button class="textbtn" id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="on" d="M15.5 8.5a5 5 0 010 7M18.5 5a10 10 0 010 14"/><path class="off" d="M16 9l6 6m-6 0 6-6"/></svg><span id="soundLabel">Звук включён</span></button>
-</div>
-</div>
-</div>
-<div id="device" aria-live="polite" hidden></div>
-<button id="install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Установить</button>
 </section>
 <div id="hud" hidden>
 <button class="icon" id="again" aria-label="Повторить атаку" hidden>↻</button>
 <div class="scorebox"><div class="side" id="homeScore"><i id="mark0"></i><span id="red">МЕД</span><strong id="scoreR">0</strong><div class="heat" id="heat0" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="heatTrack"><span></span></span><b id="temp0">0</b></div></div><div class="matchClock"><div id="clock">20:00</div><span id="numbers"></span></div><div class="side b" id="awayScore"><i id="mark1"></i><span id="blue">ВОЛ</span><strong id="scoreB">0</strong><div class="heat" id="heat1" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="heatTrack"><span></span></span><b id="temp1">0</b></div></div></div>
+<button class="icon" id="benchB" hidden aria-label="Замены">⇄<small>Замены</small></button>
 <button class="icon" id="pause" aria-label="Пауза">Ⅱ</button>
 <span id="energy" hidden></span>
 <div id="strength" hidden></div>
@@ -98,6 +105,7 @@
 <div id="shade" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="modalHead" id="panel"></div></div>
 <section hidden id="lensPanel" role="dialog" aria-modal="true" aria-label="Камера"></section>
 <script src="js/world.js"></script>
+<script src="js/storage.js"></script>
 <script src="js/skating.js"></script>
 <script src="js/stops.js"></script>
 <script src="js/passing.js"></script>
@@ -150,6 +158,8 @@
 <script src="js/camera.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/bindings.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/lessons.js"></script>
 <script src="js/draw-panel.js"></script>
@@ -174,5 +184,3 @@
 <script src="js/main.js"></script>
 </body>
 </html>
-
-

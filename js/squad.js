@@ -184,10 +184,10 @@ Rink.squad=(()=>{
  // Настройка игрока не связана с автосменой звеньев, профилем судьи или слотом Кубка.
  const key='led.injury.auto.0504a';
  let auto=false;
- try{auto=localStorage.getItem(key)==='on'}catch{}
+ try{auto=Rink.storage.getItem(key)==='on'}catch{}
  function setAuto(enabled){
   auto=!!enabled;
-  try{localStorage.setItem(key,auto?'on':'off')}catch{}
+  try{Rink.storage.setItem(key,auto?'on':'off')}catch{}
  }
  function stop(t,n,left){
   const med=s.medical,c=s.clubs[t],a=med.plans[t],slot=a.numbers.indexOf(n);

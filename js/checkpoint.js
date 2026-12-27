@@ -4,7 +4,7 @@ Rink.checkpoint=(()=>{
  const {state:s,penalties:b,ui,official:o}=Rink,key='led.match.save.0501';
  const pair=x=>Array.isArray(x)&&x.length===2&&x.every(n=>Number.isSafeInteger(n)&&n>=0);
  function read(){
-  try{return decode(JSON.parse(localStorage.getItem(key)??localStorage.getItem('led.match.save.0405')??localStorage.getItem('led.match.save.0404')??localStorage.getItem('led.match.save.0403')??localStorage.getItem('led.match.save.0402')))}catch{return null}
+  try{return decode(JSON.parse(Rink.storage.getItem(key)))}catch{return null}
  }
  function decode(v){
   try{
@@ -46,7 +46,7 @@ Rink.checkpoint=(()=>{
     period:q.period,ot:q.ot,time:q.time,index:q.index,kind:q.kind,number:q.number,detail:q.detail}))};
  }
  function save(){
-  try{localStorage.setItem(key,JSON.stringify(snapshot()));return true}catch{return false}
+  try{Rink.storage.setItem(key,JSON.stringify(snapshot()));return true}catch{return false}
  }
  function restore(v,host=0){
   ui.startGame('match',false,v.n,null,{...v.cfg,clubs:v.clubs??null,medical:v.medical,host,uniform:v.uniform});

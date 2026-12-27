@@ -1,10 +1,15 @@
 'use strict';
 // Заявка, контакты и перезагрузка турнира. Запуск из корня ветки.
 const assert=require('node:assert/strict'),{boot,storage}=require('./fixture.cjs');
-const key='led.cup.0502',read=()=>JSON.parse(storage.get(key)),clone=v=>JSON.parse(JSON.stringify(v));
+const key='led.0602.led.cup.0502',read=()=>JSON.parse(storage.get(key)),clone=v=>JSON.parse(JSON.stringify(v));
 let e,g,s,b,Q,C;
 function load(w=390,h=844){
  e=boot(w,h,w<1000);g=e.game;s=g.state;b=g.bench;Q=g.squad;C=g.cup;
+ // В этом стенде нет DOM. Подключаем к настоящим обработчикам три вкладки скамейки.
+ const tabs=['lines','players','net'].map(tab=>({dataset:{tab}}));
+ const panel=e.el('panel'),select=panel.querySelectorAll;
+ panel.querySelectorAll=q=>q==='[data-tab]'?tabs:select(q);
+ e.tab=id=>tabs.find(t=>t.dataset.tab===id).onclick();
  g.ui.lobby()
 }
 load();
@@ -22,7 +27,7 @@ function restart(){
 }
 function finish(){
  s.score=[2,0];s.rules.period=s.rules.periods;s.time=.001;live();g.match.tick();
- assert.equal(s.phase,'end');assert.equal(g.view.screen,'cup')
+ assert.equal(s.phase,'end');assert.equal(g.view.screen,'end');click('К Кубку');assert.equal(g.view.screen,'cup')
 }
 function game(n=5,clubs=['bears','wolves']){
  g.ui.startGame('match',false,n,null,{clubs,rulesetId:n===3?'simple':'khl',length:1})
@@ -127,7 +132,7 @@ const priorCup=storage.get(key);g.benchPanel.drills();click('Травма и з�
 assert.equal(s.rules.last.reason,'injury');const demo=s.medical.log[0];restart();check();
 assert.ok(b.base(0).some(m=>m.number===demo.sub));assert.ok(!g.checkpoint.saveOption().length);
 g.ui.pauseGame();click('Почему свисток?');assert.match(html(),/→/);assert.ok(!html().includes('Время периода истекло'));
-click('К паузе');click('Замены ·');assert.match(html(),/Травмы и замены/);assert.equal(storage.get(key),priorCup);
+click('К паузе');click('Замены ·');e.tab('players');assert.match(html(),/Травмы и замены/);assert.equal(storage.get(key),priorCup);
 console.log('OK · штраф, меньшинство, шестой полевой, лимит травм и тренировка');
 // Две игры пропуска, перезагрузка полуфинала и финала, смена вратаря и обмен между звеньями.
 for(const [size,w,h] of [[16,390,844],[32,844,390],[16,1280,720]]){
@@ -227,31 +232,13 @@ const hit=b.base(0)[1];forceCase(0,hit.number);Q.impact(hit,530);
 assert.equal(g.view.screen,'injury');const best=Q.candidates()[0];
 click('Совет тренера');check();assert.equal(b.base(0)[1].number,best.number);
 live();incident(b.base(1)[1]);restart();check();assert.equal(g.view.screen,'play');
-g.ui.pauseGame();click('Замены ·');const oldAuto=b.entry(0).auto;
+g.ui.pauseGame();click('Замены ·');e.tab('players');const oldAuto=b.entry(0).auto;
 click('Автозамена при травме · Выкл');assert.equal(Q.auto,true);
-assert.equal(b.entry(0).auto,oldAuto);click('Автосмена звеньев');assert.equal(Q.auto,true);
+assert.equal(b.entry(0).auto,oldAuto);e.tab('lines');click('Автосмена звеньев');assert.equal(Q.auto,true);
 load();g.benchPanel.practice('injury');assert.equal(g.view.screen,'play');restart();check();
-g.ui.pauseGame();click('Замены ·');click('Автозамена при травме · Вкл');load();
+g.ui.pauseGame();click('Замены ·');e.tab('players');click('Автозамена при травме · Вкл');load();
 g.benchPanel.practice('injury');assert.equal(g.view.screen,'injury');click('Совет тренера');check();
-assert.ok(!storage.has(key)&&!storage.has('led.match.save.0501'));
+assert.ok(!storage.has(key)&&!storage.has('led.0602.led.match.save.0501'));
 g.match.begin('match',true,5,null,{clubs:['bears','wolves']});live();incident(b.base(0)[2]);restart();check();
 console.log('OK · 3×3, тренировка, оба режима, независимая автосмена, ИИ');
-// Удержанный стик не переставляет выбор. Подтверждение крестиком, на клавиатуре — Enter.
-for(const gamepad of [true,false]){
- storage.clear();load(1280,720);g.benchPanel.practice('injury');
- const number=Q.candidates()[1].number;
- e.items.forEach((v,i)=>Object.assign(v,{offsetTop:54*i,offsetLeft:0,offsetHeight:50,focus(){e.ctx.document.activeElement=v},
-  scrollIntoView(){},click(){v.onclick()}}));
- e.items[0].focus();
- if(gamepad){
-  e.poll(0,1);e.poll(0,1,9);assert.equal(g.view.screen,'injury');
-  assert.equal(e.ctx.document.activeElement,e.items[0]);
-  e.poll(0,0);e.poll(0,1);e.poll(0,0);
-  assert.equal(e.ctx.document.activeElement,e.items[1]);e.poll(0,0,0)
- }else{
-  e.key('ArrowDown');e.key('ArrowDown',false);assert.equal(e.ctx.document.activeElement,e.items[1]);
-  e.key('Space');assert.equal(g.view.screen,'injury');e.ctx.document.activeElement.click()
- }
- assert.equal(s.user.number,number);assert.equal(g.view.screen,'play');check()
-}
-console.log('OK · выбор с клавиатуры и виртуального геймпада, защита от удержания стика');
+// Реальную навигацию при травме проверяют tests/pad-0602.cjs и tests/bench-0602.cjs в Chromium.

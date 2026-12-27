@@ -15,7 +15,7 @@ Rink.cupPanel=(()=>{
  }
  function load(){
   try{
-   stored=localStorage.getItem(key)??null;
+   stored=Rink.storage.getItem(key)??null;
    if(!stored)return;
    const data=JSON.parse(stored);
    if(!C.valid(data)){damaged=true;return}
@@ -41,19 +41,19 @@ Rink.cupPanel=(()=>{
  function persist(){
   refresh();
   try{
-   if(stored!==undefined&&(localStorage.getItem(key)??null)!==stored){
+   if(stored!==undefined&&(Rink.storage.getItem(key)??null)!==stored){
     warning='Другая вкладка изменила Кубок. Здесь прогресс остаётся только в памяти. Обнови страницу для загрузки сохранённой сетки.';
     return false
    }
    const raw=JSON.stringify(cup);
-   localStorage.setItem(key,raw);stored=raw;warning='';damaged=false;return true
+   Rink.storage.setItem(key,raw);stored=raw;warning='';damaged=false;return true
   }catch{warning='Браузер не сохранил Кубок. Прогресс доступен только до закрытия страницы.';return false}
  }
  function show(title,note,options,back,tag='Кубок  /  Плей-офф',focus=0){
   goBack=back;view.screen='cup';$('home').hidden=$('hud').hidden=$('pad').hidden=true;
   const notice=warning?'<p class="cupWarn">'+warning+'</p>':'';
   ui.panels(title,notice+note,options,tag);
-  const el=$('panel').querySelectorAll('button')[focus];
+  const el=($('panel')._actions||$('panel').querySelectorAll('button'))[focus];
   el?.focus?.({preventScroll:true});
   if(focus)el?.scrollIntoView?.({block:'nearest'})
  }
@@ -183,40 +183,217 @@ Rink.cupPanel=(()=>{
    ...(ids&&!v?[['Управление составом',()=>manage(stats),'full squadEntry','Звенья, резерв и стартовый вратарь']]:[]),
    ['Сетка Кубка',()=>bracket(c,champ?c.rounds.length-1:k,()=>hub(stats)),champ?'hot full':''],
    ...(ids?[['Составы',()=>cards.browse(ids.map((id,t)=>actual(c,id,t)),()=>hub(stats),false,C.host(c),v?.uniform)]]:[]),
-   ...(stats?[['Статистика матча',()=>show('Статистика',stats,[['К Кубку',()=>hub(stats),'full']],()=>hub(stats),club(c.user).abbr+'  '+result(last.goals)+'  '+club(last.rival).abbr),'full']]:[]),
-   ...(stats?Rink.review.options(()=>hub(stats),lastReview):[]),
-   ['Новый Кубок',setup,'muted'],['Главное меню',home,'muted']
+   ...(stats?Rink.review.options(()=>hub(stats),lastReview,stats):[]),
+    ['Новый Кубок',setup,'muted'],['Главное меню',home,'muted']
   ];
   const savedNote=saved?'<p class="won">'+(warning?'Заявка применена на этой странице':'Заявка сохранена')+'</p>':'';
   show(title,savedNote+victory+info+(ids&&!v?squadNote(c):v?.medical?.choice?'<p>Травма · выбери сменщика при продолжении</p>':v?.medical?.log.length?'<p>Травмы в матче · '+v.medical.log.length+'</p>':'')+route(c),controls,home,'Кубок  /  '+c.field.length+'  /  '+caption)
  }
- // Соседние строки соединяются в пару следующего раунда. Показываем и будущие связи.
- function bracket(c,k,done,page,focus=0){
-  const max=Math.log2(c.field.length)-1,ids=k<=c.rounds.length?C.entrants(c,k):null;
-  const n=c.field.length/2**(k+1),round=c.rounds[k],rows=[];
-  const perPage=4,pages=Math.ceil(n/perPage);
-  const part=page??Math.max(0,Math.floor((ids?.indexOf(c.user)??-1)/(perPage*2)));
-  for(let i=part*perPage;i<Math.min(n,(part+1)*perPage);i++){
-   const game=round?.[i],mine=ids?.slice(i*2,i*2+2).includes(c.user);
-   const name=j=>{
-    const id=ids?.[i*2+j],winner=game&&game.score[j]>game.score[1-j];
-    return '<span class="'+(winner?'won ':'')+(id===c.user?'myClub':'')+'">'+
-     (id?Rink.kitPanel.badge(club(id),true)+club(id).name:'Победитель №'+(2*i+j+1))+'</span>'
-   };
-   rows.push('<div class="cupGame'+(mine?' mine':'')+'"><small>№'+(i+1)+'</small>'+name(0)+
-    '<b>'+(game?result(game.score)+(game.ot?'<small>'+(game.ot>1?game.ot+' ':'')+'ОТ'+'</small>':''):'×')+'</b>'+name(1)+'</div>')
+ // The link opens a saved cup or an unsaved draw, without touching the browser slot.
+ function preview(){
+  if(cup){
+   bracket(cup,Math.min(cup.rounds.length,Math.log2(cup.field.length)-1),()=>hub());
+   return
   }
-  const routeBar='<div class="rounds">'+Array.from({length:max+1},(_,i)=>'<span class="'+(i===k?'now':i<c.rounds.length?'passed':'')+'">'+stage(c,i)+'</span>').join('')+'</div>';
-  const note=routeBar+'<div class="cupSheet">'+rows.join('')+'</div>'+(n>1?'<p>Победители соседних матчей встречаются в следующем раунде.</p>':'');
-  show(stage(c,k),note,[
-   ['‹ '+stage(c,k===0?max:k-1),()=>bracket(c,k===0?max:k-1,done),'muted'],
-   [stage(c,k===max?0:k+1)+' ›',()=>bracket(c,k===max?0:k+1,done),'muted'],
-   ...(pages>1?[['‹ Матчи',()=>bracket(c,k,done,(part+pages-1)%pages,2)],
-    ['Матчи ›',()=>bracket(c,k,done,(part+1)%pages,3)]]:[]),
-   ['Назад',done,'full']
-  ],done,'Сетка  /  Раунд '+(k+1)+' из '+(max+1)+(pages>1?'  /  Стр. '+(part+1)+' из '+pages:''),focus)
+  draft={user:cards.ids()[0],size:32,cfg:o.config({...Rink.rulePanel.selected,stage:'cup'}),difficulty:s.difficulty,seed:rnd()};
+  const temp=C.create(32,draft.user,{...draft.cfg,difficulty:draft.difficulty},draft.seed);
+  bracket(temp,0,draw)
  }
- function resumeData(){
+ // Read-only cup tree. The initial seed is a stable coordinate through every round.
+ function bracket(c,k,done){
+  const count=c.field.length,final=Math.log2(count)-1,played=c.rounds.length;
+  const champion=C.champion(c),seed=c.field.indexOf(c.user),last=C.run(c).length;
+  const mine=champion?last-1:played;
+  const rounds=Array.from({length:final+1},(_,r)=>({
+   title:stage(c,r),size:count>>(r+1),ids:r<=played?C.entrants(c,r):[]
+  }));
+  const number=(r,i)=>count-2*rounds[r].size+i+1;
+  const clubAt=(r,i)=>rounds[r].ids.slice(2*i,2*i+2);
+  const title=r=>r===final?'Финал':'1/'+rounds[r].size;
+  const gameAt=(r,i)=>c.rounds[r]?.[i];
+  const pos=(n,r)=>n>>(r+1);
+  const source=$('panel');
+  const opener=source._items?.findIndex(b=>/^(Вся сетка|Сетка Кубка)/.test(b.textContent.trim()))??-1;
+  const backToCup=()=>{
+   done();
+   const b=source._items[opener]||source._items.find(el=>/^(Вся сетка|Сетка Кубка)/.test(el.textContent.trim()));
+   if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
+  };
+  const top=champion?'Обладатель Кубка':c.checkpoint?'Матч сохранён':'Твой клуб';
+  const leader=club(champion||c.user);
+  const hero=`<div class="leaderE${champion?' goldE':''}">${Rink.kitPanel.badge(leader,true)}<div><small>${top}</small><strong>${leader.name}</strong></div></div>`;
+  const tabs=rounds.map((o,r)=>`<button type="button" data-stage="${r}" aria-label="${o.title}${r<played?', завершён':r===played?', текущий раунд':''}">
+   <span class="longE">${o.title}</span><span class="shortE">${title(r)}</span>${r<played?'<i aria-hidden="true">✓</i>':r===played?'<i class="liveE" aria-hidden="true"></i>':''}</button>`).join('');
+  show('Сетка плей-офф',`<section class="boardE" aria-label="Сетка Кубка">
+   <nav class="stagesE" aria-label="Раунды Кубка">${tabs}</nav>
+   <div class="columnsE" aria-hidden="true"></div>
+   <div class="scrollE"><div class="treeE"></div><div class="trackE" aria-hidden="true"><div></div></div></div></section>`,[['Назад',backToCup,'full'],['Мой клуб',()=>jump(mine,seed),'full']],backToCup,'Кубок  /  '+nTeams(count));
+  const board=source.querySelector('.boardE'),nav=board.querySelector('.stagesE'),tree=board.querySelector('.treeE');
+  const footer=source.querySelector('.dockC'),backBtn=footer.querySelector('.backC'),myBtn=footer.querySelector('.nextC');
+  const header=source.querySelector('.mastC');
+  header.insertAdjacentHTML('beforeend',hero);
+  if(champion)board.querySelector('.columnsE').insertAdjacentHTML('beforebegin',hero);
+  const trophy=`<svg class="art trophy" viewBox="0 0 160 148" fill="none" aria-hidden="true">
+ <defs><linearGradient id="gold"><stop stop-color="#f99631"/><stop offset=".25" stop-color="#ffe3a2"/><stop offset=".36" stop-color="#fffad5"/><stop offset=".7" stop-color="#ef9b27"/><stop offset="1" stop-color="#ffd67b"/></linearGradient></defs>
+ <g transform="rotate(10 80 74)">
+ <path d="M56 29H20Q21 77 70 77M103 29h36Q138 77 90 77" stroke="url(#gold)" stroke-width="9"/>
+ <path fill="url(#gold)" d="M42 13h76l-7 44Q108 76 90 84L87 99l11 8v7H62v-7l11-8-3-15Q52 76 49 57Z"/>
+ <path fill="#8a390d" opacity=".34" d="M107 13h11l-7 44Q106 81 83 84Q104 69 107 13M74 89h12l-1 6H75Z"/>
+ <path fill="#a24a18" d="m80 29 5 11 13 1-10 9 2 12-10-6-10 6 2-12-10-9 13-1Z"/>
+ <path fill="#251e35" stroke="#ffce77" stroke-width="3" d="M54 111h52l5 22H49Z"/>
+ <path fill="url(#gold)" d="M63 117h34v10H63Z"/><path stroke="#fff1cd" stroke-width="6" d="M39 14h82"/></g></svg>`;
+  header.querySelector('.artC')?.remove();
+  header.insertAdjacentHTML('beforeend',trophy.replaceAll('gold','bracketGold'));
+  const allTabs=[...nav.children];
+  let anchor=seed,first,deep,narrow;
+  const compact=matchMedia('(max-width:739px), (max-height:510px)');
+  const track=board.querySelector('.trackE'),thumb=track.firstChild;
+  function syncScroll(){
+   const range=tree.scrollHeight-tree.clientHeight;
+   track.hidden=range<2;
+   if(track.hidden)return;
+   const h=Math.max(22,track.clientHeight*tree.clientHeight/tree.scrollHeight);
+   thumb.style.height=h+'px';
+   thumb.style.transform='translateY('+Math.round((track.clientHeight-h)*tree.scrollTop/range)+'px)'
+  }
+  tree.onscroll=syncScroll;
+  function seek(e){
+   const b=track.getBoundingClientRect(),height=thumb.offsetHeight;
+   tree.scrollTop=(e.clientY-b.top-height/2)*(tree.scrollHeight-tree.clientHeight)/Math.max(1,b.height-height)
+  }
+  track.onpointerdown=e=>{track.setPointerCapture(e.pointerId);seek(e)};
+  track.onpointermove=e=>{if(track.hasPointerCapture(e.pointerId))seek(e)};
+  const get=(r,i)=>tree.querySelector('.matchE[data-round="'+r+'"][data-index="'+i+'"]');
+  const selected=()=>get(k,pos(anchor,k));
+  const focus=b=>{b?.focus({preventScroll:true});b?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})};
+  function card(r,i){
+   const ids=clubAt(r,i),game=gameAt(r,i),own=ids.includes(c.user),num=number(r,i);
+   const saved=!game&&own&&c.checkpoint,ot=game?.ot;
+   const status=ot?(ot>1?ot+' ОТ':'ОТ'):saved?'Пауза':own&&!game?'Твой матч':r===final&&game?'Итог':'';
+   const row=j=>{
+    const id=ids[j],team=id&&club(id),win=game&&game.score[j]>game.score[1-j];
+    const label=team?.name||'Победитель №'+number(r-1,2*i+j);
+    const crest=team?Rink.kitPanel.badge(team,true):'<i class="unknownE" aria-hidden="true">?</i>';
+    const victor=win&&r===final;
+    const score=game?game.score[j]:saved?saved.score[Number(id!==c.user)]:'';
+    return ` <span class="sideE${win?' wonE':''}${id===c.user?' userE':''}">${crest}<span class="nameE">${label}</span> ${victor?'<span class="crownE" aria-label="Чемпион">★</span> ':id===c.user?'<small>Ты</small> ':''}<b>${score}</b></span>`
+   };
+   const end=r===final,highlight=own?' ownE':end&&game?' goldE':'';
+   return `<button type="button" class="matchE${highlight}${game?' doneE':''}${!ids.length?' pendingE':''}" data-round="${r}" data-index="${i}" data-num="${num}" style="grid-column:${r-first+1};grid-row:${(i%((1<<deep)>>(r-first)))*(1<<(r-first))+1} / span ${1<<(r-first)}">
+    <span class="metaE"><span>№${num} <span class="roundE">· ${rounds[r].title}</span></span><strong>${status}</strong></span>
+    ${row(0)}${row(1)}</button>`
+  }
+  function mark(r,i){
+   // Keep the user's completed path and stop at elimination.
+   const isOwn=clubAt(r,i).includes(c.user);
+   if(pos(anchor,r)!==i)anchor=isOwn?seed:i<<(r+1);
+   for(const node of tree.querySelectorAll('.matchE,.jointE')){
+    const next=+node.dataset.round,index=+node.dataset.index;
+    const onPath=isOwn?index===pos(seed,next)&&(!champion||next<=mine):index===pos(anchor,next)&&next>=r;
+    node.classList.toggle('pathE',onPath);
+    node.classList.toggle('feederE',next===r-1&&(index>>1)===i);
+    if(node.classList.contains('jointE')){
+     const linked=onPath&&(next>r||isOwn);
+     node.classList.toggle('linkedE',linked);
+     node.dataset.arm=linked?String(pos(isOwn?seed:anchor,next-1)%2):''
+    }
+   }
+  }
+  function drawTree(){
+   narrow=compact.matches;
+   deep=narrow?1:2;first=Math.max(0,Math.min(narrow?k:k-1,final-deep));
+   const n=1<<deep,parts=[];
+   for(let i=0;i<rounds[first].size;i+=n){
+    const members=[];
+    for(let d=0;d<=deep;d++){
+     for(let j=0;j<(n>>d);j++){
+      const index=(i>>d)+j,r=first+d;
+      if(d)members.push(`<span class="jointE" aria-hidden="true" data-round="${r}" data-index="${index}" style="grid-column:${d+1};grid-row:${(j<<d)+1}/span ${1<<d}"><i></i><i></i></span>`);
+      members.push(card(r,index))
+     }
+    }
+    parts.push('<div class="laneE">'+members.join('')+'</div>')
+   }
+   board.querySelector('.columnsE').innerHTML=rounds.slice(first,first+deep+1).map((o,j)=>`<span class="${first+j===k?'activeE':''}">${o.title}</span>`).join('');
+   tree.innerHTML=parts.join('');
+   board.classList.toggle('lastE',k===final);
+   tree.setAttribute('aria-label',rounds[k].title);
+   allTabs.forEach((b,r)=>b.setAttribute('aria-pressed',String(r===k)));
+   for(const b of tree.querySelectorAll('.matchE')){
+    const r=+b.dataset.round,i=+b.dataset.index;
+    const teams=[...b.querySelectorAll('.sideE')].map(e=>e.textContent.trim().replace('★','чемпион').replace(/\s+/g,' '));
+    b.setAttribute('aria-label',rounds[r].title+' · №'+b.dataset.num+' · '+teams.join(' — ')+' '+b.querySelector('.metaE strong').textContent);
+    b.onfocus=()=>mark(r,i);
+    b.onclick=()=>{
+     mark(r,i);
+     if(r===k&&r<final)jump(r+1,anchor);
+     else jump(r,anchor)
+    }
+   }
+  }
+  function jump(r,n,tab=false){
+   k=r;anchor=n;
+   drawTree();
+   const hit=selected(),lane=hit.closest('.laneE');
+   const target=lane.offsetHeight<=tree.clientHeight+1?lane:hit;
+   let center=target.getBoundingClientRect().top+target.offsetHeight/2;
+   if(!narrow&&target===hit&&r===first){
+    const partner=get(r,pos(anchor,r)^1);
+    if(partner&&hit.offsetHeight+partner.offsetHeight+18<tree.clientHeight){
+     center=(center+partner.getBoundingClientRect().top+partner.offsetHeight/2)/2
+    }
+   }
+   tree.scrollTop+=center-tree.getBoundingClientRect().top-tree.clientHeight/2;
+   syncScroll();mark(r,pos(anchor,r));
+   (tab?allTabs[k]:hit).focus({preventScroll:true})
+  }
+  allTabs.forEach((b,r)=>b.onclick=()=>jump(r,anchor,true));
+  // Keyboard and controller share links by seed, independent of scrolling.
+  board.step=(el,dx,dy)=>{
+   if(nav.contains(el)){
+    const r=+el.dataset.stage;
+    return dx?allTabs[r+dx]||el:dy>0?selected():el
+   }
+   if(footer.contains(el))return dy<0?selected():dx>0?myBtn:dx<0?backBtn:el;
+   if(!tree.contains(el))return selected();
+   const r=+el.dataset.round,i=+el.dataset.index;
+   if(dy){
+    if(narrow&&matchMedia('(max-width:539px)').matches){
+     const rows=[...tree.querySelectorAll('.matchE')];
+     return rows[rows.indexOf(el)+dy]||(dy<0?allTabs[k]:myBtn)
+    }
+    return get(r,i+dy)||(dy<0?allTabs[k]:myBtn)
+   }
+   if(r+dx<0||r+dx>final)return el;
+   const next=get(r+dx,pos(anchor,r+dx));
+   if(next)return next;
+   jump(r+dx,anchor);return selected()
+  };
+  board.resize=()=>{
+   if(narrow===compact.matches){
+    syncScroll();
+    if(tree.contains(document.activeElement))focus(document.activeElement);
+    return
+   }
+   const active=document.activeElement,r=tree.contains(active)?+active.dataset.round:k;
+   jump(r,anchor,nav.contains(active));
+   if(footer.contains(active))active.focus({preventScroll:true})
+  };
+  // Only this instance owns the key listener. It disappears with the body.
+  const key=e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||!e.code.startsWith('Arrow'))return;
+   e.preventDefault();e.stopPropagation();Rink.controls.device('keyboard');
+   const dx=Number(e.code==='ArrowRight')-Number(e.code==='ArrowLeft');
+   const dy=Number(e.code==='ArrowDown')-Number(e.code==='ArrowUp');
+   const next=board.step(document.activeElement,dx,dy);
+   if(next!==document.activeElement)focus(next)
+  };
+  board.onkeydown=footer.onkeydown=key;
+  jump(k,seed)
+ }
+ addEventListener('resize',()=>{if(view.screen==='cup')$('panel').querySelector('.boardE')?.resize()});
+
+  function resumeData(){
   return cup.checkpoint&&save.decode(JSON.parse(JSON.stringify(cup.checkpoint)))
  }
  function start(){
@@ -252,10 +429,10 @@ Rink.cupPanel=(()=>{
   if(!playing||s.phase!=='end')return;
   cup=C.advance(cup,s.clubs.map(c=>c.id),s.score,s.rules.otNumber,s.medical);
   lastReview=Rink.review.capture();
-  leave();persist();hub(stats)
+  leave();persist();if(lastReview)Rink.design.result(lastReview,stats,null,()=>hub(stats));else hub(stats)
  }
  load();refresh();
  $('cup').onclick=open;
  addEventListener('pagehide',()=>{if(playing)checkpoint()});
- return {open,back,checkpoint,finish,leave,updateRules,exitOption,matchTitle:()=>stage(cup)+' · Пауза'}
+ return {open,back,preview,checkpoint,finish,leave,updateRules,exitOption,matchTitle:()=>stage(cup)+' · Пауза'}
 })();
