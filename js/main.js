@@ -67,6 +67,11 @@ function loop(now){
  const scene=!test||test.arena||test.models;
  let trackRender=false,simStart=0,simMs=0,hudStart=0,hudMs=0;
  const ms=now-(last??now),elapsed=Math.max(0,Math.min(.08,ms/1000));last=now;
+ if(Rink.replay.active){
+  Rink.pad.poll(now);
+  if(Rink.replay.active)Rink.replay.frame(elapsed,due(now,Rink.quality.frameLimit));
+  requestAnimationFrame(loop);return
+ }
  const measuring=view.screen==='play'&&state.mode==='match'&&state.phase==='live'&&
   !state.lesson&&!state.ruleDrill&&!state.draw?.practice&&!view.demonstrating;
  Rink.quality.observe(ms,measuring&&live,state.events);
@@ -146,6 +151,8 @@ function loop(now){
  if(trackRender&&paintGame)perf.rendered();
  if(test)deviceTest.afterRender(now);
  if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
+ // Повтор начинается между полными кадрами, никогда внутри серии тактов.
+ if(state.phase==='goal'&&state.stageTime<=.085)Rink.replay.open();
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }
 ui.lobby();lens.resize();deviceTest?.menu();

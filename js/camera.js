@@ -323,12 +323,17 @@ function queuePlayers(group){
   queue(depth(m.x/FT,m.y/FT),'player',s)
  }
 }
-function drawScene(f){
+function replayFrame(lens,roster){
+ const previous=view.optics;
+ view.optics=lens;scene.frame(lens);
+ try{drawScene(lens,roster)}finally{view.optics=previous;scene.frame(previous)}
+}
+function drawScene(f,roster=state){
  c.setTransform(can.width/f.W,0,0,can.height/f.H,0,0);
  // Сначала отправляем модели. Пока GPU занят, готовим лёд и борта без чтения атласа.
  const test=Rink.main.deviceTest?.current;
  const models=!test||test.models,arena=!test||test.arena,full=models&&arena;
- if(models)Rink.renderer.prepare(f);
+ if(models)Rink.renderer.prepare(f,roster);
  const probe=Rink.main.perf,measure=probe?.measuring;
  const started=measure?performance.now():0;
  let at=started;
@@ -338,7 +343,7 @@ function drawScene(f){
   scene.drawIceAndMarkings();
   scene.drawNetShadow(0);scene.drawNetShadow(1);
   if(measure){const end=performance.now();probe.ice=end-at;at=end}
-  if(full)Rink.actors.surface()
+  if(full&&!f.replay)Rink.actors.surface()
  }else{
   c.fillStyle='#d9e8ef';c.fillRect(0,0,f.W,f.H)
  }
@@ -347,13 +352,13 @@ function drawScene(f){
   if(full)probe.surface=end-at;
   at=end
  }
- const q=motion.at(state.p),z=view.screen==='lens'&&view.previewFlight?1.2:(q.z||0)/FT;
+ const q=f.replay?roster.p:motion.at(state.p),z=view.screen==='lens'&&view.previewFlight?1.2:(q.z||0)/FT;
  const pk=puckFrame;
  pk.x=q.x/FT;pk.y=q.y/FT;pk.z=z;
  pk.state=q.shot||q.rebound>0||z>0?'shot':q.holder?'held':'loose';
  const puck=full&&state.mode!=='free'&&!q.frozen;
  ordered.length=0;
- if(models){queuePlayers(state.men);queuePlayers(state.keepers)}
+ if(models){queuePlayers(roster.men);queuePlayers(roster.keepers)}
  if(arena)for(let t=0;t<2;t++){
   const gy=Rink.own(t)/FT,post=Rink.N/FT;
   const d0=f.sideCam?depth(-post,gy):depth(0,gy);
@@ -389,10 +394,14 @@ function drawScene(f){
  }
  if(!full)return;
  if(measure)at=performance.now();
+ if(f.replay){
+  Rink.replay.highlight(f,pk);
+  return
+ }
  Rink.actors.overlay();
  if(puck)scene.drawPuckAndMarker(pk,true);
  if(measure)probe.overlay=performance.now()-at;
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}
 }
-Object.assign(Rink.camera,{resize,sizeBuffer,updateCam,stepInput,render,display,displayedPoint,vector,inputVector,controlsFrame,screenHeading,mouse,project})
+Object.assign(Rink.camera,{replayFrame,resize,sizeBuffer,updateCam,stepInput,render,display,displayedPoint,vector,inputVector,controlsFrame,screenHeading,mouse,project})
 })();

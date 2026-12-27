@@ -119,7 +119,12 @@ function graphicsMenu(){
   (temporaryGraphics?' Настройка действует до закрытия страницы.':''),[
   ...(!Rink.main.deviceTest?[['Трибуны · '+crowd.names[crowd.choice],crowdMenu,'crowdEntry',
    'Болельщики и их реакции на игру.']]:[]),
-  ...(!Rink.main.deviceTest&&!Rink.main.perf?[[quality.capped?'Лимит 60 кадров/с · Вкл':'Лимит 60 кадров/с · Выкл',()=>{
+  ...(!Rink.main.deviceTest&&!Rink.main.perf?[
+  ['Повторы голов · '+(Rink.tape.enabled?'Вкл':'Выкл'),()=>{
+   temporaryGraphics=!Rink.tape.set(!Rink.tape.enabled);preferenceHint();graphicsMenu();
+   $('panel').querySelector?.('.replayEntry')?.focus?.()
+  },'replayEntry','Повтор с замедлением после гола. При выключении запись останавливается.'],
+  [quality.capped?'Лимит 60 кадров/с · Вкл':'Лимит 60 кадров/с · Выкл',()=>{
    quality.setCap(!quality.capped);temporaryGraphics=!remember(capKey,quality.capped?'on':'off');
    preferenceHint();closeGraphics()
   },'limitB','Для записи экрана. Ограничивает только отрисовку, сохраняя скорость игры и профиль графики.']]:[]),
@@ -711,6 +716,7 @@ function mobileHelp(fromPause=false,category=0){
 }
 
 function pauseGame(){
+ if(Rink.replay?.active){Rink.replay.pause(true);return}
  if(Rink.post.focus)return Rink.post.finish();
  if(view.screen==='play')Rink.design.resetPause();
  Rink.motion.reset();

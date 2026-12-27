@@ -169,8 +169,8 @@ Rink.crowd=(()=>{
   const c=v.c,f=v.optics;
   const {W,H,k,Y,Z,sinY,cosY,worldX,worldY,cx,cy,invD,D_clip}=f;
   const sx=v.can.width/W,sy=v.can.height/H;
-  const moving=id==='dynamic',team=moving?reaction():-1;
-  const time=moving?s.age+(Rink.post.focus?Rink.post.elapsed:0):0;
+  const moving=id==='dynamic',team=moving?(f.replay?f.cheering:reaction()):-1;
+  const time=moving?(f.replay?f.age:s.age+(Rink.post.focus?Rink.post.elapsed:0)):0;
   const host=s.uniform?.host??0,near=f.wide||Y>.8;
   if(!layout)layout=blocks();
   // Каждый участок проецируем по обеим точкам.
@@ -183,6 +183,7 @@ Rink.crowd=(()=>{
    // В общем плане видна вся чаша. Ближние ряды остаются ниже линии
    // взгляда, чтобы сквозь срез борта никогда не проступали болельщики.
    if(!near&&!scene.isInnerFacing(a.x,a.y,a.nx,a.ny))continue;
+   if(f.replay&&!near&&facing<.08)continue;
    const z=a.z*clamp(1+facing*1.7,0,1);
    const dx=a.x-worldX,dy=a.y-worldY,bx=a.b-worldX,by=a.d-worldY;
    const u=dx*cosY-dy*sinY,v0=dx*sinY+dy*cosY;

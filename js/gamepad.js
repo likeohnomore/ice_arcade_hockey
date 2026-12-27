@@ -390,6 +390,7 @@ function poll(now){
  if(view.screen!=='play'&&view.device!=='pad')padMenu.reset();
  if(view.device!=='pad'&&(b.some((v,i)=>press(i))||Math.hypot(lx,ly)>.48||Math.hypot(rx,ry)>.48))controls.device('pad');
  if(view.device==='pad'){
+  if(Rink.replay?.active){Rink.replay.pad(press);return}
   if(view.screen==='scrum'&&Rink.scrumPanel.pad(press))return;
   if(view.screen!=='play'){
    padMenu.poll(b,lx,ly,press,now);

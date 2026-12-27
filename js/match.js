@@ -35,7 +35,7 @@ function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null
 }
 
 function resetRound(index=0,reason=state.serial?'goal':'start',practice=false,replay=null){
- Rink.post.clear();
+ Rink.post.clear();Rink.tape.reset();
  state.airDrill=null;state.penaltyShot=null;
  Rink.bench.reset(reason);Rink.squad?.apply();Rink.reactions.clear();
  if(state.contactLab)state.contactLab.pending=null;
@@ -93,6 +93,7 @@ function tick(clockStep=dt,inputStep=clockStep,stamp=null){
  state.clockStep=clockStep;
  state.inputTime+=inputStep;
  if(state.airDrill)return Rink.flightDrill.advance(state.airDrill);
+ if(state.phase==='live'&&Rink.tape.enabled)Rink.tape.record();
  if(state.penaltyShot&&state.phase==='live')return Rink.penaltyShot.advance();
  const practice=state.dekeDrill;
  if(practice){
@@ -157,7 +158,7 @@ function step(){
  }
  if(state.phase==='goal'){
   state.stageTime-=dt;
-  if(Rink.post.active)Rink.post.advance();else celebrate();
+  if(Rink.post.active){Rink.post.advance();Rink.tape.tail()}else celebrate();
   if(state.stageTime<=0){
    Rink.post.clear();
    if(state.penaltyPractice&&state.penaltyShot)return Rink.rulePanel.practice(state.penaltyPractice);

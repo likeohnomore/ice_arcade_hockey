@@ -414,6 +414,7 @@ Rink.dekes=(()=>{
  // крюк может пройти с другой стороны. Новая команда броска имеет приоритет.
  function phase(m){return clamp(1-m.deke/m.movePuck.span,0,1)}
  function lean(m){
+  if(m.replayLean!==undefined)return m.replayLean;
   if(!m.deke)return 0;
   if(!m.movePuck)return sin(m.deke/.36*PI)*m.cutSide;
   const {id,side,oldLean}=m.movePuck,t=phase(m),swing=sin(PI*t);

@@ -199,6 +199,11 @@ function releaseShot(cancel=false,touch=false,stamp,action='shoot'){
  else actions.actionUp(stamp)
 }
 addEventListener('keydown',e=>{
+ if(Rink.replay?.active){
+  if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
+  if(e.code==='Enter'&&e.target?.tagName==='BUTTON')return;
+  e.preventDefault();if(!e.repeat)Rink.replay.key(e.code);return
+ }
  if(e.code==='Escape'&&view.screen==='example'){$('panel').querySelector('.backC')?.click();return}
  if(e.code==='Escape'&&Rink.design.back()){e.preventDefault();return}
  if(view.screen==='catalog'&&e.target?.tagName==='INPUT')return;
@@ -226,7 +231,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(!Rink.main.deviceTest)release(e.code,false,e.timeStamp)});
 function initPad(e){
  if(Rink.main.deviceTest)return;
- if(view.screen==='bindings'||view.screen==='lens')return;
+ if(view.screen==='bindings'||view.screen==='lens'||Rink.replay?.active)return;
  const was=view.touch;device(e.pointerType==='touch'?'touch':'keyboard');
  if(was!==view.touch)lens.updateCam(1)
 }
@@ -234,6 +239,7 @@ addEventListener('pointerdown',initPad,true);
 // При нажатии второй кнопки мыши браузер не посылает второй pointerdown.
 // Отслеживаем кнопки раздельно, чтобы можно было отдать пас во время замаха.
 can.addEventListener('mousedown',e=>{
+ if(Rink.replay?.active)return;
  if(view.screen!=='play'||view.touch||view.demonstrating||e.button>2||e.sourceCapabilities?.firesTouchEvents)return;
  e.preventDefault();view.mouse={x:e.clientX,y:e.clientY};mouseAim();
  press('Mouse'+e.button,true,e.timeStamp)

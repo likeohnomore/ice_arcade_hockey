@@ -136,6 +136,7 @@ function goalFor(t,lineX=state.p.x,lineZ=state.p.z){
  if(state.mode!=='match'&&!state.creaseDrill&&!state.airDrill&&t===1){match.resetRound();return}
  const empty=!!(state.bench&&!state.penaltyShot&&!Rink.bench.goalie(1-t));
  if(empty)state.stats.emptyGoals[t]++;
+ Rink.tape.score(t,lineX,lineZ);
  Rink.bench.stop('goal',null);
  Rink.hooks.logGoal?.(t,empty,lineX,lineZ);
  Rink.record('goal',{team:t,empty,z:state.p.z,attempt:state.p.attempt,last:state.p.last?.number||null,x:state.p.x,y:state.p.y});

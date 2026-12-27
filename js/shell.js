@@ -155,8 +155,8 @@ Rink.chromeUI=(()=>{
    const marks={graphics:['video','tune','screen','speed','star','jersey','tactic'],difficulty:['user','tactic','star'],pace:['clock','speed','play']};
    items.forEach((b,i)=>{
     if(b.parentNode!==list)return;
-    const mark=b.matches('.crowdEntry')?'fans':b.matches('.crowdMode')?['speed','fans','jersey','video','screen'][i]:
-     marks[screen][i-(screen==='graphics'&&items[0].matches('.crowdEntry')?1:0)]||'tune';
+    const mark=b.matches('.replayEntry')?'video':b.matches('.crowdEntry')?'fans':b.matches('.crowdMode')?['speed','fans','jersey','video','screen'][i]:
+     marks[screen][i-(screen==='graphics'&&items[0].matches('.crowdEntry')?(items[1]?.matches('.replayEntry')?2:1):0)]||'tune';
     b.insertAdjacentHTML('afterbegin',icon(mark))
    })
   }

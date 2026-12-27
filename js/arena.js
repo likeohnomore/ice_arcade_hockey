@@ -567,7 +567,7 @@ function classicArena(){
         strokeLine3D(...wAt(0,0,h),...wAt(a,0,h),'#ff3341',wS(0.105));
       }
     }else{
-      const frontFar=(t===0);
+      const frontFar=cosY<0?t===1:t===0;
       const showBack=(part==='far'&&!frontFar)||(part==='near'&&frontFar);
       if(showBack){
         drawBackAndTop();drawSide(-1);drawSide(1);
@@ -949,7 +949,7 @@ function economyArena(){
     if(hiddenBox(-a,gy,a,gy-sy*d,h,k+6))return;
     const size=k*project(0,gy,2).sp;
     const w=v=>Math.max(1,size*v);
-    const far=part==='far',rear=sideCam?far:far!==(t===0);
+    const far=part==='far',rear=sideCam?far:far!==(cosY<0?t===1:t===0);
     if(rear){
       wires(back,'rgba(98,126,146,0.65)',w(.04));
       wires(top,'rgba(124,150,171,0.7)',w(.038));

@@ -372,7 +372,7 @@ Rink.renderer=(()=>{
   tiles.set(body,batch)
  }
  function end(){batch.length=count-batch.offset}
- function prepare(f){
+ function prepare(f,roster=s){
   bitmapFrame=useBitmap&&Rink.main.deviceTest?.current?.transfer!=='direct';
   release();stats.transfer='none';stats.grouped=false;stats.transferMs=0;
   ready=false;stats.path='cpu';stats.models=stats.triangles=stats.webglModels=stats.compactModels=0;
@@ -386,8 +386,8 @@ Rink.renderer=(()=>{
    if(!device)device=init();
    if(context.isContextLost())throw Error('context-lost');
    collecting=true;
-   for(const m of s.men)Rink.actors.draw(m,true);
-   for(const m of s.keepers)Rink.actors.draw(m,true);
+   for(const m of roster.men)Rink.actors.draw(m,true);
+   for(const m of roster.keepers)Rink.actors.draw(m,true);
    collecting=false;
    const built=probe?.measuring?performance.now():0;
    const timer=probe?.beginGpu?.(context);

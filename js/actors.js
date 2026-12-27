@@ -78,10 +78,16 @@ function draw(s,collect=false){
    }
   }
  }
- if(!collect&&!pt.clipped&&Rink.stamina?.active(s))endurance(s,pt,f);
+ if(!collect&&!pt.clipped&&!f.replay&&Rink.stamina?.active(s))endurance(s,pt,f);
  const sp=f.invD*pt.sp;
  f.clipLocal=(f.D_clip-pt.depth)/unit;
  f.qx=(pt.sx-f.cx)/f.k*f.invD;f.qy=(pt.sy-f.cy)/f.k*f.invD;f.qz=unit*sp;
+ // С камеры у маски близкие фигуры выходили за края собственной
+ // текстуры. Сохраняем масштаб у коньков и ограничиваем искажение позы.
+ if(f.mask){
+  f.qz=Math.min(f.qz,.0028);
+  f.qx=clamp(f.qx,-.42,.42);f.qy=clamp(f.qy,-.13,.13)
+ }
  const zoom=f.k*unit*pt.sp;
  // Плоскость буфера имеет границы [-76,76] по X и [-91,75] по Y.
  // Маркеры и шкалы уже выведены независимо от силуэта.

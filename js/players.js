@@ -21,7 +21,7 @@ Rink.players=(()=>{
    return null
   }
   if(!wasCompact)reduced.add(s);
-  const k=state.uniform?.sets[s.t]??kits[s.t],map=outfits[s.keeper?1:0];
+  const k=s.replayKit??state.uniform?.sets[s.t]??kits[s.t],map=outfits[s.keeper?1:0];
   let item=map.get(k);
   if(!item){item=equipment(k,!!s.keeper);map.set(k,item)}
   return item
@@ -197,16 +197,16 @@ Rink.players=(()=>{
   const leadSide=s.rush>0?s.leadSide:-i;
   const pose=Rink.shoulder.fallPose(s);
   const fall=pose?.tilt||0;
-  const pulse=s.bump?clamp((state.age-s.bump.at)/.32,0,1):1;
+  const pulse=s.bump?clamp(((s.replayAge??state.age)-s.bump.at)/.32,0,1):1;
   const recoil=pulse<1?sin(PI*Math.sqrt(pulse))*(1-fall):0;
   const sideKick=recoil*((s.bump?.x||0)*r[0]+(s.bump?.y||0)*r[1]);
   const push=recoil*((s.bump?.x||0)*f[0]+(s.bump?.y||0)*f[1]);
   const ready=(state.phase==='ready'||s.drawLock>0)&&!s.i?1:0;
-  const pin=state.pin,press=pin&&(pin.h===body||pin.d===body)?clamp((state.age-pin.at)*12,0,1):0;
+  const pin=state.pin,press=s.replayPress??(pin&&(pin.h===body||pin.d===body)?clamp((state.age-pin.at)*12,0,1):0);
   const guard=s.shelter,block=Rink.crease.stance(s),box=s.box/.19;
   const squat=14*block+box*3+press*4+s.shield*2.7+slide*4+check*3.5+ready*3+wind*1.9+Math.abs(deke)*4.5+weight*1.9+jab*4.6+(s.stun?5:0)+s.balance*4;
   const lean=4*s.boxSide*box+s.lean*6-guard*3.1+deke*5.7+shoulder*2.7+sideKick*10+check*leadSide*2.7,shift=lean*.59-swing*2.7*(1-weight);
-  const lift=sin(state.age*4.7+s.number)*.43+Math.cos(s.step*2)*run*.86;
+  const lift=sin((s.replayAge??state.age)*4.7+s.number)*.43+Math.cos(s.step*2)*run*.86;
   let hip=pos([0,5,32.45+lift],f,-4-rate*2,r,shift,-squat*.78-rate*1.9+raise*2);
   const pitch=.48+jab*.24+weight*.11+.34*block+press*.2+rate*.24+ready*.29+check*.29+push*.43+wind*.18+follow*.18-raise*.4-Math.min(s.goalPose,0)*.26;
   let chest=pos(hip,f,19.5*sin(pitch),r,lean*.71-swing*1.21,19.5*cos(pitch));
@@ -219,7 +219,7 @@ Rink.players=(()=>{
   const yaw=axisAngle+(s.lean*.18+i*(wind*.68-follow*.55)-leadSide*check*.67+swing*.17+deke*.53+shoulder*.24+guard*.46+sideKick*.41)*(1-fall);
   const spine=unit(sub(chest,hip)),axis=right(yaw),front=forward(yaw);
   const head=pos(chest,prone,3.85+rate*1.05+fall*3,across,0,(6.32+raise*1.5)*(1-fall)+fall*.72);
-  const k=state.uniform?.sets[s.t]??kits[s.t];
+  const k=s.replayKit??state.uniform?.sets[s.t]??kits[s.t];
   for(const j of [-1,1]){
    const blade=Rink.skating.blade(s,j);
    const foot=[(blade.x-s.x)/Rink.geo.modelUnit,(blade.y-s.y)/Rink.geo.modelUnit,blade.lift*4.24];
@@ -259,10 +259,10 @@ Rink.players=(()=>{
   }
  }
  function keeper(g,body){
-  const d=dir(g.t),k=state.uniform?.sets[g.t]??kits[g.t],a=g.body??d*PI/2;
+  const d=dir(g.t),k=g.replayKit??state.uniform?.sets[g.t]??kits[g.t],a=g.body??d*PI/2;
   const f=forward(a),r=[f[1],-f[0],0],save=g.drop;
   const shift=g.lean*7+g.slide*save*4;
-  const hip=[shift*.36,0,26.8-save*11.4],chest=[shift+9*f[0],9*f[1],43.32-save*13.4+sin(state.age*4)*.46];
+  const hip=[shift*.36,0,26.8-save*11.4],chest=[shift+9*f[0],9*f[1],43.32-save*13.4+sin((g.replayAge??state.age)*4)*.46];
   const holding=state.p.frozen===body;
   for(const j of [-1,1]){
    const toe=[j*d*(11.7+save*15.25+(g.slide===j*d?g.secondReach*4.6:0)),7*d,0],knee=[j*d*(7.4-save*3.26)+shift*.55,9*d,19.7-save*12.3];

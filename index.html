@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 06.06</title>
+<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 06.07</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Лёд">
@@ -12,13 +12,14 @@
 <meta name="description" content="Аркадный хоккей 5 на 5 и 3 на 3. Выбери команды из 32 клубов, изучи составы и выходи на лёд.">
 <meta name="theme-color" content="#06162d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23071730'/%3E%3Cg transform='translate(12 4) skewX(-12)'%3E%3Cpath fill='%23ff4838' d='M3 0h7v6H3zM14 0h7v6h-7z'/%3E%3Cpath fill='%23effcff' d='M0 9h23v6H8v3h12v5H8v3h15v6H0z'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="version" content="Rev 06.06">
+<meta name="version" content="Rev 06.07">
 <link href="css/rink.css" rel="stylesheet">
 <link href="css/lens.css" rel="stylesheet">
 <link href="css/kits.css" rel="stylesheet">
 <link href="css/interface.css" rel="stylesheet">
 <link href="css/review.css" rel="stylesheet">
 <link href="css/menu.css" rel="stylesheet">
+<link href="css/replay.css" rel="stylesheet">
 </head>
 <body>
 <canvas id="rink" aria-label="Хоккейная площадка"></canvas>
@@ -44,7 +45,7 @@
    <use href="#dots" fill="#ff4939"/>
   </g>
  </svg>
-</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">АЛЬФА   /   REV 06.06</small></div></header>
+</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">АЛЬФА   /   REV 06.07</small></div></header>
  <nav aria-label="Главное меню">
   <button data-front="playA" aria-pressed="true">Игра</button>
   <button data-front="settingsA" aria-pressed="false">Параметры</button>
@@ -101,6 +102,26 @@
 <span id="energy" hidden></span>
 <div id="strength" hidden></div>
 <div id="status" hidden></div><div id="banner" hidden></div><div id="keys"></div><button id="skipStop" type="button" hidden>Пропустить</button></div>
+<section id="replay" hidden aria-label="Повтор гола">
+ <div class="rpTop">
+  <div class="rpBug"><strong><i></i>ПОВТОР</strong><span id="rpTeam"></span><b id="rpScore"></b></div>
+  <button type="button" id="rpExit">Пропустить <b>››</b></button>
+ </div>
+ <div class="rpBottom">
+  <div class="rpInfo"><span id="rpCredit"></span><strong id="rpMoment"></strong></div>
+  <div class="rpTrack" id="rpTrack">
+   <input type="range" id="rpSeek" aria-label="Момент повтора" step="any">
+   <button id="rpLine" type="button" aria-label="Точный момент гола" title="Точный момент гола"></button>
+  </div>
+  <div class="rpControls">
+   <button id="rpAgain" type="button" aria-label="Смотреть атаку с начала" title="С начала атаки"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+   <button id="rpPause" type="button" aria-label="Пауза повтора"><svg viewBox="0 0 24 24"><path id="rpGlyph" d="M8 5v14m8-14v14"/></svg></button>
+   <div class="rpAngles"><button id="rpPrev" type="button" aria-label="Предыдущий ракурс">‹</button><button type="button" id="rpCamera" title="Сменить ракурс"></button><button type="button" id="rpNext" aria-label="Следующий ракурс">›</button></div>
+   <button id="rpSpeed" type="button" aria-label="Скорость повтора">Авто</button>
+  </div>
+  <div id="rpKeys"></div>
+ </div>
+</section>
 <div id="pad" hidden><div class="joy" id="joy"><i id="knob"></i></div><button id="pass">ПАС</button><button id="main">БРОСОК</button></div>
 <div id="shade" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="modalHead" id="panel"></div></div>
 <section hidden id="lensPanel" role="dialog" aria-modal="true" aria-label="Камера"></section>
@@ -148,6 +169,7 @@
 <script src="js/view.js"></script>
 <script src="js/profiles.js"></script>
 <script src="js/after-whistle.js"></script>
+<script src="js/replay-tape.js"></script>
 <script src="js/motion.js"></script>
 <script src="js/quality.js"></script>
 <script src="js/arena.js"></script>
@@ -183,6 +205,7 @@
 <script src="js/install.js"></script>
 <script src="js/perf-window.js"></script>
 <script src="js/device-test.js"></script>
+<script src="js/replay.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
