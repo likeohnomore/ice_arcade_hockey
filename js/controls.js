@@ -51,7 +51,8 @@ function dirKeys(){
  else setAim()
 }
 function press(code,mouse=false,stamp){
- const action=lookupCode('pc',code);
+ const common=lookupCode('pc',code,'common');
+ const action=common||(view.screen==='play'&&!view.demonstrating?lookupCode('pc',code,context()):null);
  if(!action&&code!=='Escape')return;
  if(code==='Escape'||action==='pause'){
   if(view.screen==='play')ui.pauseGame();
@@ -82,57 +83,119 @@ function press(code,mouse=false,stamp){
  if(state.dekeDrill?.demo){if(action==='repeat')ui.redo();return}
  if(view.demonstrating){if(action==='repeat')ui.startGame('pair');return}
  if(!mouse&&['pass','cut','shoot','slap'].includes(action))view.mouse=null;
- const already=down(action);
+ const already=view.heldKeys.has(code);
  view.heldKeys.add(code);dirKeys();
  if(already)return;
- if(action==='repeat')ui.redo();
- if(state.mode!=='free')playAction(action,-1,stamp);
+ if(action==='repeat')return ui.redo();
+ if(!common&&state.mode!=='free')holdAction(code,action,-1,stamp);
 }
 Rink.hooks.defenseNote=(label,message)=>{
  view.padFeedback={label,message,until:state.age+.58,request:keys.defense,user:state.user}
 };
-function beginDefense(action,button,stamp){
+// Контекст выбираем при нажатии, даже если следующий кадр уже после перехвата.
+function context(mode){
+ const {phase,draw,p,user}=state;
+ if(state.airDrill||state.mode==='free')return 'attack';
+ if(phase==='ready'||draw?.released&&!draw.done&&state.age-draw.at<=.19)return 'draw';
+ if(phase!=='live'||p.frozen||draw?.practice&&draw.done)return 'idle';
+ if(state.penaltyShot)return !state.penaltyShot.t&&state.penaltyShot.wait<=0&&p.holder===user?'attack':'idle';
+ mode??=touchMode();
+ if(mode==='wait')return 'idle';
+ if(p.holder===user||mode==='receive')return 'attack';
+ if(mode==='block'||mode==='clear')return 'net';
+ if(mode==='rebound')return 'rebound';
+ return 'defense'
+}
+const activeKeys=new Map();
+Rink.hooks.dropCommands=()=>activeKeys.clear();
+function holdAction(code,action,button,stamp){
+ if(activeKeys.has(code))return;
+ const user=state.user;
+ // У дублей одна команда до отпускания последней из нажатых кнопок.
+ for(const press of activeKeys.values()){
+  if(press.action===action&&press.user===user&&press.p===state.p&&press.owner===state.p.holder&&
+    (!press.charge||keys.held&&press.charge===keys.charge)&&
+    (action!=='hit'||press.contest&&press.contest===keys.contest)){
+   activeKeys.set(code,press);return
+  }
+ }
+ const before=keys.charge;
+ const press={action,user,p:state.p,owner:state.p.holder};
+ activeKeys.set(code,press);
+ playAction(action,button,stamp,code);
+ if(action==='shoot'||action==='poke'||action==='netPoke')press.charge=keys.held&&keys.charge!==before?keys.charge:null;
+ if(action==='hit')press.contest=keys.contest
+}
+function endAction(code,cancel,stamp){
+ const press=activeKeys.get(code);
+ if(!press)return;
+ activeKeys.delete(code);
+ for(const other of activeKeys.values())if(other===press)return;
+ const {action,user,owner,p,charge,contest}=press;
+ const ended=cancel||view.screen!=='play'||state.phase!=='live'||state.user!==user||state.p!==p||p.frozen;
+ if(action==='trick'&&![...activeKeys.values()].some(q=>q.action==='trick'))keys.dekeButton=false;
+ if(contest&&keys.contest===contest)Rink.defense.finish(action,!!ended,stamp);
+ if(charge&&keys.held&&keys.charge===charge){
+  const invalid=ended||p.holder!==owner||(action==='shoot'?owner!==user:owner===user||p.target===user);
+  releaseShot(!!invalid,false,stamp,action)
+ }
+}
+function beginDefense(action,button,stamp,code){
  const pad=view.device==='pad';
- const label=button>=0?Rink.bind.label(button,'pad'):view.touch?'':Rink.bind.hint(action);
+ const label=button>=0?Rink.bind.label(button,'pad'):view.touch?'':code?Rink.bind.label(code,'pc'):Rink.bind.hint(action);
  view.padFeedback=null;
  Rink.defense.begin(action,label,pad&&Rink.bind.casual,button,stamp)
 }
-function playAction(action,button=-1,stamp){
- if(state.phase==='whistle'||state.dekeDrill?.demo)return;
+function playAction(action,button=-1,stamp,code){
+ if(state.phase==='whistle'||state.phase==='goal'||state.dekeDrill?.demo)return;
  if(state.penaltyShot&&(state.penaltyShot.t||state.penaltyShot.wait>0||!['shoot','slap','trick'].includes(action)))return;
  if(state.airDrill){
   if(['pass','shoot','slap'].includes(action))Rink.flightDrill.choose(action!=='pass');
   return
  }
  if(state.draw?.practice&&state.draw.done)return;
- if(Rink.bind.casual&&(action==='pass'||action==='shoot'))return casualAction(action,button,stamp);
- if(['hit','trick','slap'].includes(action)&&state.mode==='match'&&state.phase==='live'&&
-    state.p.holder!==state.user&&touchMode()==='defend')return beginDefense(action,button,stamp);
- if((action==='pass'||action==='cut')&&state.mode!=='duel')actions.passKey(action==='cut',stamp);
- if(action==='shoot')actions.actionDown(stamp);
- if(action==='slap'){
-  if(state.p.holder===state.user){
-   Rink.record('input',{action:'slap'});
-   keys.held=false;actions.arm(state.user,'shot',1)
-  }else if(state.p.target===state.user||state.p.rebound>0&&state.p.attackSide===0){
-   actions.actionDown(stamp);actions.actionUp(stamp)
-  }else if(state.phase==='live')actions.check(state.user)
+ switch(action){
+  case 'drawPass':return actions.passKey(false,stamp);
+  case 'drawTie':return actions.actionDown(stamp);
+  case 'switch':case 'followSwitch':case 'netSwitch':
+   Rink.record('input',{action:'switch',phase:state.phase});return actions.selectDefender();
+  case 'hit':
+   if(state.mode==='match')return beginDefense(action,button,stamp,code);
+   return actions.check(state.user);
+  case 'poke':case 'netPoke':
+   // Не допускаем автодобивания, если шайба перешла под крюк во время тычка.
+   Rink.record('input',{action:'poke',phase:state.phase});
+   if(!keys.held&&!state.user.down&&!state.user.stun&&!state.checkDrill?.kind){
+    keys.held=true;keys.charge=Rink.startHold(stamp);keys.quick=null
+   }
+   return;
+  case 'cover':{
+   const block=Rink.crease.canBlock(state.user);
+   if(button>=0)Rink.hooks.defenseNote(Rink.bind.label(button,'pad'),block?'БЛОК':'ВЫНОС');
+   return block?Rink.crease.start(state.user):Rink.crease.queue()
+  }
+  case 'finish':return actions.actionDown(stamp);
+  case 'pass':case 'cut':
+   if(state.mode!=='duel')actions.passKey(action==='cut',stamp);
+   return;
+  case 'shoot':return actions.actionDown(stamp);
+  case 'slap':
+   if(state.p.holder===state.user){
+    Rink.record('input',{action:'slap'});
+    keys.held=false;actions.arm(state.user,'shot',1)
+   }else if(state.p.target===state.user)actions.actionDown(stamp);
+   return;
+  case 'trick':
+   if(state.p.holder===state.user){keys.dekeButton=true;actions.trick()}
  }
- if(action==='trick'){keys.dekeButton=true;actions.trick()}
- if(action==='hit'&&state.phase==='live'&&state.mode!=='free')actions.check(state.user)
 }
 function release(code,cancel=false,stamp){
  if(view.demonstrating||!view.heldKeys.delete(code))return;
- dirKeys();
- const action=lookupCode('pc',code);
- if(action==='trick'&&!down(action))keys.dekeButton=false;
- if(keys.contest&&action===keys.contest.action&&!down(action))Rink.defense.finish(action,cancel,stamp);
- if(view.screen==='play'&&action==='shoot'&&!down('shoot')){
-  releaseShot(cancel,false,stamp)
- }
+ dirKeys();endAction(code,cancel,stamp)
 }
-function releaseShot(cancel=false,touch=false,stamp){
- if(cancel||(touch||Rink.bind.casual)&&state.p.holder!==state.user){keys.held=false;keys.quick=null}
+function releaseShot(cancel=false,touch=false,stamp,action='shoot'){
+ if(cancel||action==='shoot'&&state.p.holder!==state.user){keys.held=false;keys.quick=null}
+ else if(action==='poke'||action==='netPoke'){keys.held=false;keys.quick=null;actions.jab(state.user)}
  else actions.actionUp(stamp)
 }
 addEventListener('keydown',e=>{
@@ -152,7 +215,7 @@ addEventListener('keydown',e=>{
  if(view.screen==='scrum'&&Rink.scrumPanel.key(e))return;
  if(!e.repeat&&Rink.lensPanel.shortcut(e)){e.preventDefault();return}
  if(view.screen==='lens')return;
- if(!lookupCode('pc',e.code)&&e.code!=='Escape')return;
+ if(!Rink.bind.assigned('pc',e.code)&&e.code!=='Escape')return;
  if(view.screen==='play')e.preventDefault();
  if(e.repeat)return;
  device('keyboard');press(e.code,false,e.timeStamp)
@@ -324,5 +387,5 @@ addEventListener('blur',()=>{if(view.screen==='play')ui.pauseGame()});
 addEventListener('resize',lens.resize);
 addEventListener('contextmenu',e=>e.preventDefault());
 
-Object.assign(Rink.controls, { stickMove,dirKeys, initPad, device, setAim, setMotion, touchMode, layouts, playAction, releaseShot, boostAt });
+Object.assign(Rink.controls, { stickMove,dirKeys, initPad, device, setAim, setMotion, touchMode, layouts, context, holdAction, endAction, playAction, releaseShot, boostAt });
 })();

@@ -48,7 +48,7 @@ Rink.lensPanel=(()=>{
  function shortcut(e){
   if(e.ctrlKey||e.altKey||e.metaKey||!['lens','play','pause'].includes(view.screen))return false;
   const code=e.code;
-  if(view.screen==='play'&&Rink.bind.lookupCode('pc',code))return false;
+  if(view.screen==='play'&&Rink.bind.assigned('pc',code))return false;
   if(view.screen==='lens'&&code==='Escape')close();
   else if(code==='KeyV')run(()=>P.switchTo(!P.side));
   else if(/^Digit[1-4]$/.test(code))run(()=>P.preset(+code.at(-1)-1));

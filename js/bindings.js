@@ -2,7 +2,7 @@
 'use strict';
 Rink.bind=(()=>{
  const {view,ui}=Rink,{$}=view;
- const key='led.input.v2';
+ const key='led.input.v3';
  const legacy={
   pc:{
    up:['KeyW','ArrowUp'],left:['KeyA','ArrowLeft'],down:['KeyS','ArrowDown'],right:['KeyD','ArrowRight'],
@@ -15,7 +15,6 @@ Rink.bind=(()=>{
    pass:[0,11],shoot:[2,5],trick:[4],slap:[1],cut:[3],pause:[9],repeat:[8],bench:[10]
   }
  };
- const names={bench:'Замены',goalie:'Снять / вернуть ВР',up:'Вверх',down:'Вниз',left:'Влево',right:'Вправо',get aimL(){return Rink.profiles.side?'Прицел вверх':'Прицел влево'},get aimR(){return Rink.profiles.side?'Прицел вниз':'Прицел вправо'},run:'Рывок',brake:'Торможение',pass:'Пас / смена',shoot:'Бросок / тычок',slap:'Щелчок / силовой',cut:'Пас и выход',trick:'Финт / силовой',hit:'Силовой приём',pause:'Пауза',repeat:'Повтор тренировки'};
  const labels={ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',Space:'Пробел',ShiftLeft:'Shift',ShiftRight:'R Shift',Mouse0:'ЛКМ',Mouse1:'СКМ',Mouse2:'ПКМ',Backspace:'⌫',NumpadAdd:'Num +',NumpadSubtract:'Num −',NumpadMultiply:'Num ×',NumpadDivide:'Num /',NumpadEnter:'Num ↵',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Backquote:'`',Minus:'−',Equal:'=',Period:'.',Comma:',',Slash:'/',Backslash:'\\'};
  const pads=['A','B','X','Y','LB','RB','LT','RT','Back','Start','LS','RS','↑','↓','←','→'];
  const sony=['✕','○','□','△','L1','R1','L2','R2','Create','Options','L3','R3','↑','↓','←','→'];
@@ -24,66 +23,120 @@ Rink.bind=(()=>{
  const casual={pc:{...legacy.pc,trick:['KeyE']},pad:{...legacy.pad}};
  delete casual.pc.cut;delete casual.pc.hit;delete casual.pad.cut;delete casual.pad.slap;
  const presets={standard,casual};
- const map={},lookup={pc:new Map(),pad:new Map()};
- let defaults=standard,scheme='standard',glyph='auto',detected='xbox',mobileDeke='off',mobileAssist=true;
- const profiles={};
+ const profiles={},schemes={},map={},lookup={};
+ const device=()=>view.device==='pad'?'pad':'pc';
+ const selected=(dev=device())=>schemes[dev];
+ const contexts={
+  attack:['pass','shoot','trick','slap','cut'],
+  defense:['switch','hit','poke'],
+  draw:['drawPass','drawTie'],
+  // These windows are mutually exclusive. Neither consumes a defensive binding.
+  rebound:['finish','followSwitch'],net:['cover','netSwitch','netPoke'],
+  common:['up','left','down','right','run','brake','aimL','aimR','bench','goalie','repeat','pause']
+ };
+ const contextOf=Object.fromEntries(Object.entries(contexts).flatMap(([k,list])=>list.map(a=>[a,k])));
+ const headings={attack:'С шайбой',defense:'Без шайбы',draw:'Вбрасывание',rebound:'У чужих ворот',net:'У своих ворот',common:'Общее'};
+ const sections=['attack','defense','draw','common','special'];
+ const titles=sections.map(k=>headings[k]||'У ворот');
+ const names={bench:'Замены',goalie:'Снять / вернуть ВР',up:'Вверх',down:'Вниз',left:'Влево',right:'Вправо',
+  get aimL(){return Rink.profiles.side?'Прицел вверх':'Прицел влево'},get aimR(){return Rink.profiles.side?'Прицел вниз':'Прицел вправо'},
+  run:'Рывок',brake:'Торможение',pass:'Пас',shoot:'Бросок',slap:'Щелчок',cut:'Пас и выход',trick:'Финт',
+  switch:'Смена игрока',poke:'Тычок клюшкой',hit:'Силовой / прессинг',drawPass:'Назад / на фланг',drawTie:'Борьба',
+  finish:'Добивание',followSwitch:'Смена игрока',netSwitch:'Смена игрока',cover:'Блок / вынос',netPoke:'Тычок клюшкой',
+  pause:'Пауза',repeat:'Повтор тренировки'};
+ const actionName=a=>names[a];
+ let glyph='auto',detected='xbox',mobileDeke='off',mobileAssist=true;
  const glyphMode=()=>glyph==='auto'?detected:glyph;
- function actionName(a){
-  if(scheme==='casual'&&a==='pass')return 'Пас / силовой';
-  if(scheme==='casual'&&a==='shoot')return 'Бросок / смена';
-  return names[a]
- }
- let current='pc',back,editing,testing=false,resetting=false,expires=0,writable=true;
+ let current='pc',category=0,back,editing,testing=false,resetting=false,expires=0,writable=true;
  const copy=v=>JSON.parse(JSON.stringify(v));
  const valid=(dev,code)=>dev==='pad'?Number.isInteger(code)&&code>=0&&code<pads.length:
   typeof code==='string'&&(Object.hasOwn(labels,code)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Enter|Backspace|CapsLock|Delete|Insert|Home|End|PageUp|PageDown)$/.test(code));
+ // Явные пропуски имеют приоритет над автоматической подстановкой.
+ // Сначала распределяем пользовательские кнопки, затем недостающие слоты.
+ function normalize(dev,base,src){
+  const out={},used=new Set();
+  for(const [a,slots]of Object.entries(base)){
+   const list=Array.isArray(src?.[a])?src[a]:[];
+   out[a]=slots.map((_,i)=>{
+    if(!Object.hasOwn(list,i))return undefined;
+    const v=list[i];
+    if(!valid(dev,v)||used.has(v))return null;
+    used.add(v);return v
+   })
+  }
+  for(const [a,slots]of Object.entries(out))slots.forEach((v,i)=>{
+   if(v!==undefined)return;
+   const d=base[a][i];
+   slots[i]=d!=null&&!used.has(d)?d:null;
+   if(slots[i]!=null)used.add(d)
+  });
+  return out
+ }
+ function split(name,dev,src){
+  const old=normalize(dev,presets[name][dev],src),casual=name==='casual';
+  const concat=(...actions)=>actions.flatMap(a=>old[a]||[]);
+  const swap=casual?old.shoot:concat('pass','cut');
+  const contact=casual?concat('pass','trick'):concat('hit','trick','slap');
+  const poke=casual?[null]:old.shoot;
+  return copy({...old,switch:swap,hit:contact,poke,drawPass:concat('pass','cut'),drawTie:old.shoot,
+   finish:concat('shoot','slap'),followSwitch:concat('pass','cut'),cover:contact,netSwitch:swap,netPoke:poke})
+ }
  function set(dev,group){
-  // Сохраняем старые назначения и явные пропуски. Свободную кнопку выбирает игрок.
-  if(group&&typeof group==='object'){
-   group={...group};
-   for(const action of ['bench','goalie']){
-    if(!defaults[dev][action])continue;
-    const occupied=Object.entries(group).filter(([a])=>a!==action&&Object.hasOwn(defaults[dev],a)).flatMap(([,v])=>v);
-    if(!group[action]||group[action][0]!=null&&occupied.includes(group[action][0]))group[action]=[null]
+  const next={},index={};
+  for(const [context,items] of Object.entries(contexts)){
+   const codes=index[context]=new Map();
+   for(const action of items){
+    if(!group[action])continue;
+    next[action]=group[action].slice();
+    for(const val of next[action]){
+     if(val==null)continue;
+     if(!valid(dev,val)||codes.has(val))return false;
+     codes.set(val,action)
+    }
    }
   }
-  const fresh=new Map();
-  for(const [a,items] of Object.entries(defaults[dev])){
-   const list=group?.[a];
-   if(!Array.isArray(list)||list.length!==items.length)return false;
-   for(const val of list){if(val===null)continue;
-    if(!valid(dev,val)||fresh.has(val))return false;
-    fresh.set(val,a)
-   }
-  }
-  map[dev]=Object.fromEntries(Object.keys(defaults[dev]).map(a=>[a,group[a].slice()]));
-  lookup[dev]=fresh;return true
+  for(const v of index.common.keys())if(Object.values(index).some(m=>m!==index.common&&m.has(v)))return false;
+  map[dev]=next;lookup[dev]=index;return true
  }
  function read(k){try{return JSON.parse(Rink.storage.getItem(k))}catch{return null}}
- const saved=read(key),old=read('led.input.v1');
- // Старые страницы продолжают читать собственные настройки.
- if(old?.pad&&typeof old.pad==='object'&&!old.pad.slap){
-  old.pad.slap=[null]
- }
- if(saved?.profiles?.legacy||old?.pc||old?.pad){
-  presets.legacy=legacy;profiles.legacy=old
- }
- for(const name of Object.keys(presets))if(saved?.profiles?.[name])profiles[name]=saved.profiles[name];
+ const v3=read(key),saved=v3||read('led.input.v2'),old=read('led.input.v1');
+ if(saved?.profiles?.legacy||old?.pc||old?.pad)presets.legacy=legacy;
  if(['xbox','ps'].includes(saved?.glyph))glyph=saved.glyph;
  if(['button','swipe'].includes(saved?.mobileDeke))mobileDeke=saved.mobileDeke;
  mobileAssist=saved?.mobileAssist!==false;
- function activate(name){
-  scheme=name;defaults=presets[scheme];
-  for(const dev of ['pc','pad'])if(!set(dev,profiles[scheme]?.[dev]))set(dev,defaults[dev])
+ function fromProfile(name,dev){
+  const src=saved?.profiles?.[name]?.[dev]??(name==='legacy'?old?.[dev]:null);
+  if(!v3||!src){
+   // В первой версии не было отдельной кнопки щелчка на геймпаде.
+   return split(name,dev,name==='legacy'&&dev==='pad'&&src&&!src.slap?{...src,slap:[null]}:src)
+  }
+  const base=split(name,dev),out={};
+  for(const items of Object.values(contexts)){
+   const same=Object.fromEntries(items.filter(a=>base[a]).map(a=>[a,base[a]]));
+   Object.assign(out,normalize(dev,same,src))
+  }
+  // Неполные профили не должны перекрывать общие команды.
+  const global=new Set(contexts.common.flatMap(a=>out[a]||[]));
+  for(const a in out)if(contextOf[a]!=='common')out[a]=out[a].map(v=>global.has(v)?null:v);
+  return out
  }
- activate(Object.hasOwn(presets,saved?.scheme)?saved.scheme:presets.legacy?'legacy':'standard');
+ for(const name of Object.keys(presets))profiles[name]={pc:fromProfile(name,'pc'),pad:fromProfile(name,'pad')};
+ function activate(name,dev){
+  schemes[dev]=name;
+  if(!set(dev,profiles[name][dev]))set(dev,split(name,dev))
+ }
+ for(const dev of ['pc','pad']){
+  const name=saved?.schemes?.[dev]||saved?.scheme;
+  activate(Object.hasOwn(presets,name)?name:presets.legacy?'legacy':'standard',dev)
+ }
  function save(){
-  profiles[scheme]=copy(map);
-  try{Rink.storage.setItem(key,JSON.stringify({scheme,glyph,profiles,mobileDeke,mobileAssist}));writable=true}catch{writable=false}
+  for(const dev of ['pc','pad'])profiles[schemes[dev]][dev]=copy(map[dev]);
+  try{Rink.storage.setItem(key,JSON.stringify({schemes,glyph,profiles,mobileDeke,mobileAssist}));writable=true}catch{writable=false}
  }
- function select(name){
-  if(!Object.hasOwn(presets,name)||name===scheme)return;
-  profiles[scheme]=copy(map);activate(name);save()
+ function select(name,dev){
+  if(!Object.hasOwn(presets,name))return;
+  for(const target of dev?[dev]:['pc','pad'])if(name!==schemes[target])activate(name,target);
+  save()
  }
  function detect(p){
   const next=/(054c|dualsense|dualshock|playstation|sony interactive|ps[345] controller)/i.test(p?.id||'')?'ps':'xbox';
@@ -105,7 +158,8 @@ Rink.bind=(()=>{
  function hint(action,dev=view.device==='pad'?'pad':'pc'){
   return map[dev][action]?label(map[dev][action].find(v=>v!=null),dev):''
  }
- const lookupCode=(dev,code)=>lookup[dev].get(code);
+ const lookupCode=(dev,code,context='attack')=>lookup[dev].common.get(code)||lookup[dev][context]?.get(code);
+ const assigned=(dev,code)=>Object.values(lookup[dev]).some(m=>m.has(code));
  const held=(dev,a,test)=>map[dev][a]?.some(v=>v!=null&&test(v))??false;
  function note(text,style=''){
   const el=$('bindNote');
@@ -113,14 +167,17 @@ Rink.bind=(()=>{
   el.textContent=text;el.className=style
  }
  function idle(){
-  note(current==='pc'?'Выбери кнопку и нажми новую клавишу или кнопку мыши.':
-    view.connected?'Выбери действие и нажми кнопку геймпада. Стики управляют движением и прицелом.':'Подключи геймпад и нажми любую кнопку.')
+  note(current==='pc'?'Выбери назначение, затем нажми клавишу или кнопку мыши.':
+    view.connected?'Выбери назначение и нажми кнопку геймпада. Стики отвечают за движение и прицел.':'Подключи геймпад и нажми любую кнопку.')
  }
  function inspect(code,pad){
-  const action=lookupCode('pad',code);
-  const mark=label(code,'pad');
+  const assignments=Object.keys(contexts).flatMap(k=>{
+   const a=lookup.pad[k].get(code);
+   return a?[headings[k]+' · '+names[a]]:[]
+  });
   $('bindName').textContent='Геймпад '+(pad.index+1)+' · Кнопка '+code+(pad.mapping==='standard'?'':' · Нестандартная раскладка');
-  $('bindPrompt').textContent=(mark?mark+'   ·   ':'')+(action?actionName(action):'Не назначена')
+  $('bindPrompt').textContent=label(code,'pad')+'   ·   '+(assignments.length?'Назначения':'Не назначено');
+  $('bindExplanation').textContent=assignments.join('\n')
  }
  function cancel(){
   if(!editing&&!resetting&&!testing)return false;
@@ -132,11 +189,34 @@ Rink.bind=(()=>{
  function close(){
   cancel();$('panel').classList.remove('mapping');back()
  }
+ const columns={
+  attack:[['Передача и бросок',['pass','shoot']],['Техника',['trick','slap','cut']]],
+  defense:[['Выбор игрока',['switch']],['Отбор шайбы',['hit','poke']]],
+  draw:[['Выиграть шайбу',['drawPass']],['Связать клюшку',['drawTie']]],
+  common:[['Движение и прицел',['up','left','down','right','run','brake','aimL','aimR']],['Управление матчем',['bench','goalie','repeat','pause']]],
+  special:[['У чужих ворот',contexts.rebound],['У своих ворот',contexts.net]]
+ };
+ const help={
+  attack:'Нажми «Бросок» до приёма паса, чтобы бросить с ходу. За своей синей короткий бросок даёт вынос. Для точного выноса удерживай бросок, задай направление и нажми пас.',
+  defense:'Эти команды работают и при свободной шайбе. Нажми коротко для силового или удерживай от 0,18 с для прессинга. Блок, вынос и добивание настраиваются отдельно во вкладке «У ворот».',
+  draw:'Нажми по сигналу «Сейчас!». Для паса на фланг укажи направление поперёк льда. Смена назначений здесь не влияет на пас и бросок в матче.',
+  common:'Эти кнопки работают во всех игровых ситуациях. Чтобы использовать их в другой вкладке, сначала освободи здесь.',
+  special:'При отскоке у чужих ворот нажми «Добивание» до подбора. У своих ворот одна кнопка ставит блок на линии броска или заказывает вынос до подбора. После подбора снова действуют кнопки атаки.'
+ };
  function paint(){
-  const groups=[['Движение',['up','left','down','right','run','brake','aimL','aimR','bench','goalie']],['Действия',['pass','shoot','slap','trick','cut','hit','repeat','pause']]];
-  $('bindRows').innerHTML=groups.map(([group,items])=>'<section><h3>'+group+'</h3>'+items.filter(a=>map[current][a]).map(a=>
-    '<div class="bindRow"><span>'+actionName(a)+'</span><div>'+map[current][a].map((code,i)=>
-     '<button class="cap" data-action="'+a+'" data-idx="'+i+'" aria-label="'+actionName(a)+' · '+label(code)+'">'+label(code)+'</button>').join('')+'</div></div>').join('')+'</section>').join('');
+  const section=sections[category],scheme=selected(current),group=map[current];
+  const missing=['pass','shoot','switch','hit','drawPass','drawTie','finish','cover','pause','run','brake',...(current==='pc'?['up','down','left','right']:[])].filter(a=>!group[a]?.some(v=>v!=null));
+  const warning=$('bindWarning');
+  warning.hidden=!missing.length;
+  warning.textContent=missing.length?'Нет кнопки — '+missing.map(a=>names[a]).join(', ')+'.':'';
+  for(const el of $('bindModes').querySelectorAll('button')){
+   const i=+el.dataset.context;
+   el.setAttribute('aria-pressed',String(i===category));
+   el.classList.toggle('missing',columns[sections[i]].some(([,actions])=>actions.some(a=>missing.includes(a))))
+  }
+  $('bindRows').innerHTML=columns[section].map(([title,items])=>'<section><h3>'+title+'</h3>'+items.filter(a=>group[a]).map(a=>
+    '<div class="bindRow"><span>'+actionName(a)+'</span><div>'+group[a].map((code,i)=>
+     '<button class="cap'+(code==null?' emptyKey':'')+'" data-action="'+a+'" data-idx="'+i+'" aria-label="'+title+' · '+actionName(a)+' · '+(i+1)+' · '+label(code)+'">'+label(code)+'</button>').join('')+'</div></div>').join('')+'</section>').join('');
   for(const el of $('bindRows').querySelectorAll('button')){
    el.onclick=()=>begin(el.dataset.action,Number(el.dataset.idx))
   }
@@ -144,36 +224,40 @@ Rink.bind=(()=>{
   $('bindTest').hidden=$('bindGlyphs').hidden=current!=='pad';
   for(const el of $('bindScheme').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.scheme===scheme));
   for(const el of $('bindGlyphs').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.glyph===glyph));
-  $('bindHelp').textContent=(current==='pc'?'Мышь задаёт прицел. Esc открывает паузу. ':
-   'Рывок — отклони левый стик и держи '+hint('run',current)+'. '+(scheme==='casual'?'На краю стика он включается и без кнопки. ':'')+
-   'Золотое кольцо под игроком показывает ускорение. '+
-   'Правый уточняет прицел. В меню '+label(0)+' подтверждает выбор, '+label(1)+' возвращает назад. ')+
-   (scheme==='casual'?'На ходу быстро покажи движение в одну сторону и уйди в другую. ':hint('trick',current)+' + направление — финт. Для связки удерживай кнопку. ')+
-   'Смотри «Тренировка → Атака → Школа финтов». '+
-   'Вбрасывание по сигналу «Сейчас!». '+hint('pass',current)+' — назад, с направлением поперёк льда — на фланг. '+hint('shoot',current)+' — борьба. '+
-   hint('shoot',current)+' — коротко низом, удерживай для броска верхом. Синий пунктир паса означает подкидку через крюк. '+
-   'За своей синей короткое нажатие броска даёт вынос вдоль борта, от 0,23 с — бросок по воротам. Для точного выноса в любой зоне зажми бросок, укажи направление и нажми пас. '+
-   'В защите '+(scheme==='casual'?map[current].pass.filter(n=>n!=null).map(n=>label(n)).join(' или ')||'Не назначено':hint('hit',current)||hint('trick',current))+' — коротко для силового, держи от 0,18 с для прессинга клюшкой. Отпускание завершает прессинг. Оранжевое кольцо отмечает игрока с шайбой, фиолетовое — без шайбы. '+
-   'Направление движения выбирает соперника без шайбы. '+
-   (scheme==='casual'?'Умный пас выбирает передачу под крюк или на ход. Укажи направление, чтобы выбрать партнёра. ':'')+
-   'Смени направление во время паса для поправки приёма. '+
-   (scheme==='casual'?'Кнопка паса':'Кнопка силового')+' у своих ворот включает блок на линии броска или вынос при подборе. У чужих ворот нажми бросок до подбора, чтобы добить.';
+  $('bindHelp').textContent=help[section]+(section==='common'?(current==='pc'?' Esc открывает паузу.':' В меню '+label(0)+' подтверждает выбор, '+label(1)+' возвращает назад.'):'');
   idle()
+ }
+ function restoreFocus(action,index){
+  $('bindRows').querySelector('[data-action="'+action+'"][data-idx="'+index+'"]')?.focus({preventScroll:true})
  }
  function begin(action,index){
   cancel();editing={action,index,dev:current};
   $('bindCover').hidden=false;
   $('bindCancel').textContent='Отмена · Esc';
-   if(!$('emptyA'))$('bindCancel').insertAdjacentHTML('beforebegin','<button class="btn" id="emptyA">Очистить</button>');
-   $('emptyA').onclick=()=>{
-    if(!editing)return;
-    const group=copy(map[current]);group[action][index]=null;
-    if(set(current,group)){save();cancel();paint();note(actionName(action)+' · '+hint(action,current),'warn')}
-   };
-  $('bindExplanation').textContent='Если кнопка занята, прежнее назначение очистится.';
-  $('bindName').textContent=actionName(action);
+  if(!$('emptyA'))$('bindCancel').insertAdjacentHTML('beforebegin','<button class="btn" id="emptyA">Очистить</button>');
+  $('emptyA').onclick=()=>{
+   if(!editing)return;
+   const group=copy(map[current]);group[action][index]=null;
+   if(set(current,group)){save();cancel();paint();note(actionName(action)+' · '+hint(action,current)+(writable?'':' · Только до закрытия страницы'),'warn');restoreFocus(action,index)}
+  };
+  $('bindExplanation').textContent='Занятая кнопка перейдёт к этой команде только в текущей ситуации.'+(current==='pad'?' Чтобы очистить это поле, держи любую кнопку геймпада одну секунду.':'');
+  $('bindName').textContent=headings[contextOf[action]]+' · '+actionName(action);
   $('bindPrompt').textContent=current==='pc'?'Нажми клавишу или кнопку мыши':'Нажми кнопку геймпада';
   expires=setTimeout(cancel,14000)
+ }
+ function capturePad(buttons,press,now){
+  // Смена назначения после отпускания позволяет очистить поле без мыши.
+  if(!editing)return;
+  if(editing.code==null){
+   const code=buttons.findIndex((v,i)=>press(i));
+   if(code<0)return;
+   if(editing.dev!=='pad'||!valid('pad',code)){capture('pad',code);return}
+   editing.code=code;editing.since=now;
+   $('bindPrompt').textContent=label(code,'pad')+' · отпусти для назначения'
+  }
+  const code=editing.code;
+  if(now-editing.since>=1000){$('emptyA').click();return}
+  if(!buttons[code]){delete editing.code;capture('pad',code)}
  }
  function capture(dev,code){
   if(!editing)return false;
@@ -181,20 +265,26 @@ Rink.bind=(()=>{
    $('bindPrompt').textContent=dev!==current?(current==='pc'?'Жду клавишу или кнопку мыши':'Жду кнопку геймпада'):'Эта кнопка недоступна. Выбери другую.';
    return true
   }
-  const {action,index}=editing,group=copy(map[current]);
-  const from=lookupCode(dev,code);
+  const {action,index}=editing,group=copy(map[current]),context=contextOf[action];
+  const conflict=context==='common'?Object.keys(contexts).find(k=>k!=='common'&&lookup[dev][k].has(code)):lookup[dev].common.has(code)?'common':null;
+  if(conflict){
+   $('bindPrompt').textContent=label(code)+' · занято';
+   $('bindExplanation').textContent='Сначала освободи кнопку в разделе «'+(context==='common'&&['net','rebound'].includes(conflict)?'У ворот':headings[conflict])+'» у команды «'+names[lookup[dev][conflict].get(code)]+'». Общие кнопки действуют во всех ситуациях.';
+   return true
+  }
+  const from=lookup[dev][context].get(code);
   if(from)group[from][group[from].indexOf(code)]=null;
   group[action][index]=code;
   if(!set(dev,group))return true;
   save();cancel();paint();
   const msg=from&&from!==action?actionName(action)+' — '+label(code)+'   ·   '+actionName(from)+' — '+hint(from,current):actionName(action)+' — '+label(code);
   note(msg+(writable?'  ✓':'  ·  Только до закрытия страницы'),writable?'ok':'warn');
-  $('bindRows').querySelector('[data-action="'+action+'"][data-idx="'+index+'"]').focus({preventScroll:true});
+  restoreFocus(action,index);
   return true
  }
- function show(fromPause,tab=view.device==='pad'?'pad':'pc'){
+ function show(fromPause,tab=device(),initial=0){
   if(!fromPause||!view.demonstrating)ui.clearInput();
-  current=tab;back=()=>Rink.design.guide(fromPause,current);view.screen='bindings';
+  current=tab;category=initial;back=()=>Rink.design.guide(fromPause,current,category);view.screen='bindings';
   ui.panels('Управление','',[]);
   const panel=$('panel');panel.classList.add('mapping');panel.querySelector('.list').remove();
   panel.insertAdjacentHTML('beforeend',`
@@ -203,14 +293,20 @@ Rink.bind=(()=>{
    <div id="bindScheme" role="group" aria-label="Схема управления"><button data-scheme="casual">Казуал</button><button data-scheme="standard">Стандарт</button></div>
    <div id="bindGlyphs" role="group" aria-label="Обозначения кнопок"><button data-glyph="auto">Авто</button><button data-glyph="xbox">Xbox</button><button data-glyph="ps">PlayStation</button></div>
    </div>
+   <div id="bindModes" role="group" aria-label="Ситуация"></div>
+   <div id="bindWarning" role="status" hidden></div>
    <div id="bindNote" aria-live="polite"></div><div id="bindRows"></div>
    <p id="bindHelp"></p>
    <footer><button id="bindReset">Сбросить</button><button id="bindTest">Проверить кнопки</button><button id="bindDone">Понятно</button></footer>
    <div id="bindCover" hidden><div><h3 id="bindName"></h3><b id="bindPrompt" aria-live="polite"></b><p id="bindExplanation"></p><button id="bindCancel">Отмена · Esc</button></div></div>`);
+  titles.forEach((title,i)=>{
+   const b=document.createElement('button');b.textContent=title;b.dataset.context=i;
+   b.onclick=()=>{cancel();category=i;paint()};$('bindModes').append(b)
+  });
   if(presets.legacy)$('bindScheme').insertAdjacentHTML('beforeend','<button data-scheme="legacy">Мои · 03.06a</button>');
   for(const el of panel.querySelectorAll('[data-scheme],[data-glyph]'))el.onclick=()=>{
    cancel();
-   if(el.dataset.scheme)select(el.dataset.scheme);
+   if(el.dataset.scheme)select(el.dataset.scheme,current);
    else{glyph=el.dataset.glyph;save()}
    paint();if(!writable)note('Настройка действует до закрытия страницы','warn')
   };
@@ -220,10 +316,10 @@ Rink.bind=(()=>{
   $('bindReset').onclick=()=>{
    if(!resetting){
     resetting=true;$('bindReset').textContent='Подтвердить сброс';
-    note('Восстановить исходные кнопки для этой вкладки?','warn');
+    note('Сбросить все ситуации для '+(current==='pad'?'геймпада':'клавиатуры и мыши')+' в этой схеме?','warn');
     expires=setTimeout(cancel,5000);return
    }
-   set(current,defaults[current]);save();cancel();paint();
+   set(current,split(selected(current),current));save();cancel();paint();
    note(writable?'Исходные кнопки восстановлены':'Исходные кнопки восстановлены до закрытия страницы',writable?'ok':'warn')
   };
   $('bindTest').onclick=()=>{
@@ -248,6 +344,7 @@ Rink.bind=(()=>{
   }
   if(testing&&e.code==='Tab'){e.preventDefault();return}
   if(!editing)return;
+  if(e.code==='Delete'&&current==='pad'){e.preventDefault();$('emptyA').click();return}
   if(e.ctrlKey||e.altKey||e.metaKey)return;
   e.preventDefault();e.stopImmediatePropagation();
   if(!e.repeat)capture('pc',e.code)
@@ -264,7 +361,7 @@ Rink.bind=(()=>{
   }
  },true);
  addEventListener('blur',()=>{if(view.screen==='bindings')cancel()});
- return {hint,label,lookupCode,held,show,cancel,close,capture,idle,detect,select,setMobileDeke,setMobileAssist,
+ return {hint,label,lookupCode,assigned,selected,held,show,cancel,close,capture,capturePad,idle,detect,select,setMobileDeke,setMobileAssist,
   get mobileAssist(){return mobileAssist},
-  inspect,get testing(){return testing},get editing(){return editing},get scheme(){return scheme},get casual(){return scheme==='casual'},get mobileDeke(){return mobileDeke}}
+  inspect,get testing(){return testing},get editing(){return editing},get scheme(){return selected()},get casual(){return selected()==='casual'},get mobileDeke(){return mobileDeke}}
 })();

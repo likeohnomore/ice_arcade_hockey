@@ -33,7 +33,7 @@ Rink.lessons=(()=>{
    case 'back':return move+' · займи центр между шайбой и воротами';
    case 'post':return move+' · прикрой дальнюю штангу от №29';
    case 'screen':return shot+' · бросай, пока №17 закрывает обзор';
-   case 'rebound':return live&&Rink.keys.crease?'Добивание готово':(phone?'«Добить»':shot)+' · нажми до подбора';
+   case 'rebound':return live&&Rink.keys.crease?'Добивание готово':(phone?'«Добить»':k('finish'))+' · нажми до подбора';
    case 'five':return passed>=2?shot+' · заверши атаку':pass+' · '+(incoming?'пас в касание':passed?'ещё одна передача':'две передачи')+', затем '+shot
   }
  }

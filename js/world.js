@@ -42,6 +42,7 @@ function heldFor(hold,stamp=state.inputStamp){
  if(Number.isFinite(stamp)&&Number.isFinite(hold.stamp))return Math.max(0,(stamp-hold.stamp)/1000);
  return Math.max(0,state.inputTime-hold.since)
 }
+const hooks = {smartPass:()=>false,sound:()=>{},finish:()=>{},resetInput:()=>{}};
 const keys = {};
 function cancelContest(){
  const c=keys.contest;
@@ -49,6 +50,7 @@ function cancelContest(){
  keys.contest=null
 }
 function clearKeys(){
+ hooks.dropCommands?.();
  cancelContest();
  Object.assign(keys,{samples:null,combo:null,dekeButton:false,gesture:null,x:0,y:0,screenX:null,screenY:null,across:null,aimX:0,aimY:0,goalX:null,run:false,held:false,charge:null,quick:null,queue:0,queuedAim:null,brake:false,followUp:0,crease:null,returnPass:null,earlyUntil:0,defense:null,mark:null});
 }
@@ -64,7 +66,6 @@ function accent(text,length=.8){
 function impact(power){
  state.kick=Math.max(state.kick,power);
 }
-const hooks = {smartPass:()=>false,sound:()=>{},finish:()=>{},resetInput:()=>{}};
 function playSound(name){hooks.sound(name)}
 const tune = Object.freeze({
  speed:246, sprint:314, push:785, drag:75, brake:1090, faceoffWindow:.44,

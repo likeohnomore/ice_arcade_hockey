@@ -5,7 +5,7 @@ Rink.drawPanel=(()=>{
  let selected=0,count=5;
  const arrow=side=>profiles.side?(side===1?'↓':'↑'):(side===1?'→':'←');
  function controls(){
-  const pass=view.touch?'Пас':bind.hint('pass'),tie=view.touch?'Борьба':bind.hint('shoot');
+  const pass=view.touch?'Пас':bind.hint('drawPass'),tie=view.touch?'Борьба':bind.hint('drawTie');
   const axes=profiles.side?['up','down']:['left','right'];
   const steer=view.touch||view.device==='pad'?'Стик '+arrow(-1)+arrow(1):axes.map(a=>bind.hint(a)).join(' / ');
   return {pass,tie,steer}

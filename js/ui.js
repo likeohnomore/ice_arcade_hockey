@@ -291,7 +291,7 @@ function trialMessage(t){
 function creaseHUD(q){
  const attack=q.index===2;
  const action=view.touch?['«Блок»','«Вынос»','«Добить»'][q.index]:
-  attack?hint('shoot'):Rink.bind.casual?hint('pass'):hint('hit')||hint('trick');
+  attack?hint('finish'):hint('cover');
  const next=view.touch?'↻':hint('repeat');
  let help='Нажми '+action+(q.index?' до подбора':' на линии броска');
  if(q.started)help=q.index===0?'Встречай шайбу':keys.crease?'Команда принята':attack?'Добей шайбу':'Вынеси к борту';
@@ -301,7 +301,7 @@ function creaseHUD(q){
 }
 function boardHUD(q){
  const pass=view.touch?'«Пас»':hint('pass');
- const check=view.touch?'«Силовой»':Rink.bind.casual?pass:hint('hit')||hint('trick');
+ const check=view.touch?'«Силовой»':hint('hit');
  const again=view.touch?'↻':hint('repeat');
  let help=q.defending?'Нажми '+check:'Веди вдоль борта в любую сторону';
  if(q.index===1)help='Нажми '+pass;
@@ -314,7 +314,7 @@ function boardHUD(q){
 }
 function shoulderHUD(d){
  const result={brush:'Скользящее касание',hold:'Соперник устоял',knock:'Шайба выбита',fall:'Сбит с ног',stick:'Шайба потеряна',miss:'Мимо'};
- const button=view.touch?'«Силовой»':Rink.bind.casual?hint('pass'):hint('hit')||hint('trick');
+ const button=view.touch?'«Силовой»':hint('hit');
  const info=d.kind?result[d.kind]:d.started?'Встречай игрока с шайбой':'Нажми '+button;
  write($('clock'),(d.index+1)+' / 3  ·  '+d.title);
  $('status').hidden=false;
@@ -398,7 +398,7 @@ function showHUD(){
   statusB.hidden=false;write(statusB,state.eventText)
  }
  if(drill&&state.p.rebound>0&&state.p.attackSide===0&&state.phase==='live'){
-  statusB.hidden=false;write(statusB,view.touch?'Добей шайбу до подъёма вратаря!':hint('shoot')+'  ·  Добей шайбу до подъёма вратаря!')
+  statusB.hidden=false;write(statusB,view.touch?'Добей шайбу до подъёма вратаря!':hint('finish')+'  ·  Добей шайбу до подъёма вратаря!')
  }
  if(state.run?.manual&&state.p.holder===state.user&&state.phase==='live'){
   statusB.hidden=false;write(statusB,hint('pass')+'  ·  Вернуть № '+state.run.runner.number)
@@ -496,26 +496,42 @@ function showHUD(){
   const combo=['trio','pair','match','boards'].includes(state.mode);
   const field=state.mode==='free';
   const shoot=hint('shoot');
-  const context=field?'':high?shoot+' · верхом':quick?shoot+' · вынос / держи для броска':touchMode==='relief'?shoot+' · вынос':incoming?shoot+' · с ходу':mine?shoot+' · бросок':
-   touchMode==='rebound'?shoot+' · добить':shoot+' · отбор';
-  const ready=state.phase==='ready';
-  const casual=Rink.bind.casual,slap=hint('slap'),hit=hint('hit')||trick;
-  const checkText=state.mode==='match'&&touchMode==='defend'?'силовой / держи для прессинга':'силовой';
-  const primary=loft?'подкидка':casual?(touchMode==='defend'?checkText:passLabel.toLowerCase()):mine||incoming||ready?'пас':'смена';
-  const legend=[move,(pad&&casual?fast+' / край стика':fast)+' · рывок',brake+' · стоп',
-   touchMode==='bank'||touchMode==='quickBank'||touchMode==='bankAim'?pass+' · проброс':(combo||state.mode==='solo')&&touchMode!=='wait'?pass+' · '+(state.mode==='solo'?'проброс':primary):'',
-   ready||touchMode==='wait'||state.bank&&touchMode!=='attack'||field?'':casual&&!high?shoot+' · '+shotLabel.toLowerCase():context,
-   field||ready||state.bank&&touchMode!=='attack'?'':mine?(casual?'Смена направления · финт':trick+' + направление · финт'):!casual&&!incoming&&touchMode!=='rebound'?hit+' · '+(touchMode==='block'?'блок':touchMode==='clear'?'вынос':checkText):'',
-   aiming?shoot+' + '+pass+' · точный вынос':slap&&mine?slap+' · щелчок':'',cut&&combo&&mine?cut+' · выход':'',drill?repeat+' · повтор':'',pause+' · пауза'];
+  const casual=Rink.bind.casual,slap=hint('slap'),hit=hint('hit');
+  const context=Rink.controls.context(touchMode);
+  const checkText=state.mode==='match'?'силовой / держи для прессинга':'силовой';
+  const legend=[move,(pad&&casual?fast+' / край стика':fast)+' · рывок',brake+' · стоп'];
+  const command=(name,title)=>legend.push(hint(name)+' · '+title);
+  if(!field){
+   if(context==='attack'){
+    if(combo||state.mode==='solo')command('pass',state.mode==='solo'||['bank','quickBank','bankAim'].includes(touchMode)?'проброс':loft?'подкидка':incoming?'в касание':'пас');
+    if(!state.bank||touchMode==='attack')command('shoot',high?'верхом':quick?'вынос / держи для броска':touchMode==='relief'?'вынос':incoming?'с ходу':'бросок');
+    if(mine&&(!state.bank||touchMode==='attack')){
+     legend.push(casual?'Смена направления · финт':trick+' + направление · финт');
+     if(aiming)legend.push(shoot+' + '+pass+' · точный вынос');
+     else if(slap)command('slap','щелчок');
+     if(cut&&combo)command('cut','выход')
+    }
+   }else if(context==='defense'){
+    command('switch','смена');command('hit',checkText);
+    if(hint('poke')!=='Не назначено')command('poke','тычок')
+   }else if(context==='net'){
+    command('cover',touchMode==='block'?'блок':'вынос');command('netSwitch','смена');
+    if(hint('netPoke')!=='Не назначено')command('netPoke','тычок')
+   }else if(context==='rebound'){
+    command('finish','добить');command('followSwitch','смена')
+   }
+  }
+  if(drill)legend.push(repeat+' · повтор');
+  legend.push(pause+' · пауза');
   if(state.creaseDrill){
    const q=state.creaseDrill;
-   const action=(q.index===2?shoot:casual?pass:hit)+' · '+q.title.toLowerCase();
+   const action=(q.index===2?hint('finish'):hint('cover'))+' · '+q.title.toLowerCase();
    write($('keys'),[action,repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
   }else if(state.boardDrill){
-   const action=state.boardDrill.defending?(casual?pass:hit)+' · силовой':pass+' · пас';
+   const action=state.boardDrill.defending?hit+' · силовой':pass+' · пас';
    write($('keys'),[move,action,repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
   }else if(state.checkDrill){
-   const shoulder=casual?pass:hit;
+   const shoulder=hit;
    write($('keys'),[move,shoulder+' · силовой',repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
   }else if(contest&&state.phase==='live'){
    const message=pressing?(contest.blocked?'Прессинг · путь перекрыт':state.user.poke?'Прессинг · клюшка':'Прессинг · отпусти для выхода'):'Отпусти для силового · держи для прессинга';

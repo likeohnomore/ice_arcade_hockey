@@ -1,13 +1,13 @@
 // Старая игра и проба интерфейса остаются доступными по прежним адресам.
-// В 06.02 только читаем их слоты. Последующие записи идут в отдельную область.
+// В 06.04 только читаем их слоты. Последующие записи идут в отдельную область.
 'use strict';
 Rink.storage=(()=>{
- const prefix='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
+ const prefix='led.0604.', last='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
  const match='led.match.save.0501',cup='led.cup.0502';
  const legacy=['0405','0404','0403','0402'].map(n=>'led.match.save.'+n);
  const groups=[
   ['Матч',[match]],['Кубок',[cup]],
-  ['Управление',['led.input.v2','led.input.v1']],
+  ['Управление',['led.input.v3','led.input.v2','led.input.v1']],
   ['Тренировки',['led.school.v1','led.ruleSchool.v1','led.dekes.v1']],
   ['Параметры',['led.clubs.0501','led.view.v36','led.match.rules.v1','led.difficulty.v1',
    'led.graphics.v1','led.drawcap.v1','led.pace.v1','led.team.red.v1','led.special.power',
@@ -27,7 +27,8 @@ Rink.storage=(()=>{
  function getItem(key){
   const current=read(prefix+key);
   if(current!==null||read(accepted))return current;
-  return raw('',key)??raw(study,key)
+  if(read(last+'chosen'))return read(last+key);
+  return read(last+key)??raw('',key)??raw(study,key)
  }
  function setItem(key,value){localStorage.setItem(prefix+key,value)}
  const pick=(fn,list=keys)=>Object.fromEntries(list.map(k=>[k,fn(k)]).filter(([,v])=>typeof v==='string'));
@@ -47,8 +48,12 @@ Rink.storage=(()=>{
    return c.club(v.user).abbr+' · '+v.field.length+' · '+stage+(score?' · '+score.join(' : '):'')
   }
   if(index===2){
-   const input=parse(items['led.input.v2'])||parse(items['led.input.v1']);
+   const input=parse(items['led.input.v3'])||parse(items['led.input.v2'])||parse(items['led.input.v1']);
    if(!input||typeof input!=='object')return;
+   if(input.schemes){
+    const title=name=>name==='standard'?'Стандарт':name==='casual'?'Казуал':'Моя схема';
+    return 'ПК · '+title(input.schemes.pc)+' / Геймпад · '+title(input.schemes.pad)
+   }
    return ({casual:'Казуал',standard:'Стандарт',legacy:'Моя схема'})[input.scheme]||'Моя схема'
   }
   if(index===3)return 'Разделов с прогрессом · '+Object.keys(items).length;
@@ -59,7 +64,7 @@ Rink.storage=(()=>{
  function snapshot(){
   const local=pick(k=>read(prefix+k)),base=pick(k=>raw('',k)),demo=pick(k=>raw(study,k));
   const backup=parse(read(previous))||{};
-  return {local,base,demo,backup,chosen:read(accepted)}
+  return {local,base,demo,backup,prior:pick(k=>read(last+k)),imported:read(last+'chosen'),chosen:read(accepted)}
  }
  function choices(data){
   return groups.map(([title,list],i)=>{
@@ -72,8 +77,12 @@ Rink.storage=(()=>{
     if(desc)variants.push({label,value,desc})
    }
    if(list.some(k=>k in data.local))add('Текущая',pick(getItem,list));
-   add('05.06f – 05.07a',data.base);
-   add('06.01e',data.demo);
+   add('06.02',data.prior);
+   // Если в 06.02 уже сделан выбор, не возвращаем завершённые матчи из архивов.
+   if(!data.imported||data.chosen){
+    add('05.06f – 05.07a',data.base);
+    add('06.01e',data.demo)
+   }
    add('Копия',data.backup);
    const needsImport=variants.length===1&&Object.entries(variants[0].value).some(([k,v])=>v!==getItem(k));
    return {title,variants,at:0,needsImport}
@@ -90,13 +99,14 @@ Rink.storage=(()=>{
   const before=pick(getItem),after={...before};
   for(const row of rows){
    const next=row.variants[row.at].value;
-   // Старый профиль управления без v2 должен иметь возможность заменить v2.
+   if(!next['led.input.v3']&&(next['led.input.v1']||next['led.input.v2']))delete after['led.input.v3'];
    if(next['led.input.v1']&&!next['led.input.v2'])delete after['led.input.v2'];
    Object.assign(after,next)
   }
   const changes=[];
   if(JSON.stringify(after)!==JSON.stringify(before)||!data.chosen&&rows.some(r=>r.variants.length>1))changes.push([previous,JSON.stringify(before)]);
   for(const [k,v]of Object.entries(after))if(data.local[k]!==v)changes.push([prefix+k,v]);
+  if(data.local['led.input.v3']&&!after['led.input.v3'])changes.push([prefix+'led.input.v3',null]);
   if(data.local['led.input.v2']&&!after['led.input.v2'])changes.push([prefix+'led.input.v2',null]);
   changes.push([accepted,'1']);
   const undo=[];
@@ -148,7 +158,7 @@ Rink.storage=(()=>{
   let data,rows;
   try{
    data=snapshot();
-   if(!Object.keys(data.base).length&&!Object.keys(data.demo).length&&!Object.keys(data.backup).length)return false;
+   if(!Object.keys(data.prior).length&&!Object.keys(data.base).length&&!Object.keys(data.demo).length&&!Object.keys(data.backup).length)return false;
    rows=choices(data)
   }catch{return false}
   if(!rows.length)return false;

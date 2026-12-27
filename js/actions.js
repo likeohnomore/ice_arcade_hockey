@@ -62,7 +62,10 @@ function take(s){
  const settle=rookie ? clamp((deep-85)*.0015+.18,.18,.48) : pro ? (deep>250?.173:.105) : deep>250&&!controlled ? .265 : .13;
  s.aiDelay=second ? (rookie?.155:.072)+.06*turnCost : settle;
  s.think=.06;s.poke=0;s.rush=0;s.challenge=null;
- if(s.t===0&&!state.aiOnly){state.user=s===state.dekeDrill?.mate?state.dekeDrill.u:s;keys.held=false;keys.quick=null}
+ if(!state.aiOnly){
+  if(s.t===0)state.user=s===state.dekeDrill?.mate?state.dekeDrill.u:s;
+  keys.held=false;keys.quick=null;keys.dekeButton=false
+ }
  if(state.run?.runner===s)state.run=null;
  s.secondChance=second?state.age+.4:0;
  if(give?.receiver===s&&prev?.t===s.t&&controlled&&give.until>=state.age){
@@ -88,7 +91,7 @@ function release(s,vx,vy,delay=.2){
  s.releasedAt=state.age;
  state.p.holder=null;state.p.target=null;state.p.last=s;state.p.shot=false;state.p.flight=0;state.p.vx=vx;state.p.vy=vy;state.p.lock=.042;state.p.loose=0;state.p.origin=null;
  s.lock=delay;s.intent=null;s.contact=null;state.p.route=null;
- if(s===state.user){keys.held=false;keys.quick=null;keys.queue=0}
+ if(s===state.user){keys.held=false;keys.quick=null;keys.queue=0;keys.dekeButton=false}
 }
 
 function selectDefender(){
@@ -108,7 +111,7 @@ function selectDefender(){
   if(state.pin?.d===state.user)Rink.boards.finish('switch');
   state.p.chip=null;
   state.user=list.sort((a,b)=>value(a)-value(b))[0];
-  state.user.challenge=null;keys.held=false;keys.queue=0;keys.followUp=0
+  state.user.challenge=null;keys.held=false;keys.quick=null;keys.dekeButton=false;keys.queue=0;keys.followUp=0
  }
 }
 const routeTo=Rink.passing.classic;

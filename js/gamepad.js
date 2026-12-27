@@ -46,7 +46,7 @@ const padMenu=(()=>{
  const options=root=>Array.from(root.querySelectorAll('button,input[type=range],summary')).filter(b=>usable(b,root));
  const tabGroup=root=>{
   if(view.screen==='cup')return root.querySelector('.stagesE');
-  if(view.screen==='bindings')return root.querySelector('#bindTabs');
+  if(view.screen==='bindings')return root.querySelector(document.activeElement?.closest?.('#bindTabs')?'#bindTabs':'#bindModes');
   if(view.screen==='catalog')return root.querySelector('.tabsA');
   if(view.screen==='home')return root.querySelector('nav');
   return root.querySelector('.reviewSwitch,.tabsA,.lens-tabs')
@@ -384,8 +384,7 @@ function poll(now){
   return
  }
  if(view.screen==='bindings'&&Rink.bind.editing){
-  const n=b.findIndex((v,i)=>press(i));
-  if(n!==-1){padMenu.block();Rink.bind.capture('pad',n)}
+  padMenu.block();Rink.bind.capturePad(b,press,now)
   return
  }
  if(view.screen!=='play'&&view.device!=='pad')padMenu.reset();
@@ -414,14 +413,17 @@ function poll(now){
     // Фиксируем границу выбора на вводе, независимо от отрисовки камеры.
     if(casual&&state.phase==='live'&&Rink.crease.window()===-1)Rink.defense.pick(state.user,true,true);
     else keys.mark=null;
-    const fresh=casual?b.findIndex((v,i)=>press(i)&&Rink.bind.lookupCode('pad',i)==='pass'):-1;
-    const second=fresh>=0&&was('pass')&&state.phase==='live'&&state.p.holder?.t===1&&controls.touchMode()==='defend';
-    if(fire('pass')||fire('cut')||second)controls.playAction(fire('cut')?'cut':'pass',fresh,now);
-    const pending=keys.contest;
-    if(pending&&pending.button>=0&&!b[pending.button])Rink.defense.finish(pending.action,false,now);
-    for(const action of ['slap','trick','shoot'])if(fire(action))controls.playAction(action,b.findIndex((v,i)=>press(i)&&Rink.bind.lookupCode('pad',i)===action),now);
-    if(!down('trick'))keys.dekeButton=false;
-    if(was('shoot')&&!down('shoot'))controls.releaseShot(false,false,now)
+    // Снимок кнопок относится к одной ситуации, даже если первая команда сменила владельца.
+    let mode;
+    for(let i=0;i<16;i++){
+     if(!b[i]&&previous[i])controls.endAction(i,false,now);
+    }
+    for(let i=0;i<16;i++){
+     if(!press(i)||Rink.bind.lookupCode('pad',i,'common'))continue;
+     mode??=controls.context();
+     const action=Rink.bind.lookupCode('pad',i,mode);
+     if(action)controls.holdAction(i,action,i,now)
+    }
    }
   }
  }

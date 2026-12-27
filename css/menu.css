@@ -1125,3 +1125,51 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
 #shade #panel .transferWarn{color:#ffd184}
 #shade #panel .list .btn.sourceChoice{border-color:#57d3c9;background:#123d4c}
 #shade #panel .list .btn.sourceChoice .hint{color:#c6eff3}
+
+/* Назначения по игровым ситуациям, Rev 06.04 */
+#shade #panel .bodyC #bindModes,
+#shade #panel.panel .bodyC .tabsA[aria-label="Ситуация"]{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
+ background:#081d34;padding:4px;border:1px solid #6cbaeb4a;border-radius:12px
+}
+#shade #panel .bodyC #bindModes button,
+#shade #panel.panel .bodyC .tabsA[aria-label="Ситуация"] button{
+ color:#c0d8ee;background:transparent;min-width:0;min-height:42px;border-radius:8px;
+ padding:5px 3px;border:1px solid transparent;font:700 14px/1.15 "Segoe UI",sans-serif;white-space:normal
+}
+#shade #panel .bodyC #bindModes button[aria-pressed=true],
+#shade #panel.panel .bodyC .tabsA[aria-label="Ситуация"] button[aria-pressed=true]{
+ background:linear-gradient(130deg,#225b91,#214976);color:white;border-color:#68c0ff;box-shadow:inset 0 -3px #68e9d1
+}
+#shade #panel .bodyC #bindModes .missing::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffcf77;margin-left:4px}
+#bindWarning{color:#ffdc81;background:#472f26;padding:9px 12px;font-size:14px;border-left:3px solid #ffc45a;border-radius:6px}
+#shade #panel .bodyC #bindRows{grid-template-columns:1fr 1fr;gap:12px}
+#shade #panel .bodyC #bindRows section{padding:10px 14px;background:linear-gradient(120deg,#153754,#0e2b46);border:1px solid #75b9df40;border-radius:12px;min-width:0}
+#shade #panel .bodyC #bindRows h3{margin:2px 0 6px}
+#shade #panel .bodyC #bindRows .bindRow{min-height:49px;gap:6px;padding:7px 0;flex-wrap:wrap}
+#shade #panel .bodyC #bindRows .bindRow>div{margin-left:auto;max-width:100%}
+#shade #panel .bodyC #bindRows .bindRow:last-child{border-bottom:0}
+#shade #panel .bodyC #bindRows button{min-width:42px;min-height:36px;font-size:14px}
+#shade #panel .bodyC #bindRows .emptyKey{background:#0b2137;border:1px dashed #89a9c5;box-shadow:none;color:#b8cfe1;font-size:12px}
+#shade #panel .bodyC #bindHelp{font-size:14px;line-height:1.42;margin:3px 1px;color:#b5cfe6}
+#shade #panel #bindCover>div{max-height:92dvh;overflow:auto}
+#bindExplanation{white-space:pre-line;line-height:1.42}
+#shade #panel #bindCover #emptyA{border:1px solid #ffbd82;color:#ffe1b3;background:#422f32;margin:4px 6px}
+@media(max-width:740px){
+ #shade #panel .bodyC #bindModes,#shade #panel.panel .bodyC .tabsA[aria-label="Ситуация"]{grid-template-columns:repeat(6,1fr)}
+ #shade #panel .bodyC #bindModes button,#shade #panel.panel .bodyC .tabsA[aria-label="Ситуация"] button{grid-column:span 2;font-size:12px;min-height:40px}
+ #shade #panel .bodyC #bindModes button:nth-child(n+4),#shade #panel.panel .bodyC .tabsA[aria-label="Ситуация"] button:nth-child(n+4){grid-column:span 3}
+ #shade #panel .bodyC #bindRows{grid-template-columns:1fr}
+ #shade #panel .bodyC #bindRows button{min-height:42px}
+}
+@media(max-width:370px){
+ #shade #panel .bodyC #bindModes button,#shade #panel.panel .bodyC .tabsA[aria-label="Ситуация"] button{font-size:11px;overflow-wrap:anywhere}
+}
+
+@media(min-width:861px) and (min-height:640px){
+ #shade #panel.mapping .bodyC{gap:9px;padding-block:12px}
+ #shade #panel.mapping #bindNote{min-height:28px;padding-block:1px}
+ #shade #panel.mapping .bodyC #bindRows section{padding-block:7px}
+ #shade #panel.mapping .bodyC #bindRows .bindRow{min-height:44px;padding-block:4px}
+ #shade #panel.mapping .bodyC #bindHelp{font-size:13px;margin:0}
+}
