@@ -123,7 +123,7 @@ function graphicsMenu(){
   ['Повторы голов · '+(Rink.tape.enabled?'Вкл':'Выкл'),()=>{
    temporaryGraphics=!Rink.tape.set(!Rink.tape.enabled);preferenceHint();graphicsMenu();
    $('panel').querySelector?.('.replayEntry')?.focus?.()
-  },'replayEntry','Повтор с замедлением после гола. При выключении запись останавливается.'],
+  },'replayEntry','После гола повтор ждёт нажатия «В матч». При выключении запись останавливается.'],
   [quality.capped?'Лимит 60 кадров/с · Вкл':'Лимит 60 кадров/с · Выкл',()=>{
    quality.setCap(!quality.capped);temporaryGraphics=!remember(capKey,quality.capped?'on':'off');
    preferenceHint();closeGraphics()
@@ -383,7 +383,7 @@ function showHUD(){
  hideB($('pause'),!!Rink.post.focus);
  const skip=$('skipStop');
  hideB(skip,!Rink.post.canSkip());
- if(!skip.hidden)write(skip,(view.touch?'':(view.device==='pad'?Rink.bind.label(0,'pad'):'Пробел')+'  ·  ')+(Rink.post.focus?'К итогам':'Пропустить'));
+ if(!skip.hidden)write(skip,(view.touch?'':(view.device==='pad'?Rink.bind.label(0,'pad'):'Пробел')+'  ·  ')+(Rink.post.focus?'К итогам':Rink.tape.pending?'К повтору':'Пропустить'));
  staminaHUD();Rink.interface.hud();
  hideB($('benchB'),!view.touch||view.demonstrating||!!state.benchPractice||state.mode!=='match'||!Rink.bench.open());
  if(!state.rules||state.penaltyShot||!['ready','live'].includes(state.phase)){

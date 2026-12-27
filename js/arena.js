@@ -958,7 +958,7 @@ function economyArena(){
       strokeLine3D(-2.8,gy-sy*1.75,h-.3,2.8,gy-sy*1.75,h-.3,'#f8f8ff',w(.12))
     }
     for(let j=0;j<2;j++){
-      if(sideCam&&j!==(far?0:1))continue;
+      if(sideCam&&j!==((far===(sinY>=0))?0:1))continue;
       const sign=j?1:-1,x=sign*a;
       if(sideCam||rear){
         wires(sides[j],'rgba(115,139,163,0.7)',w(.045));
@@ -971,7 +971,7 @@ function economyArena(){
       }
     }
     if(sideCam||!rear){
-      const from=sideCam&&!far?0:-a,to=sideCam&&far?0:a;
+      const left=far===(sinY>=0),from=sideCam&&!left?0:-a,to=sideCam&&left?0:a;
       strokeLine3D(from,gy,h,to,gy,h,'#941429',w(1/6));
       strokeLine3D(from,gy,h,to,gy,h,'#ff3341',w(.105))
     }

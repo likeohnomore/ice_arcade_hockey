@@ -199,9 +199,9 @@ function releaseShot(cancel=false,touch=false,stamp,action='shoot'){
  else actions.actionUp(stamp)
 }
 addEventListener('keydown',e=>{
- if(Rink.replay?.active){
+ if(Rink.replay?.active||Rink.replay?.transitioning){
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
-  if(e.code==='Enter'&&e.target?.tagName==='BUTTON')return;
+  if(e.code==='Enter'&&!e.repeat&&e.target?.tagName==='BUTTON'&&!Rink.replay.transitioning)return;
   e.preventDefault();if(!e.repeat)Rink.replay.key(e.code);return
  }
  if(e.code==='Escape'&&view.screen==='example'){$('panel').querySelector('.backC')?.click();return}
@@ -231,7 +231,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(!Rink.main.deviceTest)release(e.code,false,e.timeStamp)});
 function initPad(e){
  if(Rink.main.deviceTest)return;
- if(view.screen==='bindings'||view.screen==='lens'||Rink.replay?.active)return;
+ if(view.screen==='bindings'||view.screen==='lens'||Rink.replay?.active||Rink.replay?.transitioning)return;
  const was=view.touch;device(e.pointerType==='touch'?'touch':'keyboard');
  if(was!==view.touch)lens.updateCam(1)
 }

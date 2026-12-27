@@ -72,6 +72,13 @@ function loop(now){
   if(Rink.replay.active)Rink.replay.frame(elapsed,due(now,Rink.quality.frameLimit));
   requestAnimationFrame(loop);return
  }
+ // Открываем следующий игровой кадр с остановленным таймером точки.
+ // Кнопки считываем, чтобы удержание не попало во вбрасывание.
+ if(Rink.replay.transitioning&&state.phase!=='goal'){
+  Rink.pad.poll(now);
+  if(view.redraw&&view.screen==='play'){ui.showHUD();lens.render();view.redraw=false}
+  Rink.replay.reveal(elapsed);requestAnimationFrame(loop);return
+ }
  const measuring=view.screen==='play'&&state.mode==='match'&&state.phase==='live'&&
   !state.lesson&&!state.ruleDrill&&!state.draw?.practice&&!view.demonstrating;
  Rink.quality.observe(ms,measuring&&live,state.events);
@@ -82,7 +89,7 @@ function loop(now){
  // Начало матча не наследует остаток такта заставки или предыдущей игры.
  if(clockMatch!==state.events){clockMatch=state.events;acc=0;live=false;motion.reset()}
  const running=view.screen==='play'||view.screen==='home';
- const paintGame=scene&&due(now,running?Rink.quality.frameLimit:0);
+ const paintGame=scene&&(due(now,running?Rink.quality.frameLimit:0)||Rink.replay.transitioning);
  const sampleCost=(paintGame||!scene)&&perf?.probe();
  const beginCost=sampleCost?performance.now():0;
  if(running){
@@ -153,6 +160,7 @@ function loop(now){
  if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
  // Повтор начинается между полными кадрами, никогда внутри серии тактов.
  if(state.phase==='goal'&&state.stageTime<=.085)Rink.replay.open();
+ if(Rink.replay.transitioning)Rink.replay.reveal(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }
 ui.lobby();lens.resize();deviceTest?.menu();

@@ -138,14 +138,16 @@ Rink.post=(()=>{
  }
  function canSkip(){return scene&&v.screen==='play'&&!s.medical?.choice&&scene.age>=.12}
  function skip(){
-  if(!canSkip())return;
+  if(!canSkip()||Rink.replay?.active)return;
   if(scene.done)return finish();
   // Проходим только оставшиеся такты остановки. Иначе изменятся возраст матча,
   // выбор соперника на точке и окно приёма первого нажатия.
   const current=scene,limit=Math.ceil(s.stageTime/dt)+1;
-  current.skip=true;
+  // Ускоряем только празднование. Оставляем запас на один кадр и запись движения шайбы в сетке.
+  const replay=Rink.tape.pending;
+  if(!replay)current.skip=true;
   const step=dt/(v.playRate||1);
-  for(let i=0;i<limit&&scene===current;i++)Rink.match.tick(step,step,s.inputStamp);
+  for(let i=0;i<limit&&scene===current&&(!replay||s.stageTime>.17);i++)Rink.match.tick(step,step,s.inputStamp);
   Rink.camera.updateCam(1);Rink.ui.showHUD()
  }
  return {enabled,start,clear,advance,at,final,finish,endStep,canSkip,skip,get active(){return !!scene},

@@ -59,7 +59,7 @@ Rink.tape=(()=>{
   if(count&&delta>0&&delta<stride&&!crossing)return;
   const f=count&&delta===0?last:head,j=f*size;
   data[j]=t;data[j+1]=s.age;data[j+2]=s.time;data[j+3]=s.men.length+s.keepers.length;
-  const lens=Rink.camera.controlsFrame();
+  const lens=Rink.camera.display();
   data[j+4]=lens.worldX;data[j+5]=lens.worldY;data[j+6]=lens.k;
   data[j+7]=lens.cx/lens.W;data[j+8]=lens.cy/lens.H;data[j+9]=lens.Y;data[j+10]=Math.atan2(lens.sinY,lens.cosY);
   let at=j+header;
@@ -75,7 +75,7 @@ Rink.tape=(()=>{
   goal={team,x,y:opp(team)+dir(team)*goalEdge,z,tick:s.tick,age:s.age,
    author:last?.t===team?last.number:null,name:last?.t===team?last.card?.name:null,
    empty:!s.keepers.some(g=>g.t!==team),kits:s.uniform,clubs:s.clubs?.map(c=>c.abbr),
-   side:v.optics.sideCam,wide:v.optics.wide,persp:v.optics.invD,
+   side:v.optics.sideCam,wide:v.optics.wide,persp:v.optics.invD,width:v.optics.W,
    period:s.ot?(s.rules.stage==='cup'?'ОТ '+s.rules.otNumber:'ОТ'):s.rules.period+' пер.'};
   record(true)
  }
@@ -153,5 +153,6 @@ Rink.tape=(()=>{
   return frame
  }
  return {reset,set,record,score,tail,sample,get enabled(){return enabled},get clip(){return clip},
+  get pending(){return !!goal&&!clip?.played&&s.phase==='goal'&&s.tick>=goal.tick},
   get bytes(){return data?data.byteLength+disc.byteLength:0},get count(){return count}}
 })();

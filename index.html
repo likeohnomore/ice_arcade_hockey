@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 06.07</title>
+<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 06.07a</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Лёд">
@@ -12,7 +12,7 @@
 <meta name="description" content="Аркадный хоккей 5 на 5 и 3 на 3. Выбери команды из 32 клубов, изучи составы и выходи на лёд.">
 <meta name="theme-color" content="#06162d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23071730'/%3E%3Cg transform='translate(12 4) skewX(-12)'%3E%3Cpath fill='%23ff4838' d='M3 0h7v6H3zM14 0h7v6h-7z'/%3E%3Cpath fill='%23effcff' d='M0 9h23v6H8v3h12v5H8v3h15v6H0z'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="version" content="Rev 06.07">
+<meta name="version" content="Rev 06.07a">
 <link href="css/rink.css" rel="stylesheet">
 <link href="css/lens.css" rel="stylesheet">
 <link href="css/kits.css" rel="stylesheet">
@@ -45,7 +45,7 @@
    <use href="#dots" fill="#ff4939"/>
   </g>
  </svg>
-</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">АЛЬФА   /   REV 06.07</small></div></header>
+</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">АЛЬФА   /   REV 06.07a</small></div></header>
  <nav aria-label="Главное меню">
   <button data-front="playA" aria-pressed="true">Игра</button>
   <button data-front="settingsA" aria-pressed="false">Параметры</button>
@@ -102,10 +102,32 @@
 <span id="energy" hidden></span>
 <div id="strength" hidden></div>
 <div id="status" hidden></div><div id="banner" hidden></div><div id="keys"></div><button id="skipStop" type="button" hidden>Пропустить</button></div>
+<div id="rpWipe" hidden aria-hidden="true">
+ <div id="rpSheet"><div class="rpRays"></div></div>
+ <div id="rpStamp"><svg viewBox="0 0 360 152" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="rpFrost" x1="0" x2=".07" y1="0" y2="1">
+    <stop stop-color="#fff"/><stop offset=".54" stop-color="#f6fdff"/>
+    <stop offset=".545" stop-color="#ddf5ff"/><stop offset="1" stop-color="#b2e3ff"/>
+   </linearGradient>
+   <path id="rpLetters" fill-rule="evenodd" d="M0 128V102H12L18 96 29 28H101V128H71V53H53L44 108 24 128Z M111 28H204V53H141V66H194V89H141V103H204V128H111Z M212 144V103H220L226 96 237 28H318V103H330V144H302V128H240V144Z M252 103H289V53H261L255 96Z"/>
+   <path id="rpDots" d="M129 0H153V19H129Z M162 0H186V19H162Z"/>
+  </defs>
+  <g transform="translate(30 0) skewX(-12)">
+   <use href="#rpLetters" transform="translate(0 7)" fill="#3479b7"/>
+   <use href="#rpLetters" transform="translate(0 3)" fill="#71c7ed"/>
+   <use href="#rpLetters" fill="url(#rpFrost)"/>
+   <use href="#rpDots" transform="translate(0 4)" fill="#b02029"/>
+   <use href="#rpDots" fill="#ff4939"/>
+  </g>
+ </svg>
+  <div class="rpRibbon"><b id="rpStampText">ПОВТОР</b></div>
+ </div>
+</div>
 <section id="replay" hidden aria-label="Повтор гола">
  <div class="rpTop">
   <div class="rpBug"><strong><i></i>ПОВТОР</strong><span id="rpTeam"></span><b id="rpScore"></b></div>
-  <button type="button" id="rpExit">Пропустить <b>››</b></button>
+  <button type="button" id="rpExit">В матч <b>››</b></button>
  </div>
  <div class="rpBottom">
   <div class="rpInfo"><span id="rpCredit"></span><strong id="rpMoment"></strong></div>
