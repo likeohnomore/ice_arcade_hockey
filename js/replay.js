@@ -19,7 +19,7 @@ Rink.replay=(()=>{
   if(!clip.empty)angles.push('eye');
   if(clip.author!=null)angles.push('star');
   angles.push('main');index=speed=0;paused=scrub=false;
-  at=startTick();
+  at=startTick();resetPad();
   Rink.ui.clearInput();Rink.motion.reset();
   $('pad').hidden=$('skipStop').hidden=true;
   const team=clip.clubs?.[clip.team]||(clip.team?'ГОСТИ':'ДОМА');
@@ -41,7 +41,7 @@ Rink.replay=(()=>{
   buttons();paint()
  }
  function close(){
-  clip=null;scrub=paused=false;root.hidden=true;
+  resetPad();clip=null;scrub=paused=false;root.hidden=true;
   $('hud').hidden=false;
   Rink.ui.clearInput();Rink.pad.resetMenu?.();
   v.redraw=true
@@ -86,9 +86,18 @@ Rink.replay=(()=>{
   $('rpCamera').setAttribute('aria-label','Ракурс · '+names[angles[index]]+' · '+(index+1)+' из '+angles.length);
   $('rpGlyph').setAttribute('d',paused?'M7 5l11 7-11 7Z':'M8 5v14m8-14v14');
   $('rpPause').setAttribute('aria-label',done?'Ещё раз':paused?'Продолжить повтор':'Пауза повтора');
-  $('rpSpeed').textContent=speed?label(speeds[speed]):'Авто';
-  $('rpKeys').textContent=v.touch?'':v.device==='pad'?
-   '← →  Ракурс     ·     '+Rink.bind.label(2,'pad')+'  Пауза     ·     '+Rink.bind.label(3,'pad')+'  Сначала     ·     '+Rink.bind.label(0,'pad')+'  В матч':
+  const pad=v.device==='pad',glyph=i=>Rink.bind.label(i,'pad');
+  const action=done?'Ещё раз':paused?'Смотреть':'Пауза';
+  root.classList.toggle('padReplay',pad);
+  $('rpExitKey').textContent=pad?glyph(1):'';
+  $('rpPlayKey').textContent=pad?glyph(0):'';
+  $('rpFirstKey').textContent=pad?glyph(3):'';
+  $('rpRateKey').textContent=pad?glyph(2):'';
+  $('rpSpeedText').textContent=speed?label(speeds[speed]):'Авто';
+  $('rpPrev').textContent=pad?glyph(4):'‹';
+  $('rpNext').textContent=pad?glyph(5):'›';
+  $('rpKeys').textContent=v.touch?'':pad?
+   glyph(0)+'  '+action+'   ·   Левый стик — ракурс   ·   Правый или '+glyph(6)+' / '+glyph(7)+' — перемотка   ·   ↓  Гол':
    '← →  Ракурс     ·     P  Пауза     ·     R  Сначала     ·     Пробел  В матч';
   lastDevice=v.device
  }
@@ -100,13 +109,14 @@ Rink.replay=(()=>{
  function change(step){
   if(!clip)return;
   index=(index+step+angles.length)%angles.length;
-  // На паузе можно сравнить один момент без сдвига на соседний такт.
-  if(!paused&&remaining()<.7)at=Math.max(clip.start,clip.tick-1.6/dt);
+  // Смена камеры сохраняет позицию даже в последние мгновения броска.
   dirty=true;buttons()
  }
  function jump(t,stop=true){
   if(!clip)return;
-  at=clamp(t,clip.start,clip.end);pause(stop)
+  const wasDone=at===clip.end;
+  at=clamp(t,clip.start,clip.end);
+  if(paused!==stop||wasDone!==(at===clip.end))pause(stop);else dirty=true
  }
  function cycle(){
   if(!clip)return;
@@ -122,14 +132,47 @@ Rink.replay=(()=>{
   else if(code==='ArrowDown'||code==='ArrowUp')cycle();
   else if(code==='Comma'||code==='Period')jump(at+(code==='Period'?1:-1))
  }
- function pad(press){
-  if(cut||!clip)return;
-  if(press(0)||press(1))finish();
-  else if(press(2)||press(9))pause();
+ // Управление повтором не меняет назначения кнопок на льду. Стики
+ // после гола, переключения устройства и переподключения ждут нейтрали.
+ let cameraReady=false,seekReady=false,holdDir=0,heldSince=0,lastPoll=0;
+ function resetPad(){
+  cameraReady=seekReady=false;holdDir=0
+ }
+ function pad(press,lx=0,ly=0,rx=0,lt=0,rt=0,now=0){
+  if(!clip)return;
+  // Не переносим наклон или нажатия с игры через заставку.
+  if(cut||v.device!=='pad'){
+   cameraReady=Math.abs(lx)<.31;
+   seekReady=Math.max(Math.abs(rx),lt,rt)<.12;holdDir=0;return
+  }
+  const amount=rt>.16||lt>.16?rt-lt:rx;
+  if(Math.abs(lx)<.31)cameraReady=true;
+  const step=cameraReady&&Math.abs(lx)>.57&&Math.abs(lx)>Math.abs(ly)?Math.sign(lx):0;
+  if(step)cameraReady=false;
+  if(Math.max(Math.abs(rx),lt,rt)<.12){holdDir=0;seekReady=true}
+  if(press(1))finish();
+  else if(press(0)||press(9))pause();
   else if(press(3))jump(clip.start,false);
-  else if(press(14))change(-1);else if(press(15))change(1);
-  else if(press(4)||press(5))jump(at+(press(5)?1:-1)*(paused?1:30));
-  else if(press(12))cycle();else if(press(13))jump(clip.tick)
+  else if(press(4)||press(14))change(-1);
+  else if(press(5)||press(15))change(1);
+  else if(press(2)||press(12))cycle();
+  else if(press(13))jump(clip.tick);
+  else if(step)change(step);
+  else if(seekReady&&Math.abs(amount)>.16){
+   // Лёгкое нажатие даёт один такт. При удержании дальность зависит
+   // от отклонения и времени, а не от частоты обновления экрана.
+   const dir=Math.sign(amount);
+   if(dir!==holdDir){
+    holdDir=dir;heldSince=lastPoll=now;jump(Math.round(at)+dir)
+   }else if(now-heldSince>155){
+    const ms=clamp(now-Math.max(lastPoll,heldSince+155),0,80);
+    lastPoll=now;
+    const rate=(.12+2.55*amount*amount)*(.32+.68*ramp((now-heldSince-180)/480));
+    const t=clamp(at+dir*rate*ms/(1000*dt),clip.start,clip.end);
+    if(t!==at)jump(t)
+   }
+  }else return;
+  if(holdDir&&(press(0)||press(3)||press(9)||press(13)))resetPad()
  }
  $('rpExit').onclick=finish;
  $('rpPause').onclick=()=>pause();
@@ -156,10 +199,12 @@ Rink.replay=(()=>{
   if(dirty||size!==v.w+'x'+v.h)paint()
  }
  function paint(){
+  if(angles[index]==='eye')eyePlan();
   const q=tape.sample(at);
   if(!q){pause(true);return}
   const lens=camera(q,angles[index]);
-  if(angles[index]==='eye'&&q.goalie)q.keepers.splice(q.keepers.indexOf(q.goalie),1);
+  root.classList.toggle('throughMask',lens.mask);
+  if(lens.mask)q.keepers.splice(q.keepers.indexOf(q.goalie),1);
   Rink.camera.replayFrame(lens,q);
   const t=remaining();
   if(!scrub)seek.value=at;
@@ -172,6 +217,56 @@ Rink.replay=(()=>{
 
  // Одна мировая система координат. Ракурсы не трогают профили камеры
  // или матрицу, по которой в следующем розыгрыше пересчитывается ввод.
+ // Составляем монтаж один раз при первом выборе. Считываем из записи только
+ // шайбу и вратаря. План не зависит от того, в какую сторону идёт перемотка.
+ function eyePlan(){
+  if(clip.overhead)return;
+  const d=dir(clip.team),spans=clip.overhead=[];
+  // Оставляем время на сам бросок, но не смотрим сквозь собственные щитки.
+  // Соседние добивания склеиваем, чтобы камера не мигала при каждом касании.
+  const add=(start,end)=>{
+   const last=spans.at(-1);
+   if(last&&start-last[1]<.55/dt)last[1]=Math.max(last[1],end);
+   else spans.push([start,end])
+  };
+  for(let t=clip.start;t<clip.tick;t+=3){
+   const q=tape.sample(t,true),g=q.goalie;
+   if(!g){add(t-3,t+3);continue}
+   const along=(g.y-q.p.y)*d/FT,across=(g.x-q.p.x)/FT;
+   if(along<2.8||Math.hypot(along,across)<4.4){
+    add(t-3,t+23)
+   }
+  }
+  add(clip.tick-4,clip.end);
+  // Стык на последнем подлёте подбираем с точностью до такта.
+  const last=spans.at(-1);
+  if(last[0]>clip.tick-21){
+   let t=clip.tick;
+   for(;t>Math.max(clip.start,clip.tick-21);t--){
+    const q=tape.sample(t,true),g=q.goalie;
+    if(g&&(g.y-q.p.y)*d>FT*3.9)break
+   }
+   last[0]=Math.min(clip.tick-4,t+1)
+  }
+ }
+ // Ракурс следует за головой вратаря. Поворот к шайбе сохраняет фокусное расстояние.
+ function helmet(q,W,H,center,room,d){
+  const g=q.goalie,u=Rink.geo.keeperUnit/FT;
+  const ex=g.x/FT+(g.lean*7+g.slide*g.drop*4+11*Math.cos(g.body))*u;
+  const ey=g.y/FT+11*Math.sin(g.body)*u;
+  const eye=(52-13.4*g.drop)*u;
+  const x=(ex-q.focusX/FT)*d,y=(ey-q.focusY/FT)*d;
+  const pan=Math.atan2(x,Math.max(5.5,y));
+  const yaw=(d<0?Math.PI:0)+pan;
+  const sinY=Math.sin(yaw),cosY=Math.cos(yaw);
+  const tilt=Math.atan2(eye,clamp(Math.hypot(x,y),5.5,18));
+  const Y=Math.sin(tilt),Z=Math.cos(tilt),radius=eye/Y;
+  const focal=Math.min(W*.82,room*.98);
+  return {W,H,k:focal/radius,Y,Z,sinY,cosY,worldX:ex-sinY*radius*Z,worldY:ey-cosY*radius*Z,
+   cx:W*.5,cy:center+room*.085,invD:1/radius,D_clip:radius*.8,camX:ex,camY:ey,
+   sideCam:Math.abs(sinY)>.72,wide:false,markerMode:'off',replay:true,mask:true,age:q.age,cheering:-1}
+ }
+ const aboveGoal=()=>clip.overhead.some(([a,b])=>at>=a&&at<=b);
  function camera(q,id){
   const W=1080*v.w/v.h,H=1080,short=v.h<=500;
   const top=(short?49:62)*H/v.h,bottom=(short?100:v.touch?135:158)*H/v.h;
@@ -180,7 +275,6 @@ Rink.replay=(()=>{
   const fx=px+clamp(q.focusX/FT-px,-8,8),fy=py+clamp(q.focusY/FT-py,-8,8);
   const distance=Math.hypot(fx,fy-gy);
   const close=1-ramp((distance-4)/31);
-  const kMax=Math.min(W/13,room/11);
   let worldX=px,worldY=py,cx=W/2,cy=center+room*.075;
   let yaw=0,tilt=31,invD=1/95,k=Math.min(W/45,room/29),wide=false;
   if(id==='main'){
@@ -198,24 +292,12 @@ Rink.replay=(()=>{
    worldX=fx*(1-.65*close);worldY=mix(fy,gy-d*4,close*.8);
    k=mix(Math.min(W/38,room/29),Math.min(W/20,room/17),close)
   }else if(id==='eye'){
-   // Точка у маски. При пролёте за спину взгляд опускается на линию ворот.
-   const g=q.goalie,maskX=(g?.x??0)/FT,maskY=(g?.y??gy*FT)/FT;
-   // Вратарь мог далеко выкатиться навстречу. Когда шайба минует
-   // маску, отводим объектив к створу, иначе шайба уйдёт за камеру.
-   const trail=Math.max(1-ramp(((maskY-fy)*d-1)/7),1-ramp((remaining()-.015)/.16));
-   const ex=mix(maskX,0,trail),ey=mix(maskY,gy+d*1.1,trail);
-   const dist=Math.hypot(fx-ex,fy-ey);
-   const last=Math.max(trail,1-ramp((dist-3)/6));
-   const eye=mix(5.45-1.6*(g?.drop||0),9.2,last);
-   const across=(ex-fx)*d,along=(ey-fy)*d;
-   yaw=(d<0?Math.PI:0)+Math.atan2(across,Math.max(4,along))*(1-last);
-   const ground=mix(Math.max(1.8,dist),1.1,trail);
-   tilt=Math.atan2(eye,ground)*180/Math.PI;
-   const radius=Math.hypot(ground,eye);
-   invD=1/radius;
-   worldX=ex-Math.sin(yaw)*ground;worldY=ey-Math.cos(yaw)*ground;
-   k=Math.min(kMax,Math.min(W*.78,room*.92)/radius);
-   cy=center+room*(.13-.17*last)
+   // Монтажная склейка на отдельную камеру над линией. Оставляем
+   // в кадре и вратаря, и створ. Без вращения на последних кадрах.
+   if(q.goalie&&!aboveGoal())return helmet(q,W,H,center,room,d);
+   yaw=d<0?Math.PI:0;tilt=78;invD=1/42;
+   worldX=0;worldY=gy-d*2.35;cy=center;
+   k=Math.min(W/10.5,room/13.5)
   }else if(id==='star'){
    const m=q.author;
    yaw=Math.PI/2+.49*d;tilt=22+close*9;invD=1/72;
@@ -232,7 +314,7 @@ Rink.replay=(()=>{
   const Y=Math.sin(angle),Z=Math.cos(angle),dist=invD?Z/invD:0;
   const f={W,H,k,Y,Z,sinY,cosY,worldX,worldY,cx,cy,invD,D_clip:invD?.8/invD:1e9,
    sideCam:id==='main'?clip.side:Math.abs(sinY)>.72,wide,markerMode:'off',camX:worldX+dist*sinY,camY:worldY+dist*cosY,
-   replay:true,mask:id==='eye',age:q.age,cheering:at>=clip.tick?clip.team:-1};
+   replay:true,mask:false,age:q.age,cheering:at>=clip.tick?clip.team:-1};
   // В финале броска оставляем между панелями весь створ и шайбу.
   // Все точки считаются в той же проекции, что лёд и модели.
   let lo=Infinity,hi=-Infinity,up=Infinity,down=-Infinity;
@@ -244,8 +326,9 @@ Rink.replay=(()=>{
   }
   include(px,py,q.p.z/FT);
   const nose=lo,height=up;
-  const final=1-ramp((remaining()-.015)/.14);
+  const final=id==='eye'?1:1-ramp((remaining()-.015)/.14);
   if(final>0){
+   if(id==='eye'&&q.goalie)include(q.goalie.x/FT,q.goalie.y/FT,5);
    const a=Rink.N/FT,h=Rink.flight.barZ/FT;
    for(const x of [-a,a]){
     include(x,gy,0);include(x,gy,h);
@@ -276,6 +359,6 @@ Rink.replay=(()=>{
   c.restore()
  }
  return {open,finish,frame,reveal,pause,change,jump,key,pad,highlight,
-  get transitioning(){return !!cut},
+  resetPad,get transitioning(){return !!cut},
   get active(){return !!clip},get paused(){return paused},get angle(){return angles[index]},get tick(){return at}}
 })();

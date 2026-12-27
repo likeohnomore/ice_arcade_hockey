@@ -716,7 +716,7 @@ function mobileHelp(fromPause=false,category=0){
 }
 
 function pauseGame(){
- if(Rink.replay?.active){Rink.replay.pause(true);return}
+ if(Rink.replay?.active){Rink.replay.resetPad();Rink.replay.pause(true);return}
  if(Rink.post.focus)return Rink.post.finish();
  if(view.screen==='play')Rink.design.resetPause();
  Rink.motion.reset();

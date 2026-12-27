@@ -29,7 +29,7 @@ function showDevice(p){
 }
 function disconnect(){
  if(active===null)return;
- samples.delete(active);active=null;padMenu.reset();Rink.bind.cancel();showDevice(null);
+ Rink.replay?.resetPad();samples.delete(active);active=null;padMenu.reset();Rink.bind.cancel();showDevice(null);
  if(view.device==='pad'){
   if(view.screen==='play')ui.pauseGame();
   controls.device('keyboard');ui.clearInput()
@@ -368,7 +368,7 @@ function poll(now){
  if(!p){samples=current;return}
  if(active!==p.index){
   if(active!==null&&view.screen==='play'&&view.device==='pad')ui.clearInput();
-  active=p.index;showDevice(p)
+  Rink.replay?.resetPad();active=p.index;showDevice(p)
  }
  const b=current.get(active);
  const previous=samples.get(active)||[];samples=current;
@@ -389,12 +389,14 @@ function poll(now){
  }
  if(view.screen!=='play'&&view.device!=='pad')padMenu.reset();
  if(view.device!=='pad'&&(b.some((v,i)=>press(i))||Math.hypot(lx,ly)>.48||Math.hypot(rx,ry)>.48))controls.device('pad');
+ if(Rink.replay?.active||Rink.replay?.transitioning){
+  // Даже если игрок пользовался мышью, учитываем нейтральное положение стиков.
+  // Первое состояние после подключения не считается нажатием.
+  if(previous.length)Rink.replay.pad(press,lx,ly,rx,
+   p.buttons[6]?.value||(b[6]?1:0),p.buttons[7]?.value||(b[7]?1:0),now);
+  return
+ }
  if(view.device==='pad'){
-  if(Rink.replay?.active||Rink.replay?.transitioning){
-   // Первое состояние после подключения запоминаем, удержание не считается нажатием.
-   if(previous.length)Rink.replay.pad(press);
-   return
-  }
   if(view.screen==='scrum'&&Rink.scrumPanel.pad(press))return;
   if(view.screen!=='play'){
    padMenu.poll(b,lx,ly,press,now);

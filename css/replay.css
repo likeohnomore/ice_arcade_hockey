@@ -99,3 +99,35 @@
 #replay.done #rpExit{background:var(--rp-mint);color:#082e38;border-color:#a1fff1}
 #replay.done #rpExit b{color:#082e38}
 #replay.done #rpPause{background:#1b3d5c;color:var(--rp-mint)}
+
+/* На геймпаде назначение видно на самой кнопке. */
+.rpKey:empty{display:none}
+#replay.padReplay .rpBottom{width:min(100%,630px)}
+#replay.padReplay .rpControls>button{width:77px;display:flex;align-items:center;justify-content:center;gap:7px}
+#replay.padReplay #rpSpeed{width:97px}
+#replay.padReplay #rpPrev,#replay.padReplay #rpNext{font:800 13px/1 'Segoe UI',system-ui,sans-serif}
+#replay.padReplay .rpKey{display:inline-grid;place-items:center;min-width:22px;height:22px;border:1.6px solid currentColor;border-radius:50%;font:800 14px/1 'Segoe UI',system-ui,sans-serif}
+#replay.padReplay #rpKeys{font-size:12px;font-weight:650;word-spacing:1px;color:#d0e1ee}
+#replay.padReplay #rpExit b{display:none}
+#replay.padReplay #rpFirstKey{color:#ffda83}
+#replay.padReplay #rpRateKey{color:#a1d3ff}
+@media(max-width:540px){
+ #replay.padReplay .rpControls>button{width:41px;flex-direction:column;gap:1px}
+ #replay.padReplay #rpSpeed{width:49px}
+ #replay.padReplay .rpControls svg{height:16px}
+ #replay.padReplay .rpKey{font-size:12px;min-width:17px;height:17px}
+ #replay.padReplay #rpKeys{font-size:10px;word-spacing:0}
+ #replay.padReplay #rpPrev,#replay.padReplay #rpNext{font-size:11px;width:26px}
+}
+@media(max-height:500px) and (min-width:541px){
+ #replay.padReplay .rpBottom{width:min(100%,520px)}
+ #replay.padReplay .rpControls>button{width:56px}
+ #replay.padReplay #rpSpeed{width:82px}
+}
+
+/* Силуэт решётки виден только на периферии обзора от маски. */
+.rpVisor{display:none;position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse 66% 80% at 50% 46%,transparent 61%,#03192f22 76%,#020e20c9)}
+.throughMask .rpVisor{display:block}
+.rpVisor svg{width:100%;height:100%;opacity:.48;filter:blur(1.6px)}
+@media(orientation:portrait){.rpVisor svg{opacity:.42;filter:blur(1px)}}

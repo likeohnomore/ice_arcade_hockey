@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 06.07a</title>
+<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 06.07b</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Лёд">
@@ -12,7 +12,7 @@
 <meta name="description" content="Аркадный хоккей 5 на 5 и 3 на 3. Выбери команды из 32 клубов, изучи составы и выходи на лёд.">
 <meta name="theme-color" content="#06162d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23071730'/%3E%3Cg transform='translate(12 4) skewX(-12)'%3E%3Cpath fill='%23ff4838' d='M3 0h7v6H3zM14 0h7v6h-7z'/%3E%3Cpath fill='%23effcff' d='M0 9h23v6H8v3h12v5H8v3h15v6H0z'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="version" content="Rev 06.07a">
+<meta name="version" content="Rev 06.07b">
 <link href="css/rink.css" rel="stylesheet">
 <link href="css/lens.css" rel="stylesheet">
 <link href="css/kits.css" rel="stylesheet">
@@ -45,7 +45,7 @@
    <use href="#dots" fill="#ff4939"/>
   </g>
  </svg>
-</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">АЛЬФА   /   REV 06.07a</small></div></header>
+</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">АЛЬФА   /   REV 06.07b</small></div></header>
  <nav aria-label="Главное меню">
   <button data-front="playA" aria-pressed="true">Игра</button>
   <button data-front="settingsA" aria-pressed="false">Параметры</button>
@@ -125,9 +125,25 @@
  </div>
 </div>
 <section id="replay" hidden aria-label="Повтор гола">
- <div class="rpTop">
+ <div class="rpVisor" aria-hidden="true">
+   <svg viewBox="0 0 1000 600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+     <linearGradient id="rpWire" x2="1" y2=".04">
+      <stop stop-color="#03152a"/><stop offset=".24" stop-color="#263d52"/><stop offset=".41" stop-color="#a5becb"/><stop offset=".65" stop-color="#405869"/><stop offset="1" stop-color="#091d33"/>
+     </linearGradient>
+     <g id="rpRails" fill="none" stroke-linecap="round">
+      <path d="M88 -12 Q-20 240 110 612 M-26 82 Q104 242 28 620" stroke="#04121d" stroke-width="9"/>
+      <path d="M88 -12 Q-20 240 110 612 M-26 82 Q104 242 28 620" stroke="url(#rpWire)" stroke-width="6"/>
+      <path d="M-5 245 Q35 215 58 194 M-5 455 Q40 416 59 398" stroke="#1b2c3e" stroke-width="7"/>
+      <path d="M-5 243 Q35 213 58 192 M-5 453 Q40 414 59 396" stroke="#9eb6c4" stroke-width="2"/>
+     </g>
+    </defs>
+    <use href="#rpRails"/><use href="#rpRails" transform="translate(1000 0) scale(-1 1)"/>
+   </svg>
+  </div>
+  <div class="rpTop">
   <div class="rpBug"><strong><i></i>ПОВТОР</strong><span id="rpTeam"></span><b id="rpScore"></b></div>
-  <button type="button" id="rpExit">В матч <b>››</b></button>
+  <button type="button" id="rpExit"><span class="rpKey" id="rpExitKey"></span>В матч <b>››</b></button>
  </div>
  <div class="rpBottom">
   <div class="rpInfo"><span id="rpCredit"></span><strong id="rpMoment"></strong></div>
@@ -136,10 +152,10 @@
    <button id="rpLine" type="button" aria-label="Точный момент гола" title="Точный момент гола"></button>
   </div>
   <div class="rpControls">
-   <button id="rpAgain" type="button" aria-label="Смотреть атаку с начала" title="С начала атаки"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
-   <button id="rpPause" type="button" aria-label="Пауза повтора"><svg viewBox="0 0 24 24"><path id="rpGlyph" d="M8 5v14m8-14v14"/></svg></button>
+   <button id="rpAgain" type="button" aria-label="Смотреть атаку с начала" title="С начала атаки"><span class="rpKey" id="rpFirstKey"></span><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+   <button id="rpPause" type="button" aria-label="Пауза повтора"><span class="rpKey" id="rpPlayKey"></span><svg viewBox="0 0 24 24"><path id="rpGlyph" d="M8 5v14m8-14v14"/></svg></button>
    <div class="rpAngles"><button id="rpPrev" type="button" aria-label="Предыдущий ракурс">‹</button><button type="button" id="rpCamera" title="Сменить ракурс"></button><button type="button" id="rpNext" aria-label="Следующий ракурс">›</button></div>
-   <button id="rpSpeed" type="button" aria-label="Скорость повтора">Авто</button>
+   <button id="rpSpeed" type="button" aria-label="Скорость повтора"><span class="rpKey" id="rpRateKey"></span><span id="rpSpeedText">Авто</span></button>
   </div>
   <div id="rpKeys"></div>
  </div>

@@ -112,7 +112,7 @@ Rink.tape=(()=>{
  }
  const cast=Array.from({length:slots},()=>({stick:{},fall:{},bump:{},skill:{},i:0}));
  const frame={men:[],keepers:[],p:{}};
- function sample(t){
+ function sample(t,keeperOnly=false){
   if(!clip)return null;
   const ids=clip.indices;
   t=clamp(t,clip.start,clip.end);
@@ -129,6 +129,7 @@ Rink.tape=(()=>{
   frame.uniform=clip.kits;frame.men.length=frame.keepers.length=0;frame.author=frame.goalie=null;
   for(let i=0;i<data[a+3];i++){
    const m=cast[i],j=a+header+i*width;
+   if(keeperOnly&&(!data[j+2]||data[j]===clip.team))continue;
    let next=b+header+i*width;
    if(i>=data[b+3]||data[next]!==data[j]||data[next+1]!==data[j+1]||data[next+2]!==data[j+2]||
     Math.abs(data[next+3]-data[j+3])+Math.abs(data[next+4]-data[j+4])>72)next=j;
@@ -141,6 +142,7 @@ Rink.tape=(()=>{
   const p=frame.p,f=t-l;
   p.x=mix(disc[u+1],disc[r+1],f);p.y=mix(disc[u+2],disc[r+2],f);p.z=mix(disc[u+3],disc[r+3],f);
   p.shot=disc[u+4]===2;p.holder=disc[u+4]===1;
+  if(keeperOnly)return frame;
   // Симметричное окно сглаживает панораму даже при перемотке назад.
   // Шайба и метка при этом остаются в исходных координатах.
   let x=0,y=0,total=0;
