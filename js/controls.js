@@ -13,7 +13,7 @@ function device(name){
   document.body.classList.toggle('gamepad',name==='pad');
  }
  view.touch=name==='touch';
- $('pad').hidden=!view.touch||view.screen!=='play'||view.demonstrating||Rink.post.active
+ $('pad').hidden=!view.touch||view.screen!=='play'||view.demonstrating||Rink.post.active||!!Rink.broadcast?.active
 }
 function setAim(x=0,y=0,goalX=null){
  keys.aimX=x;keys.aimY=y;keys.goalX=goalX
@@ -199,6 +199,12 @@ function releaseShot(cancel=false,touch=false,stamp,action='shoot'){
  else actions.actionUp(stamp)
 }
 addEventListener('keydown',e=>{
+ if(Rink.broadcast?.active){
+  if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
+  e.preventDefault();
+  if(!e.repeat&&['Space','Escape','Enter'].includes(e.code))Rink.broadcast.skip();
+  return
+ }
  if(Rink.replay?.active||Rink.replay?.transitioning){
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
   if(e.code==='Enter'&&!e.repeat&&e.target?.tagName==='BUTTON'&&!Rink.replay.transitioning)return;
@@ -231,7 +237,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(!Rink.main.deviceTest)release(e.code,false,e.timeStamp)});
 function initPad(e){
  if(Rink.main.deviceTest)return;
- if(view.screen==='bindings'||view.screen==='lens'||Rink.replay?.active||Rink.replay?.transitioning)return;
+ if(Rink.broadcast?.active||view.screen==='bindings'||view.screen==='lens'||Rink.replay?.active||Rink.replay?.transitioning)return;
  const was=view.touch;device(e.pointerType==='touch'?'touch':'keyboard');
  if(was!==view.touch)lens.updateCam(1)
 }

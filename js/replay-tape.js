@@ -7,18 +7,19 @@ Rink.tape=(()=>{
  const ticks=capacity*stride,discWidth=5,preRoll=6,tailTicks=36;
  let data,disc,head=0,count=0,stamp=-1,serial,events,goal=null,clip=null;
  const key='led.replay.v1';
- let enabled=!v.reduce;
+ let preference=!v.reduce;
+ const enabled=()=>preference&&Rink.broadcast?.mode!=='arcade';
  try{
   const x=Rink.storage.getItem(key);
-  if(x==='on'||x==='off')enabled=x==='on'
+  if(x==='on'||x==='off')preference=x==='on'
  }catch{}
  function reset(){
   count=head=0;stamp=-1;serial=s.serial;events=s.events;goal=clip=null;
-  if(!enabled||s.aiOnly||s.mode!=='match')data=disc=null
+  if(!enabled()||s.aiOnly||s.mode!=='match')data=disc=null
  }
  function set(on){
-  enabled=!!on;reset();
-  try{Rink.storage.setItem(key,enabled?'on':'off');return true}catch{return false}
+  preference=!!on;reset();
+  try{Rink.storage.setItem(key,preference?'on':'off');return true}catch{return false}
  }
  function write(m,j){
   const a=data;
@@ -48,7 +49,7 @@ Rink.tape=(()=>{
   a[j+45]=m.drawLock>0&&!m.i?1:0
  }
  function record(crossing=false,after=false){
-  if(!enabled||!post.enabled()||s.men.length+s.keepers.length>slots)return;
+  if(!enabled()||!post.enabled()||s.men.length+s.keepers.length>slots)return;
   if(serial!==s.serial||events!==s.events||stamp>=0&&(s.tick<stamp||s.tick>stamp+1))reset();
   if(!data){data=new Float32Array(size*capacity);disc=new Float64Array(ticks*discWidth)}
   const t=s.tick,p=after?post.at(s.p):s.p,u=(t%ticks)*discWidth;
@@ -69,7 +70,7 @@ Rink.tape=(()=>{
  }
  // Точка целиком пересёкшей линию шайбы приходит из того же отрезка, что и решение судьи.
  function score(team,x,z){
-  if(!enabled||!post.enabled()||count===0||serial!==s.serial||events!==s.events||
+  if(!enabled()||!post.enabled()||count===0||serial!==s.serial||events!==s.events||
    stamp<s.tick-1||s.tick<stamp||s.men.length+s.keepers.length>slots)return;
   const last=s.p.last;
   goal={team,x,y:opp(team)+dir(team)*goalEdge,z,tick:s.tick,age:s.age,
@@ -154,7 +155,7 @@ Rink.tape=(()=>{
   frame.focusX=x/total;frame.focusY=y/total;
   return frame
  }
- return {reset,set,record,score,tail,sample,get enabled(){return enabled},get clip(){return clip},
+ return {reset,set,record,score,tail,sample,get enabled(){return enabled()},get preference(){return preference},get clip(){return clip},
   get pending(){return !!goal&&!clip?.played&&s.phase==='goal'&&s.tick>=goal.tick},
   get bytes(){return data?data.byteLength+disc.byteLength:0},get count(){return count}}
 })();

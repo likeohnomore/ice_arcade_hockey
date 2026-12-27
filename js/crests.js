@@ -178,5 +178,16 @@ Rink.crests=(()=>{
  function distance(a,b){
   return ((a>>16)-(b>>16))**2+((a>>8&255)-(b>>8&255))**2+((a&255)-(b&255))**2
  }
- return {symbol,badge,stamp}
+ // Крупные планы в эфире используют те же контуры, что меню клуба.
+ const paths=new Map();
+ function draw(c,k,x,y,size){
+  if(!paths.has(k.id))paths.set(k.id,marks[k.id].map(d=>new Path2D(d)));
+  c.save();c.translate(x-size/2,y-size/2);c.scale(size/100,size/100);c.lineJoin='round';
+  paths.get(k.id).forEach((p,i)=>{
+   c.fillStyle=Rink.kits.hex([k.ink,k.paper,k.trim,k.ink][i]);
+   if(i===0){c.strokeStyle=Rink.kits.hex(k.paper);c.lineWidth=7;c.stroke(p)}
+   c.fill(p,'evenodd')
+  });c.restore()
+ }
+ return {symbol,badge,stamp,draw}
 })();

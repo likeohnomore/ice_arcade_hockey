@@ -84,7 +84,7 @@ function stop(g,part){
  playSound('save');
  if(catchable){
   keys.crease=null;g.mode='hold';g.poke=0;g.hold=state.mode==='match'?.68:.85;
-  state.stats.catches[g.t]++;p.frozen=g;
+  state.stats.catches[g.t]++;p.frozen=g;g.coveredShot=!!onGoal;
   Rink.flight.floor(p);p.touchedBy=null;
   p.contacts.clear();p.deflected=false;p.putBack=false;
   p.vx=p.vy=p.loose=0;p.last=null;p.attempt=null;p.bounce=null;p.lastShot='';p.origin=null;

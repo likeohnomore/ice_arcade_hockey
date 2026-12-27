@@ -67,6 +67,11 @@ function loop(now){
  const scene=!test||test.arena||test.models;
  let trackRender=false,simStart=0,simMs=0,hudStart=0,hudMs=0;
  const ms=now-(last??now),elapsed=Math.max(0,Math.min(.08,ms/1000));last=now;
+ if(Rink.broadcast.active){
+  Rink.pad.poll(now);
+  if(Rink.broadcast.active)Rink.broadcast.frame(elapsed);
+  requestAnimationFrame(loop);return
+ }
  if(Rink.replay.active){
   Rink.pad.poll(now);
   if(Rink.replay.active)Rink.replay.frame(elapsed,due(now,Rink.quality.frameLimit));
@@ -88,6 +93,9 @@ function loop(now){
  if(!test)Rink.pad.poll(now);
  // Начало матча не наследует остаток такта заставки или предыдущей игры.
  if(clockMatch!==state.events){clockMatch=state.events;acc=0;live=false;motion.reset()}
+ if(!test&&view.screen==='play'&&state.phase==='ready'&&state.tick===0&&Rink.broadcast.intro()){
+  requestAnimationFrame(loop);return
+ }
  const running=view.screen==='play'||view.screen==='home';
  const paintGame=scene&&(due(now,running?Rink.quality.frameLimit:0)||Rink.replay.transitioning);
  const sampleCost=(paintGame||!scene)&&perf?.probe();
@@ -159,7 +167,8 @@ function loop(now){
  if(test)deviceTest.afterRender(now);
  if(view.screen==='scrum')Rink.scrumPanel.frame(elapsed);
  // Повтор начинается между полными кадрами, никогда внутри серии тактов.
- if(state.phase==='goal'&&state.stageTime<=.085)Rink.replay.open();
+ if(Rink.post.active&&!Rink.replay.transitioning&&view.screen==='play'&&!test)Rink.broadcast.stop();
+ if(!Rink.broadcast.active&&state.phase==='goal'&&state.stageTime<=.085)Rink.replay.open();
  if(Rink.replay.transitioning)Rink.replay.reveal(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }
@@ -168,6 +177,7 @@ if(!deviceTest&&!Rink.storage.offer()){
  if(globalThis.location?.hash==='#cup')Rink.cupPanel.preview();
  if(globalThis.location?.hash==='#kits')Rink.rosterPanel.studio();
 }
+if(!deviceTest&&globalThis.location?.hash==='#show')Rink.broadcast.preview();
 requestAnimationFrame(loop)
 
 })();

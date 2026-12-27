@@ -427,10 +427,11 @@ Rink.cupPanel=(()=>{
  }
  function finish(stats){
   if(!playing||s.phase!=='end')return;
+  const finalPair=C.entrants(cup).length===2;
   cup=C.advance(cup,s.clubs.map(c=>c.id),s.score,s.rules.otNumber,s.medical);
   lastReview=Rink.review.capture();
   leave();persist();
-  Rink.post.final(()=>{if(lastReview)Rink.design.result(lastReview,stats,null,()=>hub(stats));else hub(stats)})
+  Rink.post.final(()=>{if(lastReview)Rink.design.result(lastReview,stats,null,()=>hub(stats));else hub(stats)},finalPair)
  }
  load();refresh();
  $('cup').onclick=open;

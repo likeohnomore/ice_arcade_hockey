@@ -123,8 +123,9 @@ Rink.post=(()=>{
   if(p.z>0){p.vz-=h*193;p.z=Math.max(0,p.z+p.vz*h)}
  }
  // Результат и сетка уже сохранены. Откладываем только открытие экрана статистики.
- function final(done){
-  if(s.ot||v.reduce||!start('final',done)){done();return}
+ function final(done,cupFinal=false){
+  if(v.reduce||(s.ot&&!Rink.broadcast?.enabled())||!start('final',done)){done();return}
+  scene.cupFinal=cupFinal;
   v.screen='play';Rink.say('ФИНАЛЬНАЯ СИРЕНА',s.score.join('  :  '),2)
  }
  function finish(){
@@ -139,6 +140,7 @@ Rink.post=(()=>{
  function canSkip(){return scene&&v.screen==='play'&&!s.medical?.choice&&scene.age>=.12}
  function skip(){
   if(!canSkip()||Rink.replay?.active)return;
+  scene.dismissed=true;
   if(scene.done)return finish();
   // Проходим только оставшиеся такты остановки. Иначе изменятся возраст матча,
   // выбор соперника на точке и окно приёма первого нажатия.
@@ -150,6 +152,6 @@ Rink.post=(()=>{
   for(let i=0;i<limit&&scene===current&&(!replay||s.stageTime>.17);i++)Rink.match.tick(step,step,s.inputStamp);
   Rink.camera.updateCam(1);Rink.ui.showHUD()
  }
- return {enabled,start,clear,advance,at,final,finish,endStep,canSkip,skip,get active(){return !!scene},
+ return {enabled,start,clear,advance,at,final,finish,endStep,canSkip,skip,get active(){return !!scene},get shot(){return scene&&!scene.dismissed?scene:null},
   get focus(){return scene?.focus},get elapsed(){return scene?.age??0}}
 })();

@@ -76,7 +76,25 @@ const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.
 // Можно сыграть на выбранном профиле без включения замеров и без записи в Rink.storage.
 const quickProfile=globalThis.location?.search?.match(/^\?quality=(120|60)$/);
 quality.set(quickProfile?quickProfile[1]:testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
-let graphicsPaused=false,crowdOpen=false;
+let graphicsPaused=false,crowdOpen=false,presentationOpen=false;
+function presentationMenu(){
+ presentationOpen=true;
+ const air=Rink.broadcast;
+ const tips={
+  arcade:'Короткий накат после свистка. Без катсцен и записи повторов.',
+  standard:'Короткое празднование, один ТВ-повтор и победа команды.',
+  tv:'Выход команд, стартовые составы, сейвы, шоу в перерыве, празднования и серия повторов.'
+ };
+ panels('Подача матча','Режим можно изменить в паузе.'+(view.reduce?' Система ограничила анимацию. Автоматические сцены отключены.':'')+
+  (!Rink.tape.preference?' Повторы отключены в графике.':''),[
+  ...Object.entries(air.names).map(([id,name])=>[name+(air.mode===id?'  ✓':''),
+   ()=>{temporaryGraphics=!air.set(id);preferenceHint();closeGraphics()},
+   'airMode air-'+id+(air.mode===id?' activeLevel':''),tips[id]]),
+  ['Посмотреть шоу',()=>air.preview(),'airTry','Группа поддержки хозяев. Нажми ещё раз после выступления, чтобы увидеть второй номер.'],
+  ['Назад',closeGraphics,'muted']
+ ]);
+ $('panel').querySelector?.('.activeLevel')?.focus?.()
+}
 const crowdKey='led.crowd.v1',crowd=Rink.crowd;
 crowd.set(readPreference(crowdKey,crowd.names,null));
 function crowdMenu(){
@@ -100,6 +118,9 @@ function crowdMenu(){
 if(!quickProfile&&!testMode&&!Rink.main.deviceTest&&!Rink.main.perf)
  quality.setCap(readPreference(capKey,{'on':1,'off':1},'off')==='on');
 function closeGraphics(){
+ if(presentationOpen){
+  presentationOpen=false;graphicsMenu();$('panel').querySelector?.('.airEntry')?.focus?.();return
+ }
  if(crowdOpen){
   crowdOpen=false;graphicsMenu();$('panel').querySelector?.('.crowdEntry')?.focus?.();return
  }
@@ -120,10 +141,12 @@ function graphicsMenu(){
   ...(!Rink.main.deviceTest?[['Трибуны · '+crowd.names[crowd.choice],crowdMenu,'crowdEntry',
    'Болельщики и их реакции на игру.']]:[]),
   ...(!Rink.main.deviceTest&&!Rink.main.perf?[
+  ['Подача матча · '+Rink.broadcast.names[Rink.broadcast.mode],presentationMenu,'airEntry','Катсцены, празднования и шоу в перерывах.'],
   ['Повторы голов · '+(Rink.tape.enabled?'Вкл':'Выкл'),()=>{
+   if(Rink.broadcast.mode==='arcade'){presentationMenu();return}
    temporaryGraphics=!Rink.tape.set(!Rink.tape.enabled);preferenceHint();graphicsMenu();
    $('panel').querySelector?.('.replayEntry')?.focus?.()
-  },'replayEntry','После гола камеры сменяются по очереди. Ручной выбор ракурса или перемотка остановит смену камер. Для выхода нажми «В матч». При выключении запись останавливается.'],
+  },'replayEntry',Rink.broadcast.mode==='arcade'?'Для повторов выбери стандартную или телевизионную подачу.':(Rink.broadcast.mode==='tv'?'Серия ракурсов. ':'Один ТВ-повтор. ')+'Для выхода нажми «В матч». При выключении запись останавливается.'],
   [quality.capped?'Лимит 60 кадров/с · Вкл':'Лимит 60 кадров/с · Выкл',()=>{
    quality.setCap(!quality.capped);temporaryGraphics=!remember(capKey,quality.capped?'on':'off');
    preferenceHint();closeGraphics()
@@ -269,7 +292,7 @@ function teamMenu(pause=false){
 $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
- if(e.ctrlKey||e.altKey||e.metaKey||e.target?.tagName==='INPUT')return;
+ if(Rink.broadcast?.active||e.ctrlKey||e.altKey||e.metaKey||e.target?.tagName==='INPUT')return;
  if(['home','drills','pause','end','review','catalog','guideA','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','ruleConfirm','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
   const root=$(view.screen==='home'?'home':'panel');
   if(view.screen==='home'&&!$('playA').hidden&&e.code==='Enter'&&document.activeElement===document.body&&!e.repeat){
@@ -716,6 +739,7 @@ function mobileHelp(fromPause=false,category=0){
 }
 
 function pauseGame(){
+ if(Rink.broadcast?.active){Rink.broadcast.suspend();return}
  if(Rink.replay?.active){Rink.replay.resetPad();Rink.replay.pause(true);return}
  if(Rink.post.focus)return Rink.post.finish();
  if(view.screen==='play')Rink.design.resetPause();
