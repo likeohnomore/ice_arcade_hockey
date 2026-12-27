@@ -298,7 +298,7 @@ function touchMode(){
  if(state.dekeDrill?.mate&&state.dekeDrill.mate===p.holder||state.dekeDrill&&p.target===state.dekeDrill.mate)return 'wait';
  if(state.creaseDrill?.done||state.checkDrill?.kind||state.boardDrill?.finished)return 'wait';
  if(state.penaltyShot)return !state.penaltyShot.t&&phase==='live'&&p.holder===user?'solo':'wait';
- if(phase==='ready')return 'ready';
+ if(phase==='ready'||view.touch&&state.draw?.released&&!state.draw.done&&state.age-state.draw.at<=.19)return 'ready';
  if(mode==='free')return 'free';
  if(phase!=='live'||p.frozen)return 'wait';
  if(p.thread&&!p.holder&&p.thread.owner===user&&!p.deflected)return 'wait';
@@ -343,11 +343,11 @@ function casualAction(action,button=-1,stamp){
 }
 $('pass').onpointerdown=e=>{
  if(view.screen!=='play'||view.passID!==null)return;e.preventDefault();view.passID=e.pointerId;$('pass').setPointerCapture(e.pointerId);
- view.shotGesture=null;casualAction('pass',-1,e.timeStamp)
+ casualAction('pass',-1,e.timeStamp)
 };
 $('pass').onpointerup=$('pass').onpointercancel=$('pass').onlostpointercapture=e=>{
  if(view.passID!==e.pointerId)return;
- if(e.type==='pointercancel'&&keys.crease?.team===1)keys.crease=null;
+ if(e.type!=='pointerup'&&keys.crease?.team===1)keys.crease=null;
  const cancel=e.type==='pointercancel'||e.type==='lostpointercapture';
  if(state.mode==='match')Rink.defense.finish('pass',cancel,e.timeStamp);
  else Rink.defense.release(cancel);
@@ -356,31 +356,14 @@ $('pass').onpointerup=$('pass').onpointercancel=$('pass').onlostpointercapture=e
 $('main').onpointerdown=e=>{
  if(view.screen!=='play'||view.buttonID!==null)return;e.preventDefault();view.buttonID=e.pointerId;$('main').setPointerCapture(view.buttonID);
  casualAction('shoot',-1,e.timeStamp);
- view.shotGesture=Rink.bind.mobileDeke==='swipe'&&keys.held&&state.p.holder===state.user?
-  {x:e.clientX,y:e.clientY,time:e.timeStamp,player:state.user}:null
 };
-$('main').onpointermove=e=>{
- const g=view.shotGesture;
- if(!g||view.buttonID!==e.pointerId||e.timeStamp-g.time>260||!keys.held||state.p.holder!==g.player)return;
- const dx=e.clientX-g.x,dy=e.clientY-g.y;
- if(hyp(dx,dy)<38)return;
- const [x,y]=lens.inputVector(dx,dy),s=g.player;
- const side=-Math.sin(s.face)*x+Math.cos(s.face)*y;
- if(Math.abs(side)<.65*hyp(x,y))return;
- view.shotGesture=null;keys.held=false;actions.trick(Math.sign(side))
-};
-$('deke').onpointerdown=e=>{
- if(view.screen!=='play'||Rink.bind.mobileDeke!=='button'||state.p.holder!==state.user)return;
- e.preventDefault();$('deke').setPointerCapture(e.pointerId);keys.dekeButton=true;actions.trick()
-};
-$('deke').onpointerup=$('deke').onpointercancel=$('deke').onlostpointercapture=()=>{keys.dekeButton=false};
 $('main').onpointerup=e=>{
- if(e.pointerId!==view.buttonID)return;view.buttonID=null;view.shotGesture=null;
+ if(e.pointerId!==view.buttonID)return;view.buttonID=null;
  if(state.mode==='free')keys.run=!!view.boost;
  else releaseShot(false,true,e.timeStamp)
 };
 $('main').onpointercancel=$('main').onlostpointercapture=e=>{
- if(view.buttonID===e.pointerId){if(e.type==='pointercancel'&&keys.crease?.team===0)keys.crease=null;view.buttonID=null;view.shotGesture=null;keys.held=false;keys.quick=null;keys.run=!!view.boost}
+ if(view.buttonID===e.pointerId){if(keys.crease?.team===0)keys.crease=null;view.buttonID=null;keys.held=false;keys.quick=null;keys.run=!!view.boost}
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view.screen==='play')ui.pauseGame()});
 addEventListener('blur',()=>{if(view.screen==='play')ui.pauseGame()});

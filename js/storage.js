@@ -1,8 +1,8 @@
 // Старая игра и проба интерфейса остаются доступными по прежним адресам.
-// В 06.04 только читаем их слоты. Последующие записи идут в отдельную область.
+// В 06.04a только читаем их слоты. Последующие записи идут в отдельную область.
 'use strict';
 Rink.storage=(()=>{
- const prefix='led.0604.', last='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
+ const prefix='led.0604a.', last='led.0604.', earlier='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
  const match='led.match.save.0501',cup='led.cup.0502';
  const legacy=['0405','0404','0403','0402'].map(n=>'led.match.save.'+n);
  const groups=[
@@ -28,7 +28,7 @@ Rink.storage=(()=>{
   const current=read(prefix+key);
   if(current!==null||read(accepted))return current;
   if(read(last+'chosen'))return read(last+key);
-  return read(last+key)??raw('',key)??raw(study,key)
+  return read(last+key)??read(earlier+key)??(read(earlier+'chosen')?null:raw('',key)??raw(study,key))
  }
  function setItem(key,value){localStorage.setItem(prefix+key,value)}
  const pick=(fn,list=keys)=>Object.fromEntries(list.map(k=>[k,fn(k)]).filter(([,v])=>typeof v==='string'));
@@ -64,7 +64,7 @@ Rink.storage=(()=>{
  function snapshot(){
   const local=pick(k=>read(prefix+k)),base=pick(k=>raw('',k)),demo=pick(k=>raw(study,k));
   const backup=parse(read(previous))||{};
-  return {local,base,demo,backup,prior:pick(k=>read(last+k)),imported:read(last+'chosen'),chosen:read(accepted)}
+  return {local,base,demo,backup,prior:pick(k=>read(last+k)),older:pick(k=>read(earlier+k)),imported:read(last+'chosen'),combined:read(earlier+'chosen'),chosen:read(accepted)}
  }
  function choices(data){
   return groups.map(([title,list],i)=>{
@@ -77,9 +77,10 @@ Rink.storage=(()=>{
     if(desc)variants.push({label,value,desc})
    }
    if(list.some(k=>k in data.local))add('Текущая',pick(getItem,list));
-   add('06.02',data.prior);
-   // Если в 06.02 уже сделан выбор, не возвращаем завершённые матчи из архивов.
-   if(!data.imported||data.chosen){
+   add('06.04',data.prior);
+   if(!data.imported||data.chosen)add('06.02',data.older);
+   // Если в предыдущей игре уже сделан выбор, не возвращаем завершённые матчи из архивов.
+   if(!data.imported&&!data.combined||data.chosen){
     add('05.06f – 05.07a',data.base);
     add('06.01e',data.demo)
    }
@@ -158,7 +159,7 @@ Rink.storage=(()=>{
   let data,rows;
   try{
    data=snapshot();
-   if(!Object.keys(data.prior).length&&!Object.keys(data.base).length&&!Object.keys(data.demo).length&&!Object.keys(data.backup).length)return false;
+   if(!Object.keys(data.prior).length&&!Object.keys(data.older).length&&!Object.keys(data.base).length&&!Object.keys(data.demo).length&&!Object.keys(data.backup).length)return false;
    rows=choices(data)
   }catch{return false}
   if(!rows.length)return false;

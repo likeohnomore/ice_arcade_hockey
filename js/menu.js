@@ -104,7 +104,7 @@ Rink.design=(()=>{
   ];
   view.screen='guideA';$('home').hidden=true;
   exit=paused?ui.pauseGame:ui.lobby;
-  const options=mobile?[['Помощь при отборе и финты',()=>ui.mobileHelp(paused)]]:[['Настроить кнопки',()=>bind.show(paused,device,category)]];
+  const options=mobile?[['Настроить кнопки',()=>ui.mobileHelp(paused,category)]]:[['Настроить кнопки',()=>bind.show(paused,device,category)]];
   ui.panels('Управление',tabs('Устройство',['Телефон','Клавиатура','Геймпад'],devices.indexOf(device))+
     '<div class="subA">'+(casual?'Казуал':bind.selected(device)==='standard'?'Стандарт':'Моя схема')+'</div>'+
     tabs('Ситуация',['С шайбой','Без шайбы','Вбрасывание','Общее','У ворот'],category)+'<div id="commandsA"></div>',

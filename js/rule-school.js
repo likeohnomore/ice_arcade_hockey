@@ -98,7 +98,7 @@ Rink.ruleSchool=(()=>{
   const key=bind.hint,phone=v.touch;
   const attack=P.side?'вправо →':'вверх ↑',back=P.side?'влево ←':'вниз ↓';
   const shoot=phone?'«Бросок»':key('shoot'),pass=phone?'«Пас»':key('pass');
-  const hit=phone?'синюю кнопку':key('hit');
+  const hit=phone?'«Силовой»':key('hit');
   const text={
    entry:'Веди шайбу '+attack+' через синюю',
    return:out?'Сигнал снят · возвращайся '+attack:'Сначала выйди за синюю '+back,

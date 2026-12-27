@@ -271,7 +271,7 @@ function clearInput(){
  // Траектория уже выпущенной шайбы сохраняется в паузе.
  view.padFeedback=null;view.mouse=null;view.mouseButton=null;
  view.heldKeys.clear();clearKeys();view.buttonID=view.stickID=view.passID=null;
- view.shotGesture=null;view.rawMove=null;view.stickDistance=0;view.boost=view.padBoost=false;
+ view.rawMove=null;view.stickDistance=0;view.boost=view.padBoost=false;
  $('joy').classList.remove('boost');$('joy').style.cssText='';$('knob').style.transform=''
 }
 hooks.resetInput=clearInput;
@@ -326,14 +326,14 @@ function heightHUD(q){
  const pass=hint('pass'),shoot=hint('shoot'),again=view.touch?'↻':hint('repeat');
  const height=Math.round(state.p.z*30.48/Rink.geo.FT);
  $('hud').classList.add('practiceHit');$('pad').classList.remove('waiting');
- $('pad').classList.add('airLesson');
+ $('pad').classList.add('airLesson');$('pad').classList.remove('swapped');
  $('again').hidden=false;$('banner').hidden=true;$('status').hidden=false;
  $('clock').dataset.period='';$('clock').classList.remove('last');
  write($('clock'),(q.index+1)+' / 3  ·  '+q.title);
  write($('status'),q.done?q.result+'  ·  '+again+' дальше':!q.started?q.task:
   (q.choice?q.high:q.low)+'  ·  '+height+' см над льдом');
  $('status').classList.remove('below');
- $('pass').hidden=$('main').hidden=!stopped;$('deke').hidden=true;
+ $('pass').hidden=$('main').hidden=!stopped;
  $('main').classList.remove('charge','armed');$('pass').classList.remove('bank','holding','pursuit','checkChoice','armed');
  $('pass').dataset.label='';$('main').dataset.mode='height';$('main').dataset.label='';
  write($('pass'),q.low.toUpperCase());write($('main'),q.high.toUpperCase());
@@ -362,6 +362,11 @@ function showHUD(){
  Rink.kitPanel.hud(state.uniform);
  drillHelp.match=(state.uniform?'Твой клуб · '+Rink.kits.label(0):'Ты за красных')+'  •  Атака '+(Rink.profiles.side?'вправо →':'вверх ↑');
  const touchMode=Rink.controls.touchMode();
+ // Переставляем сами кнопки. Подпись, удержание и отпускание остаются у исходной команды.
+ if(view.touch){
+  const group=touchMode==='ready'?'draw':(touchMode==='defend'||touchMode==='block'||touchMode==='clear')?'defense':'attack';
+  $('pad').classList.toggle('swapped',touchMode!=='free'&&Rink.bind.isSwapped(group))
+ }
  const lesson=state.lesson,task=state.ruleDrill;
  if(state.dekeDrill?.done){Rink.dekeSchool.result(state.dekeDrill);return}
  if(task?.done){Rink.ruleSchool.result(task);return}
@@ -460,8 +465,6 @@ function showHUD(){
  hideB($('pass'),done||state.creaseDrill?.index===2||state.pin?.d===state.user||!!state.checkDrill?.kind||state.mode==='duel'||!!state.bank&&touchMode!=='bank'&&touchMode!=='bankAim');
  hideB($('main'),done||!!state.creaseDrill&&state.creaseDrill.index!==2||!!state.checkDrill||!!state.bank&&touchMode!=='attack');
  $('pass').classList.toggle('bank',touchMode==='bank'||touchMode==='quickBank');
- hideB($('deke'),done||!!state.creaseDrill||!!state.pin||!!state.checkDrill||!!state.bank&&touchMode!=='attack'||Rink.bind.mobileDeke!=='button'||!mine||state.phase!=='live');
- const disabledB=!!(!keys.dekeButton&&(state.user.dekeWait>0||keys.held));if($('deke').disabled!==disabledB)$('deke').disabled=disabledB;
  hideB($('keys'),view.touch||view.w<620||view.demonstrating);
  if(state.p.frozen){statusB.hidden=false;write(statusB,state.mode==='match'?state.eventText:'Вратарь поймал шайбу')}
  if(state.creaseDrill)creaseHUD(state.creaseDrill);
@@ -631,25 +634,40 @@ function toggleSound(){
  if(view.muted)audio.quiet();else{audio.unlock();playSound('pass')}
 }
 function help(fromPause=false){Rink.design.guide(fromPause)}
-function mobileHelp(fromPause=false){
+function mobileHelp(fromPause=false,category=0){
  view.screen='help';
 
  const phone='<p><b>Казуал · атака '+(Rink.profiles.side?'вправо':'вверх')+'.</b> Веди пальцем слева. Золотой край стика означает рывок. Нажми «Бросок» коротко для игры низом. Для верхового броска удерживай до «↑ верхом» и отпусти. На рывке можно попасть в перекладину или перебросить ворота.</p>'+
   '<p><b>Подкидка.</b> Когда на пути паса только крюк, появится синий пунктир и «Навес». Нажми эту же кнопку. Круг и тень показывают, где шайба находится над льдом.</p>'+
-  '<p><b>Вынос в матче.</b> В своей зоне коротко нажми красную кнопку. Без стика игрок ищет свободный борт, стик в сторону выбирает фланг. Для броска по воротам удерживай до надписи «Бросок» (0,23 с). После сейва остаётся быстрый вынос.</p>'+
-  '<p><b>Вбрасывание.</b> По сигналу «Сейчас!» нажми «Пас» для оттяжки назад. Чтобы сыграть на фланг, отклони стик поперёк площадки и нажми «Пас». Красная кнопка «Борьба» связывает клюшку соперника. Шайбу подбирает партнёр.</p>'+
+  '<p><b>Вынос в матче.</b> В своей зоне коротко нажми «Вынос». Без стика игрок ищет свободный борт, стик в сторону выбирает фланг. Для броска по воротам удерживай до надписи «Бросок» (0,23 с). После сейва остаётся быстрый вынос.</p>'+
+  '<p><b>Вбрасывание.</b> По сигналу «Сейчас!» нажми «Пас» для оттяжки назад. Чтобы сыграть на фланг, отклони стик поперёк площадки и нажми «Пас». Кнопка «Борьба» связывает клюшку соперника. Шайбу подбирает партнёр.</p>'+
   '<p><b>Умный пас.</b> Направь стик на партнёра и нажми «Пас». Если впереди свободно, движущийся партнёр получит пас на ход. Отпусти стик для автоматического выбора адресата.</p>'+
   '<p>'+drillHelp.trio+' Пока шайба в пути, смени направление для поправки или нажми бросок либо пас для игры в касание.</p>'+
   '<p><b>Проброс себе.</b> На фланге направь движение прямо к боковому борту. Как только появится ломаный пунктир, нажми пас. На телефоне кнопка сменит подпись на «Проброс». Держи направление до подбора. Отпусти стик или поверни к центру, чтобы прервать помощь. Вдоль борта и при выборе партнёра останется пас.</p>'+
   '<p><b>У борта.</b> Подставь плечо или спину сопернику, шайба уйдёт подальше от него. Прижали? Веди стик вдоль борта или отдай пас. В защите зайди со стороны центра и отведи стик от борта, чтобы отпустить соперника.</p>'+
-  '<p><b>В защите.</b> Коротко нажми синюю кнопку для силового. Удерживай 0,18 с для прессинга и продолжай держать для отбора клюшкой. Отпустишь — прессинг закончится. Красная кнопка меняет игрока. При броске у своих ворот синяя кнопка может включить блок.</p>'+
-  '<p><b>На пятаке.</b> Пока шайба летит, нажми «Добить» у чужих ворот или «Вынос» у своих. Команду выполнит первый игрок твоей команды, если он выиграет подбор. После подбора в защите можно сыграть в пас или нажать красную кнопку для выноса.</p>';
- const defense='<b>Помощь в защите</b><div class="bindOptions"><div id="mobileAssist" role="group" aria-label="Помощь в защите">'+
-  '<button data-mode="on">Вкл</button><button data-mode="off">Выкл</button></div></div><p id="assistTip"></p>';
+  '<p><b>В защите.</b> Коротко нажми «Силовой». Удерживай 0,18 с для прессинга и продолжай держать для отбора клюшкой. Отпустишь — прессинг закончится. Кнопка «Смена» меняет игрока. У своих ворот доступен «Блок».</p>'+
+  '<p><b>На пятаке.</b> Пока шайба летит, нажми «Добить» у чужих ворот или «Вынос» у своих. Команду выполнит первый игрок твоей команды, если он выиграет подбор. После подбора в защите можно сыграть в пас или нажать «Вынос».</p>';
+ const defense='<details><summary>Помощь в защите</summary><div class="bindOptions"><div id="mobileAssist" role="group" aria-label="Помощь в защите">'+
+  '<button data-mode="on">Вкл</button><button data-mode="off">Выкл</button></div></div><p id="assistTip"></p></details>';
  const gestures='<p><b>Финты на ходу.</b> Держи → для разгона. Качни ← и сразу верни → для обмана плечом. Если удержать ←, игрок просто сменит курс. В другом направлении тоже качни назад и вернись на курс. Для выбора стороны при движении вверх используй ↖ ↗ или ↗ ↖ даже за кругом. Если в «Школе финтов» включена прокидка, при подходящем положении она сработает вместо обмана плечом.</p>';
- const tips='<b>Дополнительный ввод</b><div class="bindOptions"><div id="mobileDeke" role="group" aria-label="Финт с шайбой">'+
-  '<button data-mode="off">Выкл</button><button data-mode="button">Кнопка</button><button data-mode="swipe">Свайп</button></div></div><p id="dekeTip"></p>';
- panels('Настройки телефона',defense+tips+'<details><summary>Все подсказки для телефона</summary>'+gestures+phone+'</details>',[['Назад',()=>Rink.design.guide(fromPause,'touch'),'hot']]);
+ const pairs=[['attack','С шайбой','Пас','Бросок'],['defense','Без шайбы','Силовой','Смена'],['draw','Вбрасывание','Пас','Борьба']];
+ const swaps='Нажми на строку, чтобы поменять кнопки местами.<div id="mobileSwap">'+
+  pairs.map(([key,title])=>'<button data-swap="'+key+'"><b>'+title+'</b><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg><span></span></button>').join('')+
+  '</div><div id="swapStatus" role="status"></div>';
+ panels('Кнопки телефона',swaps+defense+'<details><summary>Подсказки для телефона</summary>'+gestures+phone+'</details>',[['Назад',()=>Rink.design.guide(fromPause,'touch',category),'hot']]);
+ $('mobileSwap').querySelectorAll('button').forEach((el,i)=>{
+  const [key,title,a,b]=pairs[i],[blue,red]=el.querySelectorAll('span');
+  function paint(){
+   const swapped=Rink.bind.isSwapped(key);
+   write(blue,swapped?b:a);write(red,swapped?a:b);
+   el.setAttribute('aria-label',title+'. Синяя — '+blue.textContent+', красная — '+red.textContent+'. Поменять местами');
+  }
+  el.onclick=()=>{
+   const saved=Rink.bind.swapMobile(key);paint();
+   write($('swapStatus'),saved?'':'Настройка действует до закрытия страницы.')
+  };
+  paint()
+ });
  const assistButtons=$('mobileAssist').querySelectorAll('button');
  function showAssist(ok=true){
   const on=Rink.bind.mobileAssist;
@@ -659,14 +677,6 @@ function mobileHelp(fromPause=false){
  }
  for(const el of assistButtons)el.onclick=()=>showAssist(Rink.bind.setMobileAssist(el.dataset.mode==='on'));
  showAssist();
- const buttons=$('mobileDeke').querySelectorAll('button');
- function update(ok=true){
-  for(const el of buttons)el.setAttribute('aria-pressed',String(el.dataset.mode===Rink.bind.mobileDeke));
-  write($('dekeTip'),({off:'Только стик и две основные кнопки. Свайпы выключены.',button:'С шайбой появляется кнопка «Финт». Направление задаёт стик.',
-   swipe:'Быстро проведи от «Броска» поперёк движения хоккеиста. Для обычного броска просто нажми.'})[Rink.bind.mobileDeke]+(ok?'':' Настройка действует до закрытия страницы.'))
- }
- for(const el of buttons)el.onclick=()=>update(Rink.bind.setMobileDeke(el.dataset.mode));
- update()
 }
 
 function pauseGame(){if(view.screen==='play')Rink.design.resetPause();

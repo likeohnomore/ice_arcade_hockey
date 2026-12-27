@@ -180,7 +180,6 @@ Rink.rulePanel=(()=>{
   const show=q.wait<=0&&!q.t&&!q.launched;
   $('pad').hidden=!view.touch;
   $('main').hidden=!show;$('pass').hidden=true;
-  if(!show)$('deke').hidden=true;
   $('status').hidden=false;ui.write($('status'),q.wait>0?'Штрафной бросок · '+(q.t?'защищай ворота':'твой выход'):help);
   $('keys').hidden=view.touch||view.w<460;
   ui.write($('keys'),(view.device==='pad'?'Левый стик':'Направление')+(q.t?' · вратарь':' · движение      '+Rink.bind.hint('shoot')+' · бросок')+'      '+Rink.bind.hint('pause')+' · пауза')

@@ -45,7 +45,7 @@ Rink.bind=(()=>{
   finish:'Добивание',followSwitch:'Смена игрока',netSwitch:'Смена игрока',cover:'Блок / вынос',netPoke:'Тычок клюшкой',
   pause:'Пауза',repeat:'Повтор тренировки'};
  const actionName=a=>names[a];
- let glyph='auto',detected='xbox',mobileDeke='off',mobileAssist=true;
+ let glyph='auto',detected='xbox',mobileAssist=true;
  const glyphMode=()=>glyph==='auto'?detected:glyph;
  let current='pc',category=0,back,editing,testing=false,resetting=false,expires=0,writable=true;
  const copy=v=>JSON.parse(JSON.stringify(v));
@@ -102,7 +102,8 @@ Rink.bind=(()=>{
  const v3=read(key),saved=v3||read('led.input.v2'),old=read('led.input.v1');
  if(saved?.profiles?.legacy||old?.pc||old?.pad)presets.legacy=legacy;
  if(['xbox','ps'].includes(saved?.glyph))glyph=saved.glyph;
- if(['button','swipe'].includes(saved?.mobileDeke))mobileDeke=saved.mobileDeke;
+ const mobileSwap={attack:false,defense:false,draw:false};
+ for(const k in mobileSwap)mobileSwap[k]=saved?.mobileSwap?.[k]===true;
  mobileAssist=saved?.mobileAssist!==false;
  function fromProfile(name,dev){
   const src=saved?.profiles?.[name]?.[dev]??(name==='legacy'?old?.[dev]:null);
@@ -131,7 +132,7 @@ Rink.bind=(()=>{
  }
  function save(){
   for(const dev of ['pc','pad'])profiles[schemes[dev]][dev]=copy(map[dev]);
-  try{Rink.storage.setItem(key,JSON.stringify({schemes,glyph,profiles,mobileDeke,mobileAssist}));writable=true}catch{writable=false}
+  try{Rink.storage.setItem(key,JSON.stringify({schemes,glyph,profiles,mobileSwap,mobileAssist}));writable=true}catch{writable=false}
  }
  function select(name,dev){
   if(!Object.hasOwn(presets,name))return;
@@ -147,9 +148,9 @@ Rink.bind=(()=>{
  function setMobileAssist(on){
   mobileAssist=!!on;Rink.keys.defense=null;Rink.cancelContest();save();return writable
  }
- function setMobileDeke(mode){
-  if(['off','button','swipe'].includes(mode)){mobileDeke=mode;save()}
-  return writable
+ function swapMobile(group){
+  if(!Object.hasOwn(mobileSwap,group))return false;
+  mobileSwap[group]=!mobileSwap[group];save();return writable
  }
  function label(code,dev=current){if(code==null)return 'Не назначено';
   if(dev==='pad')return (glyphMode()==='ps'?sony:pads)[code];
@@ -361,7 +362,7 @@ Rink.bind=(()=>{
   }
  },true);
  addEventListener('blur',()=>{if(view.screen==='bindings')cancel()});
- return {hint,label,lookupCode,assigned,selected,held,show,cancel,close,capture,capturePad,idle,detect,select,setMobileDeke,setMobileAssist,
+ return {hint,label,lookupCode,assigned,selected,held,show,cancel,close,capture,capturePad,idle,detect,select,swapMobile,setMobileAssist,
   get mobileAssist(){return mobileAssist},
-  inspect,get testing(){return testing},get editing(){return editing},get scheme(){return selected()},get casual(){return selected()==='casual'},get mobileDeke(){return mobileDeke}}
+  inspect,get testing(){return testing},get editing(){return editing},get scheme(){return selected()},get casual(){return selected()==='casual'},isSwapped:group=>mobileSwap[group]===true}
 })();

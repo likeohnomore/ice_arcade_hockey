@@ -30,9 +30,6 @@ Rink.dekeSchool=(()=>{
   if(Rink.dekes.casual())opts.push(['Прокидка стиком · '+(allowLoose?'Вкл':'Выкл'),()=>{
    allowLoose=!allowLoose;save();menu(6)
   },'muted','В матче и свободной тренировке. В уроке 6 всегда включена.']);
-  if(v.touch&&bind.mobileDeke!=='swipe')opts.push(['Кнопка «Финт» · '+(bind.mobileDeke==='button'?'Вкл':'Выкл'),()=>{
-   bind.setMobileDeke(bind.mobileDeke==='button'?'off':'button');menu(7)
-  },'muted','В школе и в матче. На прямом ходу одно нажатие даёт обман плечом.']);
   opts.push(['Дуэль с защитником',()=>start('duel'),'hot','Без подсказок · в темпе матча'],['К тренировкам',exit,'muted']);
   panel('dekeList','Школа финтов','<div class="courseHead"><strong>Пройдено '+done+' из 6</strong><span>10 приёмов</span></div>'+
    '<div class="track">'+lessons.map(l=>'<i class="'+(l.ids.every(id=>progress[id])?'passed':'')+'"></i>').join('')+'</div>'+
@@ -73,7 +70,7 @@ Rink.dekeSchool=(()=>{
  function phoneTip(side){
   const n=profiles.side?2:0,arrow=i=>arrows[(8+n+i*side)%8];
   return 'Держи '+arrow(0)+' для разгона. Затем быстро '+arrow(4)+' '+arrow(0)+' одним пальцем. Для выбора стороны качни '+arrow(-1)+' '+arrow(1)+' даже за кругом. '+
-   (bind.mobileDeke==='button'?'Или на прямом ходу нажми «Финт».':'Галочка над стиком отмечает первое движение.')
+   'Галочка над стиком отмечает первое движение.'
  }
  function lesson(i,side=1){
   selected=i;
