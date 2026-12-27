@@ -6,7 +6,7 @@ const { B, G, H, M, N, R, abs, accent, actions, angle, clamp, clearKeys, cos, di
 const {bodyR,puckR,postR,netDepth,goalH,FT,goalEdge}=Rink.geo;
 const air=Rink.flight;
 const contacts=Rink.contacts;
-function wall(s,r,e){
+function wall(s,r,e,quiet=false){
  const u=clamp(s.x,-B+R,B-R),v=clamp(s.y,R,H-R);
  let x=s.x-u,y=s.y-v,l=hyp(x,y);
  if(l<=R-r)return;
@@ -35,7 +35,7 @@ function wall(s,r,e){
  }
  if(k>0){if(s.rush>0)s.rush=0;
   s.vx-=x*k*(1+e);s.vy-=y*k*(1+e);
-  if(k>210&&s.stick){s.impactTime=.17;skating.spray(s,6);playSound('boards');if(s===state.user)impact(.85)}}
+  if(!quiet&&k>210&&s.stick){s.impactTime=.17;skating.spray(s,6);playSound('boards');if(s===state.user)impact(.85)}}
 }
 
 function separate(s,x,y,d,e=.15){
@@ -153,7 +153,7 @@ function goalFor(t,lineX=state.p.x,lineZ=state.p.z){
  for(const s of state.men){s.intent=null;s.challenge=null;s.poke=s.rush=0}
  state.eventUntil=0;
  say(t===0?'ГОЛ!':'ГОЛ СОПЕРНИКА',state.mode==='match'?state.goalLabel:'Ещё одна попытка',tune.goalPause-.15);
- clearKeys();playSound('goal')
+ clearKeys();Rink.post.start('goal');playSound('goal')
 }
 
 // Для тонкой круглой стойки находим точное первое касание на отрезке.

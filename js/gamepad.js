@@ -394,9 +394,10 @@ function poll(now){
   if(view.screen!=='play'){
    padMenu.poll(b,lx,ly,press,now);
   }else if(fire('pause')){padMenu.fromIce(b,lx,ly);ui.pauseGame()}
+  else if(Rink.post.active&&press(0)){padMenu.block();Rink.post.skip()}
   else if(!view.demonstrating&&fire('bench')&&Rink.bench.open()){padMenu.fromIce(b,lx,ly);Rink.benchPanel.open()}
   else if(fire('repeat')&&(state.contactLab||state.benchPractice||state.penaltyPractice||state.draw?.practice||state.ruleDrill||state.lesson||state.mode!=='match')){ui.redo()}
-  else if(!view.demonstrating&&!state.dekeDrill?.demo&&state.phase!=='whistle'&&state.phase!=='goal'){
+  else if(!Rink.post.active&&!view.demonstrating&&!state.dekeDrill?.demo&&state.phase!=='whistle'&&state.phase!=='goal'){
 
    const x=Number(down('right'))-Number(down('left')),y=Number(down('down'))-Number(down('up'));
    const len=Math.hypot(x,y);

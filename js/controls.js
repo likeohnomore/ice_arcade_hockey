@@ -13,7 +13,7 @@ function device(name){
   document.body.classList.toggle('gamepad',name==='pad');
  }
  view.touch=name==='touch';
- $('pad').hidden=!view.touch||view.screen!=='play'||view.demonstrating
+ $('pad').hidden=!view.touch||view.screen!=='play'||view.demonstrating||Rink.post.active
 }
 function setAim(x=0,y=0,goalX=null){
  keys.aimX=x;keys.aimY=y;keys.goalX=goalX
@@ -79,7 +79,7 @@ function press(code,mouse=false,stamp){
  }
  if(view.screen==='play'&&!view.demonstrating&&action==='bench')return Rink.benchPanel.open();
  if(view.screen==='play'&&!view.demonstrating&&action==='goalie')return Rink.benchPanel.quick();
- if(view.screen!=='play'||state.phase==='whistle')return;
+ if(view.screen!=='play'||Rink.post.active||state.phase==='whistle')return;
  if(state.dekeDrill?.demo){if(action==='repeat')ui.redo();return}
  if(view.demonstrating){if(action==='repeat')ui.startGame('pair');return}
  if(!mouse&&['pass','cut','shoot','slap'].includes(action))view.mouse=null;
@@ -207,6 +207,9 @@ addEventListener('keydown',e=>{
   return
  }
  if(e.ctrlKey||e.altKey||e.metaKey||view.screen==='bindings')return;
+ if(view.screen==='play'&&Rink.post.active&&e.code==='Space'){
+  e.preventDefault();if(!e.repeat)Rink.post.skip();return
+ }
  if(view.screen==='injury'){
   // Тормоз на пробеле и удерживаемая клавиша броска не подтверждают сменщика.
   if(e.code==='Space'||e.code==='Escape'||(e.repeat&&e.code==='Enter'))e.preventDefault();
@@ -248,6 +251,7 @@ function boostAt(radius,previous){
  return radius>=(previous ? .77 : .85)
 }
 can.onpointerdown=e=>{
+ if(Rink.post.active)return;
  if(e.pointerType==='mouse'||state.airDrill||state.dekeDrill?.demo||view.demonstrating||view.screen!=='play'||view.stickID!==null||e.clientX>view.w*.7&&view.touch)return;
  if(e.pointerType!=='touch'){
   e.preventDefault();view.mouse={x:e.clientX,y:e.clientY};mouseAim();

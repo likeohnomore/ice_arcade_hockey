@@ -214,7 +214,7 @@ Rink.rulePanel=(()=>{
   if(s.phase==='whistle'){
    if(!$('pad').hidden)$('pad').hidden=true;status.hidden=true;
    const title=caption(q);
-   const detail=q.reason==='period'?(q.detail?q.detail+'<br>':'')+(q.ot?'Далее · овертайм '+(q.ot+1):'Далее · '+(q.period+1)+'-й период'):
+   const detail=q.reason==='period'?(q.detail?q.detail+'<br>':'')+(q.ot?'Далее · овертайм '+(q.ot+1):q.period===r.periods?'Далее · овертайм':'Далее · '+(q.period+1)+'-й период'):
     q.reason==='penaltyShot'?q.detail+'<br>'+advice(q):
     q.reason==='miss'&&s.penaltyPractice?q.detail+'<br>Ещё одна попытка':
     q.reason==='penalty'||q.reason==='miss'?q.detail+'<br>Вбрасывание · '+point(q.index):

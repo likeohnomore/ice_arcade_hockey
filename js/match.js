@@ -35,6 +35,7 @@ function begin(type='match',auto=false,skaters=3,practiceSpot=null,settings=null
 }
 
 function resetRound(index=0,reason=state.serial?'goal':'start',practice=false,replay=null){
+ Rink.post.clear();
  state.airDrill=null;state.penaltyShot=null;
  Rink.bench.reset(reason);Rink.squad?.apply();Rink.reactions.clear();
  if(state.contactLab)state.contactLab.pending=null;
@@ -86,6 +87,7 @@ function resetRound(index=0,reason=state.serial?'goal':'start',practice=false,re
 // Период измеряется в реальном времени чистой игры. Скорость коньков,
 // решения ИИ всегда рассчитываются с постоянным dt. Ввод идёт в темпе руки.
 function tick(clockStep=dt,inputStep=clockStep,stamp=null){
+ if(state.phase==='end')return Rink.post.endStep(inputStep);
  if(state.contactLab?.duel||state.medical?.choice)return;
  state.inputStamp=stamp;
  state.clockStep=clockStep;
@@ -140,13 +142,14 @@ function step(){
  }
  state.age+=dt;state.noticeT-=dt;
  state.kick*=Math.exp(-dt*17);state.flash=Math.max(0,state.flash-dt);
- state.p.rebound=Math.max(0,state.p.rebound-dt);
+ if(!Rink.post.active)state.p.rebound=Math.max(0,state.p.rebound-dt);
  keys.followUp=Math.max(0,keys.followUp-dt);
  updateParticles();
  if(state.trial?.wait>0){Rink.stops.next();return}
  if(state.phase==='whistle'){
-  state.stageTime-=dt;
+  state.stageTime-=dt;Rink.post.advance();
   if(state.stageTime<=0){
+   Rink.post.clear();
    if(state.penaltyPractice&&state.penaltyShot)return Rink.rulePanel.practice(state.penaltyPractice);
    Rink.official.restart()
   }
@@ -154,8 +157,9 @@ function step(){
  }
  if(state.phase==='goal'){
   state.stageTime-=dt;
-  celebrate();
+  if(Rink.post.active)Rink.post.advance();else celebrate();
   if(state.stageTime<=0){
+   Rink.post.clear();
    if(state.penaltyPractice&&state.penaltyShot)return Rink.rulePanel.practice(state.penaltyPractice);
    if(state.ot){state.phase='end';hooks.finish()}else if(state.rules&&state.time<1e-8){state.penaltyShot=null;Rink.official.horn()}else resetRound()
   }return

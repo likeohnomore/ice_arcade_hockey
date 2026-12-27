@@ -56,7 +56,7 @@ Rink.official=(()=>{
   s.noticeT=0;s.eventUntil=0;s.afterPlan=null;
   Rink.boards.finish('whistle');Rink.clearKeys();Rink.hooks.resetInput();
   for(const m of s.men){m.intent=m.challenge=null;m.wind=0}
-  Rink.scrum.onWhistle(stop);
+  Rink.scrum.onWhistle(stop);Rink.post.start('whistle');
   Rink.playSound('whistle');return true
  }
  // В быстром матче ОТ по-прежнему бессрочный. Кубковые ОТ идут с часами.
@@ -66,6 +66,7 @@ Rink.official=(()=>{
   const r=s.rules,q=r.last;
   if(r.award){Rink.penaltyShot.start(r.award);return}
   if(q.reason==='period'){
+   if(!s.ot&&r.period===r.periods)return overtime(r);
    if(s.ot)r.otNumber++;else r.period++;
    s.time=r.length*60
   }
@@ -84,7 +85,13 @@ Rink.official=(()=>{
   if(s.score[0]!==s.score[1]){
    s.phase='end';Rink.playSound('whistle');Rink.hooks.finish();return
   }
+  // При ничьей игроки тоже уходят на перерыв. Отдых начисляется в resetRound один раз.
+  if(Rink.post.enabled()&&blow('period',null,0))return;
   penalties.stop('period',null,0,'',null);
+  overtime(r)
+ }
+ function overtime(r){
+  Rink.hooks.resetInput();
   s.ot=true;r.otNumber=1;
   if(r.stage==='cup')s.time=r.length*60;
   Rink.match.resetRound(0,'overtime');

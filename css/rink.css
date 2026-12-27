@@ -61,6 +61,9 @@ canvas{display:block;width:100%;height:100%;position:fixed;inset:0}
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
 #hud{position:fixed;inset:0;pointer-events:none;display:flex;align-items:flex-start;justify-content:center;padding-top:max(9px,env(safe-area-inset-top))}
 #hud button,#pad button{pointer-events:auto}
+#skipStop{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));min-height:44px;padding:8px 18px;font:700 14px/1.2 'Segoe UI',sans-serif;white-space:nowrap;letter-spacing:.02em;background:#09233aeb;border:1px solid #78cddd80;color:#f2fbff;border-radius:22px;box-shadow:0 3px 10px #02152633;touch-action:manipulation;cursor:pointer}
+#skipStop::after{content:'››';font:900 19px/1 sans-serif;vertical-align:-1px;margin-left:10px;color:#70efdc}
+#skipStop:active{background:#115768}
 .scorebox{display:flex;align-items:center;justify-content:center;background:#081c34;box-shadow:0 5px 20px #02153544;border:1px solid #5997c050;border-radius:11px;overflow:hidden;height:48px;letter-spacing:1px}
 .side{height:100%;font:bold 14px/1 Arial;display:flex;align-items:center;gap:11px;padding:0 14px;border-bottom:4px solid #f84636}.side.b{border-color:#47b6ff}
 .side strong{font:900 24px/1 'Arial Black',Arial}

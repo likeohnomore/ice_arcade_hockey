@@ -81,7 +81,7 @@ Rink.motion=(()=>{
   for(const g of s.keepers)blend(g)
  }
  function at(m){
-  if(!active)return m;
+  if(!active)return Rink.post.active?Rink.post.at(m):m;
   const a=poses.get(m);
   return a?.stamp===stamp?a.pose:m
  }

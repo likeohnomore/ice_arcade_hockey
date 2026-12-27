@@ -19,7 +19,7 @@ Rink.review=(()=>{
    recent.push({type:e.type,team:e.team,round:e.round,reason:e.reason,kind:e.kind,attempt:e.attempt,empty:e.empty,
     period:e.period,at:e.time,decision:e.decision,number:e.number,last:e.last,minutes:e.minutes})
   }
-  return {version:'06.04a',mode:r.stage,finished:s.phase==='end',period:r.period,ot:s.ot,otNumber:r.otNumber,
+  return {version:'06.05',mode:r.stage,finished:s.phase==='end',period:r.period,ot:s.ot,otNumber:r.otNumber,
    clockSeconds:clock(s.time,s.ot),phase:s.phase,strength:Rink.penalties.sizes(),goalies:[0,1].map(t=>!!Rink.bench.goalie(t)),
    clubs:s.clubs.map((c,t)=>({id:c.id,abbr:c.abbr,rating:+c.average.toFixed(1),home:s.uniform?.host===t})),
    settings:{players:s.skaterCount,rules:r.rulesetId,length:r.length,periods:r.periods,
@@ -145,7 +145,7 @@ Rink.review=(()=>{
  function save(data){
   const el=document.createElement('a');
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-  el.href=url;el.download='Led_06.04a_match_'+Date.now()+'.json';
+  el.href=url;el.download='Led_06.05_match_'+Date.now()+'.json';
   try{el.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
  }
  function close(){
@@ -159,7 +159,7 @@ Rink.review=(()=>{
    back=returnTo;v.screen='review';
    ui.panels('Разбор матча',markup(data,full),[
     ['Назад',close,'reviewBack'],['Скачать отчёт (.json)',()=>save(data),'reviewExport']
-   ],'Лёд  /  Аналитика  /  06.04a');
+   ],'Лёд  /  Аналитика  /  06.05');
    bindReview(data);
    v.$('panel').querySelector?.('.reviewBack')?.focus({preventScroll:true})
   },'matchReview']]

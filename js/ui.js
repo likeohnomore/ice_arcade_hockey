@@ -349,6 +349,10 @@ function hideB(el,hidden){if(el.hidden!==!!hidden)el.hidden=!!hidden}
 const slotB={hidden:true,textContent:''};
 function showHUD(){
  if(view.screen!=='play')return;
+ hideB($('pause'),!!Rink.post.focus);
+ const skip=$('skipStop');
+ hideB(skip,!Rink.post.canSkip());
+ if(!skip.hidden)write(skip,(view.touch?'':(view.device==='pad'?Rink.bind.label(0,'pad'):'Пробел')+'  ·  ')+(Rink.post.focus?'К итогам':'Пропустить'));
  staminaHUD();Rink.interface.hud();
  hideB($('benchB'),!view.touch||view.demonstrating||!!state.benchPractice||state.mode!=='match'||!Rink.bench.open());
  if(!state.rules||state.penaltyShot||!['ready','live'].includes(state.phase)){
@@ -553,6 +557,7 @@ function showHUD(){
  }
  if(state.draw)Rink.drawPanel.hud(state.draw,statusB);
  if(state.rules)Rink.rulePanel.hud(statusB);
+ if(Rink.post.active){hideB($('pad'),true);hideB($('keys'),true);statusB.hidden=true}
  if(statusB===slotB){hideB(outputB,statusB.hidden);if(!statusB.hidden)write(outputB,statusB.textContent)}
  if(task)Rink.ruleSchool.hud(task);
  if(state.dekeDrill)Rink.dekeSchool.hud(state.dekeDrill);
@@ -679,7 +684,9 @@ function mobileHelp(fromPause=false,category=0){
  showAssist();
 }
 
-function pauseGame(){if(view.screen==='play')Rink.design.resetPause();
+function pauseGame(){
+ if(Rink.post.focus)return Rink.post.finish();
+ if(view.screen==='play')Rink.design.resetPause();
  Rink.motion.reset();
  if(state.medical?.choice)return;
  audio.quiet();if(!view.demonstrating)clearInput();view.screen='pause';$('pad').hidden=true;
@@ -748,8 +755,9 @@ hooks.finish=()=>{
  const review=Rink.review.capture();
  const showResult=()=>{if(!review){view.screen='end';panels('Матч завершён',table+smart,[['Реванш',()=>startGame('match',false,state.skaterCount,null,{...state.rules,uniform:Rink.kits.snapshot(state.uniform),clubs:state.clubs?.map(c=>c.id)??null}),'hot'],['В главное меню',lobby]]);return}
    Rink.design.result(review,table+smart,()=>startGame('match',false,state.skaterCount,null,{...state.rules,uniform:Rink.kits.snapshot(state.uniform),clubs:state.clubs?.map(c=>c.id)??null}),lobby)};
- showResult()
+ Rink.post.final(showResult)
 };
+$('skipStop').onclick=()=>Rink.post.skip();
 $('playFive').onclick=()=>startGame('match',false,5);
 $('play').onclick=()=>startGame('match');$('practice').onclick=practices;
 $('benchB').onclick=()=>{if(view.screen==='play'&&!view.demonstrating)Rink.benchPanel.open()};

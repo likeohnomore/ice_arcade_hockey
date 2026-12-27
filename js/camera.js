@@ -79,7 +79,7 @@ function updateCam(elapsed){
  if(elapsed>=.25)motion.reset();
  const show=motion.active&&view.screen==='play';
  if(show&&!separate){Object.assign(paint,f);Object.assign(paintTrack,track)}
- follow(elapsed,f,track,original);
+ follow(elapsed,f,track,Rink.post.active?Rink.post.at:original);
  if(elapsed>=.25||view.screen!=='play')inputMatch=null;
  if(show){
   try{follow(elapsed,paint,paintTrack,motion.at)}
@@ -116,7 +116,7 @@ function follow(elapsed,f,panState,at){
  }
  if(home)k=Math.min(W/(w>h?63:36),H/(w>h?42:76));
  Object.assign(f,{sideCam:side,wide,diag:p.diag,Y,Z,invD,D_clip:invD?.8/invD:1e9,W,H,
-   markerMode:home?'off':p.marker||'always',k,cx:home&&w>h?W*.729:W/2,cy:home&&w<=h?H*.245:(H+top-bot)/2});
+   markerMode:home||Rink.post.active?'off':p.marker||'always',k,cx:home&&w>h?W*.729:W/2,cy:home&&w<=h?H*.245:(H+top-bot)/2});
  const snap=elapsed>=.25||state.serial!==lastRound;lastRound=state.serial;
  const puck=at(state.mode==='free'?state.user:state.p),owner=at(state.user);
  const vx=clamp(puck.vx*.12/FT,-9,9),vy=clamp(puck.vy*.12/FT,-10,10);
@@ -129,7 +129,7 @@ function follow(elapsed,f,panState,at){
  let pan=1;
  if(call){
   if(transfer?.call!==call)transfer={call,x:f.worldX,y:f.worldY,sx,sy,duration:state.stageTime};
-  const u=clamp(1-(state.stageTime-.20)/Math.max(.01,transfer.duration-.32),0,1);
+  const u=clamp(1-(state.stageTime-.20)/Math.max(.01,transfer.duration-(Rink.post.active ? .56 : .32)),0,1);
   pan=view.reduce||snap?1:u*u*(3-2*u);
   if(pan===1)transfer.done=true;
   if(transfer.done)pan=1
@@ -157,6 +157,8 @@ function follow(elapsed,f,panState,at){
    if(phone)f.cy=H*(h>550?.47:.45)
   }
   if(state.phase==='goal'){y=state.goalTeam?200-edge:edge;x*=.35}
+  const focus=Rink.post.focus;
+  if(focus){x=focus.x/FT*.45;y=clamp((focus.y+Rink.dir(focus.t)*72)/FT,edge,200-edge)}
   // На учебной точке удерживаем в кадре крайних и адресата оттяжки.
   // Во время приёма камера остаётся на точке, даже когда шайба меняет курс.
   if(spot){
@@ -183,7 +185,7 @@ function follow(elapsed,f,panState,at){
   x=(at(q.u).x+puck.x)/(4*FT);y=(at(q.u).y+Rink.opp(q.t))/(2*FT);
   f.k=Math.min(k*(phone?1.45:1.2),W/40);
  }
- const smooth=snap||wide||spot?1:1-Math.exp(-elapsed*(state.phase==='goal'?8:10));
+ const smooth=snap||wide||spot?1:1-Math.exp(-elapsed*(Rink.post.focus?3:state.phase==='goal'?8:10));
  f.worldX=mix(f.worldX,x,smooth);f.worldY=mix(f.worldY,y,smooth);
  axes(f);
  // Штрафной бросок. Видны оба участника, створ и шайба. Пока
@@ -236,6 +238,13 @@ function follow(elapsed,f,panState,at){
  if(spot){
   // Стик выбирает фланг, его касание не должно сдвигать лед под игроком.
   sx=call?transfer.sx*(1-pan):0;sy=call?transfer.sy*(1-pan):0
+ }else if(Rink.post.focus&&!wide){
+  // Оставляем вратаря в кадре между плашкой сирены и кнопкой итогов.
+  const goal=project(Rink.post.focus),ease=snap?1:1-Math.exp(-elapsed*5);
+  const height=Math.min(1,Rink.post.elapsed);
+  const weight=height*height*(3-2*height);
+  const dx=clamp(goal.sx,W*.2,W*.8)-goal.sx,dy=clamp(goal.sy,H*.33,H*.76)-goal.sy;
+  sx=mix(sx,dx*weight,ease);sy=mix(sy,dy*weight,ease)
  }else if(!home&&!wide&&!a.clipped&&!state.airDrill&&!attempt){
   const margin=Math.min(75,W*.12);
   tx=clamp(a.sx,margin,W-margin)-a.sx;

@@ -429,7 +429,8 @@ Rink.cupPanel=(()=>{
   if(!playing||s.phase!=='end')return;
   cup=C.advance(cup,s.clubs.map(c=>c.id),s.score,s.rules.otNumber,s.medical);
   lastReview=Rink.review.capture();
-  leave();persist();if(lastReview)Rink.design.result(lastReview,stats,null,()=>hub(stats));else hub(stats)
+  leave();persist();
+  Rink.post.final(()=>{if(lastReview)Rink.design.result(lastReview,stats,null,()=>hub(stats));else hub(stats)})
  }
  load();refresh();
  $('cup').onclick=open;

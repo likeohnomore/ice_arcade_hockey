@@ -44,7 +44,7 @@ function draw(s,collect=false){
   }
   if(s.changing||s.transit)ring(s,2.14,'#dc9c29',2,'#ffc55425');
   else if(s.extra)ring(s,1.87,'#008779',2,'#1ccdaa23');
-  if((state.penaltyShot?.t?s===state.penaltyShot.g:s===state.user)&&!state.aiOnly&&state.phase!=='goal'){
+  if(!Rink.post.active&&(state.penaltyShot?.t?s===state.penaltyShot.g:s===state.user)&&!state.aiOnly&&state.phase!=='goal'){
    const own=state.p.holder===s;
    const padCheck=state.mode==='match'&&state.phase==='live'&&!own;
    const color=keys.contest?.pressure?'#047e69':keys.contest?'#075bb7':padCheck&&s.rush?'#ce5100':padCheck&&keys.defense?.pad?'#075bb7':own?'#e83325':s.block>0?'#0063bb':keys.crease?'#ea7700':keys.defense?.held?'#075bb7':state.p.rebound>0?'#ea7700':'#007764';
@@ -129,6 +129,7 @@ function surface(){
    if(r.delay)for(const m of state.men)if(m.t===q.team&&q.numbers.includes(m.number))ring(m,2.7,'#ad5300',3)
   }
  }
+ if(Rink.post.active)return;
  const target=Rink.crease.window()===-1&&(keys.contest?.pressure?keys.contest.owner:Rink.defense.pick(state.user,view.device==='pad'&&Rink.bind.casual));
  if(target){
   const ink=keys.contest?.pressure?'#047e69':target===p.holder?'#bf4800':'#7041ac';
@@ -262,7 +263,7 @@ function overlay(){
   }
   c.fillStyle='#ffffffbf';c.fill()
  }
- if(state.aiOnly||state.phase==='goal'||state.airDrill)return;
+ if(state.aiOnly||state.phase==='goal'||state.airDrill||Rink.post.active)return;
  for(const s of state.men){
   if(s.t)continue;
   const {sx:x,sy:y,clipped}=pos(s);
