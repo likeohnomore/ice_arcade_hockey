@@ -334,6 +334,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #panel.bench .list .selected{border-color:#5ce8cd;background:#0f4847}
 #panel.bench .list .btn i{display:none}
 #panel.bench .pullAction .hint{display:block;color:#ffddbb}
+#shade #panel[data-screen=graphics] .crowdEntry{border-color:#5aa4de88;background:linear-gradient(115deg,#183f63,#123553)}
+#shade #panel[data-screen=graphics] .crowdMode{min-height:70px}
 #shade #panel[data-screen=graphics] .limitB{border-color:#51c6be7a;background:#123d4c;color:#96ffea}
 #panel[data-screen=graphics] .limitB .hint{display:block;color:#c1d9e7}
 #shade #panel[data-screen=guideA] .note{margin-bottom:10px}

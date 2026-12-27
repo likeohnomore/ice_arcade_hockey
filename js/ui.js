@@ -55,7 +55,7 @@ function frameNote(){
  return '<div class="frameNote"><b>За '+num(q.ms/1000)+' с игры · '+Math.round(q.fps)+' кадр/с</b>'+
   '<br>Без шага физики · '+q.zero+' из '+q.frames+' кадров'+
   '<br>95% интервалов до '+num(q.p95)+' мс · 99% до '+num(q.p99)+' мс'+
-  '<small>Графика · '+quality.label+' · '+view.can.width+'×'+view.can.height+'<br>Модели · '+Rink.renderer.label+'<br>Интерполяция движения включена.</small></div>'
+  '<small>Графика · '+quality.label+' · '+view.can.width+'×'+view.can.height+'<br>Модели · '+Rink.renderer.label+'<br>Трибуны · '+crowd.names[crowd.choice]+(crowd.choice==='auto'?' · '+crowd.names[crowd.mode()]:'')+'<br>Интерполяция движения включена.</small></div>'
 }
 function paceMenu(){
  pacePaused=view.screen==='pause';view.screen='pace';$('home').hidden=true;
@@ -76,15 +76,39 @@ const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.
 // Можно сыграть на выбранном профиле без включения замеров и без записи в Rink.storage.
 const quickProfile=globalThis.location?.search?.match(/^\?quality=(120|60)$/);
 quality.set(quickProfile?quickProfile[1]:testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
-let graphicsPaused=false;
+let graphicsPaused=false,crowdOpen=false;
+const crowdKey='led.crowd.v1',crowd=Rink.crowd;
+crowd.set(readPreference(crowdKey,crowd.names,null));
+function crowdMenu(){
+ crowdOpen=true;
+ const tips={
+  auto:'При просадках сначала останавливает анимацию, затем убирает зрителей.',
+  dynamic:'Болельщики поднимают руки и шарфы после голов и сейвов.',
+  static:'Трибуны в цветах клубов без движения.',
+  scenes:'Зрители появляются после свистка, гола и финальной сирены.',
+  off:'Прежний вид арены. Минимальная нагрузка.'
+ };
+ panels('Трибуны','Выбор не меняет детализацию льда и хоккеистов.'+(view.reduce?' Анимация зрителей отключена системой.':''),[
+  ...Object.entries(crowd.names).map(([id,name])=>[name+(crowd.choice===id?'  ✓':''),
+   ()=>{crowd.set(id);temporaryGraphics=!remember(crowdKey,id);preferenceHint();closeGraphics()},
+   'crowdMode crowd-'+id+(crowd.choice===id?' activeLevel':''),tips[id]]),
+  ['Назад',closeGraphics,'muted']
+ ]);
+ $('panel').querySelectorAll?.('.crowdMode')?.forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('activeLevel'))));
+ $('panel').querySelector?.('.activeLevel')?.focus?.()
+}
 if(!quickProfile&&!testMode&&!Rink.main.deviceTest&&!Rink.main.perf)
  quality.setCap(readPreference(capKey,{'on':1,'off':1},'off')==='on');
 function closeGraphics(){
+ if(crowdOpen){
+  crowdOpen=false;graphicsMenu();$('panel').querySelector?.('.crowdEntry')?.focus?.();return
+ }
  if(graphicsPaused){pauseGame();$('panel').querySelector?.('.pauseGraphics')?.focus?.()}
  else{view.screen='home';$('shade').hidden=true;$('home').hidden=false;$('graphics').focus?.()}
 }
 function graphicsMenu(){
- graphicsPaused=view.screen==='pause';view.screen='graphics';$('home').hidden=true;
+ if(view.screen!=='graphics')graphicsPaused=view.screen==='pause';
+ view.screen='graphics';$('home').hidden=true;
  const help={
   auto:'Старт на высоких. При длительном снижении частоты ниже 56 кадров/с игра включает экономный режим до 60 кадров/с.',
   '120':'Детальная арена и модели. Без лимита доступны частоты экрана выше 60 Гц.',
@@ -93,6 +117,8 @@ function graphicsMenu(){
  };
  panels('Графика','Сейчас · '+quality.label+'. Частота кадров не меняет темп матча.'+
   (temporaryGraphics?' Настройка действует до закрытия страницы.':''),[
+  ...(!Rink.main.deviceTest?[['Трибуны · '+crowd.names[crowd.choice],crowdMenu,'crowdEntry',
+   'Болельщики и их реакции на игру.']]:[]),
   ...(!Rink.main.deviceTest&&!Rink.main.perf?[[quality.capped?'Лимит 60 кадров/с · Вкл':'Лимит 60 кадров/с · Выкл',()=>{
    quality.setCap(!quality.capped);temporaryGraphics=!remember(capKey,quality.capped?'on':'off');
    preferenceHint();closeGraphics()

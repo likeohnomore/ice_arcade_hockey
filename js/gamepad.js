@@ -117,7 +117,7 @@ const padMenu=(()=>{
   if(s==='home')return s+($('playA').hidden?'/settings':'/play');
   if(s==='bench')return s+(root.querySelector('.reselectB')?'/reserve':'/bench');
   if(s==='roster'&&root.querySelector('.playerC'))return s+'/card';
-  if(['cup','roster','dekeLesson','ruleSchool'].includes(s))return s+'/'+root.querySelector('h2')?.textContent;
+  if(['cup','roster','dekeLesson','ruleSchool','graphics'].includes(s))return s+'/'+root.querySelector('h2')?.textContent;
   return s
  }
  function remember(root,el){

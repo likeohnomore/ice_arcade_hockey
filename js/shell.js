@@ -7,6 +7,7 @@ Rink.chromeUI=(()=>{
   play:'M6 4v16l13-8Z',check:'m4 12 5 5L20 6',
   chart:'M4 20V9h3v11zm7 0V4h3v16zm7 0v-8h3v8z',
   swap:'M3 8h17l-5-5M21 16H4l5 5',
+  fans:'M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M6 20v-1a6 6 0 0 1 12 0v1M6 5a2.5 2.5 0 0 0 0 5m12-5a2.5 2.5 0 0 1 0 5M1 18a6 6 0 0 1 5-6m17 6a6 6 0 0 0-5-6',
   jersey:'M8 3Q12 10 16 3l6 4-3 5-2-1v10H7V11l-2 1-3-5Z',
   tactic:'M4 21q0-15 16-15l-4-4m4 4-4 4m-5 5 6 6m-6 0 6-6M3 5a2 2 0 1 1 4 0 2 2 0 1 1-4 0',
   clock:'M12 5a8 8 0 1 0 .1 0M12 9v5l3 1M9 2h6',
@@ -154,7 +155,8 @@ Rink.chromeUI=(()=>{
    const marks={graphics:['video','tune','screen','speed','star','jersey','tactic'],difficulty:['user','tactic','star'],pace:['clock','speed','play']};
    items.forEach((b,i)=>{
     if(b.parentNode!==list)return;
-    const mark=marks[screen][i]||'tune';
+    const mark=b.matches('.crowdEntry')?'fans':b.matches('.crowdMode')?['speed','fans','jersey','video','screen'][i]:
+     marks[screen][i-(screen==='graphics'&&items[0].matches('.crowdEntry')?1:0)]||'tune';
     b.insertAdjacentHTML('afterbegin',icon(mark))
    })
   }

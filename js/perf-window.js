@@ -82,7 +82,7 @@
   dropTimer();run=null;recordingRow=-1;markReady(false)
  }
  function graphicsChanged(){
-  if(run&&(run.quality.choice!==Rink.quality.choice||
+  if(run&&(run.quality.choice!==Rink.quality.choice||run.quality.crowd!==Rink.crowd.choice||
     run.renderer.requested!==(Rink.renderer.enabled?Rink.renderer.id:'cpu')))reset()
  }
  // Отдельные выборки времени кода. Ожидание дисплея и завершение GPU сюда не входят.
@@ -114,9 +114,9 @@
   if(Rink.main.deviceTest?.current?.sim===false)return;
   if(run.phases.at(-1)?.phase!==s.phase)run.phases.push({fromRow:run.rows.length,phase:s.phase});
   const q=run.quality,l=q.segments.at(-1),id=Rink.quality.active;
-  const scale=Rink.quality.scale(Rink.camera.display());
-  if(!l||l.id!==id||l.scale!==scale){
-   q.segments.push({from:run.rows.length,id,scale,limitHz:Rink.quality.frameLimit||null,canvas:[v.can.width,v.can.height],dpr:v.dpr,live:0})
+  const scale=Rink.quality.scale(Rink.camera.display()),crowd=Rink.crowd.mode();
+  if(!l||l.id!==id||l.scale!==scale||l.crowd!==crowd){
+   q.segments.push({from:run.rows.length,id,scale,crowd,limitHz:Rink.quality.frameLimit||null,canvas:[v.can.width,v.can.height],dpr:v.dpr,live:0})
   }
   if(active)q.segments.at(-1).live++
  }
@@ -160,7 +160,7 @@
     requested:Rink.renderer.enabled?Rink.renderer.id:'cpu',frames:0,paths:{},models:0,
     sprites:0,bakes:0,webglModels:0,cpuModels:0,compactModels:0,triangles:0,reason:null,peakSpriteBytes:0,
     drawCalls:0,uploadBytes:0,atlasPixels:0,viewportPixels:0,fullPixels:0,rectPixels:0},
-   quality:{choice:Rink.quality.choice,label:Rink.quality.names[Rink.quality.choice],segments:[]},
+   quality:{choice:Rink.quality.choice,crowd:Rink.crowd.choice,label:Rink.quality.names[Rink.quality.choice],segments:[]},
    screen:{css:[v.w,v.h],deviceDpr:devicePixelRatio,canvasPixels:v.can.width*v.can.height},
    difficulty:s.difficulty,periodMinutes:s.rules.length,periods:s.rules.periods,
    motion:{interpolated:0,zero:0,comparable:0,playerMoved:0,puckMoved:0,eitherMoved:0},
@@ -319,7 +319,7 @@
   if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  download(exportRun(),'Led_06.05_'+run.quality.choice+'_'+route)
+  download(exportRun(),'Led_06.06_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',

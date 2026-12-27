@@ -317,13 +317,13 @@ function classicArena(){
   // ============================================================================
   // ОТРИСОВКА ТРИБУН, ЛЬДА, РАЗМЕТКИ НХЛ, ЛОГОТИПА, БОРТОВ И СТЕКЛА
   // ============================================================================
-  function drawArenaBackdrop(){
+  function drawArenaBackdrop(crowd){
     const bg=c.createLinearGradient(0,0,0,H);
     bg.addColorStop(0,'#060f1d');
     bg.addColorStop(0.55,'#0a1a2e');
     bg.addColorStop(1,'#050e1c');
     c.fillStyle=bg;c.fillRect(0,0,W,H);
-    if(Y<0.025)return;
+    if(Y<0.025||crowd)return;
 
     // Ступенчатая чаша трибун (рисуются только дальние секции за льдом!)
     for(let r=STAND_RINGS.length-1;r>=0;r--){
@@ -729,9 +729,9 @@ function economyArena(){
         quad:[[a.x,a.y,z-2.5],[b.x,b.y,z-2.5],[b.x,b.y,z],[a.x,a.y,z]]}
     })
   }
-  function drawArenaBackdrop(){
+  function drawArenaBackdrop(crowd){
     gradients();c.fillStyle=bg;c.fillRect(0,0,W,H);
-    if(Y<.025)return;
+    if(Y<.025||crowd)return;
     const pad=Math.max(6,k*3.3);
     for(let r=STAND_RINGS.length-1;r>=0;r--){
       const ring=STAND_RINGS[r],z=ring.z;
@@ -1034,7 +1034,9 @@ function economyArena(){
 let standard,economy,active;
 function drawArenaBackdrop(){
   active=Rink.quality.economy?(economy??=economyArena()):(standard??=classicArena());
-  active.drawArenaBackdrop()
+  const mode=Y<.025?'off':Rink.crowd.mode();
+  active.drawArenaBackdrop(mode!=='off');
+  if(mode!=='off')Rink.crowd.draw(mode)
 }
 return {frame,camSpace,depthAt,project,inverseIce,drawArenaBackdrop,
  drawIceAndMarkings:()=>active.drawIceAndMarkings(),

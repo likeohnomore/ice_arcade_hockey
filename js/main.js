@@ -22,15 +22,15 @@ function due(now,limit){
  nextDraw+=interval;
  return true
 }
-let prevCap, sampleTime=null,sampleSteps=0,prevQuality;
+let prevCrowd,prevCap, sampleTime=null,sampleSteps=0,prevQuality;
 
 // Небольшой локальный буфер. Сортируем только при открытии меню в паузе.
 // Интервалы между отрисовками. Все такты на пропущенных обновлениях учитываются.
 const capacity=1440,intervals=new Float64Array(capacity),idle=new Uint8Array(capacity);
 let count=0,head=0,prevMatch=null,prevRate=0,live=false;
 function sample(now,steps,pace,paint){
- if(prevMatch!==state.events||prevRate!==pace||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped){
-  count=head=0;prevMatch=state.events;prevRate=pace;prevQuality=Rink.quality.choice;prevCap=Rink.quality.capped;live=false
+ if(prevMatch!==state.events||prevRate!==pace||prevCrowd!==Rink.crowd.choice||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped){
+  count=head=0;prevMatch=state.events;prevRate=pace;prevQuality=Rink.quality.choice;prevCrowd=Rink.crowd.choice;prevCap=Rink.quality.capped;live=false
  }
  if(!live){sampleTime=null;sampleSteps=0}
  live=true;sampleSteps+=steps;
@@ -43,7 +43,7 @@ function sample(now,steps,pace,paint){
  sampleTime=now;sampleSteps=0
 }
 Rink.main.frameStats=()=>{
- if(!count||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped||prevMatch!==state.events||prevRate!==view.playRate)return null;
+ if(!count||prevCrowd!==Rink.crowd.choice||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped||prevMatch!==state.events||prevRate!==view.playRate)return null;
  const times=[];
  let ms=0,zero=0;
  for(let j=1;j<=count&&ms<5000-1e-6;j++){
@@ -70,6 +70,7 @@ function loop(now){
  const measuring=view.screen==='play'&&state.mode==='match'&&state.phase==='live'&&
   !state.lesson&&!state.ruleDrill&&!state.draw?.practice&&!view.demonstrating;
  Rink.quality.observe(ms,measuring&&live,state.events);
+ if(measuring&&live&&Rink.crowd.choice==='auto')Rink.crowd.observe(ms,state.events);
  if(!measuring)live=false;
  if(view.screen==='home')prevMatch=null;
  if(!test)Rink.pad.poll(now);
