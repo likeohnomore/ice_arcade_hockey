@@ -1,4 +1,14 @@
-# Лёд — Аркадный хоккей · Rev 06.01d
+# Лёд — Аркадный хоккей · Rev 06.01e
+
+[Играть в 06.01e](https://likeohnomore.github.io/ice_arcade_hockey/Rev_06.01e/) · [Экраны и проверки](Interface_Rev_06.01e.md) · [План 78](Plan_Rev_06.01e-07_review_78.md) · [Альфа 05.06f](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/)
+
+Открой [Led_Rev_06.01e.html](Led_Rev_06.01e.html). Для повторной сборки выполни `node prototype-e/build.cjs`. Корневой index.html остаётся архивной основой. Проба работает отдельно от предыдущих версий и их сохранений.
+
+[Сразу открыть сетку Кубка](https://likeohnomore.github.io/ice_arcade_hockey/Rev_06.01e/#cup). Если в 06.01e нет сохранённого турнира, увидишь жеребьёвку на 32 клуба. Нажми «Назад», чтобы перейти к первой встрече и подтвердить начало. Просмотр сетки не создаёт сохранение.
+
+Выбери раунд сверху или нажми LB / RB на Xbox, L1 / R1 на PlayStation. Кнопка «Мой клуб» возвращает к текущему матчу или последней игре твоей команды.
+
+## История · Rev 06.01d
 
 [Играть в 06.01d](https://likeohnomore.github.io/ice_arcade_hockey/Rev_06.01d/) · [Экраны и проверки](Interface_Rev_06.01d.md) · [План 77](Plan_Rev_06.01d-07_review_77.md) · [Альфа 05.06f](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/)
 
