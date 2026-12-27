@@ -1,6 +1,8 @@
 # Лёд — Аркадный хоккей · Rev 06.01e
 
-[Играть в 06.01e](https://likeohnomore.github.io/ice_arcade_hockey/Rev_06.01e/) · [Экраны и проверки](Interface_Rev_06.01e.md) · [План 78](Plan_Rev_06.01e-07_review_78.md) · [Альфа 05.06f](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/)
+[Играть в 06.01e](https://likeohnomore.github.io/ice_arcade_hockey/Rev_06.01e/) · [Экраны и проверки](Interface_Rev_06.01e.md) · [План 79](Plan_Rev_06.01e-07_review_79.md) · [Альфа 05.06f](https://likeohnomore.github.io/ice_arcade_hockey/Rev_05.06f/)
+
+**Интерфейс 06.01e принят.** [Сверка ревизий](Plan_Rev_06.01e-07_review_79.md#сверка-ревизий) · [Что войдёт в 06.02](Plan_Rev_06.01e-07_review_79.md#приёмка-0602) · [Этапы до беты и релиза](Plan_Rev_06.01e-07_review_79.md#последовательность-ревизий). Объём 06.03 включён в 06.02. Расширенные тесты производительности пройдут после беты 06.10.
 
 Открой [Led_Rev_06.01e.html](Led_Rev_06.01e.html). Для повторной сборки выполни `node prototype-e/build.cjs`. Корневой index.html остаётся архивной основой. Проба работает отдельно от предыдущих версий и их сохранений.
 
