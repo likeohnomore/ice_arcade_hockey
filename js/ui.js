@@ -123,7 +123,7 @@ function graphicsMenu(){
   ['Повторы голов · '+(Rink.tape.enabled?'Вкл':'Выкл'),()=>{
    temporaryGraphics=!Rink.tape.set(!Rink.tape.enabled);preferenceHint();graphicsMenu();
    $('panel').querySelector?.('.replayEntry')?.focus?.()
-  },'replayEntry','После гола повтор ждёт нажатия «В матч». При выключении запись останавливается.'],
+  },'replayEntry','После гола камеры сменяются по очереди. Ручной выбор ракурса или перемотка остановит смену камер. Для выхода нажми «В матч». При выключении запись останавливается.'],
   [quality.capped?'Лимит 60 кадров/с · Вкл':'Лимит 60 кадров/с · Выкл',()=>{
    quality.setCap(!quality.capped);temporaryGraphics=!remember(capKey,quality.capped?'on':'off');
    preferenceHint();closeGraphics()

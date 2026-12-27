@@ -40,7 +40,9 @@
 #rpPause svg{stroke-width:3.6}
 .rpAngles{flex:1;min-width:0;justify-content:space-between}
 #replay .rpAngles button{min-height:42px}
+#replay #rpCamera{display:flex;flex-direction:column;justify-content:center;gap:3px;line-height:1.04}
 #rpCamera{flex:1;font-weight:800;min-width:0;font-size:14px}
+#rpCount{font-size:10px;font-weight:700;color:var(--rp-mint);font-variant-numeric:tabular-nums}
 #rpPrev,#rpNext{font:600 26px/1 Arial,sans-serif;color:var(--rp-mint);width:44px}
 #replay #rpSpeed{width:72px;color:var(--rp-mint);font-size:14px;font-weight:800}
 #rpKeys{text-align:center;color:#b1c9df;font:600 11px/1.2 'Segoe UI',system-ui,sans-serif;margin:8px 0 1px}

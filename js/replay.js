@@ -6,11 +6,19 @@ Rink.replay=(()=>{
  const names={tv:'ТВ',net:'За воротами',eye:'Вратарь',star:'Автор гола',main:'Основная'};
  const speeds=[0,1,.5,.25];
  let clip=null,angles=[],index=0,speed=0,at=0,paused=false,dirty=false;
- let size='',lastDevice='',scrub=false;
+ let size='',lastDevice='',scrub=false,series=false;
+ const hasNext=()=>series&&index+1<angles.length;
+ const done=()=>at===clip.end&&!hasNext();
  const progress=t=>100*(t-clip.start)/(clip.end-clip.start);
  const ramp=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
  const remaining=()=>(clip.tick-at)*dt;
- const rate=()=>speeds[speed]||(remaining()>.56?1:remaining()>.19?.5:.25);
+ function rate(){
+  if(speeds[speed])return speeds[speed];
+  const t=remaining();
+  // Общий план показывает атаку, затем короткие повторы самого броска.
+  if(series&&index>0)return t>.32?1:t>.11||t<-.10?.5:.25;
+  return t>.56?1:t>.19?.5:.25
+ }
  const label=x=>x.toString().replace('.',',')+'×';
  function open(){
   const q=tape.clip;
@@ -18,7 +26,7 @@ Rink.replay=(()=>{
   clip=q;clip.played=true;angles=['tv','net'];
   if(!clip.empty)angles.push('eye');
   if(clip.author!=null)angles.push('star');
-  angles.push('main');index=speed=0;paused=scrub=false;
+  angles.push('main');index=speed=0;paused=scrub=false;series=true;
   at=startTick();resetPad();
   Rink.ui.clearInput();Rink.motion.reset();
   $('pad').hidden=$('skipStop').hidden=true;
@@ -35,13 +43,13 @@ Rink.replay=(()=>{
  }
  const wipe=$('rpWipe'),sheet=$('rpSheet'),stamp=$('rpStamp');
  let cut=null;
- const startTick=()=>Math.max(clip.start,clip.tick-2.6/dt);
+ const startTick=()=>Math.max(clip.start,clip.tick-(series&&index>0?1.15:2.6)/dt);
  function show(){
   $('hud').hidden=$('pad').hidden=true;root.hidden=false;
   buttons();paint()
  }
  function close(){
-  resetPad();clip=null;scrub=paused=false;root.hidden=true;
+  resetPad();clip=null;scrub=paused=series=false;root.hidden=true;
   $('hud').hidden=false;
   Rink.ui.clearInput();Rink.pad.resetMenu?.();
   v.redraw=true
@@ -80,14 +88,15 @@ Rink.replay=(()=>{
   if(clip&&!cut)transition(true)
  }
  function buttons(){
-  const done=at===clip.end;
-  root.classList.toggle('done',done);
-  $('rpCamera').textContent=names[angles[index]];
-  $('rpCamera').setAttribute('aria-label','Ракурс · '+names[angles[index]]+' · '+(index+1)+' из '+angles.length);
+  const ended=done(),name=names[angles[index]];
+  root.classList.toggle('done',ended);
+  $('rpName').textContent=name;
+  $('rpCount').textContent=series?'Серия '+(index+1)+'/'+angles.length:'Вручную';
+  $('rpCamera').setAttribute('aria-label',name+' · '+(series?'Серия, '+(index+1)+' из '+angles.length:'Вручную')+' · Сменить ракурс');
   $('rpGlyph').setAttribute('d',paused?'M7 5l11 7-11 7Z':'M8 5v14m8-14v14');
-  $('rpPause').setAttribute('aria-label',done?'Ещё раз':paused?'Продолжить повтор':'Пауза повтора');
+  $('rpPause').setAttribute('aria-label',ended?(series?'Повторить серию':'Ещё раз'):paused?'Продолжить повтор':'Пауза повтора');
   const pad=v.device==='pad',glyph=i=>Rink.bind.label(i,'pad');
-  const action=done?'Ещё раз':paused?'Смотреть':'Пауза';
+  const action=ended?'Ещё раз':paused?'Смотреть':'Пауза';
   root.classList.toggle('padReplay',pad);
   $('rpExitKey').textContent=pad?glyph(1):'';
   $('rpPlayKey').textContent=pad?glyph(0):'';
@@ -103,20 +112,26 @@ Rink.replay=(()=>{
  }
  function pause(value=!paused){
   if(!clip)return;
-  if(!value&&at===clip.end)at=startTick();
+  if(!value&&done()){
+   if(series)index=0;
+   at=startTick()
+  }
   paused=value;dirty=true;buttons()
  }
  function change(step){
   if(!clip)return;
+  series=false;
+  if(at===clip.end)paused=true;
   index=(index+step+angles.length)%angles.length;
   // Смена камеры сохраняет позицию даже в последние мгновения броска.
   dirty=true;buttons()
  }
  function jump(t,stop=true){
   if(!clip)return;
-  const wasDone=at===clip.end;
+  const refresh=series||paused!==stop||at===clip.end;
+  series=false;
   at=clamp(t,clip.start,clip.end);
-  if(paused!==stop||wasDone!==(at===clip.end))pause(stop);else dirty=true
+  if(refresh||at===clip.end)pause(stop);else dirty=true
  }
  function cycle(){
   if(!clip)return;
@@ -189,12 +204,17 @@ Rink.replay=(()=>{
   if(cut){advance(elapsed);return}
   if(v.device!==lastDevice){buttons();dirty=true}
   if(!paused&&!scrub){
-   const next=at+elapsed*rate()/dt;
-   // Даже при редких кадрах показать саму точку пересечения.
-   if(at<clip.tick&&next>=clip.tick){at=clip.tick;dirty=true}
-   else at=Math.min(clip.end,next);
-   if(at===clip.end)pause(true);
-   if(paintGame)dirty=true
+   if(at===clip.end&&hasNext()){
+    // Склейка только после последнего кадра предыдущего плана.
+    index++;at=startTick();buttons();dirty=true
+   }else{
+    const next=at+elapsed*rate()/dt;
+    // Даже при редких кадрах показать саму точку пересечения.
+    if(at<clip.tick&&next>=clip.tick){at=clip.tick;dirty=true}
+    else at=Math.min(clip.end,next);
+    if(done())pause(true);
+    if(paintGame||at===clip.end)dirty=true
+   }
   }
   if(dirty||size!==v.w+'x'+v.h)paint()
  }
@@ -209,7 +229,7 @@ Rink.replay=(()=>{
   const t=remaining();
   if(!scrub)seek.value=at;
   track.style.setProperty('--rp-fill',progress(at)+'%');
-  $('rpMoment').textContent=at===clip.end?'Конец повтора':(at===clip.tick?'ГОЛ':(t>0?'−':'+')+Math.abs(t).toFixed(2).replace('.',',')+' с')+'  ·  '+(paused?'Пауза':label(rate()));
+  $('rpMoment').textContent=done()?'Конец повтора':(at===clip.tick?'ГОЛ':(t>0?'−':'+')+Math.abs(t).toFixed(2).replace('.',',')+' с')+'  ·  '+(paused?'Пауза':label(rate()));
   $('rpLine').classList.toggle('on',at===clip.tick);
   seek.setAttribute('aria-valuetext',$('rpMoment').textContent);
   size=v.w+'x'+v.h;dirty=false
