@@ -93,9 +93,6 @@ function loop(now){
  if(!test)Rink.pad.poll(now);
  // Начало матча не наследует остаток такта заставки или предыдущей игры.
  if(clockMatch!==state.events){clockMatch=state.events;acc=0;live=false;motion.reset()}
- if(!test&&view.screen==='play'&&state.phase==='ready'&&state.tick===0&&Rink.broadcast.intro()){
-  requestAnimationFrame(loop);return
- }
  const running=view.screen==='play'||view.screen==='home';
  const paintGame=scene&&(due(now,running?Rink.quality.frameLimit:0)||Rink.replay.transitioning);
  const sampleCost=(paintGame||!scene)&&perf?.probe();

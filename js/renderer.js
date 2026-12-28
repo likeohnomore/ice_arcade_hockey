@@ -380,7 +380,7 @@ Rink.renderer=(()=>{
   stats.geometryMs=stats.submitMs=0;
   stats.reason=enabled?failure:null;
   tiles.clear();count=used=0;
-  if(!enabled||failure||lost||v.screen!=='play')return;
+  if(!enabled||failure||lost||(!f.iceShow&&v.screen!=='play'))return;
   const probe=Rink.main.perf,begin=probe?.measuring?performance.now():0;
   try{
    if(!device)device=init();

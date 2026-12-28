@@ -82,15 +82,19 @@ function presentationMenu(){
  const air=Rink.broadcast;
  const tips={
   arcade:'Короткий накат после свистка. Без катсцен и записи повторов.',
-  standard:'Короткое празднование, один ТВ-повтор и победа команды.',
-  tv:'Выход команд, стартовые составы, сейвы, шоу в перерыве, празднования и серия повторов.'
+  standard:'Один ТВ-повтор гола. Без шоу в перерыве.',
+  tv:'Серия повторов гола и ледовое шоу в перерывах. Номер можно пропустить.'
  };
  panels('Подача матча','Режим можно изменить в паузе.'+(view.reduce?' Система ограничила анимацию. Автоматические сцены отключены.':'')+
   (!Rink.tape.preference?' Повторы отключены в графике.':''),[
   ...Object.entries(air.names).map(([id,name])=>[name+(air.mode===id?'  ✓':''),
    ()=>{temporaryGraphics=!air.set(id);preferenceHint();closeGraphics()},
    'airMode air-'+id+(air.mode===id?' activeLevel':''),tips[id]]),
-  ['Посмотреть шоу',()=>air.preview(),'airTry','Группа поддержки хозяев. Нажми ещё раз после выступления, чтобы увидеть второй номер.'],
+  ['Световое шоу · '+(air.lights?'Вкл':'Выкл'),()=>{
+   temporaryGraphics=!air.setLights(!air.lights);preferenceHint();presentationMenu();
+   $('panel').querySelector?.('.airLights')?.focus?.()
+  },'airLights','Приглушение света на арене и цветные прожекторы во время номера.'],
+  ['Посмотреть шоу',()=>air.preview(),'airTry','Группа поддержки хозяев на льду · 24 секунды. Камера как в матче.'],
   ['Назад',closeGraphics,'muted']
  ]);
  $('panel').querySelector?.('.activeLevel')?.focus?.()
@@ -141,7 +145,7 @@ function graphicsMenu(){
   ...(!Rink.main.deviceTest?[['Трибуны · '+crowd.names[crowd.choice],crowdMenu,'crowdEntry',
    'Болельщики и их реакции на игру.']]:[]),
   ...(!Rink.main.deviceTest&&!Rink.main.perf?[
-  ['Подача матча · '+Rink.broadcast.names[Rink.broadcast.mode],presentationMenu,'airEntry','Катсцены, празднования и шоу в перерывах.'],
+  ['Подача матча · '+Rink.broadcast.names[Rink.broadcast.mode],presentationMenu,'airEntry','Повторы голов и ледовое шоу в перерывах.'],
   ['Повторы голов · '+(Rink.tape.enabled?'Вкл':'Выкл'),()=>{
    if(Rink.broadcast.mode==='arcade'){presentationMenu();return}
    temporaryGraphics=!Rink.tape.set(!Rink.tape.enabled);preferenceHint();graphicsMenu();

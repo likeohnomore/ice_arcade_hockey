@@ -36,7 +36,7 @@ function draw(s,collect=false){
  const f=view.optics;
  if(pt.depth>f.D_clip+9||pt.sx<-f.k*9||pt.sx>f.W+f.k*9||pt.sy< -f.k*9||pt.sy>f.H+f.k*15)return;
  const unit=(s.keeper?keeperUnit:modelUnit)/FT;
- if(!collect&&f.Y>.005&&!pt.clipped){
+ if(!collect&&!f.iceShow&&f.Y>.005&&!pt.clipped){
   ring(s,1.58,null,1,'#0d284533');
   if(state.rules?.reactions&&state.phase==='live'&&state.rules.helpLevel&&state.reactions.active[s.t]?.m===s){
    const q=state.reactions.active[s.t];
@@ -92,21 +92,22 @@ function draw(s,collect=false){
  // Плоскость буфера имеет границы [-76,76] по X и [-91,75] по Y.
  // Маркеры и шкалы уже выведены независимо от силуэта.
  if(pt.sx+76*zoom<0||pt.sx-76*zoom>f.W||pt.sy+75*zoom<0||pt.sy-91*zoom>f.H)return;
- const renderer=Rink.renderer;
+ const renderer=Rink.renderer,painter=f.iceShow?Rink.iceShow:Rink.players;
  if(collect){
-  renderer.start(s);Rink.players.draw(s,model,pt,zoom);renderer.end();return
+  renderer.start(s);painter.draw(s,model,pt,zoom);renderer.end();return
  }
  renderer.stats.models++;
- c.save();c.translate(pt.sx,pt.sy);c.scale(zoom,zoom);
+ c.save();if(f.iceShow)c.globalAlpha=s.arrival;
+ c.translate(pt.sx,pt.sy);c.scale(zoom,zoom);
  const probe=Rink.main.perf;
  if(probe?.measuring){
   const start=performance.now();
   const gl=renderer.paint(s,c);
-  if(!gl)Rink.players.draw(s,model,pt,zoom);
+  if(!gl)painter.draw(s,model,pt,zoom);
   const duration=performance.now()-start;
   if(gl)probe.composite+=duration;
   probe.models+=duration;probe.visible++
- }else if(!renderer.paint(s,c))Rink.players.draw(s,model,pt,zoom);
+ }else if(!renderer.paint(s,c))painter.draw(s,model,pt,zoom);
  c.restore()
 }
 function badge(s,text,color){

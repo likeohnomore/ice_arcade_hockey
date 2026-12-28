@@ -92,9 +92,28 @@ function updateCam(elapsed){
   view.$('banner').style.top=pos.sy>f.H*.5?'24%':'68%';
  }else view.$('banner').style.top=''
 }
-function follow(elapsed,f,panState,at){
+function fitRink(f,room,scale){
+ const {W,sideCam:side,invD}=f;
+ // В перспективе ближняя торцевая линия крупнее дальней. Учитываем реальный контур.
+ let fit=Infinity;
+ for(const a of scene.RINK_LOOP){
+  const [u,v,d]=scene.camSpace(a.x,a.y);
+  const ratio=Math.max(.16,1-d*invD);
+  fit=Math.min(fit,(W*.475)*ratio/(Math.abs(u)||.001),room*.47*ratio/(Math.abs(v)||.001))
+ }
+ f.k=Math.min(fit,side?W/209:W/90);f.fitted=f.k/scale*100;
+ scene.frame(f)
+}
+// Тот же профиль и отступы, что в матче. Центр льда вместо слежения за шайбой.
+// Не меняем ни камеру ввода, ни накопленное сглаживание матча.
+function centerLens(){
+ const lens={worldX:0,worldY:100};
+ try{follow(0,lens,{},original,true);return lens}
+ finally{scene.frame(view.optics)}
+}
+function follow(elapsed,f,panState,at,centered=false){
  let {sx,sy,lastRound,transfer}=panState;
- const p=profiles.current(),home=view.screen==='home',side=!home&&profiles.side;
+ const p=profiles.current(),home=!centered&&view.screen==='home',side=!home&&profiles.side;
  const w=view.w,h=view.h,W=1080*w/h,H=1080,phone=view.touch,wide=!home&&p.mode===3;
  const angle=(home?31:p.tilt)*rad,Y=Math.sin(angle),Z=Math.cos(angle);
  const invD=((home?60:p.persp)/100)/(side?138:128);
@@ -107,7 +126,7 @@ function follow(elapsed,f,panState,at){
  let k=scale*p.zoom/100;
  if(!wide&&w/h<1.12)k=Math.min(H/62,W/(side?65:55))*p.zoom/100;
  // Первые два урока крупнее. В дуэли и серии оставляем масштаб матча.
- const study=state.dekeDrill;
+ const study=!centered&&state.dekeDrill;
  const close=study&&study.index<2&&!study.duel&&!study.challenge&&!wide&&!home&&view.screen!=='lens';
  if(close){
   const cross=side&&study.gate?Math.max(43,(study.startY-study.gate.y)/FT+13):43;
@@ -117,6 +136,7 @@ function follow(elapsed,f,panState,at){
  if(home)k=Math.min(W/(w>h?63:36),H/(w>h?42:76));
  Object.assign(f,{sideCam:side,wide,diag:p.diag,Y,Z,invD,D_clip:invD?.8/invD:1e9,W,H,
    markerMode:home||Rink.post.active?'off':p.marker||'always',k,cx:home&&w>h?W*.729:W/2,cy:home&&w<=h?H*.245:(H+top-bot)/2});
+ if(centered){axes(f);if(wide)fitRink(f,room,scale);return}
  const snap=elapsed>=.25||state.serial!==lastRound;lastRound=state.serial;
  const puck=at(state.mode==='free'?state.user:state.p),owner=at(state.user);
  const vx=clamp(puck.vx*.12/FT,-9,9),vy=clamp(puck.vy*.12/FT,-10,10);
@@ -221,17 +241,7 @@ function follow(elapsed,f,panState,at){
   const fit=Math.min(1,(bottom-ceiling)/Math.max(1,hi-lo));
   f.k*=fit;f.cy=(ceiling+bottom-(lo+hi)*fit)/2;scene.frame(f)
  }
- if(wide){
-  // В перспективе ближняя торцевая линия крупнее дальней. Учитываем реальный контур.
-  let fit=Infinity;
-  for(const a of scene.RINK_LOOP){
-   const [u,v,d]=scene.camSpace(a.x,a.y);
-   const ratio=Math.max(.16,1-d*invD);
-   fit=Math.min(fit,(W*.475)*ratio/(Math.abs(u)||.001),room*.47*ratio/(Math.abs(v)||.001))
-  }
-  f.k=Math.min(fit,side?W/209:W/90);f.fitted=f.k/scale*100;
-  scene.frame(f)
- }
+ if(wide)fitRink(f,room,scale);
  // Мягкое сопровождение у края с жёсткой гарантией видимости шайбы на быстрых передачах.
  let tx=0,ty=0;
  const a=project(puck),board=phone&&!home;
@@ -342,6 +352,7 @@ function drawScene(f,roster=state){
   if(measure){at=performance.now();probe.stands=at-started}
   scene.drawIceAndMarkings();
   scene.drawNetShadow(0);scene.drawNetShadow(1);
+  if(f.iceShow)Rink.iceShow.floor(f);
   if(measure){const end=performance.now();probe.ice=end-at;at=end}
   if(full&&!f.replay)Rink.actors.surface()
  }else{
@@ -371,7 +382,8 @@ function drawScene(f,roster=state){
   const a=loop[i],b=loop[(i+1)%loop.length],x=(a.x+b.x)/2,y=(a.y+b.y)/2;
   if(!scene.visibleBoard(a,b))continue;
   const far=scene.isInnerFacing(x,y,a.nx,a.ny);
-  queue(depth(x,y)+(far?-1.5:1.5),'board',a,b,far)
+  const kind=f.iceShow&&Rink.iceShow.door(a,b,f)?'gate':'board';
+  queue(depth(x,y)+(far?-1.5:1.5),kind,a,b,far)
  }
  if(puck)queue(depth(pk.x,pk.y,pk.z)+.5,'puck',pk);
  try{
@@ -383,7 +395,12 @@ function drawScene(f,roster=state){
    switch(o.kind){
     case 'player':Rink.actors.draw(o.a);break;
     case 'net':scene.netPart(o.a,o.b);break;
-    case 'board':i=scene.drawBoardSegment(ordered,i);break;
+    case 'gate':Rink.iceShow.panel(f,o);break;
+    case 'board':
+     if(f.iceShow){c.save();c.globalAlpha=1-.60*f.fade}
+     i=scene.drawBoardSegment(ordered,i);
+     if(f.iceShow)c.restore();
+     break;
     case 'puck':scene.drawPuckAndMarker(o.a);break
    }
    if(measure&&o.kind!=='player')probe[o.kind]+=performance.now()-at
@@ -395,7 +412,7 @@ function drawScene(f,roster=state){
  if(!full)return;
  if(measure)at=performance.now();
  if(f.replay){
-  Rink.replay.highlight(f,pk);
+  if(f.iceShow)Rink.iceShow.foreground(f);else Rink.replay.highlight(f,pk);
   return
  }
  Rink.actors.overlay();
@@ -403,5 +420,5 @@ function drawScene(f,roster=state){
  if(measure)probe.overlay=performance.now()-at;
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}
 }
-Object.assign(Rink.camera,{replayFrame,resize,sizeBuffer,updateCam,stepInput,render,display,displayedPoint,vector,inputVector,controlsFrame,screenHeading,mouse,project})
+Object.assign(Rink.camera,{centerLens,replayFrame,resize,sizeBuffer,updateCam,stepInput,render,display,displayedPoint,vector,inputVector,controlsFrame,screenHeading,mouse,project})
 })();

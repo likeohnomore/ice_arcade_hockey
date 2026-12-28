@@ -1034,9 +1034,10 @@ function economyArena(){
 let standard,economy,active;
 function drawArenaBackdrop(){
   active=Rink.quality.economy?(economy??=economyArena()):(standard??=classicArena());
-  const mode=Y<.025?'off':Rink.crowd.mode();
+  const optics=Rink.view.optics,mode=Y<.025?'off':optics.iceShow?optics.crowd:Rink.crowd.mode();
   active.drawArenaBackdrop(mode!=='off');
-  if(mode!=='off')Rink.crowd.draw(mode)
+  if(mode!=='off')Rink.crowd.draw(mode);
+  if(optics.iceShow)Rink.iceShow.stands(optics)
 }
 return {frame,camSpace,depthAt,project,inverseIce,drawArenaBackdrop,
  drawIceAndMarkings:()=>active.drawIceAndMarkings(),

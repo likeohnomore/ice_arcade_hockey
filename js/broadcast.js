@@ -1,11 +1,19 @@
-// Эфир останавливает игровой цикл на границе кадра. Аналитика и судья не получают событий от сцен.
+// Матч остаётся на сирене до конца номера. У группы поддержки своя очередь моделей.
 'use strict';
 Rink.broadcast=(()=>{
- const {view:v,state:s,kits,crests,post,ui,tape}=Rink,{$}=v;
- const root=$('onAir'),canvas=$('airStage'),skipB=$('airSkip'),resumeB=$('airResume');
- const names={arcade:'Аркадная',standard:'Стандартная',tv:'Телевизионная'},key='led.broadcast.v1';
- let mode='tv',show=null,opening,previousSave=-1,match,previewNumber=0;
- try{const id=Rink.storage.getItem(key);if(Object.hasOwn(names,id))mode=id}catch{}
+ const {view:v,state:s,kits,crests,post,ui,tape,iceShow:ice,camera}=Rink,{$}=v;
+ const root=$('onAir'),skipB=$('airSkip'),resumeB=$('airResume');
+ const names={arcade:'Аркадная',standard:'Стандартная',tv:'Телевизионная'};
+ const key='led.broadcast.v1',lightKey='led.showLights.v1',duration=24;
+ let mode='tv',show=null,lights=!v.reduce;
+ try{
+  const id=Rink.storage.getItem(key);if(Object.hasOwn(names,id))mode=id;
+  const light=Rink.storage.getItem(lightKey);if(light!==null)lights=light==='on'
+ }catch{}
+ function setLights(on){
+  lights=!!on;
+  try{Rink.storage.setItem(lightKey,lights?'on':'off');return true}catch{return false}
+ }
  function set(id){
   if(!Object.hasOwn(names,id))return false;
   const was=tape.enabled;mode=id;
@@ -15,12 +23,6 @@ Rink.broadcast=(()=>{
  function enabled(){
   return mode!=='arcade'&&!v.reduce&&!Rink.main.perf&&!Rink.main.deviceTest&&post.enabled()&&!s.medical?.choice
  }
- function intro(){
-  if(opening===s.events||s.draw?.reason!=='start'||s.serial!==1)return false;
-  opening=s.events;
-  if(mode!=='tv'||!enabled())return false;
-  return begin('intro',4.6,s.uniform?.host??0)
- }
  function stop(){
   const q=post.shot;
   if(!q||q.aired||q.age<.12||s.medical?.choice||Rink.main.perf||!post.enabled())return;
@@ -29,108 +31,66 @@ Rink.broadcast=(()=>{
    if(q.age>.34&&(q.done||q.kind==='goal'||reason==='period'||reason==='cover'))post.skip();
    return
   }
-  if(!enabled())return;
-  const full=mode==='tv';
-  if(q.kind==='goal'){
-   if(q.age<.43||s.stageTime<=.085||tape.clip?.played)return;
-   begin('goal',full?2.45:1.28,q.winner,q)
-  }else if(q.done){
-   if(q.age<.46)return;
-   begin(q.cupFinal?'cup':'win',q.cupFinal?5.4:full?2.55:1.55,q.winner,q)
-  }else if(full&&reason==='period'&&q.age>.60){
-   begin('show',5.6,s.uniform?.host??0,q)
-  }else if(full&&reason==='cover'&&q.age>.36){
-   if(match!==s.events){match=s.events;previousSave=-1}
-   const team=s.rules.last.team;
-   // Один крупный план за период. Прижатие после розыгрыша без броска не объявляем сейвом.
-   const period=s.rules.period+(s.ot?s.rules.otNumber:0);
-   if(previousSave===period||s.p.frozen?.t!==team||!s.p.frozen.coveredShot)return;
-   previousSave=period;begin('save',1.45,team,q)
-  }
+  if(mode==='tv'&&reason==='period'&&!q.done&&q.age>.60&&enabled())begin(q)
  }
- function preview(){
-  const pair=s.aiOnly||!s.clubs?Rink.rosterPanel.selected():s.clubs;
-  return begin('show',5.6,s.uniform?.host??0,null,true,pair)
- }
- const player=m=>({number:m.number,name:m.card?.name||'',keeper:!!m.keeper,defense:m.card?m.card.pos===2:m.i>=3});
- function begin(kind,length,team,q=null,preview=false,clubs=s.clubs){
-  if(show)return false;
-  if(q)q.aired=true;
-  const kit=clubs===s.clubs?s.uniform:kits.resolve(clubs);
-  const crowd=Rink.crowd.choice==='scenes'?(v.reduce?'static':'dynamic'):Rink.crowd.mode();
-  const teams=[0,1].map(t=>{
-   const k=kit?.sets[t]||kits.get(Rink.rosters.clubs[t]);
-   const list=[...s.keepers,...s.men].filter(m=>m.t===t).map(player);
-   const name=clubs?.[t]?.name||(t?'Синие':'Красные'),abbr=clubs?.[t]?.abbr||(t?'СИН':'КРА');
-   return {name,abbr,k,list,badge:clubs?crests.badge(k):'',cards:clubs?.[t]?.cards||[]}
-  });
-  const a=teams[team],top=kind==='goal'&&s.scorer?.t===team?player(s.scorer):null;
-  const save=a.list.find(m=>m.keeper);
-  const performer=top||(kind==='save'&&save);
-  const title=performer?'№'+performer.number+'  '+(performer.name||a.name):a.name;
-  const stage=s.ot?'ОТ '+(s.rules?.otNumber||1):(s.rules?.period||1)+' ПЕРИОД';
-  const intro=kind==='intro';
-  const breakLabel=s.ot||s.rules?.period===s.rules?.periods?'ПЕРЕД ОТ':s.rules.period+'-Й ПЕРЕРЫВ';
-  const labels={goal:s.ot?'Победный гол':s.p.putBack?'Гол с добивания':'Гол!',save:'Вратарь прижал шайбу',win:'Победа',cup:'Кубок завоёван',intro:'Стартовый состав',show:'Группа поддержки'};
+ function preview(){return begin(null)}
+ function begin(q){
+  if(show||Rink.replay.active||Rink.replay.transitioning)return false;
+  const preview=!q,menu=preview&&(s.aiOnly||!s.clubs);
+  const clubs=menu?Rink.rosterPanel.selected():s.clubs||Rink.rosterPanel.selected();
+  const team=menu?0:s.uniform?.host??0,home=clubs[team];
+  const k=ice.uniform=kits.get(home);
+  ice.palette=[k.trim,0xffcf53,0xfffae7,k.trim,k.paper,0xf5a534,0xffdf77,k.main];
+  const accent=kits.mix(k.main,k.trim,.2);
+  ice.accent=[accent>>16,accent>>8&255,accent&255].join(',');
   const previous=document.activeElement,hidden=[$('hud'),$('pad'),$('shade'),$('home')].map(e=>[e,e.hidden]);
-  const scene=show={kind,team,teams,top,length,crowd,elapsed:0,drawAt:0,period:preview?1+previewNumber++%2:(s.rules?.period||1)+(s.ot?s.rules.otNumber:0),
-   preview,q,hidden,previous,events:s.events,paused:false};
+  if(q)q.aired=true;
+  show={team,elapsed:0,drawAt:0,preview,q,hidden,previous,events:s.events,paused:false};
   for(const [el]of hidden)el.hidden=true;
   ui.clearInput();Rink.motion.reset();
-  root.hidden=false;root.dataset.kind=kind;
-  $('airLines').hidden=!intro;
-  $('airPeriod').textContent=preview?'АРЕНА':intro?s.skaterCount+' × '+s.skaterCount:kind==='show'?breakLabel:kind==='cup'?'ФИНАЛ':kind==='win'?'ИТОГ':stage;
-  $('airLabel').textContent=labels[kind].toUpperCase();
-  $('airCrest').innerHTML=a.badge;$('airTitle').textContent=title;
-  $('airScore').textContent=preview?'':intro?teams[1-team].abbr:teams[0].abbr+'  '+s.score.join('∶')+'  '+teams[1].abbr;
-  if(intro){
-   $('airLines').innerHTML=teams.map(t=>'<div><header>'+t.badge+'<b>'+t.name+'</b></header>'+
-    t.list.map(m=>'<div><i>'+(m.keeper?'В':m.defense?'З':'Н')+'</i><strong>'+m.number+'</strong><span>'+m.name+'</span></div>').join('')+'</div>').join('');
-   $('airCrest').innerHTML='';$('airTitle').textContent=teams.map(t=>t.abbr).join('   /   ');
-   $('airScore').textContent=s.rules.stage==='cup'?'КУБОК':'МАТЧ'
-  }
-  scene.action=preview?'Назад':q?.done?'К итогам':kind==='goal'&&tape.pending?'К повтору':'Пропустить';
+  root.hidden=false;
+  $('airPeriod').textContent=preview?'АРЕНА':s.ot||s.rules.period===s.rules.periods?'ПЕРЕД ОТ':s.rules.period+'-Й ПЕРЕРЫВ';
+  $('airLabel').textContent='ГРУППА ПОДДЕРЖКИ';
+  $('airCrest').innerHTML=crests.badge(k);$('airTitle').textContent=home.name;
+  $('airScore').textContent=preview?'':clubs[0].abbr+'  '+s.score.join('∶')+'  '+clubs[1].abbr;
   resumeB.hidden=true;
   frame(0);return true
  }
  function frame(elapsed){
   const a=show;if(!a)return;
-  if(!a.preview&&(s.events!==a.events||a.q&&post.shot!==a.q)){close(false);return}
+  if(!a.preview&&(s.events!==a.events||post.shot!==a.q)){close(false);return}
   if(!a.paused)a.elapsed+=elapsed;
-  if(a.kind==='intro')$('airLines').style.opacity=Rink.clamp((a.elapsed-1.1)*3,0,1);
-  if(a.elapsed>=a.length){close();return}
-  if(a.device!==v.device){
-   a.device=v.device;
-   skipB.textContent=(v.touch?'':v.device==='pad'?Rink.bind.label(0,'pad')+'  ·  ':'Пробел  ·  ')+a.action
-  }
-  if(a.width===v.w&&a.height===v.h&&(a.paused||a.elapsed<a.drawAt))return;
-  a.width=v.w;a.height=v.h;a.drawAt=a.elapsed+1/(Rink.quality.economy?30:60)-.001;
-  $('airProgress').style.transform='scaleX('+a.elapsed/a.length+')';
-  Rink.showArt.paint(canvas,a)
+  if(a.elapsed>=duration){close();return}
+  if(a.device!==v.device||a.touch!==v.touch||a.width!==v.w||a.height!==v.h){
+   a.device=v.device;a.touch=v.touch;a.width=v.w;a.height=v.h;
+   const crowd=Rink.crowd.choice==='scenes'?(v.reduce?'static':'dynamic'):Rink.crowd.mode();
+   a.lens={...camera.centerLens(),replay:true,iceShow:true,crowd,mask:false,cheering:a.team,markerMode:'off'};
+   skipB.textContent=(v.touch?'':v.device==='pad'?Rink.bind.label(0,'pad')+'  ·  ':'Пробел  ·  ')+(a.preview?'Назад':'Пропустить')
+  }else if(a.paused||a.elapsed<a.drawAt)return;
+  a.drawAt=a.elapsed+1/(Rink.quality.economy?30:60)-.001;
+  $('airProgress').style.transform='scaleX('+a.elapsed/duration+')';
+  const f=a.lens,b=a.elapsed*2;
+  f.age=a.elapsed;f.beat=b;f.pulse=.5+.5*Math.cos(2*Math.PI*b);
+  f.fade=lights?ice.windowed(b,0,48,5.7):0;
+  camera.replayFrame(f,ice.set(b,f.sideCam))
  }
  function close(advance=true){
   const a=show;if(!a)return;
   show=null;root.hidden=true;
-  $('airLines').innerHTML='';canvas.width=canvas.height=1;
   for(const [el,h]of a.hidden)el.hidden=h;
   ui.clearInput();Rink.pad.resetMenu?.();v.redraw=true;
-  if(a.preview){a.previous?.focus?.({preventScroll:true});return}
+  if(a.preview){camera.render();a.previous?.focus?.({preventScroll:true});return}
   if(!advance)return;
-  if(a.q&&post.shot===a.q){
-   post.skip();
-   if(a.kind==='goal'&&tape.pending&&Rink.replay.open())return
-  }
+  if(post.shot===a.q)post.skip();
   if(v.screen==='play'){
    $('pad').hidden=!v.touch||v.demonstrating||post.active;
-   ui.showHUD();Rink.camera.render()
+   ui.showHUD();camera.render()
   }
  }
- function suspend(){
-  if(!show)return;
-  show.paused=true;resumeB.hidden=false
- }
+ function suspend(){if(show){show.paused=true;resumeB.hidden=false}}
  function resume(){if(show){show.paused=false;resumeB.hidden=true}}
  function skip(){if(show?.paused)resume();else close()}
  skipB.onclick=()=>close();resumeB.onclick=resume;
- return {intro,enabled,stop,preview,set,frame,suspend,skip,names,get active(){return !!show},get kind(){return show?.kind},get mode(){return mode}}
+ return {enabled,stop,preview,set,setLights,frame,suspend,skip,names,get lights(){return lights},
+  get active(){return !!show},get kind(){return show?'show':undefined},get mode(){return mode}}
 })();
