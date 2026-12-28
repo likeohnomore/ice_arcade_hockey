@@ -3,13 +3,15 @@
 'use strict';
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const previous=process.argv[2],root=path.resolve(previous||path.join(__dirname,'..'));
-const {boot}=require(path.join(root,'tests/fixture.cjs'));
-const {game:g,el,ctx}=boot(375,684,true);
+const {boot}=require(previous?path.join(root,'tests/fixture.cjs'):'./stick-0609.cjs');
+const {game:g,el,ctx,frame:gameFrame}=boot(375,684,true);
 const {state:s,controls:c,keys:k,view:v,profiles:p,skating}=g;
 g.camera.render=()=>{};
-let frame,tm=1000;
+let frame=gameFrame,tm=1000;
+if(previous){
 ctx.requestAnimationFrame=f=>frame=f;
 vm.runInContext(fs.readFileSync(path.join(root,'js/main.js'),'utf8'),ctx);
+}
 frame(tm);
 const st=el('rink'),pt=(x,y,t)=>({clientX:108+x,clientY:490+y,pointerType:'touch',pointerId:6,timeStamp:t});
 function begin(tv){

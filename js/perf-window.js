@@ -319,7 +319,7 @@
   if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  download(exportRun(),'Led_06.08d_'+run.quality.choice+'_'+route)
+  download(exportRun(),'Led_06.09_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',

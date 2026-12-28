@@ -2,7 +2,7 @@
 // Передай путь к предыдущей ревизии для сравнения без проверок новых условий.
 'use strict';
 const assert=require('node:assert/strict'),path=require('node:path');
-const previous=process.argv[2],{boot}=require(previous?path.resolve(previous,'tests/fixture.cjs'):'./fixture.cjs');
+const previous=process.argv[2],{boot}=require(previous?path.resolve(previous,'tests/fixture.cjs'):'./stick-0609.cjs');
 const {game:g,el,poll}=boot(393,724,true);
 const {state:s,view,controls:c,profiles,match,keys:k,actions}=g,stick=el('rink');
 const point=(x=0,y=0,type='pointermove')=>({clientX:185+x,clientY:405+y,pointerType:'touch',pointerId:8,type,preventDefault(){}});

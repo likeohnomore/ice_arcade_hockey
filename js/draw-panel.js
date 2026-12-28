@@ -69,10 +69,10 @@ Rink.drawPanel=(()=>{
   const reason=!q.accepted?f.feedback(q):q.team===0?(q.scramble?'Подбор выиграл №'+q.number+'.':'№'+q.number+' первым принял шайбу.'):
    q.team===null?'Шайба осталась свободной. Повтори попытку.':
    q.countered?f.feedback(q):
-   q.scramble&&q.move!=='tie'?'Соперник связал клюшку. Нажми ближе к середине зелёной полосы.':
-   q.scramble?'Синие выиграли подбор. Попробуй направить шайбу на другой край.':'Синие перехватили шайбу. Попробуй другой фланг.';
+   q.scramble&&q.move!=='tie'?'Соперник связал клюшку. Нажми в середине окна «Сейчас!».':
+   q.scramble?'Соперник выиграл подбор. Попробуй направить шайбу на другой край.':'Соперник перехватил шайбу. Попробуй другой фланг.';
   const detail='<div class="mission">'+reason+'</div><p class="reportLine">'+(q.accepted?'Принято · '+timing(q):'Команда не принята')+'</p>';
-  const title=q.team===0?'Шайба у наших':q.team===1?'Шайба у синих':'Спорная шайба';
+  const title=q.team===0?'Шайба у наших':q.team===1?'Шайба у соперника':'Спорная шайба';
   ui.panels(title,detail,[
    ['Повторить',()=>repeat(q),'hot'],
    ['Следующая точка',()=>start((i+1)%f.spots.length,n)],
@@ -97,12 +97,24 @@ Rink.drawPanel=(()=>{
    const early=q.early&&keys.earlyUntil>s.age&&!signal;
    const title=q.accepted?'ПРИНЯТО':signal?'СЕЙЧАС!':early?'РАНО':s.ot?'ОВЕРТАЙМ':'ВБРАСЫВАНИЕ';
    const show=chosen+(cmd.kind==='tie'?'':' · №'+f.pick(0,cmd).man.number);
-   const tieHint=view.touch?'Борьба':tie+' · борьба';
-   const hint=cmd.kind==='back'&&!signal?pass+' · назад　'+(view.touch?arrow(-1)+arrow(1):steer)+' + '+pass+' · фланг':pass+' · '+chosen;
+   const disabled='Не назначено',canPass=pass!==disabled,canTie=tie!==disabled;
+   const lane=view.touch?arrow(-1)+arrow(1):steer;
+   const hints=[];
+   if(canPass){
+    if(signal||cmd.kind!=='back')hints.push(pass+' · '+chosen);
+    else{
+     hints.push(pass+' · назад');
+     if(!lane.includes(disabled))hints.push(lane+' + '+pass+' · фланг')
+    }
+   }
+   if(canTie)hints.push(view.touch?'Борьба':tie+' · борьба');
    const r=f.readRival(q);
-   const scout=!r?'':r.kind==='back'?'Соперник мешает оттяжке':(r.kind==='tie'?'Соперник идёт на подбор ':'Соперник закрывает фланг ')+arrow(r.side);
-   const detail=q.accepted?show:early?'Отпусти и нажми снова':hint+'　'+tieHint+(scout?'<span class="drawRead">'+scout+'</span>':'');
+   const scout=!r?'':r.kind==='back'?'Соперник мешает оттяжке':(r.kind==='wing'?'Соперник закрывает фланг ':'Соперник идёт на подбор ')+arrow(r.side);
    const label=Rink.rulePanel.heading();
+   const learn=q.practice||q.reason==='start';
+   const note=learn&&!signal?'Жди сигнала «Сейчас!»':scout;
+   const detail=q.accepted?show:!hints.length?'Пауза → Управление → Вбрасывание':early?'Отпусти и нажми снова по сигналу':
+    hints.join('　')+(note?'<span class="drawRead">'+note+'</span>':'');
    const id=title+detail+label;
    if(view.lastUi!==id){
     banner.innerHTML=title+'<small>'+(label&&!signal&&!early&&!q.accepted?'<span class="ruleCause">'+label+'</span>':'')+detail+'</small><span class="drawRail"><i></i></span>';
@@ -114,7 +126,11 @@ Rink.drawPanel=(()=>{
    const signalB=q.accepted?'ok':signal?'go':early?'early':'wait';if(banner.dataset.signal!==signalB)banner.dataset.signal=signalB;
    if(banner.hidden)banner.hidden=false;
    if(!status.hidden)status.hidden=true;
-   ui.write($('keys'),pass+' · назад     '+steer+' + '+pass+' · фланг     '+tie+' · борьба');
+   if(!$('keys').hidden){
+    const move=view.device==='pad'?'Левый стик':['up','left','down','right'].map(a=>bind.hint(a)).join(' ');
+    const pause=view.device==='pad'?bind.hint('pause'):'Esc';
+    ui.write($('keys'),[move.includes(disabled)?'':move+' · движение',profiles.side?'Атака вправо →':'Атака вверх ↑',learn&&!signal?scout:'',pause===disabled?'':pause+' · пауза'].filter(Boolean).join('     '))
+   }
    return
   }
   if(!q.released||s.phase!=='live'||s.noticeT>0||s.p.frozen||q.done&&s.age>q.until)return;

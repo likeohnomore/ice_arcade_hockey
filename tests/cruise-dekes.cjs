@@ -1,7 +1,7 @@
 // Одни и те же события можно проиграть и на предыдущей ревизии.
 'use strict';
 const assert=require('node:assert/strict'),path=require('node:path');
-const previous=process.argv[2],{boot}=require(previous?path.resolve(previous,'tests/fixture.cjs'):'./fixture.cjs');
+const previous=process.argv[2],{boot}=require(previous?path.resolve(previous,'tests/fixture.cjs'):'./stick-0609.cjs');
 const stats={},errors=[];
 for(const device of ['touch','pad','keyboard']){
  const touch=device==='touch',pad=device==='pad';

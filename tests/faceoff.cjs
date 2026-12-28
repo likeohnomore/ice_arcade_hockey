@@ -1,12 +1,9 @@
 // Розыгрыш на каждой отметке. Приём, физическое владение и счёт — три отдельных события.
 'use strict';
-const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const assert=require('node:assert/strict');
-const read=f=>fs.readFileSync(path.resolve(__dirname,'..',f),'utf8');
-for(const [,file]of read('index.html').matchAll(/<script src="([^"]+)"/g)){
- if(file==='js/view.js')break;
- vm.runInThisContext(read(file),{filename:file})
-}
+const {setup,scripts}=require('./mesh-lab.cjs');
+const {g:Rink}=setup('pc','base','game',scripts('Led_Rev_06.09.html'));
+Rink.view.muted=true;
 const {match:m,actions:a,state:s,keys:k,faceoff:f,dist,dt}=Rink;
 const step=n=>{while(n-->0)m.tick()};
 const cases=[['back',0],['wing',1],['wing',-1],['tie',1],['tie',-1]];
@@ -63,7 +60,7 @@ for(const n of [3,5]){
  for(let i=0;i<9;i++){
   m.begin('match',false,n,i);step(550);
   assert.equal(s.draw.accepted,null);assert.equal(s.draw.team,1);
-  assert.match(f.feedback(s.draw),/Поздно/);
+  assert.match(f.feedback(s.draw),/Нет нажатия/);
   m.begin('match',false,n,i);
   a.actionDown();step(460);assert.match(f.feedback(s.draw),/Рано/);
   m.begin('match',false,n,i);s.stageTime=.45;a.passKey();assert.equal(s.draw.accepted,null);
@@ -71,7 +68,7 @@ for(const n of [3,5]){
   step(72);assert.equal(s.draw.move,'tie');assert.equal(k.held,false);
   m.begin('match',false,n,i);s.stageTime=.001;step(1);
   a.passKey();a.actionDown();a.actionUp();
-  assert.equal(s.draw.late,true);assert.ok(!k.held&&!k.queue);assert.equal(s.user.i,0);
+  assert.equal(s.draw.late,true);assert.match(f.feedback(s.draw),/Поздно/);assert.ok(!k.held&&!k.queue);assert.equal(s.user.i,0);
   m.begin('match',false,n);s.time=47.2;s.score=[2,1];s.shots=[6,4];s.phase='live';
   assert.ok(f.restart(i,'stop'));assert.equal(s.draw.reason,'stop');
   assert.equal(dist(s.p,f.spots[i]),0);

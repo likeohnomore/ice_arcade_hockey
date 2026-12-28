@@ -303,15 +303,28 @@ function teamMenu(pause=false){
 $('teamPlan').onclick=()=>teamMenu();
 // Поддержка клавиатуры без изменения игровых биндов.
 addEventListener('keydown',e=>{
- if(Rink.broadcast?.active||e.ctrlKey||e.altKey||e.metaKey||e.target?.tagName==='INPUT')return;
- if(['home','drills','pause','end','review','catalog','guideA','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','ruleConfirm','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
+ if(e.defaultPrevented||Rink.broadcast?.active||e.ctrlKey||e.altKey||e.metaKey)return;
+ // Не позволяем фокусу уйти под диалог на кнопки табло. Ввод клавиш при переназначении обрабатывается отдельно.
+ if(e.code==='Tab'&&view.screen!=='play'&&view.screen!=='home'){
+  const root=view.screen==='lens'?$('lensPanel'):$('panel');
+  const items=Array.from(root.querySelectorAll('button,input,summary,[tabindex="0"]')).filter(b=>b.offsetHeight&&!b.disabled&&!b.closest('[inert],[hidden]'));
+  if(items.length){
+   const i=items.indexOf(document.activeElement);
+   if(i<0||i===(e.shiftKey?0:items.length-1)){
+    e.preventDefault();items[e.shiftKey?items.length-1:0].focus()
+   }
+  }
+  return
+ }
+ if(e.target?.tagName==='INPUT')return;
+ if(['home','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','ruleConfirm','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
   const root=$(view.screen==='home'?'home':'panel');
   if(view.screen==='home'&&!$('playA').hidden&&e.code==='Enter'&&document.activeElement===document.body&&!e.repeat){
    e.preventDefault();$('playFive').click();return
   }
   if(e.code.startsWith('Arrow')){
    const dir=e.code==='ArrowRight'||e.code==='ArrowDown'?1:-1;
-   const buttons=Array.from(root.querySelectorAll('button')).filter(b=>b.offsetHeight&&!b.disabled);
+   const buttons=Array.from(root.querySelectorAll('button,summary')).filter(b=>b.offsetHeight&&!b.disabled);
    if(buttons.length){
     e.preventDefault();
     Rink.interface.navigate(buttons,document.activeElement,e.code==='ArrowLeft'||e.code==='ArrowRight'?dir:0,e.code==='ArrowUp'||e.code==='ArrowDown'?dir:0).focus()
@@ -563,7 +576,7 @@ function showHUD(){
  if(!$('keys').hidden){
   const arrows=pad?[]:['up','left','down','right'].map(a=>hint(a));
   const move=pad?'Левый стик':arrows.join(arrows.some(key=>key.length>1)?' / ':'');
-  const pause=pad||hint('pause')!=='P'?hint('pause'):'Esc',repeat=hint('repeat');
+  const pause=!pad&&['P','Не назначено'].includes(hint('pause'))?'Esc':hint('pause'),repeat=hint('repeat');
   const fast=hint('run'),brake=hint('brake'),pass=hint('pass'),cut=hint('cut'),trick=hint('trick');
   const combo=['trio','pair','match','boards'].includes(state.mode);
   const field=state.mode==='free';
@@ -571,15 +584,19 @@ function showHUD(){
   const casual=Rink.bind.casual,slap=hint('slap'),hit=hint('hit');
   const context=Rink.controls.context(touchMode);
   const checkText=state.mode==='match'?'силовой / держи для прессинга':'силовой';
-  const legend=[move,(pad&&casual?fast+' / край стика':fast)+' · рывок',brake+' · стоп'];
-  const command=(name,title)=>legend.push(hint(name)+' · '+title);
+  const sprint=pad&&casual?(fast==='Не назначено'?'Край стика':fast+' / край стика'):fast;
+  const legend=[move,sprint+' · рывок',brake+' · стоп'];
+  const command=(name,title)=>{
+   const key=hint(name);
+   if(key&&key!=='Не назначено')legend.push(key+' · '+title)
+  };
   if(!field){
    if(context==='attack'){
     if(combo||state.mode==='solo')command('pass',state.mode==='solo'||['bank','quickBank','bankAim'].includes(touchMode)?'проброс':loft?'подкидка':incoming?'в касание':'пас');
     if(!state.bank||touchMode==='attack')command('shoot',high?'верхом':quick?'вынос / держи для броска':touchMode==='relief'?'вынос':incoming?'с ходу':'бросок');
     if(mine&&(!state.bank||touchMode==='attack')){
-     legend.push(casual?'Смена направления · финт':trick+' + направление · финт');
-     if(aiming)legend.push(shoot+' + '+pass+' · точный вынос');
+     if(casual)legend.push('Смени направление и вернись · финт');else if(trick!=='Не назначено')legend.push(trick+' + направление · финт');
+     if(aiming&&pass!=='Не назначено')legend.push(shoot+' + '+pass+' · точный вынос');
      else if(slap)command('slap','щелчок');
      if(cut&&combo)command('cut','выход')
     }
@@ -618,7 +635,7 @@ function showHUD(){
    }
    if(text.startsWith('Восстановление')&&!state.user.cool)text='Силовой готов';
    write($('keys'),label+'   ·   '+text)
-  }else write($('keys'),legend.filter(Boolean).join('     '));
+  }else write($('keys'),legend.filter(item=>item&&!item.includes('Не назначено')).join('     '));
  }
  if(state.draw)Rink.drawPanel.hud(state.draw,statusB);
  if(state.rules)Rink.rulePanel.hud(statusB);
@@ -721,7 +738,7 @@ function mobileHelp(fromPause=false,category=0){
   '<button data-mode="on">Вкл</button><button data-mode="off">Выкл</button></div></div><p id="assistTip"></p></details>';
  const gestures='<p><b>Финты на ходу.</b> Держи → для разгона. Качни ← и сразу верни → для обмана плечом. Если удержать ←, игрок просто сменит курс. В другом направлении тоже качни назад и вернись на курс. Для выбора стороны при движении вверх используй ↖ ↗ или ↗ ↖ даже за кругом. Если в «Школе финтов» включена прокидка, при подходящем положении она сработает вместо обмана плечом.</p>';
  const pairs=[['attack','С шайбой','Пас','Бросок'],['defense','Без шайбы','Силовой','Смена'],['draw','Вбрасывание','Пас','Борьба']];
- const swaps='Нажми на строку, чтобы поменять кнопки местами.<div id="mobileSwap">'+
+ const swaps='Слева кнопка ближе к стику, справа — к краю экрана. Нажми строку для обмена.<div id="mobileSwap">'+
   pairs.map(([key,title])=>'<button data-swap="'+key+'"><b>'+title+'</b><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg><span></span></button>').join('')+
   '</div><div id="swapStatus" role="status"></div>';
  panels('Кнопки телефона',swaps+defense+'<details><summary>Подсказки для телефона</summary>'+gestures+phone+'</details>',[['Назад',()=>Rink.design.guide(fromPause,'touch',category),'hot']]);
@@ -730,7 +747,8 @@ function mobileHelp(fromPause=false,category=0){
   function paint(){
    const swapped=Rink.bind.isSwapped(key);
    write(blue,swapped?b:a);write(red,swapped?a:b);
-   el.setAttribute('aria-label',title+'. Синяя — '+blue.textContent+', красная — '+red.textContent+'. Поменять местами');
+   el.setAttribute('aria-pressed',String(swapped));
+   el.setAttribute('aria-label',title+'. Ближе к стику — '+blue.textContent+', ближе к краю — '+red.textContent+'. Поменять местами');
   }
   el.onclick=()=>{
    const saved=Rink.bind.swapMobile(key);paint();

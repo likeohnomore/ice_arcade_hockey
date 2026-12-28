@@ -47,7 +47,7 @@ Rink.design=(()=>{
   const finish=c=>{exit=null;done(c)};
   exit=()=>finish();
   ui.panels(cupClub||side===0?'Твой клуб':'Соперник',
-   `<div class="searchA"><input type="search" autocomplete="off" id="queryA" aria-label="Найти клуб" placeholder="Название или сокращение"><button id="resetA">Сброс</button></div>
+   `<div class="searchA"><input type="search" autocomplete="off" id="queryA" aria-label="Найти клуб" placeholder="Найти клуб"><button id="resetA">Сброс</button></div>
     ${tabs('Подбор команды',['По силе','А — Я','Близкие'])}<div id="countA" aria-live="polite"></div><div id="poolA"></div>`,
    [['Назад',exit,'backA'],...(preview?[['Участники Кубка',()=>{exit=null;preview()}]]:[])],info);
   const input=$('queryA'),list=$('poolA');
@@ -65,7 +65,11 @@ Rink.design=(()=>{
    list.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>finish(clubs[i]))
   }
   input.oninput=paint;
-  input.onkeydown=e=>{if(!e.isComposing&&['ArrowDown','Enter'].includes(e.key)){e.preventDefault();focus(list.querySelector('button'))}};
+  input.onkeydown=e=>{
+   if(e.isComposing)return;
+   if(e.key==='Escape'&&input.value){e.preventDefault();input.value='';paint();return}
+   if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();focus(list.querySelector('button'))}
+  };
   const row=$('panel').querySelector('.tabsA');
   wire(row,i=>{sort=i;paint()});
   $('resetA').onclick=()=>{input.value='';row.querySelector('button').click()};
@@ -74,34 +78,35 @@ Rink.design=(()=>{
  function guide(paused,device=view.touch?'touch':view.device==='pad'?'pad':'pc',category=0){
   const bind=Rink.bind,devices=['touch','pc','pad'],mobile=device==='touch';
   const info=(action,text)=>mobile?text:bind.hint(action,device);
-  const pass=info('pass','Пас'),shot=info('shoot','Бросок');
   const casual=mobile||bind.selected(device)==='casual';
-  const contact=info('hit','Силовой'),drawKey=info('drawPass','Пас');
   const format=paused&&state.mode==='match'&&state.skaterCount===3?'В 3×3 вместо вратаря выйдет четвёртый полевой.':'Выбери звено, игрока или вратаря.';
-  const topics=[
-   [['Пас',pass,'Укажи партнёра или отпусти направление для автоматического выбора.'],
+  function topics(){
+   const shot=info('shoot','Бросок'),contact=info('hit','Силовой'),drawKey=info('drawPass','Пас');
+   return [
+   [['Пас',info('pass','Пас'),'Укажи партнёра или доверь выбор игре. На свободном льду пас пойдёт на ход.'],
     ['Бросок',shot,'Нажми коротко для броска низом или удерживай для верхового. Пока пас в пути, нажми для броска с ходу.'],
     ['Вынос',shot,'За своей синей нажми коротко и укажи борт. Для броска удерживай.'],
-    ['Финт',mobile?'Стик':info('trick'),casual?'На ходу быстро смени направление и вернись обратно.':'Нажми с направлением. Удерживай для связки финтов.'],
+    ['Финт',casual?(device==='pc'?'Движение':device==='pad'?'Левый стик':'Стик'):info('trick'),casual?'Едешь вправо → коротко смени курс влево и сразу вернись вправо. Финт работает и на рывке.':'Нажми с направлением. Удерживай для связки финтов.'],
     ...(!mobile&&info('slap')?[['Щелчок',info('slap'),'Сразу начинай сильный бросок.']]:[]),
     ...(!mobile&&info('cut')?[['Пас и выход',info('cut'),'Партнёр откроется для обратной передачи.']]:[])],
-   [['Силовой',contact,'Подъедь к сопернику и коротко нажми.'],
-    ['Прессинг',contact,'Удерживай ту же кнопку от 0,18 с для борьбы за шайбу.'],
+   [['Силовой',contact,'Сблизься с соперником. Коротко нажми и отпусти.'],
+    ['Прессинг',contact,'Удерживай кнопку силового, чтобы преследовать соперника и отбирать шайбу клюшкой. Отпусти для выхода.'],
     ['Смена игрока',info('switch','Смена'),'Переключает управление на партнёра. Действует и при свободной шайбе.'],
     ...(!mobile?[['Тычок клюшкой',info('poke'),'Нажми и отпусти рядом с шайбой соперника.']]:[])],
    [['Пас назад',drawKey,'Нажми по сигналу «Сейчас!».'],
-    ['На фланг',drawKey,'Одновременно укажи направление поперёк площадки.'],
-    ['Борьба',info('drawTie','Борьба'),'Свяжи клюшку соперника. Шайбу подберёт партнёр.']],
-   [['Замены',info('bench','⇄ Замены'),'У табло или в паузе. '+format],
-    ['Движение',mobile?'Стик':device==='pad'?'Левый стик':['up','left','down','right'].map(a=>info(a)).join(' '),'Веди игрока по направлению движения.'],
-    ['Рывок',info('run','Край стика'),mobile?'Выведи палец за круг стика.':'Удерживай во время движения.'],
-    ['Пауза',info('pause','Ⅱ'),'Замены, тактика и параметры матча.']],
+    ['На фланг',drawKey,'По сигналу одновременно укажи направление поперёк льда '+(Rink.profiles.side?'↑ или ↓.':'← или →.')],
+    ['Борьба',info('drawTie','Борьба'),'По сигналу свяжи клюшку соперника. За свободную шайбу поборются крайние.']],
+   [['Замены',info('bench','⇄ Замены'),(mobile?'У табло или в паузе. ':'Скамейка также доступна в паузе. ')+format],
+    ['Движение',mobile?'Стик':device==='pad'?'Левый стик':['up','left','down','right'].map(a=>info(a)).join(' '),'Под выбранным игроком видна дуга выносливости. Атака '+(Rink.profiles.side?'вправо →.':'вверх ↑.')],
+    ['Рывок',info('run','Край стика'),mobile?'Выведи палец за круг стика.':casual&&device==='pad'?'Отклони левый стик до края или удерживай кнопку рывка.':'Удерживай во время движения.'],
+    ...(!mobile?[['Торможение',info('brake'),'Удерживай, чтобы резко снизить скорость.']]:[]),
+    ['Пауза',device==='pc'?'Esc':info('pause','Ⅱ'),'Замены, тактика и параметры матча.']],
    [['Добивание',info('finish','Добить'),'У чужих ворот нажми до подбора шайбы.'],
     ['Смена в атаке',info('followSwitch','Смена'),'Выбери другого игрока у чужих ворот при отскоке.'],
     ['Блок / вынос',info('cover','Блок / Вынос'),'У своих ворот встань на линию броска или закажи вынос до подбора.'],
     ['Смена в обороне',info('netSwitch','Смена'),'Выбери другого игрока, когда доступен блок или вынос.'],
     ...(!mobile?[['Тычок у ворот',info('netPoke'),'Выбей шайбу клюшкой при угрозе своим воротам.']]:[])]
-  ];
+  ]}
   view.screen='guideA';$('home').hidden=true;
   exit=paused?ui.pauseGame:ui.lobby;
   const options=mobile?[['Настроить кнопки',()=>ui.mobileHelp(paused,category)]]:[['Настроить кнопки',()=>bind.show(paused,device,category)]];
@@ -112,9 +117,13 @@ Rink.design=(()=>{
   const rows=$('panel').querySelectorAll('.tabsA');
   const draw=i=>{
    category=i;
-   $('commandsA').innerHTML=topics[i].map(([title,key,detail])=>`<div><b>${title}</b><kbd>${key||'Не назначено'}</kbd><p>${detail}</p></div>`).join('')
+   $('commandsA').innerHTML=topics()[i].map(([title,key,detail])=>{
+    const missing=!key||key==='Не назначено';
+    return `<div><b>${title}</b><kbd${missing?' class="missingKey"':''}>${key||'Не назначено'}</kbd><p>${missing?'Открой «Настроить кнопки» и выбери свободную кнопку.':detail}</p></div>`
+   }).join('')
   };
   wire(rows[0],i=>guide(paused,devices[i],category));wire(rows[1],draw);draw(category);
+  if(device==='pad')$('commandsA').refreshGlyphs=()=>draw(category);
   focus(rows[0].querySelector('[aria-pressed="true"]'))
  }
   const stat=(name,values)=>`<div class="statA"><b>${values[0]}</b>${name}<b>${values[1]}</b></div>`;
@@ -234,5 +243,5 @@ Rink.design=(()=>{
   if(btn.id==='flipA')Rink.rosterPanel.apply(Rink.rosterPanel.ids().reverse());
   if(btn.id==='styleA')Rink.rosterPanel.studio();
  });
- return {home,resetPause,back,choose,chooseClub,guide,group,result}
+ return {home,resetPause,back,choose,chooseClub,guide,group,result,refreshGuide(){ $('commandsA')?.refreshGlyphs?.() }}
 })();

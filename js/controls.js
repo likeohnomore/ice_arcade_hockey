@@ -199,6 +199,8 @@ function releaseShot(cancel=false,touch=false,stamp,action='shoot'){
  else actions.actionUp(stamp)
 }
 addEventListener('keydown',e=>{
+ // В том же событии Enter мог открыть матч или возобновить игру из меню.
+ if(e.defaultPrevented)return;
  if(Rink.broadcast?.active){
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
   e.preventDefault();
@@ -231,9 +233,12 @@ addEventListener('keydown',e=>{
  if(!e.repeat&&Rink.lensPanel.shortcut(e)){e.preventDefault();return}
  if(view.screen==='lens')return;
  if(!Rink.bind.assigned('pc',e.code)&&e.code!=='Escape')return;
+ // Игровые клавиши не должны менять устройство и гасить сенсорные кнопки в меню.
+ if(view.screen!=='play'&&e.code!=='Escape'&&lookupCode('pc',e.code,'common')!=='pause')return;
  if(view.screen==='play')e.preventDefault();
  if(e.repeat)return;
- device('keyboard');press(e.code,false,e.timeStamp)
+ if(view.screen==='play')device('keyboard');
+ press(e.code,false,e.timeStamp)
 });
 addEventListener('keyup',e=>{if(!Rink.main.deviceTest)release(e.code,false,e.timeStamp)});
 function initPad(e){

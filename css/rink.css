@@ -210,7 +210,7 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
 #pad #pass[data-defense="wait"]{opacity:.64}
 #pad #pass[data-label="ПРЕССИНГ"]{background:#087365;border-color:#94f9d5;font-size:11px;letter-spacing:-.4px}
 #pad #pass.holding::before{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;background:conic-gradient(#84ffe0 var(--hold),transparent 0deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
-#pad #pass.checkChoice::after{content:"держи";font-size:9px;line-height:1.15;font-weight:700;color:#e3f5ff;margin-top:3px}
+#pad #pass.checkChoice:not(.pursuit)::after{content:"держи для\a прессинга";white-space:pre;font-size:9px;line-height:1.15;font-weight:700;color:#e3f5ff;margin-top:3px}
 #pad #pass[data-defense="close"]:not(.pursuit):not(.checkChoice)::after,#pad #pass[data-defense="poke"]:not(.checkChoice):not(.pursuit)::after{content:"держи";font-size:10px;font-weight:700;color:#e3f5ff;margin-top:2px}
 #pad #pass[data-defense="poke"]::after{content:"клюшкой";color:#acfadd}
 #install{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));pointer-events:auto;
@@ -367,6 +367,7 @@ h2{font-weight:950;font-size:30px;font-style:italic;line-height:1.04;letter-spac
 #banner.faceoff:not(.goal){min-width:min(310px,92vw);max-width:96vw;padding:9px 16px 11px;background:#08223ef5;border:1px solid #6da0c580;border-radius:12px;box-shadow:0 6px 16px #04182a3b;transform:none;letter-spacing:.02em;font-size:clamp(17px,3.8vh,25px)}
 #banner.faceoff:not(.goal) small{letter-spacing:0;font:700 clamp(11px,1.9vh,14px)/1.2 'Segoe UI',sans-serif;color:#d9edff}
 .drawRail{display:block;position:relative;margin:10px 4px 1px;height:7px;border-radius:8px;background:linear-gradient(to right,#466888 var(--gate),#34ca9f var(--gate))}
+.drawRail::before{content:"";position:absolute;inset:0 0 0 var(--gate);border-left:2px solid #fff9;border-radius:0 8px 8px 0;background:repeating-linear-gradient(120deg,transparent 0 4px,#08244046 4px 6px)}
 .drawRail i{position:absolute;background:white;border-radius:3px;box-shadow:0 1px 5px #062540ac;width:5px;height:15px;top:-4px;left:var(--cursor);margin-left:-2.5px}
 #banner.faceoff[data-signal="go"]:not(.goal){background:#055b51f7;color:#fff;border-color:#94ffdb}
 #banner.faceoff[data-signal="ok"]{color:#7dfcce}

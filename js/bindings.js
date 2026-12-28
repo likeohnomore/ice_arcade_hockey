@@ -143,7 +143,8 @@ Rink.bind=(()=>{
   const next=/(054c|dualsense|dualshock|playstation|sony interactive|ps[345] controller)/i.test(p?.id||'')?'ps':'xbox';
   if(next===detected)return;
   detected=next;
-  if(view.screen==='bindings'&&!editing)paint()
+  if(view.screen==='bindings'&&!editing)paint();
+  if(view.screen==='guideA')Rink.design.refreshGuide()
  }
  function setMobileAssist(on){
   mobileAssist=!!on;Rink.keys.defense=null;Rink.cancelContest();save();return writable
@@ -335,7 +336,8 @@ Rink.bind=(()=>{
   $('bindDone').onclick=close;
   $('bindCancel').onclick=cancel;
   paint();
-  panel.scrollTop=0;Rink.chromeUI.mount(panel,'bindings')
+  panel.scrollTop=0;Rink.chromeUI.mount(panel,'bindings');
+  $('bindTabs').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
  }
  addEventListener('keydown',e=>{
   if(view.screen!=='bindings')return;

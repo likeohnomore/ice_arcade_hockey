@@ -4,7 +4,7 @@
 const {state,keys,controls,ui,view,clamp}=Rink;
 const { $ }=view;
 const {held}=Rink.bind;
-let active=null,enabled=true;
+let active=null,enabled=true,awaitNeutral=false;
 // Браузер может видеть и физический, и виртуальный контроллер.
 let samples=new Map();
 function axis(x=0,y=0){
@@ -29,7 +29,9 @@ function showDevice(p){
 }
 function disconnect(){
  if(active===null)return;
- Rink.replay?.resetPad();samples.delete(active);active=null;padMenu.reset();Rink.bind.cancel();showDevice(null);
+ Rink.replay?.resetPad();samples.delete(active);active=null;padMenu.reset();
+ if(Rink.bind.testing||Rink.bind.editing?.dev==='pad')Rink.bind.cancel();
+ showDevice(null);
  if(view.device==='pad'){
   if(view.screen==='play')ui.pauseGame();
   controls.device('keyboard');ui.clearInput()
@@ -368,12 +370,24 @@ function poll(now){
  if(!p){samples=current;return}
  if(active!==p.index){
   if(active!==null&&view.screen==='play'&&view.device==='pad')ui.clearInput();
-  Rink.replay?.resetPad();active=p.index;showDevice(p)
+  Rink.replay?.resetPad();active=p.index;
+  // Подключение может прийти уже с зажатым подтверждением или отклонённым стиком.
+  awaitNeutral=!samples.has(active);
+  showDevice(p)
  }
  const b=current.get(active);
  const previous=samples.get(active)||[];samples=current;
  const press=i=>b[i]&&!previous[i];
  const [lx,ly]=axis(p.axes[0],p.axes[1]),[rx,ry]=axis(p.axes[2],p.axes[3]);
+ if(awaitNeutral){
+  if(b.some(Boolean)||Math.hypot(lx,ly)>.34||Math.hypot(rx,ry)>.34){
+   if(view.device!=='pad'&&(view.screen!=='play'||Rink.replay?.active))controls.device('pad');
+   if(view.screen==='bindings'&&!Rink.bind.editing&&!Rink.bind.testing)ui.write($('bindNote'),'Отпусти кнопки и верни стики в центр.');
+   return
+  }
+  awaitNeutral=false;
+  if(view.screen==='bindings'&&!Rink.bind.editing&&!Rink.bind.testing)Rink.bind.idle()
+ }
  const down=a=>held('pad',a,i=>b[i]);
  const was=a=>held('pad',a,i=>previous[i]);
  const fire=a=>down(a)&&!was(a);
