@@ -72,14 +72,14 @@ Rink.cupEntrance=(()=>{
   return roster
  }
  // Ледовая проекция. Чаша, звезда и венок рисуются без растровых текстур.
- function trophy(f){
+ function trophy(f,intensity=1){
   const p=scene.project(0,100),x=scene.project(...world(1,0,f.sideCam)),y=scene.project(...world(0,1,f.sideCam));
   const age=f.age,reveal=ramp(.05,1.3,age),last=ramp(8.7,10.36,age);
   if(!reveal||p.clipped)return;
   c.save();
   c.transform(x.sx-p.sx,x.sy-p.sy,y.sx-p.sx,y.sy-p.sy,p.sx,p.sy);
   const k=.78+.22*reveal+.065*last;
-  c.scale(k,k);c.globalAlpha=f.fade*reveal;
+  c.scale(k,k);c.globalAlpha=f.fade*reveal*intensity;
   const gold=c.createLinearGradient(-5,-3,5,4);
   for(const [stop,color]of [[0,'#bf731c'],[.22,'#ffec9f'],[.42,'#fffada'],[.54,'#ffc156'],[.85,'#f8ae39'],[1,'#fff1c1']])gold.addColorStop(stop,color);
   c.fillStyle=gold;c.strokeStyle=gold;c.lineCap='round';
@@ -160,5 +160,5 @@ Rink.cupEntrance=(()=>{
    scene.drawIceCircle(m.x/FT,m.y/FT,1.42,'#071c424d',null,.1,18)
   }
  }
- return {create,set,floor}
+ return {create,set,floor,trophy}
 })();

@@ -178,6 +178,7 @@ if(!deviceTest&&!Rink.storage.offer()){
 }
 if(!deviceTest){
  const hash=globalThis.location?.hash;
+ if(hash==='#champions'||hash==='#award')Rink.broadcast.celebrate(2,hash==='#award');
  if(hash==='#show')Rink.broadcast.preview();
  if(hash==='#entrance'||hash==='#final')Rink.broadcast.preview(hash==='#final'?2:8)
 }

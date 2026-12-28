@@ -83,7 +83,7 @@ function presentationMenu(){
  const tips={
   arcade:'Короткий накат после свистка. Без катсцен и записи повторов.',
   standard:'Один ТВ-повтор гола и статистика в перерывах.',
-  tv:'Выход команд в Кубке, серия повторов и перерывы со статистикой.'
+  tv:'Церемонии Кубка, серия повторов и перерывы со статистикой.'
  };
  panels('Подача матча','Режим можно изменить в паузе.'+(view.reduce?' Система ограничила анимацию. Автоматические сцены отключены.':'')+
   (!Rink.tape.preference?' Повторы отключены в графике.':''),[
@@ -93,13 +93,14 @@ function presentationMenu(){
   ['Группа поддержки · '+(air.dance?'Вкл':'Выкл'),()=>{
    temporaryGraphics=!air.setDance(!air.dance);preferenceHint();presentationMenu();
    $('panel').querySelector?.('.airDance')?.focus?.()
-  },'airDance','В телережиме до одного номера за матч. Без шоу в «Пуле» и перед овертаймом.'],
+  },'airDance','В Кубке после победы, даже в «Пуле». В быстром матче в перерыве, кроме «Пули».'],
   ['Световое шоу · '+(air.lights?'Вкл':'Выкл'),()=>{
    temporaryGraphics=!air.setLights(!air.lights);preferenceHint();presentationMenu();
    $('panel').querySelector?.('.airLights')?.focus?.()
-  },'airLights','Приглушение света на арене и цветные прожекторы во время выхода и номера.'],
+  },'airLights','Приглушение света на арене и цветные прожекторы во время выхода, номера и награждения.'],
   ['Выход команд',()=>air.preview(8),'airTryCup','Четвертьфинал · 8 секунд.'],
   ['Финал Кубка',()=>air.preview(2),'airTryFinal','Церемония перед финалом · 13 секунд.'],
+  ['Победа в Кубке',()=>air.celebrate(2),'airTryWin','Шоу чемпионов, вручение трофея и круг почёта.'],
   ['Посмотреть шоу',()=>air.preview(),'airTry','Группа поддержки хозяев на льду · 24 секунды. Камера как в матче.'],
   ['Назад',closeGraphics,'muted']
  ]);
@@ -151,7 +152,7 @@ function graphicsMenu(){
   ...(!Rink.main.deviceTest?[['Трибуны · '+crowd.names[crowd.choice],crowdMenu,'crowdEntry',
    'Болельщики и их реакции на игру.']]:[]),
   ...(!Rink.main.deviceTest&&!Rink.main.perf?[
-  ['Подача матча · '+Rink.broadcast.names[Rink.broadcast.mode],presentationMenu,'airEntry','Повторы голов и ледовое шоу в перерывах.'],
+  ['Подача матча · '+Rink.broadcast.names[Rink.broadcast.mode],presentationMenu,'airEntry','Повторы голов, ледовое шоу и церемонии Кубка.'],
   ['Повторы голов · '+(Rink.tape.enabled?'Вкл':'Выкл'),()=>{
    if(Rink.broadcast.mode==='arcade'){presentationMenu();return}
    temporaryGraphics=!Rink.tape.set(!Rink.tape.enabled);preferenceHint();graphicsMenu();

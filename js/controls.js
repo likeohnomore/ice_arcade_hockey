@@ -202,7 +202,8 @@ addEventListener('keydown',e=>{
  if(Rink.broadcast?.active){
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
   e.preventDefault();
-  if(!e.repeat&&['Space','Escape','Enter'].includes(e.code))Rink.broadcast.skip();
+  if(!e.repeat&&Rink.broadcast.canJump&&(e.code==='KeyN'||e.code==='Enter'&&document.activeElement===$('airAward')))Rink.broadcast.jump();
+  else if(!e.repeat&&['Space','Escape','Enter'].includes(e.code))Rink.broadcast.skip();
   return
  }
  if(Rink.replay?.active||Rink.replay?.transitioning){

@@ -315,12 +315,77 @@ Rink.players=(()=>{
    }
   }
  }
+ // Живая модель трофея, в той же системе глубины, что перчатки и свитер.
+ // За точку опоры принята середина между ручками.
+ function cupMesh(o,f,r,age){
+  const gold=0xffbd36,honey=0xcc7422,rim=0xffed9b,whiteGold=0xfff7ce;
+  const p=(x,z,y=0)=>pos(o,r,x,f,y,z);
+  const tilt=.06*sin(age*3.1),top=add(p(0,12),r,tilt*10);
+  form(p(0,-12),top,r,[
+   [0,7.7,7.7,black],[.055,7.65,7.65,gold],[.084,7.53,7.53,0x283349],
+   [.19,6.35,6.35,rim],[.218,6.15,6.15,honey],[.25,4.7,4.7,gold],
+   [.29,3.8,3.8,rim],[.32,2.4,2.4,honey],[.45,2,2,gold],
+   [.477,2.95,2.95,whiteGold],[.52,2.8,2.8,gold],[.576,5.6,5.6,rim],
+   [.61,6.9,6.9,honey],[.69,8.52,8.52,gold],[.908,10.22,10.22,rim],
+   [.948,10.41,10.41,honey],[.963,10.55,10.55,whiteGold],[1,10.88,10.88,0x9a5019],
+   [1,9.7,9.7,0x99501c],[.89,8.3,8.3]],20,.96);
+  for(const d of [-1,1]){
+   const h=(x,z)=>p(d*x,z);
+   const arc=[[9,7.7],[14,8.1],[15.4,6.6],[14.5,-3.9],[12,-5.4],[7.3,-4.6],[4,-3.4]];
+   for(let j=1;j<arc.length;j++)rod(h(...arc[j-1]),h(...arc[j]),1.16,j<3?rim:gold);
+   rod(h(6.6,-10.9),h(6.5,-7.9),.42,rim);
+   const s=(x,z)=>p(x,z,d*(8.95+.19*(z-4)));
+   for(let j=0;j<10;j++){
+    const dot=n=>s(sin(n*PI/5)*(n%2?1.86:3.75),4.4+cos(n*PI/5)*(n%2?1.86:3.75));
+    const a=dot(j),b=dot(j+1),mid=s(0,4.4);
+    flat(mid,a,b,b,j%2?whiteGold:honey)
+   }
+  }
+  flat(p(-3.5,-10.4,7),p(3.5,-10.4,7),p(3.5,-8,7),p(-3.5,-8,7),gold)
+ }
+ const refereeKit={main:white,dark:carbon,light:0xef842f,second:black,pants:0x101c2a,trim:0xff751e,helmet:carbon};
+ function ceremony(s){
+  const official=s.presenter,k=official?refereeKit:s.replayKit,a=s.face;
+  const f=forward(a),r=right(a),q=s.award,lift=q.lift,drive=s.drive;
+  const bend=drive*2.7+.55*sin(s.step*2)*drive+.35*sin(s.replayAge*3.5);
+  const hip=pos([0,0,32-bend],r,2.3*s.transfer,f,-2-drive*2);
+  const pitch=.2+drive*.26-lift*.13;
+  const chest=pos(hip,f,19.5*sin(pitch),r,0,19.5*cos(pitch));
+  const head=pos(chest,f,2.45,r,0,6.7);
+  for(const j of [-1,1]){
+   const blade=Rink.skating.blade(s,j);
+   const toe=[(blade.x-s.x)/Rink.geo.modelUnit,(blade.y-s.y)/Rink.geo.modelUnit,blade.lift*4.24];
+   leg(add(hip,r,j*4.32),toe,blade.angle,j,f,k)
+  }
+  if(official){
+   form(hip,chest,r,[[0,9.1,6.8,black],[.12,9.25,6.8,white],[.88,10.38,6.8,black],[1.04,6,4.2]],12);
+   for(const i of [-6,-2,2,6])for(const d of [-1,1]){
+    const y=d*(7-.038*i*i);
+    rod(pos(hip,f,y,r,i,1.6),pos(chest,f,y,r,i,-2.3),1.08,black)
+   }
+  }else{
+   sweater(hip,chest,r,k,s.number);
+   // Нашивка капитана.
+   const point=(x,y)=>pos(chest,r,x,f,5.52,y);
+   for(const [x,y,w,h]of [[4,-1.7,3,.72],[6.18,-5,.82,3.3],[4,-5,3,.72]])
+    flat(point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h),k.number??white)
+  }
+  rod(chest,head,3.8,k.dark);helmet(head,s.glance,k);
+  const u=Rink.geo.modelUnit,o=[(q.x-s.x)/u,(q.y-s.y)/u,q.z];
+  for(const j of [-1,1]){
+   const shoulder=pos(chest,r,j*9.3,up,-1.4+(!official?lift*2.9:0));
+   const low=pos(chest,r,j*13.8,f,7.3+drive*6*sin(s.step)*j,-18);
+   const grip=official?pos(o,r,j*6.4,f,-1.1,-8.4):pos(o,right(q.angle),j*13.65,up,-4);
+   arm(shoulder,at(low,grip,s.grasp),j,f,r,k)
+  }
+  if(s.carry)cupMesh(o,forward(q.angle),right(q.angle),s.replayAge)
+ }
  function draw(s,model=s,origin,zoom){
   ({Y,Z,sinY,cosY}=Rink.view.optics);
-  gear=compact(s,zoom);
+  gear=s.presenter?null:compact(s,zoom);
   if(gear)Rink.renderer.stats.compactModels++;
   begin(Rink.view.optics,origin,zoom);
-  if(s.keeper)keeper(model,s);else skater(model,s);
+  if(s.award)ceremony(model);else if(s.keeper)keeper(model,s);else skater(model,s);
   finish(c,0,0)
  }
  // Обе фигуры попадают в один буфер глубины. Опорная нога остаётся на льду,

@@ -66,3 +66,27 @@
 #onAir:is([data-scene=entrance],[data-scene=final]) #airStage{display:block}
 #onAir[data-scene=final] #airStage{color:#ffe59c;text-shadow:0 .05em .07em #211413,0 0 .35em #ba7518}
 #onAir.day #airStage{color:#102a47;text-shadow:0 0 .18em white,0 0 .28em white}
+/* Слева — следующий эпизод, там же, где была кнопка пропуска, — сразу к итогам. */
+#onAir:is([data-scene=champions],[data-scene=win]) .airBar{grid-template-columns:1fr auto}
+#onAir[data-scene=champions]{--accent:#ffda79}
+#onAir[data-scene=champions] #airPeriod{background:linear-gradient(110deg,#ffbf4a,#fff4bd 47%,#ffc24c)}
+#onAir[data-scene=champions] .airClub{color:#ffebbe}
+#onAir[data-scene=champions] #airScore:has(+ #airShots:not(:empty)){font:800 clamp(12px,2.4vw,16px)/1.2 Ice,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+#onAir[data-scene=champions] #airShots{font-size:clamp(14px,3vw,20px)}
+#airAward{
+ position:absolute;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));
+ min-height:44px;background:#102441ef;color:#ffe7a7;border:1px solid #ffdb7db3;border-radius:8px;
+ font:700 14px/1.1 'Segoe UI',sans-serif;white-space:nowrap;touch-action:manipulation;padding:8px 14px
+}
+#airAward:active{background:#785510}
+@media(max-width:670px){
+ #onAir:has(#airAward:not([hidden])) #airSkip{left:auto;right:max(10px,env(safe-area-inset-right));transform:none}
+ #airAward,#onAir:has(#airAward:not([hidden])) #airSkip{font-size:13px;padding:8px}
+}
+@media(max-width:460px){
+ #onAir:is([data-scene=champions],[data-scene=win]) .airClub{flex-direction:row;text-align:left;gap:8px;font-size:16px}
+ #onAir:is([data-scene=champions],[data-scene=win]) .airCap{letter-spacing:.035em}
+}
+@media(max-height:440px) and (min-aspect-ratio:3/2){
+ #airAward{left:auto;right:max(10px,env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom))}
+}

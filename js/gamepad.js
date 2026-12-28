@@ -391,6 +391,7 @@ function poll(now){
  if(view.device!=='pad'&&(b.some((v,i)=>press(i))||Math.hypot(lx,ly)>.48||Math.hypot(rx,ry)>.48))controls.device('pad');
  if(Rink.broadcast?.active){
   if(previous.length&&(press(0)||press(1))){padMenu.block();Rink.broadcast.skip()}
+  else if(previous.length&&press(3)&&Rink.broadcast.canJump){padMenu.block();Rink.broadcast.jump()}
   return
  }
  if(Rink.replay?.active||Rink.replay?.transitioning){

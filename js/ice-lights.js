@@ -6,7 +6,7 @@
  const {world,ramp,cast}=show;
  const two=2*PI;
  // Проходы шириной в одну секцию. Левая калитка со стороны судей видна в обеих проекциях.
- function opening(f){return f.entrance?f.gate:1-show.windowed(f.beat,3.8,44.2,1.56)}
+ function opening(f){return f.award?0:f.entrance?f.gate:1-show.windowed(f.beat,3.8,44.2,1.56)}
  function door(a,b,f){
   const y=abs((a.y+b.y)*.5-100);
   if(f.entrance&&!f.sideCam&&a.x<0&&a.y<=100&&b.y<=100)return false;
@@ -76,7 +76,7 @@
   const p=project(...world(u,v,f.sideCam));
   const x=f.W*.5+(index-2)*f.k*19+f.k*18*sin(f.beat*.27+index*.8),y=-f.k*9,r=4.2*f.k*p.sp;
   if(p.sy<0)return;
-  const tone=f.entrance?.final?'255,219,131':index%2?'126,176,255':'165,226,255';
+  const tone=f.entrance?.final||f.fest?.final?'255,219,131':index%2?'126,176,255':'165,226,255';
   c.save();c.globalAlpha=.72*f.fade*arrival;
   const gl=c.createLinearGradient(x,y,p.sx,p.sy);
   gl.addColorStop(0,'rgba('+tone+',.28)');gl.addColorStop(.52,'rgba('+tone+',.08)');gl.addColorStop(1,'rgba('+tone+',.15)');
@@ -91,6 +91,7 @@
  }
  function floor(f){
   const {fade,beat:b,pulse}=f;
+  if(f.award)return Rink.cupVictory.floor(f);
   gates(f);
   if(f.entrance)return Rink.cupEntrance.floor(f);
   if(fade&&f.Y>.01){
@@ -104,6 +105,7 @@
     pool(f,d*(21+6*cos(b*.34)),11*shift*d,16,'rgba('+show.accent+',',fade*(.52+.13*pulse),1);
     pool(f,d*(24-8*cos(b*.36)),-15*shift*d,13,'rgba(51,164,255,',.52*fade,1)
    }
+   if(f.fest)Rink.cupVictory.danceFloor(f);
    for(const m of cast.men){
     const u=m.u+.72*sin(b*.61+m.slot),v=m.v+.5*cos(b*.5);
     pool(f,u,v,5.3+.32*pulse,'rgba(118,184,255,',.8*fade*m.arrival,1);
@@ -136,6 +138,7 @@
   }
  }
  function foreground(f){
+  if(f.fest)Rink.cupVictory.foil(f);
   if(!f.fade||Rink.quality.economy)return;
   c.save();
   const g=c.createRadialGradient(f.W/2,f.cy,min(f.W,f.H)*.23,f.W/2,f.cy,Math.hypot(f.W,f.H)*.56);

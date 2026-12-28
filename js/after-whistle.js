@@ -123,9 +123,9 @@ Rink.post=(()=>{
   if(p.z>0){p.vz-=h*193;p.z=Math.max(0,p.z+p.vz*h)}
  }
  // Результат и сетка уже сохранены. Откладываем только открытие экрана статистики.
- function final(done,cupFinal=false){
+ function final(done,cupSize=0){
   if(v.reduce||(s.ot&&!Rink.broadcast?.enabled())||!start('final',done)){done();return}
-  scene.cupFinal=cupFinal;
+  scene.cupSize=cupSize;
   v.screen='play';Rink.say('ФИНАЛЬНАЯ СИРЕНА',s.score.join('  :  '),2)
  }
  function finish(){
