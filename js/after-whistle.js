@@ -92,6 +92,7 @@ Rink.post=(()=>{
   if(!scene||scene.skip)return;
   const {actors,keepers,disc:p,winner,kind}=scene;
   const t=scene.age+=h;
+  Rink.referee?.advance(h);
   for(const g of keepers){
    const lost=winner!==null&&g.t!==winner;
    g.drop=approach(g.drop,lost?1:(at(s.p.frozen)===g ? .72 : 0),h*2.7);

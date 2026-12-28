@@ -591,7 +591,7 @@ function classicArena(){
     // Тень на льду всегда в точке (x, y, 0), даже если шайба летит!
     if(!overlay&&pk.z>0.02&&Y>0.02){
       fillPoly3D(iceCirclePts(pk.x,pk.y,0.22,14).map(([x,y])=>[x,y,0]),'rgba(6,20,38,0.38)');
-      if(showRing)strokeLine3D(pk.x,pk.y,0,pk.x,pk.y,pk.z,'rgba(255,158,27,0.65)',1.6);
+      if(showRing&&!pk.inHand)strokeLine3D(pk.x,pk.y,0,pk.x,pk.y,pk.z,'rgba(255,158,27,0.65)',1.6);
     }
     if(showRing&&overlay){
       if(Y>0.03){
@@ -603,6 +603,7 @@ function classicArena(){
         c.strokeStyle='#051626';c.lineWidth=4;c.stroke();
         c.strokeStyle=col;c.lineWidth=2;c.stroke();
       }
+      if(pk.inHand)return;
       if(pk.z>.16){
         c.beginPath();c.arc(topPt.sx,topPt.sy,Math.max(4.4,r+2.6),0,pi*2);
         c.strokeStyle='#ffae27';c.lineWidth=2.2;c.stroke()
@@ -989,7 +990,7 @@ function economyArena(){
     // Тень на льду всегда в точке (x, y, 0), даже если шайба летит!
     if(!overlay&&pk.z>0.02&&Y>0.02){
       fillPoly3D(iceCirclePts(pk.x,pk.y,0.22,14).map(([x,y])=>[x,y,0]),'rgba(6,20,38,0.38)');
-      if(showRing)strokeLine3D(pk.x,pk.y,0,pk.x,pk.y,pk.z,'rgba(255,158,27,0.65)',1.6);
+      if(showRing&&!pk.inHand)strokeLine3D(pk.x,pk.y,0,pk.x,pk.y,pk.z,'rgba(255,158,27,0.65)',1.6);
     }
     if(showRing&&overlay){
       if(Y>0.03){
@@ -1001,6 +1002,7 @@ function economyArena(){
         c.strokeStyle='#051626';c.lineWidth=4;c.stroke();
         c.strokeStyle=col;c.lineWidth=2;c.stroke();
       }
+      if(pk.inHand)return;
       if(pk.z>.16){
         c.beginPath();c.arc(topPt.sx,topPt.sy,Math.max(4.4,r+2.6),0,pi*2);
         c.strokeStyle='#ffae27';c.lineWidth=2.2;c.stroke()

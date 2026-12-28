@@ -343,9 +343,72 @@ Rink.players=(()=>{
   }
   flat(p(-3.5,-10.4,7),p(3.5,-10.4,7),p(3.5,-8,7),p(-3.5,-8,7),gold)
  }
- const refereeKit={main:white,dark:carbon,light:0xef842f,second:black,pants:0x101c2a,trim:0xff751e,helmet:carbon};
+ // Единая форма арбитра в матче, на повторе и при вручении Кубка.
+ const ink=0x080f1c,snow=0xfaffff,orange=0xff590b,slate=0x192435;
+ const refereeKit={helmet:ink,trim:0x606d7a};
+ // Цвет задаётся каждому сектору сечения. Полосы огибают тело и сгибаются с рукавом.
+ const stripes=n=>Array.from({length:n},(_,i)=>i%2?snow:ink);
+ const refBack=stripes(16),refSleeve=stripes(8);
+ const refJersey=[[-.05,9.2,6.1,ink],[.025,9.3,6.2,snow,null,refBack],
+  [.32,8.5,5.9,snow,null,refBack],[.84,10.36,6.4,snow,null,refBack],
+  [.95,10,5.7,ink],[1.05,4.7,4.36,ink],[1.13,3.8,3.61]];
+ const refUpper=[[-.28,2.52,2.3,ink],[-.13,4.22,4.17,snow,null,refSleeve],
+  [.26,4.49,4.36,0xff8420],[.34,4.62,4.51,orange],[.82,4.38,4.27,0xd64400],
+  [.88,4.28,4.22,ink],[1.12,3.81,3.72]];
+ const refLower=[[-.14,3.83,3.66,snow,null,refSleeve],[.68,3.1,3.39,ink],[.85,2.59,2.67]];
+ const refHand=[[.78,1.84,1.85,skin],[.98,2.28,2.33,skin],[1.16,1.85,1.75,skin],[1.28,1.01,1.09]];
+ const refThigh=[[0,4.65,5,ink],[.4,5.05,5.26,slate],[.85,4.55,4.59,ink],[1.12,4.32,4.26]];
+ const refShin=[[-.14,4.34,4.42,slate],[.14,4.36,4.37,ink],[.56,4.01,4.2,slate],[.92,4.28,4.3,ink],[1.08,4.32,4.33]];
+ function referee(s){
+  const award=s.presenter,q=s.award,a=s.face,f=forward(a),r=right(a),compact=Rink.quality.economy&&!award;
+  const bend=award?.22:s.bend,run=s.drive,time=award?s.replayAge:s.step;
+  const tilt=.115+.32*run+.46*bend;
+  const hip=pos([0,0,35-3.1*run-4.1*bend+.38*cos(time*2)*run],r,s.transfer*1.83,f,-1.7-run);
+  const chest=pos(hip,f,19.5*sin(tilt),r,0,19.5*cos(tilt)),head=pos(chest,r,0,f,2.16+1.6*bend,6.64);
+  const front=unit(cross(r,sub(chest,hip))),axis=unit(sub(chest,hip));
+  const o=award?[(q.x-s.x)/Rink.geo.modelUnit,(q.y-s.y)/Rink.geo.modelUnit,q.z]:null;
+  for(const j of [-1,1]){
+   const blade=Rink.skating.blade(s,j),out=right(blade.angle);
+   const toe=[(blade.x-s.x)/Rink.geo.modelUnit,(blade.y-s.y)/Rink.geo.modelUnit,blade.lift*4.24];
+   const legTop=add(hip,r,j*4.17),ankle=add(toe,up,6.9);
+   const knee=joint(legTop,ankle,15.92,15.34,add(f,r,j*.12));
+   form(legTop,knee,out,refThigh,8);form(knee,ankle,out,refShin,8);boot(toe,blade.angle)
+  }
+  form(hip,chest,r,refJersey,16);
+  const patch=(x,z,d=1)=>add(pos(chest,r,x,axis,z),front,6.47*d);
+  const facing=(front[0]*sinY+front[1]*cosY)*Z+front[2]*Y;
+  if(facing<0){
+   flat(patch(-6,-3,-1),patch(6,-3,-1),patch(6,-12,-1),patch(-6,-12,-1),ink);
+   printNumber(27,add(patch(0,-7.5,-1),front,-.18),mul(r,1.34),mul(axis,1.37),snow)
+  }else{
+   // Нагрудный шеврон и свисток.
+   flat(patch(1.9,-3),patch(6,-3),patch(5.5,-7.22),patch(2.4,-7.22),ink);
+   rod(patch(2.61,-4),patch(5.4,-4),.58,orange);
+   for(const j of [-1,1])rod(patch(j*2.88,-1.1),patch(0,-9.6),.42,ink);
+   rod(patch(0,-9),patch(-1.73,-10.65),1.01,carbon);
+   rod(patch(-1.63,-10.59),patch(-2.51,-11.5),.79,metal)
+  }
+  rod(chest,head,3.38,skin);helmet(head,s.glance,refereeKit);
+  for(const j of [-1,1]){
+   const shoulder=pos(chest,r,j*9.15,up,-1.86);
+   let hand=pos(chest,r,j*(12+run*2),f,5+run*12*sin(time)*j,-20+4*run);
+   if(award)hand=at(hand,pos(o,r,j*6.4,f,-1.1,-8.4),s.grasp);
+   else if(j===1){
+    if(s.give>0)hand=at(hand,pos([0,0,49-7*bend],r,7.6,f,34.94),s.give);
+    if(s.signal>0)hand=at(hand,pos(chest,r,11.3,f,1.8,21.64),s.signal);
+    if(s.point>0)hand=at(hand,pos(chest,r,7.3,f,22,-4),s.point)
+   }else if(s.whistle)hand=at(hand,pos(head,r,-1.9,f,7.7,-3.78),s.whistle);
+   const elbow=joint(shoulder,hand,11.2,11.74,pos([0,0,-.8],r,j*.76,f,-.63));
+   form(shoulder,elbow,f,refUpper,8);form(elbow,hand,r,refLower,8);
+   form(elbow,hand,r,refHand,6);
+   if(!compact)rod(add(hand,r,-j*1.73),pos(hand,r,-j*2,f,1.56,1.42),.95,skin);
+   if(s.point>0&&j===1)rod(hand,add(hand,f,5*s.point),.96,skin);
+   if(s.whistle>.5&&j===-1)rod(add(hand,up,1.4),pos(head,r,0,f,5.6,-4),1.09,black)
+  }
+  if(award&&s.carry)cupMesh(o,forward(q.angle),right(q.angle),s.replayAge)
+ }
  function ceremony(s){
-  const official=s.presenter,k=official?refereeKit:s.replayKit,a=s.face;
+  const k=s.replayKit,a=s.face;
   const f=forward(a),r=right(a),q=s.award,lift=q.lift,drive=s.drive;
   const bend=drive*2.7+.55*sin(s.step*2)*drive+.35*sin(s.replayAge*3.5);
   const hip=pos([0,0,32-bend],r,2.3*s.transfer,f,-2-drive*2);
@@ -357,35 +420,27 @@ Rink.players=(()=>{
    const toe=[(blade.x-s.x)/Rink.geo.modelUnit,(blade.y-s.y)/Rink.geo.modelUnit,blade.lift*4.24];
    leg(add(hip,r,j*4.32),toe,blade.angle,j,f,k)
   }
-  if(official){
-   form(hip,chest,r,[[0,9.1,6.8,black],[.12,9.25,6.8,white],[.88,10.38,6.8,black],[1.04,6,4.2]],12);
-   for(const i of [-6,-2,2,6])for(const d of [-1,1]){
-    const y=d*(7-.038*i*i);
-    rod(pos(hip,f,y,r,i,1.6),pos(chest,f,y,r,i,-2.3),1.08,black)
-   }
-  }else{
-   sweater(hip,chest,r,k,s.number);
+  sweater(hip,chest,r,k,s.number);
    // Нашивка капитана.
    const point=(x,y)=>pos(chest,r,x,f,5.52,y);
    for(const [x,y,w,h]of [[4,-1.7,3,.72],[6.18,-5,.82,3.3],[4,-5,3,.72]])
     flat(point(x,y),point(x+w,y),point(x+w,y+h),point(x,y+h),k.number??white)
-  }
   rod(chest,head,3.8,k.dark);helmet(head,s.glance,k);
   const u=Rink.geo.modelUnit,o=[(q.x-s.x)/u,(q.y-s.y)/u,q.z];
   for(const j of [-1,1]){
-   const shoulder=pos(chest,r,j*9.3,up,-1.4+(!official?lift*2.9:0));
+   const shoulder=pos(chest,r,j*9.3,up,-1.4+lift*2.9);
    const low=pos(chest,r,j*13.8,f,7.3+drive*6*sin(s.step)*j,-18);
-   const grip=official?pos(o,r,j*6.4,f,-1.1,-8.4):pos(o,right(q.angle),j*13.65,up,-4);
+   const grip=pos(o,right(q.angle),j*13.65,up,-4);
    arm(shoulder,at(low,grip,s.grasp),j,f,r,k)
   }
   if(s.carry)cupMesh(o,forward(q.angle),right(q.angle),s.replayAge)
  }
  function draw(s,model=s,origin,zoom){
   ({Y,Z,sinY,cosY}=Rink.view.optics);
-  gear=s.presenter?null:compact(s,zoom);
+  gear=s.presenter||s.referee?null:compact(s,zoom);
   if(gear)Rink.renderer.stats.compactModels++;
   begin(Rink.view.optics,origin,zoom);
-  if(s.award)ceremony(model);else if(s.keeper)keeper(model,s);else skater(model,s);
+  if(s.referee||s.presenter)referee(model);else if(s.award)ceremony(model);else if(s.keeper)keeper(model,s);else skater(model,s);
   finish(c,0,0)
  }
  // Обе фигуры попадают в один буфер глубины. Опорная нога остаётся на льду,

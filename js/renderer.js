@@ -6,7 +6,7 @@ Rink.renderer=(()=>{
  const stats={path:'cpu',models:0,sprites:0,bakes:0,webglModels:0,triangles:0,bytes:0,reason:null};
  let enabled=true,collecting=false,ready=false,failure=null,lost=false,device=null;
  let sheet=null,context=null;
- const tiles=new Map(),pool=[],columns=4,rows=3;
+ const tiles=new Map(),pool=[],columns=4,rows=4,capacity=13;
  let batch,count=0,used=0;
  // Основной путь — один ImageBitmap на кадр. Прямой доступ оставлен для
  // несовместимых устройств и для отдельного контрольного замера.
@@ -40,7 +40,7 @@ Rink.renderer=(()=>{
  layout(location=0) in vec3 position;
  layout(location=1) in float light;
  layout(location=2) in highp uint pigment;
- uniform vec2 placement[12];
+ uniform vec2 placement[${capacity}];
  uniform vec2 size;
  out float lum;
  flat out vec3 rgb;
@@ -64,7 +64,7 @@ Rink.renderer=(()=>{
  const passSource=`#version 300 es
  precision highp float;
  precision highp int;
- uniform ivec4 rects[24];
+ uniform ivec4 rects[${capacity*2}];
  uniform vec2 frameSize;
  flat out ivec4 bounds;
  void main(){
@@ -190,7 +190,7 @@ Rink.renderer=(()=>{
   const frameSize=gl.getUniformLocation(edge,'frameSize');
   const edgeColor=gl.getUniformLocation(edge,'outline');
   const size=gl.getUniformLocation(shade,'size'),placement=gl.getUniformLocation(shade,'placement[0]');
-  const offsets=new Float32Array(24);
+  const offsets=new Float32Array(capacity*2);
   let grouped=false;
   function texture(t,unit,internal,format,type,attachment){
    gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
@@ -223,7 +223,7 @@ Rink.renderer=(()=>{
   }
   // Раскладываем реальные прямоугольники по полкам. Масштаб, координаты
   // проекции, защитная рамка и порядок вывода на лёд остаются прежними.
-  const sorted=[],shelves=new Int32Array(24),rects=new Int32Array(12*8);
+  const sorted=[],shelves=new Int32Array(capacity*2),rects=new Int32Array(capacity*8);
   // У 5×5 дополнительный запас по ширине. На стандартных позах сохраняем
   // прежнюю проекцию в левом нижнем углу, независимо от размера холста.
   const sizes=[[288,152],[320,152],[352,176],[352,232],[448,320],[152*columns,166*rows]];
@@ -364,7 +364,7 @@ Rink.renderer=(()=>{
   return {submit}
  }
  function start(body){
-  if(tiles.size>=columns*rows)throw Error('too-many-players');
+  if(tiles.size>=capacity)throw Error('too-many-players');
   batch=pool[tiles.size]||={};
   batch.slot=tiles.size;batch.tag=batch.slot<<24;
   batch.offset=count;batch.length=0;batch.visible=false;
@@ -372,7 +372,7 @@ Rink.renderer=(()=>{
   tiles.set(body,batch)
  }
  function end(){batch.length=count-batch.offset}
- function prepare(f,roster=s){
+ function prepare(f,roster=s,referee=null){
   bitmapFrame=useBitmap&&Rink.main.deviceTest?.current?.transfer!=='direct';
   release();stats.transfer='none';stats.grouped=false;stats.transferMs=0;
   ready=false;stats.path='cpu';stats.models=stats.triangles=stats.webglModels=stats.compactModels=0;
@@ -388,6 +388,7 @@ Rink.renderer=(()=>{
    collecting=true;
    for(const m of roster.men)Rink.actors.draw(m,true);
    for(const m of roster.keepers)Rink.actors.draw(m,true);
+   if(referee)Rink.actors.draw(referee,true);
    collecting=false;
    const built=probe?.measuring?performance.now():0;
    const timer=probe?.beginGpu?.(context);

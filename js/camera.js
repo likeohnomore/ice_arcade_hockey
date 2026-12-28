@@ -343,7 +343,8 @@ function drawScene(f,roster=state){
  // Сначала отправляем модели. Пока GPU занят, готовим лёд и борта без чтения атласа.
  const test=Rink.main.deviceTest?.current;
  const models=!test||test.models,arena=!test||test.arena,full=models&&arena;
- if(models)Rink.renderer.prepare(f,roster);
+ const official=models&&!test&&!f.iceShow?Rink.referee?.onIce(f,roster):null;
+ if(models)Rink.renderer.prepare(f,roster,official);
  const probe=Rink.main.perf,measure=probe?.measuring;
  const started=measure?performance.now():0;
  let at=started;
@@ -365,11 +366,14 @@ function drawScene(f,roster=state){
  }
  const q=f.replay?roster.p:motion.at(state.p),z=view.screen==='lens'&&view.previewFlight?1.2:(q.z||0)/FT;
  const pk=puckFrame;
- pk.x=q.x/FT;pk.y=q.y/FT;pk.z=z;
- pk.state=q.shot||q.rebound>0||z>0?'shot':q.holder?'held':'loose';
+ // До вбрасывания высота только визуальная. Физика стартует в прежний такт.
+ pk.x=q.x/FT;pk.y=q.y/FT;pk.z=official?.puckHeight??z;
+ pk.inHand=official?.puckHeight!=null;
+ pk.state=!pk.inHand&&(q.shot||q.rebound>0||z>0)?'shot':q.holder?'held':'loose';
  const puck=full&&state.mode!=='free'&&!q.frozen;
  ordered.length=0;
  if(models){queuePlayers(roster.men);queuePlayers(roster.keepers)}
+ if(official)queue(depth(official.x/FT,official.y/FT),'player',official);
  if(arena)for(let t=0;t<2;t++){
   const gy=Rink.own(t)/FT,post=Rink.N/FT;
   const d0=f.sideCam?depth(-post,gy):depth(0,gy);
@@ -385,7 +389,7 @@ function drawScene(f,roster=state){
   const kind=f.iceShow&&Rink.iceShow.door(a,b,f)?'gate':'board';
   queue(depth(x,y)+(far?-1.5:1.5),kind,a,b,far)
  }
- if(puck)queue(depth(pk.x,pk.y,pk.z)+.5,'puck',pk);
+ if(puck)queue(pk.inHand?Infinity:depth(pk.x,pk.y,pk.z)+.5,'puck',pk);
  try{
   ordered.sort(byDepth);
   if(measure)probe.sort=performance.now()-at;

@@ -190,7 +190,7 @@ Rink.mesh=(()=>{
    }
    if(j){
     for(let i=0;i<n;i++){
-     const l=i+1===n?0:i+1,color=before[3];
+     const l=i+1===n?0:i+1,color=before[5]?.[i]??before[3];
      tri(points[prev+i],points[prev+l],points[next+i],color,true);
      tri(points[prev+l],points[next+l],points[next+i],color,true)
     }

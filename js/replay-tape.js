@@ -3,7 +3,7 @@
 'use strict';
 Rink.tape=(()=>{
  const {state:s,view:v,post,dt,clamp,mix,diff,dir,opp,geo:{goalEdge}}=Rink;
- const stride=4,capacity=192,slots=12,width=46,header=11,size=header+slots*width;
+ const stride=4,capacity=192,slots=12,width=46,header=23,size=header+slots*width;
  const ticks=capacity*stride,discWidth=5,preRoll=6,tailTicks=36;
  let data,disc,head=0,count=0,stamp=-1,serial,events,goal=null,clip=null;
  const key='led.replay.v1';
@@ -63,6 +63,8 @@ Rink.tape=(()=>{
   const lens=Rink.camera.display();
   data[j+4]=lens.worldX;data[j+5]=lens.worldY;data[j+6]=lens.k;
   data[j+7]=lens.cx/lens.W;data[j+8]=lens.cy/lens.H;data[j+9]=lens.Y;data[j+10]=Math.atan2(lens.sinY,lens.cosY);
+  // 12 чисел отдельно от двух команд. Номер судьи не может стать автором гола.
+  Rink.referee.write(data,j+11);
   let at=j+header;
   for(const m of s.men){write(after?post.at(m):m,at);at+=width}
   for(const g of s.keepers){write(after?post.at(g):g,at);at+=width}
@@ -144,6 +146,7 @@ Rink.tape=(()=>{
   p.x=mix(disc[u+1],disc[r+1],f);p.y=mix(disc[u+2],disc[r+2],f);p.z=mix(disc[u+3],disc[r+3],f);
   p.shot=disc[u+4]===2;p.holder=disc[u+4]===1;
   if(keeperOnly)return frame;
+  frame.referee=Rink.referee.read(data,a+11,b+11,k);
   // Симметричное окно сглаживает панораму даже при перемотке назад.
   // Шайба и метка при этом остаются в исходных координатах.
   let x=0,y=0,total=0;

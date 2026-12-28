@@ -36,7 +36,10 @@ function draw(s,collect=false){
  const f=view.optics;
  if(pt.depth>f.D_clip+9||pt.sx<-f.k*9||pt.sx>f.W+f.k*9||pt.sy< -f.k*9||pt.sy>f.H+f.k*15)return;
  const unit=(s.keeper?keeperUnit:modelUnit)/FT;
- if(!collect&&!f.iceShow&&f.Y>.005&&!pt.clipped){
+ if(!collect&&s.referee&&f.Y>.005&&!pt.clipped){
+  c.save();c.globalAlpha=s.opacity;ring(s,1.26,null,1,'#0d284526');c.restore()
+ }
+ if(!collect&&!s.referee&&!f.iceShow&&f.Y>.005&&!pt.clipped){
   ring(s,1.58,null,1,'#0d284533');
   if(state.rules?.reactions&&state.phase==='live'&&state.rules.helpLevel&&state.reactions.active[s.t]?.m===s){
    const q=state.reactions.active[s.t];
@@ -78,7 +81,7 @@ function draw(s,collect=false){
    }
   }
  }
- if(!collect&&!pt.clipped&&!f.replay&&Rink.stamina?.active(s))endurance(s,pt,f);
+ if(!collect&&!s.referee&&!pt.clipped&&!f.replay&&Rink.stamina?.active(s))endurance(s,pt,f);
  const sp=f.invD*pt.sp;
  f.clipLocal=(f.D_clip-pt.depth)/unit;
  f.qx=(pt.sx-f.cx)/f.k*f.invD;f.qy=(pt.sy-f.cy)/f.k*f.invD;f.qz=unit*sp;
@@ -97,7 +100,7 @@ function draw(s,collect=false){
   renderer.start(s);painter.draw(s,model,pt,zoom);renderer.end();return
  }
  renderer.stats.models++;
- c.save();if(f.iceShow)c.globalAlpha=s.arrival;
+ c.save();if(f.iceShow)c.globalAlpha=s.arrival;else if(s.referee)c.globalAlpha=s.opacity;
  c.translate(pt.sx,pt.sy);c.scale(zoom,zoom);
  const probe=Rink.main.perf;
  if(probe?.measuring){

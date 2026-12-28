@@ -93,7 +93,10 @@ function tick(clockStep=dt,inputStep=clockStep,stamp=null){
  state.clockStep=clockStep;
  state.inputTime+=inputStep;
  if(state.airDrill)return Rink.flightDrill.advance(state.airDrill);
- if(state.phase==='live'&&Rink.tape.enabled)Rink.tape.record();
+ if(state.phase==='live'){
+  Rink.referee?.advance(dt);
+  if(Rink.tape.enabled)Rink.tape.record()
+ }
  if(state.penaltyShot&&state.phase==='live')return Rink.penaltyShot.advance();
  const practice=state.dekeDrill;
  if(practice){
