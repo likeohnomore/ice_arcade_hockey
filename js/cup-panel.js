@@ -401,7 +401,10 @@ Rink.cupPanel=(()=>{
   previousLevel=s.difficulty;ui.setLevel(cup.difficulty,false);playing=true;
   const v=resumeData();
   if(v){restoring=true;try{save.restore(v,C.host(cup))}finally{restoring=false}}
-  else ui.startGame('match',false,5,null,{...cup.cfg,clubs:ids,host:C.host(cup),medical:{plans:ids.map(id=>C.plan(cup,id))}})
+  else{
+   ui.startGame('match',false,5,null,{...cup.cfg,clubs:ids,host:C.host(cup),medical:{plans:ids.map(id=>C.plan(cup,id))}});
+   Rink.broadcast.entrance(C.entrants(cup).length)
+  }
  }
  function leave(){
   if(!playing)return;

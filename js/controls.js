@@ -79,7 +79,7 @@ function press(code,mouse=false,stamp){
  }
  if(view.screen==='play'&&!view.demonstrating&&action==='bench')return Rink.benchPanel.open();
  if(view.screen==='play'&&!view.demonstrating&&action==='goalie')return Rink.benchPanel.quick();
- if(view.screen!=='play'||Rink.post.active||state.phase==='whistle')return;
+ if(view.screen!=='play'||Rink.post.active||state.phase==='whistle'||Rink.broadcast?.active)return;
  if(state.dekeDrill?.demo){if(action==='repeat')ui.redo();return}
  if(view.demonstrating){if(action==='repeat')ui.startGame('pair');return}
  if(!mouse&&['pass','cut','shoot','slap'].includes(action))view.mouse=null;

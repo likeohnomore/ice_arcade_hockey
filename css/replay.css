@@ -75,6 +75,7 @@
 
 /* Перебивка трансляции. Смена картинки идёт под непрозрачной частью щита. */
 #rpWipe{position:fixed;inset:0;z-index:90;overflow:hidden;isolation:isolate;touch-action:none;pointer-events:auto}
+#rpWipe:has(~ #onAir:not([hidden])){pointer-events:none}
 #rpSheet{position:absolute;inset:-1% calc(-15vw - 15vh);transform:translateX(-120%) skewX(-15deg);
  background:linear-gradient(90deg,#f94343 0 1%,#790f27 1% 2%,#0a1c37 2% 5%,#39ecdb 5% 5.3%,transparent 5.3% 94.7%,#affffc 94.7% 95%,#0c4967 95% 98%,#38d3d5 98% 99.3%,#cdf9ff 99.3%),
  radial-gradient(ellipse at 50% 70%,#126290,#092b50 38%,#03142e 75%);

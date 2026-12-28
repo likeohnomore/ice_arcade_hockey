@@ -140,6 +140,7 @@ Rink.post=(()=>{
  function canSkip(){return scene&&v.screen==='play'&&!s.medical?.choice&&scene.age>=.12}
  function skip(){
   if(!canSkip()||Rink.replay?.active)return;
+  Rink.broadcast?.dismiss?.();
   scene.dismissed=true;
   if(scene.done)return finish();
   // Проходим только оставшиеся такты остановки. Иначе изменятся возраст матча,

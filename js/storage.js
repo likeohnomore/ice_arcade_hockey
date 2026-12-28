@@ -1,8 +1,8 @@
 // Старая игра и проба интерфейса остаются доступными по прежним адресам.
-// В 06.08a только читаем их слоты. Последующие записи идут в отдельную область.
+// В 06.08b только читаем их слоты. Последующие записи идут в отдельную область.
 'use strict';
 Rink.storage=(()=>{
- const prefix='led.0608a.', source08='led.0608.', source07c='led.0607c.', source07b='led.0607b.', source07a='led.0607a.', source07='led.0607.', source06='led.0606.', prev='led.0605.', latest='led.0604a.', last='led.0604.', earlier='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
+ const prefix='led.0608b.', source08a='led.0608a.', source08='led.0608.', source07c='led.0607c.', source07b='led.0607b.', source07a='led.0607a.', source07='led.0607.', source06='led.0606.', prev='led.0605.', latest='led.0604a.', last='led.0604.', earlier='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
  const match='led.match.save.0501',cup='led.cup.0502';
  const legacy=['0405','0404','0403','0402'].map(n=>'led.match.save.'+n);
  const groups=[
@@ -10,7 +10,7 @@ Rink.storage=(()=>{
   ['Управление',['led.input.v3','led.input.v2','led.input.v1']],
   ['Тренировки',['led.school.v1','led.ruleSchool.v1','led.dekes.v1']],
   ['Параметры',['led.clubs.0501','led.view.v36','led.match.rules.v1','led.difficulty.v1',
-   'led.graphics.v1','led.crowd.v1','led.replay.v1','led.broadcast.v1','led.showLights.v1','led.drawcap.v1','led.pace.v1','led.team.red.v1','led.special.power',
+   'led.graphics.v1','led.crowd.v1','led.replay.v1','led.broadcast.v1','led.showLights.v1','led.dance.v1','led.drawcap.v1','led.pace.v1','led.team.red.v1','led.special.power',
    'led.special.kill','led.injury.auto.0504a','led.lines.auto.0503']]
  ];
  const keys=groups.flatMap(([,list])=>list);
@@ -27,6 +27,8 @@ Rink.storage=(()=>{
  function getItem(key){
   const current=read(prefix+key);
   if(current!==null||read(accepted))return current;
+  const base08a=read(source08a+key);
+  if(base08a!==null||read(source08a+'chosen'))return base08a;
   const base08=read(source08+key);
   if(base08!==null||read(source08+'chosen'))return base08;
   const base07c=read(source07c+key);
@@ -80,7 +82,7 @@ Rink.storage=(()=>{
  function snapshot(){
   const local=pick(k=>read(prefix+k)),base=pick(k=>raw('',k)),demo=pick(k=>raw(study,k));
   const backup=parse(read(previous))||{};
-  return {local,base,demo,backup,rev08:pick(k=>read(source08+k)),done08:read(source08+'chosen'),rev07c:pick(k=>read(source07c+k)),done07c:read(source07c+'chosen'),rev07b:pick(k=>read(source07b+k)),done07b:read(source07b+'chosen'),rev07a:pick(k=>read(source07a+k)),done07a:read(source07a+'chosen'),rev07:pick(k=>read(source07+k)),done07:read(source07+'chosen'),rev06:pick(k=>read(source06+k)),done06:read(source06+'chosen'),prev:pick(k=>read(prev+k)),copied:read(prev+'chosen'),recent:pick(k=>read(latest+k)),migrated:read(latest+'chosen'),prior:pick(k=>read(last+k)),older:pick(k=>read(earlier+k)),imported:read(last+'chosen'),combined:read(earlier+'chosen'),chosen:read(accepted)}
+  return {local,base,demo,backup,rev08a:pick(k=>read(source08a+k)),done08a:read(source08a+'chosen'),rev08:pick(k=>read(source08+k)),done08:read(source08+'chosen'),rev07c:pick(k=>read(source07c+k)),done07c:read(source07c+'chosen'),rev07b:pick(k=>read(source07b+k)),done07b:read(source07b+'chosen'),rev07a:pick(k=>read(source07a+k)),done07a:read(source07a+'chosen'),rev07:pick(k=>read(source07+k)),done07:read(source07+'chosen'),rev06:pick(k=>read(source06+k)),done06:read(source06+'chosen'),prev:pick(k=>read(prev+k)),copied:read(prev+'chosen'),recent:pick(k=>read(latest+k)),migrated:read(latest+'chosen'),prior:pick(k=>read(last+k)),older:pick(k=>read(earlier+k)),imported:read(last+'chosen'),combined:read(earlier+'chosen'),chosen:read(accepted)}
  }
  function choices(data){
   return groups.map(([title,list],i)=>{
@@ -93,18 +95,19 @@ Rink.storage=(()=>{
     if(desc)variants.push({label,value,desc})
    }
    if(list.some(k=>k in data.local))add('Текущая',pick(getItem,list));
-   add('06.08',data.rev08);
-   if(!data.done08||data.chosen)add('06.07c',data.rev07c);
-   if(!data.done08&&!data.done07c||data.chosen)add('06.07b',data.rev07b);
-   if(!data.done08&&!data.done07c&&!data.done07b||data.chosen)add('06.07a',data.rev07a);
-   if(!data.done08&&!data.done07c&&!data.done07b&&!data.done07a||data.chosen)add('06.07',data.rev07);
-   if(!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07||data.chosen)add('06.06',data.rev06);
-   if(!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06||data.chosen)add('06.05',data.prev);
-   if(!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied||data.chosen)add('06.04a',data.recent);
-   if(!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated||data.chosen)add('06.04',data.prior);
-   if(!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated&&!data.imported||data.chosen)add('06.02',data.older);
+   add('06.08a',data.rev08a);
+   if(!data.done08a||data.chosen)add('06.08',data.rev08);
+   if(!data.done08a&&!data.done08||data.chosen)add('06.07c',data.rev07c);
+   if(!data.done08a&&!data.done08&&!data.done07c||data.chosen)add('06.07b',data.rev07b);
+   if(!data.done08a&&!data.done08&&!data.done07c&&!data.done07b||data.chosen)add('06.07a',data.rev07a);
+   if(!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a||data.chosen)add('06.07',data.rev07);
+   if(!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07||data.chosen)add('06.06',data.rev06);
+   if(!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06||data.chosen)add('06.05',data.prev);
+   if(!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied||data.chosen)add('06.04a',data.recent);
+   if(!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated||data.chosen)add('06.04',data.prior);
+   if(!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated&&!data.imported||data.chosen)add('06.02',data.older);
    // Если в предыдущей игре уже сделан выбор, не возвращаем завершённые матчи из архивов.
-   if(!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated&&!data.imported&&!data.combined||data.chosen){
+   if(!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated&&!data.imported&&!data.combined||data.chosen){
     add('05.06f – 05.07a',data.base);
     add('06.01e',data.demo)
    }
@@ -183,7 +186,7 @@ Rink.storage=(()=>{
   let data,rows;
   try{
    data=snapshot();
-   if(!Object.keys(data.rev08).length&&!Object.keys(data.rev07c).length&&!Object.keys(data.rev07b).length&&!Object.keys(data.rev07a).length&&!Object.keys(data.rev07).length&&!Object.keys(data.rev06).length&&!Object.keys(data.prev).length&&!Object.keys(data.recent).length&&!Object.keys(data.prior).length&&!Object.keys(data.older).length&&!Object.keys(data.base).length&&!Object.keys(data.demo).length&&!Object.keys(data.backup).length)return false;
+   if(!Object.keys(data.rev08a).length&&!Object.keys(data.rev08).length&&!Object.keys(data.rev07c).length&&!Object.keys(data.rev07b).length&&!Object.keys(data.rev07a).length&&!Object.keys(data.rev07).length&&!Object.keys(data.rev06).length&&!Object.keys(data.prev).length&&!Object.keys(data.recent).length&&!Object.keys(data.prior).length&&!Object.keys(data.older).length&&!Object.keys(data.base).length&&!Object.keys(data.demo).length&&!Object.keys(data.backup).length)return false;
    rows=choices(data)
   }catch{return false}
   if(!rows.length)return false;

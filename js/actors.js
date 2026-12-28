@@ -92,7 +92,7 @@ function draw(s,collect=false){
  // Плоскость буфера имеет границы [-76,76] по X и [-91,75] по Y.
  // Маркеры и шкалы уже выведены независимо от силуэта.
  if(pt.sx+76*zoom<0||pt.sx-76*zoom>f.W||pt.sy+75*zoom<0||pt.sy-91*zoom>f.H)return;
- const renderer=Rink.renderer,painter=f.iceShow?Rink.iceShow:Rink.players;
+ const renderer=Rink.renderer,painter=f.iceShow&&!f.entrance?Rink.iceShow:Rink.players;
  if(collect){
   renderer.start(s);painter.draw(s,model,pt,zoom);renderer.end();return
  }

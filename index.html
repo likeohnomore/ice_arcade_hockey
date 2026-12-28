@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 06.08a</title>
+<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 06.08b</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Лёд">
@@ -12,7 +12,7 @@
 <meta name="description" content="Аркадный хоккей 5 на 5 и 3 на 3. Выбери команды из 32 клубов, изучи составы и выходи на лёд.">
 <meta name="theme-color" content="#06162d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23071730'/%3E%3Cg transform='translate(12 4) skewX(-12)'%3E%3Cpath fill='%23ff4838' d='M3 0h7v6H3zM14 0h7v6h-7z'/%3E%3Cpath fill='%23effcff' d='M0 9h23v6H8v3h12v5H8v3h15v6H0z'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="version" content="Rev 06.08a">
+<meta name="version" content="Rev 06.08b">
 <link href="css/rink.css" rel="stylesheet">
 <link href="css/lens.css" rel="stylesheet">
 <link href="css/kits.css" rel="stylesheet">
@@ -46,7 +46,7 @@
    <use href="#dots" fill="#ff4939"/>
   </g>
  </svg>
-</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">АЛЬФА   /   REV 06.08a</small></div></header>
+</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">АЛЬФА   /   REV 06.08b</small></div></header>
  <nav aria-label="Главное меню">
   <button data-front="playA" aria-pressed="true">Игра</button>
   <button data-front="settingsA" aria-pressed="false">Параметры</button>
@@ -126,10 +126,17 @@
  </div>
 </div>
 <section id="onAir" hidden aria-label="Трансляция матча">
- <div class="airTop"><div class="airBug"><b>ЛЁД</b><span id="airPeriod"></span></div>
- <button type="button" id="airSkip"></button></div>
- <div class="airFoot"><div id="airLabel"></div><div class="airBar"><span id="airCrest"></span><strong id="airTitle"></strong><b id="airScore"></b></div>
- <div class="airTime"><i id="airProgress"></i></div></div>
+ <div id="airStage" aria-hidden="true"></div>
+ <div class="airFoot">
+  <div class="airCap"><b id="airPeriod"></b><span id="airLabel"></span></div>
+  <div class="airBar">
+   <div class="airClub"><span id="airCrest"></span><strong id="airTitle"></strong></div>
+   <div class="airCentre"><b id="airScore"></b><span id="airShots"></span></div>
+   <div class="airClub"><strong id="airRival"></strong><span id="airBadge"></span></div>
+  </div>
+  <div class="airTime"><i id="airProgress"></i></div>
+ </div>
+ <button type="button" id="airSkip"></button>
  <button type="button" id="airResume" hidden>▶ Продолжить</button>
 </section>
 <section id="replay" hidden aria-label="Повтор гола">
@@ -255,6 +262,7 @@
 <script src="js/ice-dance.js"></script>
 <script src="js/ice-figures.js"></script>
 <script src="js/ice-lights.js"></script>
+<script src="js/cup-entrance.js"></script>
 <script src="js/broadcast.js"></script>
 <script src="js/main.js"></script>
 </body>

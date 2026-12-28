@@ -91,6 +91,8 @@ function loop(now){
  if(!measuring)live=false;
  if(view.screen==='home')prevMatch=null;
  if(!test)Rink.pad.poll(now);
+ // Запуск кубкового матча с геймпада мог открыть церемонию прямо в poll.
+ if(Rink.broadcast.active){requestAnimationFrame(loop);return}
  // Начало матча не наследует остаток такта заставки или предыдущей игры.
  if(clockMatch!==state.events){clockMatch=state.events;acc=0;live=false;motion.reset()}
  const running=view.screen==='play'||view.screen==='home';
@@ -174,7 +176,11 @@ if(!deviceTest&&!Rink.storage.offer()){
  if(globalThis.location?.hash==='#cup')Rink.cupPanel.preview();
  if(globalThis.location?.hash==='#kits')Rink.rosterPanel.studio();
 }
-if(!deviceTest&&globalThis.location?.hash==='#show')Rink.broadcast.preview();
+if(!deviceTest){
+ const hash=globalThis.location?.hash;
+ if(hash==='#show')Rink.broadcast.preview();
+ if(hash==='#entrance'||hash==='#final')Rink.broadcast.preview(hash==='#final'?2:8)
+}
 requestAnimationFrame(loop)
 
 })();

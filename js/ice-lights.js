@@ -6,9 +6,10 @@
  const {world,ramp,cast}=show;
  const two=2*PI;
  // Проходы шириной в одну секцию. Левая калитка со стороны судей видна в обеих проекциях.
- function opening(f){return 1-show.windowed(f.beat,3.8,44.2,1.56)}
+ function opening(f){return f.entrance?f.gate:1-show.windowed(f.beat,3.8,44.2,1.56)}
  function door(a,b,f){
   const y=abs((a.y+b.y)*.5-100);
+  if(f.entrance&&!f.sideCam&&a.x<0&&a.y<=100&&b.y<=100)return false;
   if(f.sideCam&&a.x>0||a.x>0&&a.y>=100&&b.y>=100)return false;
   return opening(f)>0&&abs(a.x)>42.4&&abs(b.x)>42.4&&y>6&&y<12
  }
@@ -26,7 +27,7 @@
   const open=opening(f);if(!open)return;
   c.save();c.globalAlpha=open;
   for(const x of [-42.5,42.5])for(const y of [91,109]){
-   if(x>0&&y>100)continue;
+   if(x>0&&y>100||f.entrance&&!f.sideCam&&x<0&&y<100)continue;
    const back=x+Math.sign(x)*8;
    if(x>0&&f.sideCam)continue;
    const box=(x,y,h)=>[x,y,h];
@@ -75,7 +76,7 @@
   const p=project(...world(u,v,f.sideCam));
   const x=f.W*.5+(index-2)*f.k*19+f.k*18*sin(f.beat*.27+index*.8),y=-f.k*9,r=4.2*f.k*p.sp;
   if(p.sy<0)return;
-  const tone=index%2?'126,176,255':'165,226,255';
+  const tone=f.entrance?.final?'255,219,131':index%2?'126,176,255':'165,226,255';
   c.save();c.globalAlpha=.72*f.fade*arrival;
   const gl=c.createLinearGradient(x,y,p.sx,p.sy);
   gl.addColorStop(0,'rgba('+tone+',.28)');gl.addColorStop(.52,'rgba('+tone+',.08)');gl.addColorStop(1,'rgba('+tone+',.15)');
@@ -91,6 +92,7 @@
  function floor(f){
   const {fade,beat:b,pulse}=f;
   gates(f);
+  if(f.entrance)return Rink.cupEntrance.floor(f);
   if(fade&&f.Y>.01){
    c.save();iceClip();
    const g=c.createLinearGradient(0,0,0,f.H);g.addColorStop(0,'#051739');g.addColorStop(.48,'#12356b');g.addColorStop(1,'#081c40');
@@ -141,5 +143,5 @@
   c.globalAlpha=f.fade;c.fillStyle=g;c.fillRect(0,0,f.W,f.H);
   c.restore()
  }
- Object.assign(show,{floor,foreground,door,panel,stands})
+ Object.assign(show,{floor,foreground,door,panel,stands,pool,beam,iceClip})
 })();

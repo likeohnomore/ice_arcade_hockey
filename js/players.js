@@ -266,6 +266,13 @@ Rink.players=(()=>{
   const holding=state.p.frozen===body;
   for(const j of [-1,1]){
    const toe=[j*d*(11.7+save*15.25+(g.slide===j*d?g.secondReach*4.6:0)),7*d,0],knee=[j*d*(7.4-save*3.26)+shift*.55,9*d,19.7-save*12.3];
+   if(g.entry!==undefined){
+    // На церемонии коньки и щитки разворачиваются вместе с корпусом.
+    const stride=j*g.transfer;
+    const foot=pos([0,0,0],r,j*(11.7+stride*3),f,7+stride*8,0);
+    const leg=pos([0,0,0],r,j*7.4+shift*.55,f,9+stride*3,19.7);
+    for(let i=0;i<3;i++){toe[i]=foot[i];knee[i]=leg[i]}
+   }
    const ankle=add(toe,up,4.1);
    boot(toe,a-j*.88);
    rod(add(hip,r,j*5),knee,6.88,k.pants);
@@ -301,6 +308,7 @@ Rink.players=(()=>{
    }else{
     const b=Rink.goalies.blade(g);
     const tip=g.poke>0?[(b.x-g.x)/Rink.geo.keeperUnit,(b.y-g.y)/Rink.geo.keeperUnit,2]:[d*8,23*d,2];
+    if(g.entry!==undefined){tip[0]=f[0]*23+r[0]*8;tip[1]=f[1]*23+r[1]*8}
     const heel=add(tip,r,-17);
     stick(hand,heel,tip,k);rod(at(hand,heel,.43),heel,2.49,white);
     form(add(hand,up,-7.7),add(hand,up,7.28),r,[[0,5.44,3.38,white],[.36,5.83,3.53,k.pants],[.53,5.76,3.62,k.main],[.65,5.87,3.62,white],[1,5.12,3]],8)

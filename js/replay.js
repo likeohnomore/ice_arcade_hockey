@@ -62,14 +62,19 @@ Rink.replay=(()=>{
   $('rpStampText').textContent=out?'В МАТЧ':'ПОВТОР';
   wipe.hidden=false;advance(0)
  }
+ // Общий переход для повтора, перерыва и открытия матча.
+ function wipeAt(t,out){
+  const x=ramp(t/.4)+ramp((t-.60)/.4)-1;
+  sheet.style.transform='translate3d('+(out?-x:x)*115+'%,0,0) skewX(-15deg)';
+  const weight=ramp((t-.24)/.14)*(1-ramp((t-.62)/.14));
+  stamp.style.opacity=weight;
+  stamp.style.transform='translate3d(0,'+(1-weight)*6+'%,0) scale('+(1.14-.21*t)+')'
+ }
  function advance(elapsed){
   const w=cut;
   w.elapsed+=elapsed;
-  const t=Math.min(1,w.elapsed/w.duration),x=ramp(t/.4)+ramp((t-.60)/.4)-1;
-  sheet.style.transform='translate3d('+(w.out?-x:x)*115+'%,0,0) skewX(-15deg)';
-  const weight=ramp((t-.24)/.14)*(1-ramp((t-.62)/.14));
-  stamp.style.opacity=weight;
-  stamp.style.transform='translate3d(0,'+(1-weight)*6+'%,0) scale('+(1.14-.21*t)+')';
+  const t=Math.min(1,w.elapsed/w.duration);
+  wipeAt(t,w.out);
   if(!w.covered&&t>=.48){
    // Обязательно показываем хотя бы один полностью закрытый кадр.
    w.covered=true;w.elapsed=w.duration*.5;
@@ -378,7 +383,7 @@ Rink.replay=(()=>{
   c.lineWidth=1.55*scale;c.strokeStyle=at>=clip.tick?'#52ffd3':'#ffb432';c.stroke();
   c.restore()
  }
- return {open,finish,frame,reveal,pause,change,jump,key,pad,highlight,
+ return {open,finish,frame,reveal,wipeAt,pause,change,jump,key,pad,highlight,
   resetPad,get transitioning(){return !!cut},
   get active(){return !!clip},get paused(){return paused},get angle(){return angles[index]},get tick(){return at}}
 })();
