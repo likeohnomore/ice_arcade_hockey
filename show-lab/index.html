@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071224">
+<title>Лёд · Шоу в перерыве · Проба 01</title>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><i></i><strong>ЛЁД</strong></div>
+ <div class="name"><b>Шоу в перерыве</b><span>ГРУППА ПОДДЕРЖКИ</span></div>
+ <small>ПРОБА 01</small>
+</header>
+<section class="screen" id="stage" aria-label="Просмотр номера">
+ <canvas id="scene" aria-label="Три танцовщицы на хоккейной арене"></canvas>
+ <video id="movie" muted playsinline loop preload="none" hidden></video>
+ <div class="bug"><i></i><span id="format">АНИМАЦИЯ</span></div>
+ <div id="status" role="status">Готовим арену…</div>
+ <button id="hit" aria-label="Пауза"></button>
+</section>
+<div class="transport">
+ <button id="play" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button>
+ <button id="again" aria-label="Сначала" title="Сначала"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M4 4V10H10M4.6 9a8 8 0 1 1 0 6"/></svg></button>
+ <input id="seek" aria-label="Момент выступления" type="range" min="0" max="6.4" step="0.01" value="0">
+ <output id="clock">0,0 / 6,4 с</output>
+ <button id="expand" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>
+</div>
+<section class="options">
+ <div class="tabs">
+  <button id="anim" aria-pressed="true">Анимация</button>
+  <button id="mp4" aria-pressed="false">Видео <em>MP4</em></button>
+ </div>
+ <label id="pick"><span id="crest"></span><select id="club" aria-label="Клуб"></select></label>
+ <label id="angle"><select id="camera" aria-label="Ракурс">
+  <option value="director">ТВ-монтаж</option>
+  <option value="wide">Общий план</option>
+  <option value="close">Крупный план</option>
+ </select></label>
+ <div id="fileInfo" hidden><span>Северные Медведи · 720p · 30 кадр/с</span><a download="intermission.mp4" href="intermission.mp4">Скачать MP4 ↓</a></div>
+</section>
+</main>
+<script src="teams.js"></script><script src="dance.js"></script><script src="player.js"></script>
+</body></html>
