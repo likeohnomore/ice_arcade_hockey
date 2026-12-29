@@ -63,6 +63,8 @@ async function load(){
  win.addEventListener('resize',()=>{if(v.screen==='play'){g.camera.resize();g.camera.render();ui.showHUD()}});
  function manual(){
   size(960,540);g.camera.resize();c.device('keyboard');live();g.camera.render();ui.showHUD();
+  // Кнопка запуска находится за пределами игры. Передаём игре Esc и клавиши движения.
+  detail='';win.focus();
   log.className='';log.textContent='Щёлкни по льду, передвинь мышь и нажми Esc. Состояние игры зафиксировано для проверки.';
   const report=()=>{
    const p=v.mouse;log.textContent='Захват · '+(d.pointerLockElement===v.can?'активен':'выключен')+'   Экран · '+v.screen+
