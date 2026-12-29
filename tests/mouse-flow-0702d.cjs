@@ -1,0 +1,38 @@
+// Run after node tools/build.cjs. Inject a browser contract only into the local Node fixture.
+'use strict';
+const assert=require('node:assert/strict');
+const {setup,scripts}=require('./mesh-lab.cjs');
+const build=scripts('Led_Rev_07.02d.html');
+const at=build.findIndex(x=>x.includes('Rink.mouseLock=(()=>'));assert(at>0);
+build.splice(at,0,'window.install(document,Rink.view.can)');
+function fixture(){
+ const handlers={},register=(k,cb)=>(handlers[k]??=[]).push(cb);
+ let lock=false,requests=0,stamp=1000;
+ const send=(type,props={})=>(handlers[type]||[]).forEach(f=>f({type,preventDefault(){},timeStamp:stamp+=10,...props}));
+ const window={requestAnimationFrame:()=>1,addEventListener:register,install(doc,canvas){
+  doc.addEventListener=register;canvas.addEventListener=register;doc.elementFromPoint=()=>null;
+  canvas.requestPointerLock=()=>{requests++;lock=true;doc.pointerLockElement=canvas;send('pointerlockchange')};
+  doc.exitPointerLock=()=>{lock=false;doc.pointerLockElement=null;send('pointerlockchange')};
+ }};
+ const {g,canvas}=setup('pc','base','game',build,{window,navigator:{getGamepads:()=>[]}});
+ const {view:v,state:s}=g;v.muted=true;g.ui.testMatch(5);g.controls.device('keyboard');
+ s.phase='live';s.draw.done=true;s.p.holder=s.p.last=s.user;s.p.x=s.user.x;s.p.y=s.user.y;s.p.frozen=false;g.camera.updateCam(1);
+ const down=(button,x,y)=>send('mousedown',{button,clientX:x,clientY:y,target:canvas}),up=button=>send('mouseup',{button});
+ return {g,s,v,canvas,send,down,up,get locked(){return lock},get requests(){return requests}}
+}
+for(const side of [false,true])for(const scheme of ['standard','casual']){
+ const f=fixture(),{g,s,v,canvas,send,down,up}=f;g.bind.select(scheme,'pc');g.profiles.switchTo(side);g.camera.updateCam(1);
+ const point={x:850,y:570};
+ down(0,point.x,point.y);assert(f.locked);assert(v.heldKeys.has('Mouse0'));assert(g.keys.held);
+ send('mousemove',{movementX:32,movementY:-45});assert.deepEqual(v.mouse,{x:882,y:525});
+ canvas.onpointermove({pointerType:'mouse',clientX:850,clientY:570});assert.deepEqual(v.mouse,{x:882,y:525});
+ const goal=g.keys.goalX;assert(Number.isFinite(goal));assert(Math.hypot(g.keys.aimX,g.keys.aimY)>.99);
+ send('mousemove',{movementX:5000,movementY:-3000});assert.deepEqual(v.mouse,{x:v.w-1,y:0});
+ send('mousemove',{movementX:882-v.w+1,movementY:525});assert.deepEqual(v.mouse,{x:882,y:525});
+ assert.equal(g.keys.goalX,goal);
+ up(0);assert(!g.keys.held);assert.equal(v.heldKeys.size,0);
+ g.controls.device('pad');assert(!f.locked);assert.equal(v.mouse,null);
+ g.controls.device('keyboard');down(2,570,400);assert(f.locked);up(2);assert.equal(v.heldKeys.size,0);
+ g.controls.device('touch');assert(!f.locked);
+ console.log('OK ·',side?'TV':'goal',scheme,'press, aim, clamp, release, recapture, switch')
+}
