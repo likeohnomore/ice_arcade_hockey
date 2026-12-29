@@ -30,17 +30,32 @@ function remember(key,value){
 }
 let temporaryPlan=false,temporaryLevel=false,temporaryPace=false,temporaryGraphics=false;
 const paces={
- slow:{name:'Медленная',rate:.5,tag:'0,5×',hint:'Вдвое больше времени на выбор действия.'},
- regular:{name:'Обычная',rate:.75,tag:'0,75×',hint:'На треть больше времени для решения.'},
- turbo:{name:'Турбо',rate:1,tag:'1×',hint:'Максимальный темп. На реакцию остаётся меньше времени.'}
+ slow:{name:'Разминка',rate:.5,hint:'Больше времени на прицеливание и освоение финтов.'},
+ regular:{name:'Классика',rate:.75,hint:'Баланс динамики и времени на решение.'},
+ turbo:{name:'Турбо',rate:1,hint:'Максимальный темп. На реакцию остаётся меньше времени.'}
 };
 const paceKey='led.pace.v1';
 let pacePaused=false;
+function refreshMenu(r=Rink.rulePanel?.selected){
+ if(!r)return;
+ const name=paces[view.pace]?.name||paces.regular.name;
+ const level=levels[state.difficulty]||levels.normal;
+ const duration=r.periods+' × '+r.length+' мин';
+ $('qDuration').textContent=duration;
+ $('qLevel').textContent=level;
+ $('qPace').textContent=name;
+ $('quickC').setAttribute('aria-label','Быстрые настройки · '+[duration,level,name].join(' · '));
+ $('ruleName').textContent=[duration,level,name].join(' · ');
+ $('camName').textContent=Rink.profiles.side?'С трибуны':'За воротами';
+ $('qualityName').textContent=Rink.quality.names[Rink.quality.choice];
+ $('airName').textContent=Rink.broadcast?airName():'';
+ $('pace').hidden=!(Rink.main.session||Rink.main.perf||Rink.main.deviceTest)
+}
 function setPace(id,save=true){
  if(!Object.hasOwn(paces,id))id='regular';
  const p=paces[id];
  view.pace=id;view.playRate=p.rate;
- $('paceName').textContent=p.name+' · '+p.tag;
+ $('paceName').textContent=p.name;refreshMenu();
  if(save){temporaryPace=!remember(paceKey,id);preferenceHint()}
 }
 function closePace(){
@@ -60,10 +75,10 @@ function frameNote(){
 function paceMenu(){
  if(view.screen!=='pace')pacePaused=view.screen==='pause';
  view.screen='pace';$('home').hidden=true;
- panels('Скорость игры','Меняется скорость хоккеистов и шайбы. Время нажатий и длина периода сохраняются.'+frameNote()+(Rink.main.session?.note()||''),[
+ panels('Темп игры','Меняется скорость хоккеистов и шайбы. Время нажатий и длина периода сохраняются.'+frameNote()+(Rink.main.session?.note()||''),[
   ...(Rink.main.session?.options(paceMenu)||[]),
   ...(pacePaused&&Rink.main.perf?Rink.main.perf.options():[]),
-  ...Object.entries(paces).map(([id,p])=>[p.name+' · '+p.tag+(id===view.pace?'  ✓':''),
+  ...Object.entries(paces).map(([id,p])=>[p.name+(id===view.pace?'  ✓':''),
    ()=>{setPace(id);closePace()},id===view.pace?'activeLevel':'',p.hint]),
   ['Назад',closePace,'muted']
  ]);
@@ -78,35 +93,55 @@ const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.
 // Можно сыграть на выбранном профиле без включения замеров и без записи в Rink.storage.
 const quickProfile=globalThis.location?.search?.match(/^\?quality=(120|60)$/);
 quality.set(quickProfile?quickProfile[1]:testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
-let graphicsPaused=false,crowdOpen=false,presentationOpen=false;
-function presentationMenu(){
- presentationOpen=true;
+let graphicsPaused=false,crowdOpen=false,presentationOpen=false,scenesOpen=false,extraOpen=false;
+function airName(){const a=Rink.broadcast;return a.names[a.profile()]||'Пользовательская'}
+function presentationMenu(focus){
+ if(!presentationOpen)graphicsPaused=view.screen==='pause';
+ presentationOpen=true;view.screen='graphics';$('home').hidden=true;
  const air=Rink.broadcast;
- const tips={
-  arcade:'Короткий накат после свистка. Без катсцен и записи повторов.',
-  standard:'Один ТВ-повтор гола и статистика в перерывах.',
-  tv:'Церемонии Кубка, серия повторов и перерывы со статистикой.'
- };
- panels('Подача матча','Режим можно изменить в паузе.'+(view.reduce?' Система ограничила анимацию. Автоматические сцены отключены.':'')+
-  (!Rink.tape.preference?' Повторы отключены в графике.':''),[
-  ...Object.entries(air.names).map(([id,name])=>[name+(air.mode===id?'  ✓':''),
-   ()=>{temporaryGraphics=!air.set(id);preferenceHint();closeGraphics()},
-   'airMode air-'+id+(air.mode===id?' activeLevel':''),tips[id]]),
-  ['Группа поддержки · '+(air.dance?'Вкл':'Выкл'),()=>{
-   temporaryGraphics=!air.setDance(!air.dance);preferenceHint();presentationMenu();
-   $('panel').querySelector?.('.airDance')?.focus?.()
-  },'airDance','В Кубке после победы, даже в «Пуле». В быстром матче в перерыве, кроме «Пули».'],
-  ['Световое шоу · '+(air.lights?'Вкл':'Выкл'),()=>{
-   temporaryGraphics=!air.setLights(!air.lights);preferenceHint();presentationMenu();
-   $('panel').querySelector?.('.airLights')?.focus?.()
-  },'airLights','Приглушение света на арене и цветные прожекторы во время выхода, номера и награждения.'],
+ const tips={arcade:'Короткие паузы, без повторов и шоу.',standard:'Один повтор гола и статистика в перерыве.',tv:'Серия ракурсов, шоу и церемонии Кубка.'};
+ const choices=[['intro','Выход команд','Перед матчами Кубка.'],['dance','Группа поддержки','В перерывах быстрого матча и после побед в Кубке.'],['lights','Световое шоу','Прожекторы во время церемоний.'],['award','Награждение в Кубке','Вручение трофея и круг почёта.']];
+ function update(id,changes,sel){
+  temporaryGraphics=!air.configure(id,changes);preferenceHint();refreshMenu();presentationMenu(sel)
+ }
+ const modes=['Выкл','Один','Серия'];
+ panels('Трансляция','Стиль · '+airName()+(view.reduce?' · Системное ограничение анимации. Автоматические сцены отключены.':'')+
+  (temporaryGraphics?' Изменения действуют до закрытия страницы.':'')+
+  '<div class="ruleTitle">Повторы голов</div><div class="ruleRow" role="group" aria-label="Повторы голов">'+modes.map((m,i)=>'<button data-repeat="'+i+'" aria-pressed="'+(air.number()===i)+'">'+m+'</button>').join('')+'</div><div class="ruleTitle">Готовые стили</div>',[
+  ...Object.entries(air.names).map(([id,name])=>[name+(air.profile()===id?'  ✓':''),()=>update(id,{},'.air-'+id),'airMode air-'+id+(air.profile()===id?' activeLevel':''),tips[id]]),
+  ...choices.map(([id,label,hint])=>[label+' · '+(air[id]?'Вкл':'Выкл'),()=>update(null,{[id]:!air[id]},'.scene-'+id),'scene-'+id,hint]),
+  ['Посмотреть сцены',previewMenu,'airTryList','Выход, финал, награждение и ледовое шоу.'],
+  ['Назад',closeGraphics,'muted']
+ ],'Лёд  /  Трансляция');
+ for(const b of $('panel').querySelectorAll('[data-repeat]'))b.onclick=()=>update(null,{replays:+b.dataset.repeat},'[data-repeat="'+b.dataset.repeat+'"]');
+ $('panel').querySelector?.(focus||'[data-repeat][aria-pressed=true]')?.focus?.()
+}
+function previewMenu(){
+ scenesOpen=true;
+ const air=Rink.broadcast;
+ panels('Посмотреть сцены','Просмотр не меняет настройки.',[
   ['Выход команд',()=>air.preview(8),'airTryCup','Четвертьфинал · 8 секунд.'],
   ['Финал Кубка',()=>air.preview(2),'airTryFinal','Церемония перед финалом · 13 секунд.'],
   ['Победа в Кубке',()=>air.celebrate(2),'airTryWin','Шоу чемпионов, вручение трофея и круг почёта.'],
-  ['Посмотреть шоу',()=>air.preview(),'airTry','Группа поддержки хозяев на льду · 24 секунды. Камера как в матче.'],
+  ['Ледовое шоу',()=>air.preview(),'airTry','Группа поддержки хозяев · 24 секунды.'],
   ['Назад',closeGraphics,'muted']
- ]);
- $('panel').querySelector?.('.activeLevel')?.focus?.()
+ ],'Лёд  /  Трансляция');
+ $('panel').querySelector?.('.airTryCup')?.focus?.()
+}
+$('airMenu').onclick=()=>presentationMenu();
+function extraGraphics(){
+ extraOpen=true;
+ const eco=quality.choice==='60';
+ panels('Дополнительно',eco?'Экономный профиль уже ограничен до 60 кадров/с.':'Частота отрисовки не меняет темп игры.',[
+  ...(!eco&&!Rink.main.deviceTest&&!Rink.main.perf?[
+   ['Лимит 60 кадров/с · '+(quality.capped?'Вкл':'Выкл'),()=>{
+    quality.setCap(!quality.capped);temporaryGraphics=!remember(capKey,quality.capped?'on':'off');
+    preferenceHint();extraGraphics()
+   },'limitB','Для записи экрана.']]:[]),
+  ...(Rink.main.session||Rink.main.perf?[['Модели · '+Rink.renderer.label,()=>{Rink.renderer.toggle();extraGraphics()},'modelMode','Временное переключение отрисовки для диагностики.']]:[]),
+  ['Назад',closeGraphics,'muted']
+ ],'Лёд  /  Графика');
+ $('panel').querySelector?.('button')?.focus?.()
 }
 const crowdKey='led.crowd.v1',crowd=Rink.crowd;
 crowd.set(readPreference(crowdKey,crowd.names,null));
@@ -131,9 +166,15 @@ function crowdMenu(){
 if(!quickProfile&&!testMode&&!Rink.main.deviceTest&&!Rink.main.perf)
  quality.setCap(readPreference(capKey,{'on':1,'off':1},'off')==='on');
 function closeGraphics(){
+ if(scenesOpen){scenesOpen=false;presentationMenu('.airTryList');return}
+ if(extraOpen){extraOpen=false;graphicsMenu();$('panel').querySelector?.('.extraEntry')?.focus?.();return}
  if(presentationOpen){
-  presentationOpen=false;graphicsMenu();$('panel').querySelector?.('.airEntry')?.focus?.();return
+  presentationOpen=false;refreshMenu();
+  if(graphicsPaused){pauseGame();$('panel').querySelector?.('.pauseAir')?.focus?.()}
+  else{view.screen='home';$('shade').hidden=true;$('home').hidden=false;$('airMenu').focus?.()}
+  return
  }
+ refreshMenu();
  if(crowdOpen){
   crowdOpen=false;graphicsMenu();$('panel').querySelector?.('.crowdEntry')?.focus?.();return
  }
@@ -151,37 +192,24 @@ function graphicsMenu(){
  };
  panels('Графика','Сейчас · '+quality.label+'. Частота кадров не меняет темп матча.'+
   (temporaryGraphics?' Настройка действует до закрытия страницы.':''),[
-  ...(!Rink.main.deviceTest?[['Трибуны · '+crowd.names[crowd.choice],crowdMenu,'crowdEntry',
-   'Болельщики и их реакции на игру.']]:[]),
-  ...(!Rink.main.deviceTest&&!Rink.main.perf?[
-  ['Подача матча · '+Rink.broadcast.names[Rink.broadcast.mode],presentationMenu,'airEntry','Повторы голов, ледовое шоу и церемонии Кубка.'],
-  ['Повторы голов · '+(Rink.tape.enabled?'Вкл':'Выкл'),()=>{
-   if(Rink.broadcast.mode==='arcade'){presentationMenu();return}
-   temporaryGraphics=!Rink.tape.set(!Rink.tape.enabled);preferenceHint();graphicsMenu();
-   $('panel').querySelector?.('.replayEntry')?.focus?.()
-  },'replayEntry',Rink.broadcast.mode==='arcade'?'Для повторов выбери стандартную или телевизионную подачу.':(Rink.broadcast.mode==='tv'?'Серия ракурсов. ':'Один ТВ-повтор. ')+'Для выхода нажми «В матч». При выключении запись останавливается.'],
-  [quality.capped?'Лимит 60 кадров/с · Вкл':'Лимит 60 кадров/с · Выкл',()=>{
-   quality.setCap(!quality.capped);temporaryGraphics=!remember(capKey,quality.capped?'on':'off');
-   preferenceHint();closeGraphics()
-  },'limitB','Для записи экрана. Ограничивает только отрисовку, сохраняя скорость игры и профиль графики.']]:[]),
   ...['auto','120','60','full'].map(id=>[quality.names[id]+(quality.choice===id?'  ✓':''),
    ()=>{quality.set(id);temporaryGraphics=!remember(graphicsKey,id);preferenceHint();closeGraphics()},
    quality.choice===id?'activeLevel':'',help[id]]),
-  ['Модели · '+Rink.renderer.label,()=>{
-   Rink.renderer.toggle();closeGraphics()
-  },'modelMode',Rink.renderer.enabled?'Переключить на резервную отрисовку до перезагрузки.':'Включить WebGL 2.'],
+  ...(!Rink.main.deviceTest?[['Трибуны · '+crowd.names[crowd.choice],crowdMenu,'crowdEntry','Болельщики и их реакции на игру.']]:[]),
+  ['Дополнительно',extraGraphics,'extraEntry',quality.frameLimit?'До 60 кадров/с':'Без ограничения частоты'],
   ['Назад',closeGraphics,'muted']
  ]);
  $('panel').querySelector?.('.activeLevel')?.focus?.({preventScroll:true})
 }
 $('graphics').onclick=graphicsMenu;
 function preferenceHint(){
- $('levelTip').textContent=levelHints[state.difficulty]+(temporaryPlan||temporaryLevel||temporaryPace||temporaryGraphics?' Настройки действуют до закрытия страницы.':'')
+ $('levelTip').hidden=!(temporaryPlan||temporaryLevel||temporaryPace||temporaryGraphics);
+ $('levelTip').textContent=(temporaryPlan||temporaryLevel||temporaryPace||temporaryGraphics?' Настройки действуют до закрытия страницы.':'')
 }
 function setLevel(level,save=true){
  if(!Object.hasOwn(levels,level))level='normal';
  const changed=level!==state.difficulty;
- state.difficulty=level;
+ state.difficulty=level;refreshMenu();
  for(const name of Object.keys(levels))$(name).setAttribute('aria-pressed',String(level===name));
  if(save)temporaryLevel=!remember(levelKey,level);
  preferenceHint();
@@ -289,8 +317,10 @@ function teamMenu(pause=false){
   icon(id)+'<span class="planCopy"><b>'+label+'</b><span>'+benefit+'</span><small>'+risk+'</small></span>',
   ()=>{setPlan(id);closePlan()},'planChoice'+(id===current?' selected':'')
  ]);
- panels('Тактика команды',Rink.interface.clubLine(pause&&state.clubs?state.clubs[0]:Rink.rosterPanel.selected()[0])+'Общий план и две схемы на время удалений.',[
-  ...items,...Object.entries(situations).map(([k,name])=>[
+ panels('Команда и тактика',Rink.interface.clubLine(pause&&state.clubs?state.clubs[0]:Rink.rosterPanel.selected()[0])+'Общий план и две схемы на время удалений.',[
+  ...items,['Автозамена при травме · '+(Rink.squad.auto?'Вкл':'Выкл'),()=>{
+   Rink.squad.setAuto(!Rink.squad.auto);teamMenu(pause);$('panel').querySelector?.('.autoInjuryC')?.focus?.()
+  },'autoInjuryC',Rink.squad.auto?'Сменщика выбирает тренер.':'Выбираешь запасного сам.'],...Object.entries(situations).map(([k,name])=>[
    name+' · '+special[k][state.specialPlans[0][k]],()=>specialMenu(k),'specialChoice '+k+'Plan'
   ]),['Назад',closePlan,'muted']
  ],pause?modeTitle.match+' · '+(state.clubs?.[0].name??'Северные Медведи'):Rink.rosterPanel.selected()[0].name+' · 5×5 и 3×3');
@@ -319,7 +349,7 @@ addEventListener('keydown',e=>{
   return
  }
  if(e.target?.tagName==='INPUT')return;
- if(['home','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
+ if(['home','confirmExit','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
   const root=$(view.screen==='home'?'home':'panel');
   if(view.screen==='home'&&!$('playA').hidden&&e.code==='Enter'&&document.activeElement===document.body&&!e.repeat){
    e.preventDefault();$('playFive').click();return
@@ -654,8 +684,8 @@ function panels(title,blurb,options,tag=document.title){
  const list=panel.lastChild;
  if(view.screen==='pause'&&!view.demonstrating&&!state.dekeDrill?.demo){
   const p=paces[view.pace];
-  options.splice(1,0,['Скорость · '+p.name+' · '+p.tag,paceMenu,'pausePace'],
-   ['Графика · '+quality.label+(quality.capped?' · до 60':''),graphicsMenu,'pauseGraphics'])
+  options.splice(1,0,['Темп · '+p.name,paceMenu,'pausePace'],
+   ['Графика · '+quality.label+(quality.capped?' · до 60':''),graphicsMenu,'pauseGraphics'],['Трансляция · '+airName(),()=>presentationMenu(),'pauseAir'])
  }
  options.forEach(([text,fn,style='',hint='',section])=>{
   const b=document.createElement('button');b.className='btn '+style;
@@ -686,7 +716,7 @@ function lobby(){
  audio.quiet();view.demonstrating=false;
  clearInput();view.screen='home';$('home').hidden=false;$('pad').hidden=$('hud').hidden=$('shade').hidden=true;
  match.begin('match',true);
- state.uniform=Rink.kits.resolve(Rink.rosterPanel.selected());Rink.interface.resume();lens.updateCam(1)
+ state.uniform=Rink.kits.resolve(Rink.rosterPanel.selected());Rink.interface.resume();refreshMenu();lens.updateCam(1)
 }
 
 function practices(){
@@ -807,7 +837,7 @@ function pauseGame(){
   ...(!cup&&['match','trio','pair'].includes(state.mode)&&!view.demonstrating?[['Сложность · '+levels[state.difficulty],difficultyMenu]]:[]),
   ...(state.mode==='match'&&!view.demonstrating?[['Тактика · '+plans[state.profilesAI[0]][0],()=>teamMenu(true),'pausePlan']]:[]),
   ...(state.mode==='match'?[]:[['К упражнениям',()=>{lobby();practices()}],['Играть 5×5',()=>startGame('match',false,5)],['Играть 3×3',()=>startGame('match')]]),
-  ...(state.rules?[[ 'Почему свисток?',()=>Rink.ruleSchool.last(),'whyCall' ],[ 'Правила · '+Rink.official.profiles[state.rules.rulesetId],()=>Rink.rulePanel.open(true),'pausedRules' ]]:[]),
+  ...(state.rules?[[ 'Почему свисток?',()=>Rink.ruleSchool.last(),'whyCall' ],[ 'Настройки матча · '+state.rules.periods+' × '+state.rules.length+' мин',()=>Rink.rulePanel.open(true),'pausedRules' ]]:[]),
   ['Управление',()=>help(true)],['Звук',()=>audio.open(),'pauseAudio'],...(cup?[]:[['В главное меню',lobby,'muted']])])
 }
 
@@ -881,5 +911,5 @@ function teachPass(){
  }
 }
 
-Object.assign(Rink.ui, { levels, setLevel, clearInput, write, showHUD, panels, startGame, testMatch, lobby, practices, toggleSound, help, mobileHelp, pauseGame, resumeGame, redo, teachPass, closePlan, closePace, closeGraphics });
+Object.assign(Rink.ui, { refreshMenu,setPace,paces,levelHints,levels, setLevel, clearInput, write, showHUD, panels, startGame, testMatch, lobby, practices, toggleSound, help, mobileHelp, pauseGame, resumeGame, redo, teachPass, closePlan, closePace, closeGraphics });
 })();

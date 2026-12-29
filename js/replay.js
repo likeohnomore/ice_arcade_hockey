@@ -26,7 +26,7 @@ Rink.replay=(()=>{
   clip=q;clip.played=true;angles=['tv','net'];
   if(!clip.empty)angles.push('eye');
   if(clip.author!=null)angles.push('star');
-  angles.push('main');index=speed=0;paused=scrub=false;series=Rink.broadcast.mode==='tv';
+  angles.push('main');index=speed=0;paused=scrub=false;series=Rink.broadcast.series;
   at=startTick();resetPad();
   Rink.ui.clearInput();Rink.motion.reset();
   $('pad').hidden=$('skipStop').hidden=true;

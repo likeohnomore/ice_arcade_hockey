@@ -78,5 +78,5 @@ Rink.checkpoint=(()=>{
   return [['Загрузить матч · '+v.score.join(' — '),()=>restore(v),'loadMatch',
    (v.clubs?Rink.rosters.pair(v.clubs).map(c=>c.abbr).join(' — ')+' · ':'')+o.profiles[v.cfg.rulesetId]+' · '+v.n+'×'+v.n+' · '+(v.ot?'ОТ':v.period+'-й период')+' · штрафы сохраняются']]
  }
- return {read,saveOption,loadOption,snapshot,decode,restore}
+ return {read,save,saveOption,loadOption,snapshot,decode,restore}
 })();

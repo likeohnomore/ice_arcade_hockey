@@ -14,13 +14,14 @@ Rink.design=(()=>{
   })
  }
  function front(id){
-  section=id;$('home').scrollTop=0;
+  ui.refreshMenu?.();section=id;$('home').scrollTop=0;
   for(const b of $('home').querySelectorAll('[data-front]')){
    $(b.dataset.front).hidden=b.dataset.front!==id;
    b.setAttribute('aria-pressed',String(id===b.dataset.front))
   }
  }
  function back(){
+  if(view.screen==='confirmExit'){ui.pauseGame();return true}
   if(['catalog','guideA','end'].includes(view.screen)&&exit){const fn=exit;exit=null;fn();return true}
   if(view.screen==='home'&&section!=='playA'){front('playA');focus($('playFive'));return true}
   return false
@@ -110,10 +111,26 @@ Rink.design=(()=>{
   view.screen='guideA';$('home').hidden=true;
   exit=paused?ui.pauseGame:ui.lobby;
   const options=mobile?[['Настроить кнопки',()=>ui.mobileHelp(paused,category)]]:[['Настроить кнопки',()=>bind.show(paused,device,category)]];
+  const aid=mobile||casual?'<button id="gestureC" aria-expanded="false">Помощь и жесты ⌄</button><div id="helpersC" hidden>'+
+   (mobile?'<button id="assistC"></button>':'')+'<button id="looseC"></button></div>':'';
   ui.panels('Управление',tabs('Устройство',['Телефон','Клавиатура','Геймпад'],devices.indexOf(device))+
     '<div class="subA">'+(casual?'Казуал':bind.selected(device)==='standard'?'Стандарт':'Моя схема')+'</div>'+
-    tabs('Ситуация',['С шайбой','Без шайбы','Вбрасывание','Общее','У ворот'],category)+'<div id="commandsA"></div>',
+    tabs('Ситуация',['С шайбой','Без шайбы','Вбрасывание','Общее','У ворот'],category)+'<div id="commandsA"></div>'+aid,
    [...options.map(([txt,fn])=>[txt,()=>{exit=null;fn()},'hot']),['Назад',()=>back()]],'Лёд   /   Подсказки');
+  if(aid){
+   const paint=()=>{
+    if(mobile)$('assistC').textContent='Помощь в защите · '+(bind.mobileAssist?'Вкл':'Выкл');
+    $('looseC').textContent='Прокидка стиком · '+(Rink.dekeSchool.allowLoose?'Вкл':'Выкл')
+   };
+   $('gestureC').onclick=()=>{
+    const h=$('helpersC');h.hidden=!h.hidden;
+    $('gestureC').setAttribute('aria-expanded',String(!h.hidden));
+    if(!h.hidden)h.scrollIntoView({block:'nearest'})
+   };
+   if(mobile)$('assistC').onclick=()=>{bind.setMobileAssist(!bind.mobileAssist);paint()};
+   $('looseC').onclick=()=>{Rink.dekeSchool.toggleLoose();paint()};
+   paint()
+  }
   const rows=$('panel').querySelectorAll('.tabsA');
   const draw=i=>{
    category=i;
@@ -144,6 +161,29 @@ Rink.design=(()=>{
     [...(replay?[['Реванш',()=>{exit=null;replay()},'hot']]:[]),...options,
      [replay?'В главное меню':'К Кубку',()=>back(),replay?'':'hot']],
     (replay?'Матч':'Кубок')+'   /   '+(data.ot?'Овертайм':'Финальная сирена'))
+ }
+ function confirmExit(leaving,replace,message=''){
+  const cp=Rink.checkpoint,slot=cp.read(),canSave=cp.saveOption().length>0;
+  const old=slot&&((slot.clubs?Rink.rosters.pair(slot.clubs).map(c=>c.abbr).join(' — '):slot.n+'×'+slot.n)+' · '+slot.score.join(' : ')+' · '+(slot.ot?'ОТ':slot.period+'-й период'));
+  const close=()=>{front('playA');ui.lobby()};
+  const guard=performance.now()+430;
+  function save(){
+   if(performance.now()<guard)return;
+   if(cp.read()&&!replace){confirmExit(leaving,true);return}
+   if(!cp.save()){confirmExit(leaving,replace,'Не удалось записать матч. Проверь доступ к памяти браузера.');return}
+   Rink.audio?.event('save');
+   if(leaving)close();else{ui.pauseGame();const b=$('panel').querySelector('.saveMatch');if(b){b.textContent='Матч сохранён';b.disabled=true}}
+  }
+  view.screen='confirmExit';
+  ui.panels(replace?'Заменить сохранение?':'Выйти из матча?',
+   '<div class="ruleCard"><b>'+state.clubs.map(c=>c.name).join(' — ')+'</b>'+state.score.join(' : ')+' · '+(state.ot?'ОТ':state.rules.period+'-й период')+'</div>'+
+   (message?'<p role="alert">'+message+'</p>':'')+(replace?'В слоте · '+old+'. Предыдущая запись будет заменена.':canSave?'После загрузки начнём с вбрасывания.':'Сейчас сохранить нельзя. Доиграй эпизод.'),
+   [['К паузе',ui.pauseGame,'backA'],
+    ['Вернуться в матч',ui.resumeGame,'hot safeExitC'],
+    ...(canSave?[[replace?(leaving?'Заменить и выйти':'Заменить запись'):'Сохранить и выйти',save,'saveExitC']]:[]),
+    ...(leaving&&!replace?[['Выйти без сохранения',()=>{if(performance.now()>=guard)close()},'dangerB']]:[])],
+    'Быстрый матч');
+  $('panel').querySelector?.('.safeExitC')?.focus?.({preventScroll:true})
  }
  function group(panel,screen){
   if(screen!=='drills'&&screen!=='pause')return;
@@ -184,20 +224,12 @@ Rink.design=(()=>{
    if(save){
     const original=save.onclick;
     save.onclick=function(){
-     if(save.textContent.trim().startsWith('Обновить')&&!save.dataset.ask){
-      save.dataset.ask=1;save.textContent='Заменить прошлое сохранение? Нажми ещё раз';return
-     }
-     delete save.dataset.ask;original.call(this);if(save.textContent.startsWith('Сохранено'))save.disabled=true
+     if(Rink.checkpoint.read()){confirmExit(false,true);return}
+     original.call(this);if(this.textContent.startsWith('Сохранено'))this.disabled=true
     }
    }
    const quit=list.querySelector('.muted:last-child');
-   if(quit&&quit.textContent.includes('В главное меню')){
-    const original=quit.onclick;
-    quit.onclick=()=>{
-     if(quit.dataset.confirm){front('playA');original();return}
-     quit.dataset.confirm=1;quit.classList.add('dangerB');quit.textContent='Подтвердить выход без сохранения'
-    }
-   }
+   if(quit&&quit.textContent.includes('В главное меню'))quit.onclick=()=>confirmExit(true,false)
   }
   function show(i){
    if(drills){
@@ -216,12 +248,8 @@ Rink.design=(()=>{
     panel.dataset.tab=i;pauseTab=i;
     const frames=note.querySelector('.framesB');
     if(frames)frames.hidden=i!==2;
-    const quit=list.querySelector('.dangerB');
-    if(quit){delete quit.dataset.confirm;quit.classList.remove('dangerB');quit.textContent='В главное меню'}
-    const save=list.querySelector('.saveMatch[data-ask]');
-    if(save){delete save.dataset.ask;save.textContent='Обновить сохранение'}
     buttons.forEach((btn,k)=>{
-     const tab=btn.matches('.benchBtn,.cardsBtn,.pausePlan')?1:btn.matches('.pausePace,.pauseGraphics,.pausedRules')||/^(Камера|Сложность|Управление|Звук)/.test(btn.textContent.trim())?2:0;
+     const tab=btn.matches('.benchBtn,.cardsBtn,.pausePlan')?1:btn.matches('.pausePace,.pauseGraphics,.pauseAir,.pausedRules')||/^(Камера|Сложность|Управление|Звук)/.test(btn.textContent.trim())?2:0;
      btn.hidden=k>0&&!btn.matches('.benchBtn')&&tab!==i
     })
    }

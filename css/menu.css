@@ -1243,3 +1243,51 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
  #shade #panel.panel.groupedA[data-screen=pause] .bodyC .kitSummary.scoreboard>b{font-size:24px}
  #shade #panel.panel.groupedA[data-screen=pause] .bodyC .kitSummary.scoreboard svg{width:34px;height:34px}
 }
+
+/* 07.02c. Быстрый матч и меню трансляции */
+#home.revA #quickC {display:grid;grid-template-columns:24px 1.1fr 1fr 1fr 12px;gap:4px;padding:8px 11px;background:linear-gradient(110deg,#133954,#0b223c);font:700 clamp(13px,3.55vw,16px)/1.2 Arial,sans-serif;min-height:44px}
+#quickC svg,#quickC b{color:#77f6df;width:100%;font-size:21px}
+#quickC span{white-space:nowrap}
+#quickC span+span{border-left:1px solid #98d7fc44}
+#home.revA #quickC:hover{border-color:var(--mint)}
+#home.revA .menuC button{min-height:46px}
+#home.revA .menuC button:after{content:'›';color:var(--mint);font-size:20px;margin-left:4px}
+#home.revA .menuC button span{margin-left:auto}
+#home.revA .menuC #soundLabel{color:white;margin-left:0;font:inherit}
+#home.revA .menuC #rules span{max-width:57%;line-height:1.35}
+#home.revA #cupStage{white-space:normal;overflow-wrap:normal;line-height:1.17}
+#home.revA #cup:has(#cupStage){padding-block:7px}
+#shade #panel.panel[data-screen=rules] .bodyC .note{display:block;max-height:none;overflow:visible}
+#shade #panel.panel[data-screen=rules] .bodyC .ruleTitle,#panel .ruleTitle{margin:12px 0 6px}
+#shade #panel.panel .bodyC .ruleRow button{min-width:0;flex:1;padding:5px 2px}
+#shade #panel.panel .bodyC .ruleRow.minutes{display:grid;grid-template-columns:repeat(6,1fr)}
+#panel .ruleRow button,#contactC,#gestureC,#helpersC button,#camFine{touch-action:manipulation}
+#contactC,#gestureC,#helpersC button,#lensPanel #camFine{display:block;width:100%;color:#96ffea;border:1px solid #90def555;border-radius:10px;background:#123750;min-height:44px;font:700 14px Arial;margin-top:8px}
+#panel #helpersC button{color:white}
+#panel .btn.dangerB{color:#ffb6a6;background:#432537;border:1px solid #ff93836b}
+#lensPanel .lens-slider[hidden]{display:none!important}
+#panel[data-screen=confirmExit] .list{display:grid;grid-template-columns:1fr}
+#panel[data-screen=confirmExit] .btn{min-height:52px}
+#home.revA #airName{overflow-wrap:anywhere}
+@media(max-width:420px){#home.revA #quickC{font-size:13px;padding:7px;grid-template-columns:20px 1fr 1fr 1fr 9px}
+ #home.revA #cupStage{font-size:11px;max-width:76%}
+ #home.revA .moreA .art{opacity:.83}
+ #home.revA #playA{gap:8px}
+ #home.revA .menuC button{font-size:14px}
+ #home.revA .menuC #rules span{font-size:12px}
+ #shade #panel.panel .bodyC .ruleRow button{font-size:12px;overflow-wrap:anywhere}
+}
+@media(orientation:portrait) and (max-height:730px){#home.revA #playA{--jerseyA:clamp(64px,12vh,90px);gap:7px}
+ #home.revA #playA .moreA button{min-height:70px}
+ #home.revA #playA .modesA button{min-height:52px}}
+@media(orientation:landscape) and (min-width:520px) and (max-height:510px){
+ #home.revA #playA{grid-template-areas:"pair quick" "pair match" "pair more";gap:6px 12px}
+ #home.revA #playA:has(#resumeQuick:not([hidden])){grid-template-areas:"pair quick" "pair match" "pair more" "resume resume"}
+ #home.revA #quickC{grid-area:quick;font-size:clamp(11px,1.9vw,14px);padding:4px;min-height:38px;grid-template-columns:18px 1.1fr 1fr 1fr 8px}
+ #home.revA #playA .moreA button{min-height:62px}
+ #home.revA #cupStage{max-width:78%;font-size:10px}
+ #home.revA #settingsA .menuC{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #home.revA:has(#settingsA:not([hidden])) .frontA{margin:auto;width:min(94vw,800px);padding:10px 0}
+ #home.revA:has(#settingsA:not([hidden])) header{display:none}
+ #home.revA #settingsA .menuC button{font-size:13px;padding:5px 8px}
+}

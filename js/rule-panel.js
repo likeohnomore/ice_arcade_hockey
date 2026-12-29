@@ -2,13 +2,13 @@
 'use strict';
 Rink.rulePanel=(()=>{
  const {official:o,state:s,view,ui}=Rink,{$}=view,key='led.match.rules.v1';
- let draft,fromPause=false,course=false,injuryAuto=0;
+ let draft,fromPause=false,course=false,quick=false,level,pace,expanded=false;
  const read=()=>{try{return o.config(JSON.parse(Rink.storage.getItem(key))||{})}catch{return o.config()}};
  let saved=read();
  const fmt=r=>r.periods+' × '+r.length+' мин';
  const clock=()=>Math.ceil(s.time*s.rules.clockScale-1e-8);
  function update(){
-  ui.write($('ruleName'),o.profiles[saved.rulesetId]+'  ·  '+fmt(saved))
+  ui.refreshMenu(saved)
  }
  function persist(cfg){
   saved=o.config(cfg);
@@ -26,7 +26,7 @@ Rink.rulePanel=(()=>{
  };
  function summary(r){
   const n=r.length*r.periods;
-  return '<div class="ruleSummary"><b>20:00 на табло · '+r.length+' мин на льду</b><span>'+n+' мин за матч без остановок и ОТ · ×'+r.clockScale.toLocaleString('ru-RU',{maximumFractionDigits:2})+'</span></div>'
+  return '<div class="ruleSummary"><b>'+n+' мин чистой игры · без остановок и ОТ</b><span>На табло — 20:00 за период</span></div>'
  }
  function point(i){
   if(!i)return 'Центр';
@@ -51,7 +51,7 @@ Rink.rulePanel=(()=>{
  }
  function back(){
   if(view.screen==='ruleGuide'){if(course){ui.practices();return}paint();focus('guideOpen');return}
-  if(fromPause){ui.pauseGame();$('panel').querySelector?.('.pausedRules')?.focus?.()}else{ui.lobby();focus('rules')}
+  if(fromPause){ui.pauseGame();$('panel').querySelector?.('.pausedRules')?.focus?.()}else{ui.lobby();focus(quick?'quickC':'rules')}
  }
  function reference(){
   const cards=Object.values(guide).map(([title,body])=>'<div class="ruleCard"><b>'+title+'</b>'+body+'</div>').join('');
@@ -61,7 +61,7 @@ Rink.rulePanel=(()=>{
  }
  function help(training=false){
   course=training;
-  if(training){fromPause=false;draft=saved}
+  if(training){fromPause=false;quick=false;draft=saved}
   view.screen='ruleGuide';
   ui.panels('Правила на льду',reference()+'<div class="ruleCard"><b>Дисциплина ИИ</b>Одинакова для обеих команд. Меняет выбор силового и риск на синей. Сложность и судейство сохраняются. При ничьей играем до гола в том же составе.</div>',[['Назад',back,'hot']],o.profiles[draft.rulesetId]+'  /  Штрафы и вбрасывания');
   focus()
@@ -70,12 +70,10 @@ Rink.rulePanel=(()=>{
   const r=draft,scroll=remember?($('panel').querySelector('.bodyC')||$('panel')).scrollTop:0;
   view.screen='rules';$('home').hidden=true;
   const row=(field,items,name,extra='')=>'<div class="ruleRow '+extra+'" role="group" aria-label="'+name+'">'+
-   items.map(([id,text])=>'<button type="button" id="opt-'+field+'-'+id+'" data-field="'+field+'" data-value="'+id+'" aria-pressed="'+((field==='injuryAuto'?injuryAuto:r[field])===id)+'">'+text+'</button>').join('')+'</div>';
+   items.map(([id,text])=>'<button type="button" id="opt-'+field+'-'+id+'" data-field="'+field+'" data-value="'+id+'" aria-pressed="'+((field==='level'?level:field==='pace'?pace:r[field])===id)+'">'+text+'</button>').join('')+'</div>';
   const settings=fromPause?'<div class="ruleLine">'+o.profiles[r.rulesetId]+' · '+fmt(r)+'</div>'+last(s.rules):
-   '<div class="ruleLine">Стандартные правила · 5×5 и 3×3</div>'+
-   '<div class="ruleSub">Три периода. Гибридный проброс, вне игры и удаления. При ничьей играем до гола.</div>'+
    '<div class="ruleTitle lengthTitle">Минуты на период</div>'+
-   row('length',o.minutes.map(n=>[n,n===1?'Пуля · 1':n===20?'20 мин':n]),'Длительность','minutes');
+   row('length',o.minutes.map(n=>[n,n]),'Длительность','minutes');
   const optionsAI=Rink.discipline.profiles;
   const discipline='<div class="fairPlay"><div class="ruleTitle">Дисциплина ИИ · обе команды</div>'+
    row('discipline',Object.entries(optionsAI).map(([id,c])=>[id,c.label]),'Дисциплина ИИ','playStyle')+
@@ -83,13 +81,18 @@ Rink.rulePanel=(()=>{
    '<div class="ruleTitle">Ответы ИИ на грубость</div>'+
    row('reactions',[[0,'Выкл'],[1,'Вкл']],'Реакции ИИ')+
    '<div class="ruleSub">Шкалы напряжения работают всегда. Включи реакции, чтобы ИИ учитывал грубость соперника. Драки доступны только в тренировке.</div>'+
-   '<div class="ruleTitle">Замена при травме</div>'+
-   row('injuryAuto',[[0,'Выбрать самому'],[1,'Авто']],'Замена при травме')+'</div>';
-  const body=settings+summary(r)+discipline+
-   '<div class="ruleTitle helpTitle">Подсказки</div>'+row('helpLevel',o.hints.map((n,i)=>[i,n]),'Подсказки');
-  ui.panels('Правила и время',body,[
+   '</div>';
+  const main=fromPause?'':'<div class="ruleTitle">Сложность</div>'+
+   row('level',Object.entries(ui.levels),'Сложность','playStyle')+
+   '<div class="ruleSub">'+ui.levelHints[level]+'</div><div class="ruleTitle">Темп игры</div>'+
+   row('pace',Object.entries(ui.paces).map(([k,v])=>[k,v.name]),'Темп игры','playStyle')+
+   '<div class="ruleSub">'+ui.paces[pace].hint+'</div>';
+  const more=quick?'':'<div class="ruleTitle helpTitle">Подсказки</div>'+row('helpLevel',o.hints.map((n,i)=>[i,n]),'Подсказки')+
+   '<button id="contactC" type="button" aria-expanded="'+expanded+'">Контактная игра '+(expanded?'⌃':'⌄')+'</button>'+(expanded?discipline:'');
+  const body=settings+summary(r)+main+more;
+  ui.panels(quick?'Быстрые настройки':'Настройки матча',body,[
     [fromPause?'Готово':'Сохранить',()=>{
-     Rink.squad.setAuto(injuryAuto===1);
+
      if(fromPause){
       const {helpLevel,discipline,reactions}=draft;
       if(reactions!==s.rules.reactions||s.rules.discipline!==discipline)Rink.reactions.clear(!reactions&&!s.clubs);
@@ -100,16 +103,16 @@ Rink.rulePanel=(()=>{
       Object.assign(s.rules,{helpLevel,discipline,reactions,enabledFeatures:draft.enabledFeatures});
       if(s.rules.stage==='cup')Rink.cupPanel.updateRules();
       else if(!s.contactLab)persist({...saved,helpLevel,discipline,reactions})
-     }else persist(draft);
+     }else{ui.setPace(pace);ui.setLevel(level);persist(draft)}
      back()
     },'hot'],
-    ...(!fromPause?Rink.checkpoint.loadOption():[]),
-    ['Справка',()=>help()],['Отмена',back,'muted']
-  ],'Матч  /  С удалениями');
+    ...(quick?[]:[['Справка по правилам',()=>help()]]),['Отмена',back,'muted']
+  ],'Матч  /  Стандартные правила');
+  if(!quick)$('contactC').onclick=()=>{expanded=!expanded;paint('contactC');if(expanded)$('panel').querySelector('.fairPlay')?.scrollIntoView?.({block:'nearest'})};
   const options=$('panel').querySelectorAll('button[data-field]');
   for(const b of options)b.onclick=()=>{
    const {field,value}=b.dataset;
-   if(field==='injuryAuto')injuryAuto=Number(value);
+   if(field==='level')level=value;else if(field==='pace')pace=value;
    else draft=o.config({...draft,[field]:field==='discipline'?value:Number(value)});
    paint(b.id)
   };
@@ -118,8 +121,8 @@ Rink.rulePanel=(()=>{
   focus(remember);
   if(remember)$(remember)?.scrollIntoView?.({block:'nearest'})
  }
- function open(paused=false){
-  fromPause=paused;injuryAuto=Number(Rink.squad.auto);draft=o.config(paused?s.rules:saved,paused);paint()
+ function open(paused=false,brief=false){
+  fromPause=paused;quick=brief;expanded=false;level=s.difficulty;pace=view.pace;draft=o.config(paused?s.rules:saved,paused);paint()
  }
  function menu(){
   view.screen='penaltyMenu';$('home').hidden=$('hud').hidden=true;$('pad').hidden=true;
@@ -250,6 +253,6 @@ Rink.rulePanel=(()=>{
    out+=row(title,r.box[id].join(' — '));
   return '<div class="ruleStats">'+out+'</div>'
  }
- $('rules').onclick=()=>open();update();
+ $('quickC').onclick=()=>open(false,true);$('rules').onclick=()=>open();update();
  return {open,menu,practice,back,help,reference,guide,caption,point,advice,hud,heading,stats,clock,get selected(){return saved}}
 })();

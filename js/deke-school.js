@@ -254,5 +254,5 @@ Rink.dekeSchool=(()=>{
   ui.clearInput();$('pad').hidden=true;
   panel('dekeResult',title,summary,opts,titles[id]+(run?'  /  '+run.attempts.length+' из 10':''),()=>lesson(i,side))
  }
- return {marker,menu,back,start,card,lesson,series,retry,pause,hud,result,command,get allowLoose(){return allowLoose}}
+ return {marker,menu,back,start,card,lesson,series,retry,pause,hud,result,command,toggleLoose(){allowLoose=!allowLoose;save();return saved},get allowLoose(){return allowLoose}}
 })();

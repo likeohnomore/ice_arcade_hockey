@@ -57,6 +57,7 @@ function press(code,mouse=false,stamp){
  if(code==='Escape'||action==='pause'){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
+  else if(view.screen==='confirmExit')ui.pauseGame();
   else if(view.screen==='review')Rink.review.close();
   else if(['scrum','scrumMenu'].includes(view.screen))Rink.scrumPanel.back();
   else if(['bench','benchDrills'].includes(view.screen))Rink.benchPanel.back();

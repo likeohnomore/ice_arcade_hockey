@@ -13,34 +13,41 @@ Rink.lensPanel=(()=>{
  '<div class="lens-presets">'+options(presets,'preset')+'</div>'+
  '<div class="lens-sliders">'+sliders.map(([id,text,min,max])=>'<label class="lens-slider" id="row-'+id+'">'+text+'<output id="out-'+id+'"></output><input type="range" id="cam-'+id+'" min="'+min+'" max="'+max+'" step="1"></label>').join('')+'</div>'+
  '<button id="camMarker"><span>Метка шайбы</span><strong></strong></button>'+
- '<button id="camFlight" aria-pressed="false">Проба полёта · 1,2 фута</button>'+
+ '<button id="camFine" aria-expanded="false">Точная настройка ⌄</button>'+
+ '<button id="camFlight"  aria-pressed="false">Проба полёта · 1,2 фута</button>'+
  '<div id="camNote"></div><div class="lens-bottom"><button id="camReset">Сбросить ракурс</button><button id="camDone">‹　Назад</button></div>';
+ let fine=false;
+ $('camFine').onclick=()=>{fine=!fine;refresh()};
  function refresh(){
+  $('camFine').setAttribute('aria-expanded',String(fine));
+  $('camFine').textContent=fine?'Скрыть точные настройки ⌃':'Точная настройка ⌄';
+  $('row-tilt').hidden=$('row-persp').hidden=!fine;
+
   const p=P.current();
   for(const b of panel.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',+b.dataset.view===+P.side);
   for(const b of panel.querySelectorAll('[data-preset]'))b.setAttribute('aria-pressed',+b.dataset.preset===p.mode);
-  $('row-diag').hidden=!P.side;
+  $('row-diag').hidden=!fine||!P.side;
   for(const [id,,, ,suffix] of sliders){
    const el=$('cam-'+id),v=id==='zoom'&&p.mode===3?Math.round(view.optics.fitted||40):p[id];
    el.value=v;$('out-'+id).textContent=id==='zoom'&&p.mode===3?'Авто':v+suffix;
    el.style.setProperty('--pos',(el.value-el.min)/(el.max-el.min)*100+'%')
   }
   $('camMarker').lastChild.textContent=marks[p.marker||'always'];
-  $('camFlight').hidden=Rink.state.mode==='free'||!!Rink.state.p.frozen;
+  $('camFlight').hidden=!fine||Rink.state.mode==='free'||!!Rink.state.p.frozen;
   $('camFlight').setAttribute('aria-pressed',!!view.previewFlight);
   $('camFlight').textContent=view.previewFlight?'Вернуть шайбу на лёд':'Проба полёта · 1,2 фута';
   $('camNote').textContent=p.tilt<1?'На уровне льда прицел мышью отключён.':p.tilt<15?'Низкий ракурс для просмотра. Приподними камеру для игры.':p.mode===3?'Нажми «Весь лёд» ещё раз, чтобы вернуться.':(p.mode===-1?'Свой ракурс. ':'')+(view.touch?'Настройки сохраняются отдельно для каждой камеры.':'V — ракурс · 1–4 — пресеты · R — сброс');
   view.redraw=true
  }
  function open(){
-  origin=view.screen;if(!view.demonstrating)ui.clearInput();view.screen='lens';$('shade').hidden=$('home').hidden=$('hud').hidden=$('pad').hidden=true;
+  fine=false;origin=view.screen;if(!view.demonstrating)ui.clearInput();view.screen='lens';$('shade').hidden=$('home').hidden=$('hud').hidden=$('pad').hidden=true;
   panel.hidden=false;document.body.classList.add('lens-on');refresh();cam.updateCam(1);refresh();panel.scrollTop=0;
   panel.querySelector('[data-view][aria-pressed=true]').focus({preventScroll:true})
  }
  function close(){
   view.previewFlight=false;
   if(!view.demonstrating)ui.clearInput();document.body.classList.remove('lens-on');panel.hidden=true;
-  if(origin==='home'){view.screen='home';$('home').hidden=false}
+  if(origin==='home'){ui.refreshMenu();view.screen='home';$('home').hidden=false}
   else{$('hud').hidden=false;ui.pauseGame()}
   cam.updateCam(1)
  }

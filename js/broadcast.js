@@ -11,6 +11,38 @@ Rink.broadcast=(()=>{
   const light=Rink.storage.getItem(lightKey);if(light!==null)lights=light==='on';
   dance=Rink.storage.getItem(danceKey)!=='off'
  }catch{}
+ // У старых сохранений набор сцен следует исходному профилю.
+ const extraKey='led.scenes.v2';
+ let intro=mode==='tv',award=intro,series=intro;
+ if(mode!=='tv'){dance=false;lights=false}
+ try{
+  const x=JSON.parse(Rink.storage.getItem(extraKey));
+  if(x&&x.mode===mode){intro=!!x.intro;award=!!x.award;series=!!x.series}
+ }catch{}
+ function configure(id,changes={}){
+  const standard=id==='standard',tv=id==='tv';
+  if(id){
+   intro=award=series=dance=lights=tv;
+  }
+  if('dance' in changes)dance=changes.dance;
+  if('lights' in changes)lights=changes.lights;
+  if('intro' in changes)intro=changes.intro;
+  if('award' in changes)award=changes.award;
+  const replays=id?(tv?2:standard?1:0):(changes.replays??number());
+  series=replays===2;
+  const next=id||(intro||award||dance||lights||series?'tv':replays?'standard':'arcade');
+  const results=[set(next),setLights(lights),setDance(dance),
+   persist(extraKey,JSON.stringify({mode:next,intro,award,series}))];
+  if(tape.preference!==!!replays)results.push(tape.set(!!replays));
+  return results.every(Boolean)
+ }
+ function number(){return tape.enabled?(series?2:1):0}
+ function profile(){
+  if(!intro&&!award&&!dance&&!lights&&!number()&&mode==='arcade')return 'arcade';
+  if(!intro&&!award&&!dance&&!lights&&number()===1)return 'standard';
+  if(intro&&award&&dance&&lights&&number()===2)return 'tv';
+  return ''
+ }
  function persist(k,value){try{Rink.storage.setItem(k,value);return true}catch{return false}}
  function setLights(on){lights=!!on;return persist(lightKey,lights?'on':'off')}
  function setDance(on){dance=!!on;return persist(danceKey,dance?'on':'off')}
@@ -41,7 +73,7 @@ Rink.broadcast=(()=>{
    return
   }
   if(q.done&&q.cupSize&&mode==='tv'&&enabled()&&q.age>=1.55){
-   if(dance||q.cupSize===2)begin(false,0,q,0,'victory',q.cupSize);
+   if(q.cupSize===2?award:dance)begin(false,0,q,0,'victory',q.cupSize);
    return
   }
   if(reason==='period'&&!q.done&&q.age>.60&&enabled()){
@@ -55,7 +87,7 @@ Rink.broadcast=(()=>{
   return begin(true,0,null,0,'victory',size,onlyAward)
  }
  function entrance(size){
-  if(mode!=='tv'||!enabled()||s.rules.stage!=='cup'||s.phase!=='ready'||s.draw?.reason==='load')return false;
+  if(!intro||mode!=='tv'||!enabled()||s.rules.stage!=='cup'||s.phase!=='ready'||s.draw?.reason==='load')return false;
   return begin(false,size,null,0,'entrance')
  }
  function card(a){
@@ -238,7 +270,7 @@ Rink.broadcast=(()=>{
  function resume(){if(show){show.paused=false;resumeB.hidden=true;$('airAward').hidden=!canJump()}}
  function skip(){if(show?.paused)resume();else close()}
  skipB.onclick=()=>close();resumeB.onclick=resume;
- return {enabled,stop,dismiss,preview,entrance,celebrate,jump,get canJump(){return canJump()},set,setLights,setDance,frame,suspend,skip,names,
+ return {configure,number,profile,get series(){return series},get intro(){return intro},get award(){return award},enabled,stop,dismiss,preview,entrance,celebrate,jump,get canJump(){return canJump()},set,setLights,setDance,frame,suspend,skip,names,
   get lights(){return lights},get dance(){return dance},get duration(){return show?.duration},
   get current(){return show},get active(){return !!show},get kind(){return show?.kind},get mode(){return mode}}
 })();

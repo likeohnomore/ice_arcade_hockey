@@ -11,7 +11,7 @@ Rink.cupPanel=(()=>{
  const result=g=>g.join(' : ');
  const fmt=r=>o.profiles[r.rulesetId]+' · '+r.periods+' × '+r.length+' мин';
  function refresh(){
-  $('cupStage').textContent=!cup?'16 или 32 клуба':C.champion(cup)?C.champion(cup)===cup.user?'Чемпион':'Итоги':'Продолжить · '+stage(cup)
+  $('cupStage').textContent=!cup?'16 или 32 клуба':C.champion(cup)?C.champion(cup)===cup.user?'Чемпион':'Итоги':club(cup.user).name+' · '+stage(cup).replace(' финала','')+(cup.checkpoint?' · '+cup.checkpoint.score.join(':')+' · '+(cup.checkpoint.ot?'ОТ':cup.checkpoint.period+' пер.'):'')
  }
  function load(){
   try{
