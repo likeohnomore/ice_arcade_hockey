@@ -1,8 +1,8 @@
 // Старая игра и проба интерфейса остаются доступными по прежним адресам.
-// В 07.02c только читаем их слоты. Последующие записи идут в отдельную область.
+// В 07.02d только читаем их слоты. Последующие записи идут в отдельную область.
 'use strict';
 Rink.storage=(()=>{
- const prefix='led.0702c.', source702='led.0702.', source701='led.0701.', source10='led.0610.', source09='led.0609.', source08d='led.0608d.', source08c='led.0608c.', source08b='led.0608b.', source08a='led.0608a.', source08='led.0608.', source07c='led.0607c.', source07b='led.0607b.', source07a='led.0607a.', source07='led.0607.', source06='led.0606.', prev='led.0605.', latest='led.0604a.', last='led.0604.', earlier='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
+ const prefix='led.0702d.', source702c='led.0702c.', source702='led.0702.', source701='led.0701.', source10='led.0610.', source09='led.0609.', source08d='led.0608d.', source08c='led.0608c.', source08b='led.0608b.', source08a='led.0608a.', source08='led.0608.', source07c='led.0607c.', source07b='led.0607b.', source07a='led.0607a.', source07='led.0607.', source06='led.0606.', prev='led.0605.', latest='led.0604a.', last='led.0604.', earlier='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
  const match='led.match.save.0501',cup='led.cup.0502';
  const legacy=['0405','0404','0403','0402'].map(n=>'led.match.save.'+n);
  const groups=[
@@ -27,6 +27,8 @@ Rink.storage=(()=>{
  function getItem(key){
   const current=read(prefix+key);
   if(current!==null||read(accepted))return current;
+  const base702c=read(source702c+key);
+  if(base702c!==null||read(source702c+'chosen'))return base702c;
   const base702=read(source702+key);
   if(base702!==null||read(source702+'chosen'))return base702;
   const base701=read(source701+key);
@@ -96,7 +98,7 @@ Rink.storage=(()=>{
  function snapshot(){
   const local=pick(k=>read(prefix+k)),base=pick(k=>raw('',k)),demo=pick(k=>raw(study,k));
   const backup=parse(read(previous))||{};
-  return {local,base,demo,backup,rev702:pick(k=>read(source702+k)),done702:read(source702+'chosen'),rev701:pick(k=>read(source701+k)),done701:read(source701+'chosen'),rev10:pick(k=>read(source10+k)),done10:read(source10+'chosen'),rev09:pick(k=>read(source09+k)),done09:read(source09+'chosen'),rev08d:pick(k=>read(source08d+k)),done08d:read(source08d+'chosen'),rev08c:pick(k=>read(source08c+k)),done08c:read(source08c+'chosen'),rev08b:pick(k=>read(source08b+k)),done08b:read(source08b+'chosen'),rev08a:pick(k=>read(source08a+k)),done08a:read(source08a+'chosen'),rev08:pick(k=>read(source08+k)),done08:read(source08+'chosen'),rev07c:pick(k=>read(source07c+k)),done07c:read(source07c+'chosen'),rev07b:pick(k=>read(source07b+k)),done07b:read(source07b+'chosen'),rev07a:pick(k=>read(source07a+k)),done07a:read(source07a+'chosen'),rev07:pick(k=>read(source07+k)),done07:read(source07+'chosen'),rev06:pick(k=>read(source06+k)),done06:read(source06+'chosen'),prev:pick(k=>read(prev+k)),copied:read(prev+'chosen'),recent:pick(k=>read(latest+k)),migrated:read(latest+'chosen'),prior:pick(k=>read(last+k)),older:pick(k=>read(earlier+k)),imported:read(last+'chosen'),combined:read(earlier+'chosen'),chosen:read(accepted)}
+  return {local,base,demo,backup,rev702c:pick(k=>read(source702c+k)),done702c:read(source702c+'chosen'),rev702:pick(k=>read(source702+k)),done702:read(source702+'chosen'),rev701:pick(k=>read(source701+k)),done701:read(source701+'chosen'),rev10:pick(k=>read(source10+k)),done10:read(source10+'chosen'),rev09:pick(k=>read(source09+k)),done09:read(source09+'chosen'),rev08d:pick(k=>read(source08d+k)),done08d:read(source08d+'chosen'),rev08c:pick(k=>read(source08c+k)),done08c:read(source08c+'chosen'),rev08b:pick(k=>read(source08b+k)),done08b:read(source08b+'chosen'),rev08a:pick(k=>read(source08a+k)),done08a:read(source08a+'chosen'),rev08:pick(k=>read(source08+k)),done08:read(source08+'chosen'),rev07c:pick(k=>read(source07c+k)),done07c:read(source07c+'chosen'),rev07b:pick(k=>read(source07b+k)),done07b:read(source07b+'chosen'),rev07a:pick(k=>read(source07a+k)),done07a:read(source07a+'chosen'),rev07:pick(k=>read(source07+k)),done07:read(source07+'chosen'),rev06:pick(k=>read(source06+k)),done06:read(source06+'chosen'),prev:pick(k=>read(prev+k)),copied:read(prev+'chosen'),recent:pick(k=>read(latest+k)),migrated:read(latest+'chosen'),prior:pick(k=>read(last+k)),older:pick(k=>read(earlier+k)),imported:read(last+'chosen'),combined:read(earlier+'chosen'),chosen:read(accepted)}
  }
  function choices(data){
   return groups.map(([title,list],i)=>{
@@ -109,26 +111,27 @@ Rink.storage=(()=>{
     if(desc)variants.push({label,value,desc})
    }
    if(list.some(k=>k in data.local))add('Текущая',pick(getItem,list));
-   add('07.02',data.rev702);
-   if(!data.done702||data.chosen)add('07.01',data.rev701);
-   if(!data.done702&&!data.done701||data.chosen)add('06.10',data.rev10);
-   if(!data.done702&&!data.done701&&!data.done10||data.chosen)add('06.09',data.rev09);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09||data.chosen)add('06.08d',data.rev08d);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d||data.chosen)add('06.08c',data.rev08c);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c||data.chosen)add('06.08b',data.rev08b);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b||data.chosen)add('06.08a',data.rev08a);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a||data.chosen)add('06.08',data.rev08);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08||data.chosen)add('06.07c',data.rev07c);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c||data.chosen)add('06.07b',data.rev07b);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b||data.chosen)add('06.07a',data.rev07a);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a||data.chosen)add('06.07',data.rev07);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07||data.chosen)add('06.06',data.rev06);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06||data.chosen)add('06.05',data.prev);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied||data.chosen)add('06.04a',data.recent);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated||data.chosen)add('06.04',data.prior);
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated&&!data.imported||data.chosen)add('06.02',data.older);
+   add('07.02c',data.rev702c);
+   if(!data.done702c||data.chosen)add('07.02',data.rev702);
+   if(!data.done702c&&!data.done702||data.chosen)add('07.01',data.rev701);
+   if(!data.done702c&&!data.done702&&!data.done701||data.chosen)add('06.10',data.rev10);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10||data.chosen)add('06.09',data.rev09);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09||data.chosen)add('06.08d',data.rev08d);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d||data.chosen)add('06.08c',data.rev08c);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c||data.chosen)add('06.08b',data.rev08b);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b||data.chosen)add('06.08a',data.rev08a);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a||data.chosen)add('06.08',data.rev08);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08||data.chosen)add('06.07c',data.rev07c);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c||data.chosen)add('06.07b',data.rev07b);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b||data.chosen)add('06.07a',data.rev07a);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a||data.chosen)add('06.07',data.rev07);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07||data.chosen)add('06.06',data.rev06);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06||data.chosen)add('06.05',data.prev);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied||data.chosen)add('06.04a',data.recent);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated||data.chosen)add('06.04',data.prior);
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated&&!data.imported||data.chosen)add('06.02',data.older);
    // Если в предыдущей игре уже сделан выбор, не возвращаем завершённые матчи из архивов.
-   if(!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated&&!data.imported&&!data.combined||data.chosen){
+   if(!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated&&!data.imported&&!data.combined||data.chosen){
     add('05.06f – 05.07a',data.base);
     add('06.01e',data.demo)
    }

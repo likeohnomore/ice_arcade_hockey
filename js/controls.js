@@ -9,6 +9,7 @@ Rink.hooks.checkHelp=()=>!view.touch||Rink.bind.mobileAssist;
 function device(name){
  if(name!==view.device){
   if(view.screen==='play'&&!view.demonstrating)ui.clearInput();
+  if(name!=='keyboard')Rink.mouseLock.release();
   view.device=name;
   document.body.classList.toggle('gamepad',name==='pad');
  }
@@ -202,6 +203,7 @@ function releaseShot(cancel=false,touch=false,stamp,action='shoot'){
 addEventListener('keydown',e=>{
  // В том же событии Enter мог открыть матч или возобновить игру из меню.
  if(e.defaultPrevented)return;
+ if(e.code==='Escape'&&Rink.mouseLock.consumeEscape(e))return;
  if(Rink.broadcast?.active){
   if(e.ctrlKey||e.altKey||e.metaKey||e.code==='Tab')return;
   e.preventDefault();
@@ -254,7 +256,9 @@ addEventListener('pointerdown',initPad,true);
 can.addEventListener('mousedown',e=>{
  if(Rink.replay?.active)return;
  if(view.screen!=='play'||view.touch||view.demonstrating||e.button>2||e.sourceCapabilities?.firesTouchEvents)return;
- e.preventDefault();view.mouse={x:e.clientX,y:e.clientY};mouseAim();
+ e.preventDefault();
+ if(Rink.mouseLock.hud(e))return;
+ view.mouse=Rink.mouseLock.down(e);mouseAim();
  press('Mouse'+e.button,true,e.timeStamp)
 });
 addEventListener('mouseup',e=>{
@@ -287,7 +291,13 @@ function readStick(e){
  view.boost=boostAt(radius,view.boost);
  stickMove();Rink.dekes.finger(e.timeStamp)
 }
+// При захвате координаты clientX/Y неподвижны. Считаем смещения только по mousemove.
+can.addEventListener('mousemove',e=>{
+ const point=Rink.mouseLock.move(e);
+ if(point){view.mouse=point;mouseAim()}
+});
 can.onpointermove=e=>{
+ if(e.pointerType==='mouse'&&Rink.mouseLock.active)return;
  if(e.pointerType!=='touch'&&view.screen==='play'&&view.device==='keyboard'&&!view.demonstrating){
   view.mouse={x:e.clientX,y:e.clientY};mouseAim();return
  }
@@ -390,7 +400,12 @@ $('main').onpointercancel=$('main').onlostpointercapture=e=>{
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view.screen==='play')ui.pauseGame()});
 addEventListener('blur',()=>{if(view.screen==='play')ui.pauseGame()});
-addEventListener('resize',lens.resize);
+addEventListener('resize',()=>{
+ const landscape=view.w>view.h;
+ lens.resize();Rink.mouseLock.resize();
+ // После смены ориентации начало старого жеста находится уже в другой системе координат.
+ if(landscape!==(view.w>view.h)&&view.touch&&view.screen==='play'&&(view.stickID!==null||view.buttonID!==null||view.passID!==null))ui.clearInput()
+});
 addEventListener('contextmenu',e=>e.preventDefault());
 
 Object.assign(Rink.controls, { stickMove,dirKeys, initPad, device, setAim, setMotion, touchMode, layouts, context, holdAction, endAction, playAction, releaseShot, boostAt });

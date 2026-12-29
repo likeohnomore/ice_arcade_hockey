@@ -66,6 +66,7 @@ function runFrame(now){
  }
  const scene=!test||test.arena||test.models;
  let trackRender=false,simStart=0,simMs=0,hudStart=0,hudMs=0;
+ Rink.mouseLock.sync();
  if(!test)Rink.audio.sync();
  const ms=now-(last??now),elapsed=Math.max(0,Math.min(.08,ms/1000));last=now;
  if(Rink.broadcast.active){

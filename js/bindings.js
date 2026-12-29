@@ -45,7 +45,7 @@ Rink.bind=(()=>{
   finish:'Добивание',followSwitch:'Смена игрока',netSwitch:'Смена игрока',cover:'Блок / вынос',netPoke:'Тычок клюшкой',
   pause:'Пауза',repeat:'Повтор тренировки'};
  const actionName=a=>names[a];
- let glyph='auto',detected='xbox',mobileAssist=true;
+ let glyph='auto',detected='xbox',mobileAssist=true,mouseLock=true;
  const glyphMode=()=>glyph==='auto'?detected:glyph;
  let current='pc',category=0,back,editing,testing=false,resetting=false,expires=0,writable=true;
  const copy=v=>JSON.parse(JSON.stringify(v));
@@ -105,6 +105,7 @@ Rink.bind=(()=>{
  const mobileSwap={attack:false,defense:false,draw:false};
  for(const k in mobileSwap)mobileSwap[k]=saved?.mobileSwap?.[k]===true;
  mobileAssist=saved?.mobileAssist!==false;
+ mouseLock=saved?.mouseLock!==false;
  function fromProfile(name,dev){
   const src=saved?.profiles?.[name]?.[dev]??(name==='legacy'?old?.[dev]:null);
   if(!v3||!src){
@@ -132,7 +133,7 @@ Rink.bind=(()=>{
  }
  function save(){
   for(const dev of ['pc','pad'])profiles[schemes[dev]][dev]=copy(map[dev]);
-  try{Rink.storage.setItem(key,JSON.stringify({schemes,glyph,profiles,mobileSwap,mobileAssist}));writable=true}catch{writable=false}
+  try{Rink.storage.setItem(key,JSON.stringify({schemes,glyph,profiles,mobileSwap,mobileAssist,mouseLock}));writable=true}catch{writable=false}
  }
  function select(name,dev){
   if(!Object.hasOwn(presets,name))return;
@@ -365,6 +366,7 @@ Rink.bind=(()=>{
  },true);
  addEventListener('blur',()=>{if(view.screen==='bindings')cancel()});
  return {hint,label,lookupCode,assigned,selected,held,show,cancel,close,capture,capturePad,idle,detect,select,swapMobile,setMobileAssist,
+  get mouseLock(){return mouseLock},setMouseLock(on){mouseLock=!!on;save();return writable},
   get mobileAssist(){return mobileAssist},
   inspect,get testing(){return testing},get editing(){return editing},get scheme(){return selected()},get casual(){return selected()==='casual'},isSwapped:group=>mobileSwap[group]===true}
 })();

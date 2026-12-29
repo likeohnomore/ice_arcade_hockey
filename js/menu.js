@@ -113,10 +113,22 @@ Rink.design=(()=>{
   const options=mobile?[['Настроить кнопки',()=>ui.mobileHelp(paused,category)]]:[['Настроить кнопки',()=>bind.show(paused,device,category)]];
   const aid=mobile||casual?'<button id="gestureC" aria-expanded="false">Помощь и жесты ⌄</button><div id="helpersC" hidden>'+
    (mobile?'<button id="assistC"></button>':'')+'<button id="looseC"></button></div>':'';
+  const capture=device==='pc'?'<div class="mouseD"><button id="lockD"></button><p id="lockTipD"></p></div>':'';
   ui.panels('Управление',tabs('Устройство',['Телефон','Клавиатура','Геймпад'],devices.indexOf(device))+
     '<div class="subA">'+(casual?'Казуал':bind.selected(device)==='standard'?'Стандарт':'Моя схема')+'</div>'+
-    tabs('Ситуация',['С шайбой','Без шайбы','Вбрасывание','Общее','У ворот'],category)+'<div id="commandsA"></div>'+aid,
+    tabs('Ситуация',['С шайбой','Без шайбы','Вбрасывание','Общее','У ворот'],category)+'<div id="commandsA"></div>'+capture+aid,
    [...options.map(([txt,fn])=>[txt,()=>{exit=null;fn()},'hot']),['Назад',()=>back()]],'Лёд   /   Подсказки');
+  if(capture){
+   const b=$('lockD'),tip=$('lockTipD'),ok=Rink.mouseLock.supported;
+   const show=(saved=true)=>{
+    const on=ok&&bind.mouseLock;
+    b.disabled=!ok;b.setAttribute('aria-pressed',String(on));
+    b.textContent='Захват мыши · '+(ok?(on?'Вкл':'Выкл'):'Недоступен');
+    tip.textContent=(!ok?'В этом браузере курсор свободен.':on?'Щёлкни по льду для захвата. Esc освобождает курсор и ставит игру на паузу.':'Курсор может выходить за границы игры.')+(saved?'':' Выбор действует до закрытия страницы.')
+   };
+   b.onclick=()=>{show(bind.setMouseLock(!bind.mouseLock));Rink.mouseLock.sync()};
+   show()
+  }
   if(aid){
    const paint=()=>{
     if(mobile)$('assistC').textContent='Помощь в защите · '+(bind.mobileAssist?'Вкл':'Выкл');

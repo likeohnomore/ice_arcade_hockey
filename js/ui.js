@@ -712,6 +712,7 @@ function testMatch(n){
  startGame('match',false,n,null,{clubs:['aurora','wolves'],periods:3,length:2})
 }
 function lobby(){
+ Rink.mouseLock?.release();
  Rink.cupPanel?.leave();
  audio.quiet();view.demonstrating=false;
  clearInput();view.screen='home';$('home').hidden=false;$('pad').hidden=$('hud').hidden=$('shade').hidden=true;
@@ -797,6 +798,7 @@ function mobileHelp(fromPause=false,category=0){
 }
 
 function pauseGame(){
+ Rink.mouseLock?.release();
  Rink.main.session?.interrupt();
  if(Rink.broadcast?.active){Rink.broadcast.suspend();return}
  if(Rink.replay?.active){Rink.replay.resetPad();Rink.replay.pause(true);return}

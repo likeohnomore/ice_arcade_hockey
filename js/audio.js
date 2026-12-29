@@ -221,29 +221,20 @@
  }
  const rink=(k,g,d,group,rate)=>sound('rink',k,g,d,group,rate);
  const hall=(k,g=1,d=0)=>sound('stands',k,g,d);
- let matchId,round=0,lastPressure=-1,pressure=0,boost=0,team=0,wasLive=false,duck=0;
- let nextDrum=0,stroke=0,phrase=0,limit=0,hold=0,step=0,lastSignal=null;
+ let matchId,round=0,lastPressure=-1,pressure=0,boost=0,team=0,duck=0;
+ let lastSignal=null;
  const host=()=>s.uniform?.host??0;
  function reset(){
   round++;flush();recent.clear();matchId=s.events;lastSignal=null;
-  lastPressure=-1;pressure=boost=duck=0;wasLive=false;nextDrum=hold=step=phrase=stroke=limit=0
- }
- const hands=[3,0,4,1,5,2,4,0,1,5,3,2],ticks=[.006,-.012,.013,-.009,.008,.003,-.012,.017,-.008,.005,-.011,.009];
- const shapes=[[[0,0],[1,-3.3],[2,-1.7]],[[0,0],[2,-2.5]],[[0,0],[2,-1.6],[3,-4.4]],[[0,0],[1,-3.8],[2,-1.3],[3,-4.2]]];
- function party(win){
-  const roll=[[1.53,-3.15],[1.724,-4.75],[1.916,-4.1],[2.095,-3],[2.27,-3.7],[2.441,-2.35],[2.804,-2]];
-  const big=[[1.16,-3.3],[1.365,-5.7],[1.57,-4.4],[1.77,-3.1],[1.965,-4.9],[2.16,-2.35],[2.554,-2.1],[3.36,-3.54],[3.58,-5.26],[3.792,-3.77],[4,-3.64],[4.202,-5.2],[4.404,-2.7],[4.805,-2.1]];
-  (win?big:roll).forEach(([t,db],i)=>rink('dr'+[0,3,2,4,1,5,0,2,1,3,0,4,5,2][i],10**(db/20),t,'party'))
+  lastPressure=-1;pressure=boost=duck=0
  }
  function crowd(t){
   if(t-lastPressure<.047)return;
   const dt=lastPressure<0?.05:Math.min(.15,t-lastPressure);lastPressure=t;
   const puck=s.p,live=s.phase==='live'&&s.mode==='match';
   const owner=puck.holder??puck.last;
-  if(live&&!wasLive){hold=t+.63;phrase=stroke=0;nextDrum=hold;limit=3}
-  wasLive=live;
   if(live&&owner&&team!==owner.t){
-   team=owner.t;hold=t+.56;stroke=0;nextDrum=Math.max(nextDrum,hold);pressure*=.54
+   team=owner.t;pressure*=.54
   }
   const away=team!==host(),distance=Math.hypot(puck.x,puck.y-Rink.opp(team));
   const depth=1-clamp(distance/8.4)*.01;
@@ -257,19 +248,6 @@
   ramp(bed.watch,(.17+.65*h)*(away?.81:1)*(quiet?.27:1),.18);
   const lift=live&&!quiet?(.045+h**1.07*.977)*(1+context):0;
   ramp(bed.push,away?0:lift,.23);ramp(bed.awayPush,away?lift:0,.23);
-  if(!live||quiet||t<hold||t+.055<nextDrum||s.draw?.practice||s.lesson||s.ruleDrill)return;
-  if(!stroke){
-   if(!owner||h<.12){nextDrum=t+.23;return}
-   if(!limit){limit=3;nextDrum=t+1.63;return}
-   phrase++;limit--;step=Math.max(t,nextDrum)
-  }
-  const group=shapes[(away?[1,2,0,1]:[0,0,3,0])[phrase%4]];
-  const [sub,db]=group[stroke]||group[0],j=(phrase*3+stroke)%12;
-  const beat=(away?1.96:1.93)-h*.064;
-  const vol=Math.min(-.55,(away?-6.65:-5.72)+Math.min(5.9,h*6.52)+ticks[j]*28)+db;
-  rink('dr'+hands[j],10**(vol/20),Math.max(0,nextDrum-t),'beat');
-  if(++stroke>=group.length){stroke=0;nextDrum=step+beat}
-  else nextDrum=step+beat*group[stroke][0]/8+ticks[(j+1)%12]
  }
 
  const contact={stick:'poke',skate:'block',block:'block',wall:'wall',glass:'glass',boards:'boards',nudge:'nudge',shoulder:'hit',hit:'hit',shot:'shot',slap:'slap',glove:'glove',save:'pad',post:'post',bar:'bar',drop:'drop'};
@@ -284,18 +262,17 @@
   if(k==='goal'||k==='final'||k==='end'||k==='whistle'){
    const signal=k+'/'+s.tick+'/'+(s.rules?.sequence||0);
    if(signal===lastSignal)return;
-   lastSignal=signal;stroke=0;hold=t+1;flush('beat');boost=0;
+   lastSignal=signal;boost=0;
    if(k==='goal'){
     const home=s.goalTeam===host();
     duck=t+2.9;rink('net',.86);
-    if(home){hall('goalH',.916);hall('goalLift',.92,.208);party(false)}
+    if(home){hall('goalH',.916);hall('goalLift',.92,.208)}
     else{hall('goalA');hall('groanA',1,.016)}
     rink(home?'home':'away',1,.535,'horn')
    }else if(k==='whistle'){
     duck=t+.65;rink('whistle',.88)
    }else{
     duck=t+2.88;rink(k,.89,0,'horn');hall(k==='final'?'victory':'period',.9);
-    if(k==='final'&&s.score[host()]>s.score[1-host()])party(true)
    }
    return
   }
@@ -310,7 +287,7 @@
   }
   if(!contact[k])return;
   if(k==='shot'||k==='slap'){
-   boost=Math.max(.67,pressure+.17);hold=t+.37;
+   boost=Math.max(.67,pressure+.17);
    if(!media.replay&&!pending.has('replay')&&!failures.has('replay')&&Rink.tape.enabled)decode('replay')
   }
   const away=(s.p.last?.t??team)!==host();
@@ -318,9 +295,9 @@
    if(t-(recent.get('answer')??-5)>.62){
     hall(away?'phew':k==='glove'?'sigh':'groan',.85,.075);recent.set('answer',t)
    }
-   hold=t+.63;boost=.55
-  }else if(k==='save'){hall('chance',away?.71:.88,.04);boost=.88;hold=t+.15}
-  if(k==='drop'){flush('party');flush('horn');flush('arena');duck=0}
+   boost=.55
+  }else if(k==='save'){hall('chance',away?.71:.88,.04);boost=.88}
+  if(k==='drop'){flush('horn');flush('arena');duck=0}
   const volume=({hit:.93,nudge:.63,boards:.94,drop:.76,block:.82,stick:.78,shoulder:.77})[k]??.92;
   rink(contact[k],volume,0,'ice',.975+random()*.05)
  }
@@ -381,14 +358,14 @@
    if(next==='pause'||next==='menu'||next==='film'){
     // Дать финальной сирене дозвучать, в том числе при сокращённых остановках.
     for(const q of voices){
-     const outro=old==='play'&&sc==='end'&&s.phase==='end'&&['horn','arena','party'].includes(q.group);
+     const outro=old==='play'&&sc==='end'&&s.phase==='end'&&['horn','arena'].includes(q.group);
      if(!outro&&!(next==='film'&&old==='play'&&q.group==='horn'))stopVoice(q)
     }
-    round++;wasLive=false
+    round++
    }
    if(old==='film'&&next==='play')flush('horn');
-   if(next==='replay'){flush('ice');flush('beat');wasLive=false}
-   if(next==='play'&&old!=='play'){recent.clear();lastPressure=-1;wasLive=false}
+   if(next==='replay'){flush('ice')}
+   if(next==='play'&&old!=='play'){recent.clear();lastPressure=-1}
    if(!root.hidden&&sc!=='home'&&sc!=='pause')panel(false,false);
    updateMix();
    if(ctx&&!blocked())preload()

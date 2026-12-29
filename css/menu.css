@@ -1244,7 +1244,7 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
  #shade #panel.panel.groupedA[data-screen=pause] .bodyC .kitSummary.scoreboard svg{width:34px;height:34px}
 }
 
-/* 07.02c. Быстрый матч и меню трансляции */
+/* 07.02d. Быстрый матч и меню трансляции */
 #home.revA #quickC {display:grid;grid-template-columns:24px 1.1fr 1fr 1fr 12px;gap:4px;padding:8px 11px;background:linear-gradient(110deg,#133954,#0b223c);font:700 clamp(13px,3.55vw,16px)/1.2 Arial,sans-serif;min-height:44px}
 #quickC svg,#quickC b{color:#77f6df;width:100%;font-size:21px}
 #quickC span{white-space:nowrap}
@@ -1307,3 +1307,13 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
  #home.revA .menuC #rules span{max-width:49%;text-wrap:balance}
  #home.revA #cupStage{max-width:70%}
 }
+
+/* 07.02d · курсор на льду и настройка в разделе «Управление». */
+#aimD,#mouseHintD{position:fixed;pointer-events:none;z-index:7}
+#aimD[hidden],#mouseHintD[hidden]{display:none}
+#aimD{top:-9px;left:-9px;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid #082440;box-shadow:0 0 0 1.5px #fff,inset 0 0 0 1px #fff}
+#aimD::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#102844;box-shadow:0 0 0 1px white}
+#mouseHintD{bottom:11%;left:50%;transform:translateX(-50%);border-radius:8px;padding:8px 14px;background:#071e35e8;color:#eaffff;font:700 14px/1.35 Arial,sans-serif;text-align:center}
+#shade #panel .mouseD{margin:12px 0}
+#shade #panel .mouseD #lockD{display:block;width:100%;background:#133752;color:#86f7df;border:1px solid #73d5db70;border-radius:10px;min-height:44px;font:700 14px Arial}
+#shade #panel .mouseD p{color:#bed3e5;font:14px/1.4 Arial,sans-serif;margin:6px 0}
