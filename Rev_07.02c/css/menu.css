@@ -1291,3 +1291,19 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
  #home.revA:has(#settingsA:not([hidden])) header{display:none}
  #home.revA #settingsA .menuC button{font-size:13px;padding:5px 8px}
 }
+
+/* Нижняя панель камеры остаётся доступной над прокручиваемыми настройками. */
+#lensPanel{scroll-padding-bottom:68px}
+#lensPanel #row-zoom,#lensPanel #row-diag{grid-column:1/-1}
+#lensPanel #camAdvanced[hidden]{display:none}
+#lensPanel #camAdvanced{margin-top:10px}
+#lensPanel .lens-slider{min-width:0}
+#lensPanel .lens-bottom{bottom:-2px;box-shadow:0 12px 0 #0d223b}
+@media (orientation:portrait) and (max-width:670px){
+ #lensPanel{max-height:min(75dvh,442px)}
+ #lensPanel:has(#camFine[aria-expanded=true]){max-height:min(79dvh,536px)}
+}
+@media (max-width:420px) {
+ #home.revA .menuC #rules span{max-width:49%;text-wrap:balance}
+ #home.revA #cupStage{max-width:70%}
+}

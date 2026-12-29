@@ -116,7 +116,7 @@ Rink.review=(()=>{
   }
   const clock=data.clockSeconds,period=data.ot?'ОТ':data.period+' пер.';
   const caption=(data.finished?'Итог':period+(clock==null?'':' · '+Math.floor(clock/60)+':'+String(clock%60).padStart(2,'0')))+
-   ' · '+q.players+'×'+q.players+' · '+Rink.official.profiles[q.rules]+' · '+ui.levels[q.difficulty]+' · '+String(q.pace).replace('.',',')+'×';
+   ' · '+q.players+'×'+q.players+' · '+Rink.official.profiles[q.rules]+' · '+ui.levels[q.difficulty]+' · '+(Object.values(ui.paces).find(p=>p.rate===q.pace)?.name||'Особый темп');
   const recent=data.recent.slice(0,5).map(e=>{
    const stop=e.type==='whistle'?data.whistles[e.decision-1]:null;
    const stamp=stop?.clockSeconds;
