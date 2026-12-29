@@ -4,7 +4,7 @@ Rink.mouseLock=(()=>{
  const {view:v,ui,bind,state:s}=Rink,{can,$}=v;
  const marker=$('aimD'),hint=$('mouseHintD');
  const supported=typeof can.requestPointerLock==='function'&&typeof document.exitPointerLock==='function';
- let locked=false,pending=false,cancelled=false,leaving=false,retry=0,escapeUntil=0;
+ let locked=false,pending=false,cancelled=false,leaving=false,declined=false,escapeUntil=0;
  let x=0,y=0,shown=false,timer;
  const owns=()=>document.pointerLockElement===can;
  const playable=()=>bind.mouseLock&&v.screen==='play'&&!v.touch&&v.device==='keyboard'&&
@@ -20,6 +20,7 @@ Rink.mouseLock=(()=>{
   return {x,y}
  }
  function release(){
+  declined=false;
   if(pending)cancelled=true;
   locked=false;marker.hidden=hint.hidden=true;
   if(!leaving&&owns()){
@@ -32,8 +33,11 @@ Rink.mouseLock=(()=>{
  }
  function fail(){
   if(!pending)return;
-  pending=false;retry=performance.now()+2400;
-  if(!cancelled&&playable())notice('Свободный курсор · браузер не разрешил захват')
+  pending=false;
+  if(cancelled||!playable())return;
+  // Не запрашиваем захват при каждом броске. Пауза или смена устройства сбросит отказ.
+  declined=true;
+  notice('Курсор свободен · захват недоступен. Повторить можно после паузы.')
  }
  document.addEventListener('pointerlockerror',fail);
  document.addEventListener('pointerlockchange',()=>{
@@ -57,7 +61,7 @@ Rink.mouseLock=(()=>{
   if(locked)return {x,y};
   const point={x:e.clientX,y:e.clientY};
   if(!supported||!playable()||e.isTrusted===false||pending||leaving||document.pointerLockElement||
-    e.button===1||performance.now()<retry||Rink.post.active||s.phase==='goal'||s.phase==='whistle')return point;
+    e.button===1||declined||Rink.post.active||s.phase==='goal'||s.phase==='whistle')return point;
   position(point.x,point.y);pending=true;cancelled=false;
   try{can.requestPointerLock()?.catch(fail)}catch{fail()}
   return point
