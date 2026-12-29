@@ -339,6 +339,7 @@ function replayFrame(lens,roster){
  try{drawScene(lens,roster)}finally{view.optics=previous;scene.frame(previous)}
 }
 function drawScene(f,roster=state){
+ Rink.main.session?.draw();
  c.setTransform(can.width/f.W,0,0,can.height/f.H,0,0);
  // Сначала отправляем модели. Пока GPU занят, готовим лёд и борта без чтения атласа.
  const test=Rink.main.deviceTest?.current;

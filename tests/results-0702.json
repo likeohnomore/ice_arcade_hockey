@@ -1,0 +1,5906 @@
+{
+ "schema": 1,
+ "revision": "07.02",
+ "browser": "Chrome 159.0.8154.113",
+ "framesPerRun": 48,
+ "warmup": 16,
+ "renderMs": [
+  "median",
+  "p95",
+  "p99",
+  "max"
+ ],
+ "baseline": [
+  {
+   "rev": "05.06f",
+   "row": 0,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    69.3,
+    107.9,
+    122.8,
+    122.8
+   ],
+   "commands": [
+    27.3,
+    32.4,
+    63.4,
+    63.4
+   ],
+   "models": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 0,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    51.3,
+    65.8,
+    68.7,
+    68.7
+   ],
+   "commands": [
+    19.3,
+    26.8,
+    27.4,
+    27.4
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 0,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    52.2,
+    63.4,
+    69.7,
+    69.7
+   ],
+   "commands": [
+    19,
+    26.9,
+    27.3,
+    27.3
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "07.01",
+   "row": 0,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    48.8,
+    54.4,
+    56.3,
+    56.3
+   ],
+   "commands": [
+    17.7,
+    22.4,
+    23.8,
+    23.8
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 0,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    43.1,
+    46.5,
+    48.3,
+    48.3
+   ],
+   "commands": [
+    14.7,
+    17.4,
+    22.4,
+    22.4
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 0,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    42.1,
+    47.9,
+    56.1,
+    56.1
+   ],
+   "commands": [
+    14.9,
+    20.5,
+    22.5,
+    22.5
+   ],
+   "models": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "07.01",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    46.7,
+    64.3,
+    70.2,
+    70.2
+   ],
+   "commands": [
+    18.3,
+    22.1,
+    24.9,
+    24.9
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    45.7,
+    58,
+    60,
+    60
+   ],
+   "commands": [
+    17.8,
+    21.9,
+    23.5,
+    23.5
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    46.1,
+    63.4,
+    73.3,
+    73.3
+   ],
+   "commands": [
+    19,
+    24.3,
+    28.4,
+    28.4
+   ],
+   "models": [
+    9,
+    11,
+    11,
+    11
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "05.06f",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    46.2,
+    63,
+    69,
+    69
+   ],
+   "commands": [
+    18.7,
+    24.1,
+    24.7,
+    24.7
+   ],
+   "models": [
+    9,
+    11,
+    11,
+    11
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    45.4,
+    62.7,
+    71.1,
+    71.1
+   ],
+   "commands": [
+    17.8,
+    22.9,
+    24.6,
+    24.6
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    46.6,
+    63,
+    69.2,
+    69.2
+   ],
+   "commands": [
+    18.8,
+    23.6,
+    24.1,
+    24.1
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "05.06f",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    27.9,
+    35.5,
+    38.5,
+    38.5
+   ],
+   "commands": [
+    10.3,
+    15.3,
+    18.2,
+    18.2
+   ],
+   "models": [
+    9,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    26.4,
+    28.7,
+    31.6,
+    31.6
+   ],
+   "commands": [
+    8.7,
+    11.2,
+    11.8,
+    11.8
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    25.1,
+    26.8,
+    27,
+    27
+   ],
+   "commands": [
+    8,
+    10.3,
+    10.8,
+    10.8
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "07.01",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    24.3,
+    26.4,
+    27.7,
+    27.7
+   ],
+   "commands": [
+    7.9,
+    10.7,
+    10.8,
+    10.8
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    23.7,
+    26.3,
+    27.3,
+    27.3
+   ],
+   "commands": [
+    7.8,
+    9.7,
+    12.2,
+    12.2
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    25.6,
+    34.3,
+    35.6,
+    35.6
+   ],
+   "commands": [
+    8.9,
+    12.8,
+    13.4,
+    13.4
+   ],
+   "models": [
+    9,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "07.01",
+   "row": 3,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    104.8,
+    129,
+    135.2,
+    135.2
+   ],
+   "commands": [
+    37.3,
+    53.7,
+    56.2,
+    56.2
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 3,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    133.4,
+    152.8,
+    161.4,
+    161.4
+   ],
+   "commands": [
+    59,
+    66.7,
+    72.5,
+    72.5
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 3,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    125.3,
+    152.5,
+    156.1,
+    156.1
+   ],
+   "commands": [
+    58.2,
+    62.9,
+    67.1,
+    67.1
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "05.06f",
+   "row": 3,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    117.1,
+    149,
+    150.1,
+    150.1
+   ],
+   "commands": [
+    51.6,
+    58.8,
+    61,
+    61
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 3,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    119.1,
+    144.4,
+    156.2,
+    156.2
+   ],
+   "commands": [
+    51.3,
+    62.7,
+    64.8,
+    64.8
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 3,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    135.1,
+    154.7,
+    158.7,
+    158.7
+   ],
+   "commands": [
+    62.4,
+    68.2,
+    68.9,
+    68.9
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "05.06f",
+   "row": 4,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    55.3,
+    63.5,
+    66,
+    66
+   ],
+   "commands": [
+    15.2,
+    18.3,
+    19.5,
+    19.5
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 4,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    53.9,
+    64.4,
+    68.2,
+    68.2
+   ],
+   "commands": [
+    15.3,
+    16.9,
+    18.9,
+    18.9
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 4,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    52.9,
+    65.3,
+    68.8,
+    68.8
+   ],
+   "commands": [
+    14.9,
+    17.1,
+    17.6,
+    17.6
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "07.01",
+   "row": 4,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    53.1,
+    62.4,
+    64.5,
+    64.5
+   ],
+   "commands": [
+    13.5,
+    16.1,
+    17.1,
+    17.1
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 4,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    54.7,
+    64.4,
+    65.5,
+    65.5
+   ],
+   "commands": [
+    15.8,
+    17.2,
+    18.4,
+    18.4
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 4,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    56.7,
+    72.1,
+    88.3,
+    88.3
+   ],
+   "commands": [
+    15.7,
+    20.8,
+    31.7,
+    31.7
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "07.01",
+   "row": 5,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    107.7,
+    123.5,
+    133.2,
+    133.2
+   ],
+   "commands": [
+    46.2,
+    54,
+    68.9,
+    68.9
+   ],
+   "models": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 5,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    88.7,
+    106.8,
+    107.7,
+    107.7
+   ],
+   "commands": [
+    38.1,
+    45.4,
+    46.5,
+    46.5
+   ],
+   "models": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 5,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    102.5,
+    116.8,
+    147.7,
+    147.7
+   ],
+   "commands": [
+    42.8,
+    50.8,
+    74.8,
+    74.8
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "05.06f",
+   "row": 5,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    99.4,
+    111.2,
+    121.1,
+    121.1
+   ],
+   "commands": [
+    42.7,
+    49.1,
+    53.6,
+    53.6
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 5,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    97.1,
+    115.1,
+    129.1,
+    129.1
+   ],
+   "commands": [
+    41.6,
+    48.4,
+    52.9,
+    52.9
+   ],
+   "models": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 5,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    98.2,
+    116,
+    124.3,
+    124.3
+   ],
+   "commands": [
+    42,
+    50,
+    51.5,
+    51.5
+   ],
+   "models": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "05.06f",
+   "row": 6,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    49,
+    56.8,
+    57.3,
+    57.3
+   ],
+   "commands": [
+    22.4,
+    25.9,
+    26.6,
+    26.6
+   ],
+   "models": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 6,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    53.6,
+    60,
+    61.3,
+    61.3
+   ],
+   "commands": [
+    23.6,
+    27.3,
+    29.5,
+    29.5
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 6,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    57.5,
+    63.5,
+    64.4,
+    64.4
+   ],
+   "commands": [
+    25.1,
+    28.4,
+    28.9,
+    28.9
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "07.01",
+   "row": 6,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    52.9,
+    61.1,
+    63.6,
+    63.6
+   ],
+   "commands": [
+    23.2,
+    27.8,
+    30.5,
+    30.5
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 6,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    47.8,
+    55.1,
+    55.9,
+    55.9
+   ],
+   "commands": [
+    20.7,
+    25.1,
+    25.7,
+    25.7
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 6,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    45.2,
+    51.9,
+    53.6,
+    53.6
+   ],
+   "commands": [
+    20.8,
+    24.2,
+    25.1,
+    25.1
+   ],
+   "models": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "07.01",
+   "row": 7,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    45.5,
+    53.7,
+    54.7,
+    54.7
+   ],
+   "commands": [
+    18.8,
+    22.6,
+    22.9,
+    22.9
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 7,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    51.2,
+    61,
+    62.2,
+    62.2
+   ],
+   "commands": [
+    21.7,
+    25.9,
+    26.7,
+    26.7
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 7,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    50.2,
+    57.8,
+    65.2,
+    65.2
+   ],
+   "commands": [
+    21.3,
+    24,
+    24.8,
+    24.8
+   ],
+   "models": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "05.06f",
+   "row": 7,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    51.5,
+    56.9,
+    58,
+    58
+   ],
+   "commands": [
+    21.8,
+    25.4,
+    25.6,
+    25.6
+   ],
+   "models": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 7,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    45.6,
+    51.3,
+    53.8,
+    53.8
+   ],
+   "commands": [
+    19.1,
+    22.8,
+    23.1,
+    23.1
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 7,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    52.5,
+    60.8,
+    69.4,
+    69.4
+   ],
+   "commands": [
+    21.8,
+    25.5,
+    29.6,
+    29.6
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  }
+ ],
+ "baselineWithOtherJobs": [
+  {
+   "rev": "05.06f",
+   "row": 0,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    55.2,
+    59.6,
+    63.5,
+    63.5
+   ],
+   "commands": [
+    23.6,
+    27.2,
+    30.3,
+    30.3
+   ],
+   "models": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 0,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    59.3,
+    74.9,
+    77.6,
+    77.6
+   ],
+   "commands": [
+    26.2,
+    30.6,
+    31,
+    31
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 0,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    60.8,
+    72.1,
+    78.6,
+    78.6
+   ],
+   "commands": [
+    24.1,
+    30.3,
+    43.7,
+    43.7
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "07.01",
+   "row": 0,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    60.8,
+    70.4,
+    72.9,
+    72.9
+   ],
+   "commands": [
+    25.4,
+    29.4,
+    30.8,
+    30.8
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 0,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    58.7,
+    77.2,
+    88.2,
+    88.2
+   ],
+   "commands": [
+    25,
+    34,
+    42,
+    42
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 0,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1280,
+    720
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    61,
+    68.3,
+    73.1,
+    73.1
+   ],
+   "commands": [
+    26,
+    32.2,
+    35.9,
+    35.9
+   ],
+   "models": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "07.01",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    66.5,
+    85.9,
+    89,
+    89
+   ],
+   "commands": [
+    30.3,
+    38,
+    40.1,
+    40.1
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    54.9,
+    75.5,
+    83.8,
+    83.8
+   ],
+   "commands": [
+    25.7,
+    30.9,
+    34.6,
+    34.6
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    62.1,
+    88.6,
+    96.4,
+    96.4
+   ],
+   "commands": [
+    28.6,
+    36.4,
+    38.1,
+    38.1
+   ],
+   "models": [
+    9,
+    11,
+    11,
+    11
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "05.06f",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    66,
+    79,
+    83.4,
+    83.4
+   ],
+   "commands": [
+    30.4,
+    34.2,
+    35.4,
+    35.4
+   ],
+   "models": [
+    9,
+    11,
+    11,
+    11
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    66.2,
+    84.7,
+    86.2,
+    86.2
+   ],
+   "commands": [
+    31.6,
+    37.8,
+    38.7,
+    38.7
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    65.6,
+    93.5,
+    100.4,
+    100.4
+   ],
+   "commands": [
+    30.4,
+    41.1,
+    52.2,
+    52.2
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "05.06f",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    30.5,
+    36.8,
+    38.9,
+    38.9
+   ],
+   "commands": [
+    12.7,
+    15,
+    16,
+    16
+   ],
+   "models": [
+    9,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    31.1,
+    34.8,
+    35.7,
+    35.7
+   ],
+   "commands": [
+    12.3,
+    14.5,
+    14.7,
+    14.7
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    29,
+    34,
+    34.5,
+    34.5
+   ],
+   "commands": [
+    10.9,
+    14.5,
+    16.7,
+    16.7
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "07.01",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    30.2,
+    35.3,
+    35.4,
+    35.4
+   ],
+   "commands": [
+    11.9,
+    14.4,
+    14.6,
+    14.6
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    32.5,
+    39,
+    39.8,
+    39.8
+   ],
+   "commands": [
+    13,
+    15.4,
+    16.5,
+    16.5
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    34.4,
+    38.9,
+    43.1,
+    43.1
+   ],
+   "commands": [
+    13.8,
+    17.5,
+    21.4,
+    21.4
+   ],
+   "models": [
+    9,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "07.01",
+   "row": 3,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    144.9,
+    188.9,
+    210.1,
+    210.1
+   ],
+   "commands": [
+    66.2,
+    79.6,
+    80.7,
+    80.7
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 3,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    118.3,
+    139.4,
+    145.2,
+    145.2
+   ],
+   "commands": [
+    53.8,
+    64.1,
+    64.9,
+    64.9
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 3,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    116,
+    140.4,
+    144.4,
+    144.4
+   ],
+   "commands": [
+    53.1,
+    61.4,
+    67.1,
+    67.1
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "05.06f",
+   "row": 3,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    149.4,
+    177.9,
+    286.9,
+    286.9
+   ],
+   "commands": [
+    70.9,
+    93.2,
+    210.5,
+    210.5
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 3,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    148.6,
+    215.6,
+    260.4,
+    260.4
+   ],
+   "commands": [
+    66.7,
+    84.7,
+    105,
+    105
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 3,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1920,
+    1080
+   ],
+   "scale": 1,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1920,
+    1080
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    167,
+    204.5,
+    382.3,
+    382.3
+   ],
+   "commands": [
+    78.9,
+    96.5,
+    291,
+    291
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "05.06f",
+   "row": 4,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    66.2,
+    84.6,
+    88.1,
+    88.1
+   ],
+   "commands": [
+    18.7,
+    34.9,
+    45,
+    45
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 4,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    63,
+    103.3,
+    200.5,
+    200.5
+   ],
+   "commands": [
+    18.3,
+    28.2,
+    43.6,
+    43.6
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 4,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    68.5,
+    81.6,
+    85.1,
+    85.1
+   ],
+   "commands": [
+    20.1,
+    36.1,
+    42.7,
+    42.7
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "07.01",
+   "row": 4,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    63.2,
+    75.2,
+    82.6,
+    82.6
+   ],
+   "commands": [
+    17.2,
+    21.4,
+    21.6,
+    21.6
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 4,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    63.7,
+    75.1,
+    80.4,
+    80.4
+   ],
+   "commands": [
+    17.7,
+    22.5,
+    24.8,
+    24.8
+   ],
+   "models": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 4,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    690,
+    375
+   ],
+   "scale": 2,
+   "quality": "60",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    1035,
+    563
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    61.3,
+    69.6,
+    70.8,
+    70.8
+   ],
+   "commands": [
+    17.1,
+    19.7,
+    22.3,
+    22.3
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "07.01",
+   "row": 5,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    130.1,
+    159.3,
+    213.1,
+    213.1
+   ],
+   "commands": [
+    57.5,
+    74.9,
+    129.1,
+    129.1
+   ],
+   "models": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 5,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    117.3,
+    133.1,
+    135.9,
+    135.9
+   ],
+   "commands": [
+    51.9,
+    68.1,
+    69.7,
+    69.7
+   ],
+   "models": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 5,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    111.6,
+    135.5,
+    140.9,
+    140.9
+   ],
+   "commands": [
+    49.5,
+    58.6,
+    61.7,
+    61.7
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "05.06f",
+   "row": 5,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    101.8,
+    128.6,
+    145.2,
+    145.2
+   ],
+   "commands": [
+    40.4,
+    53.9,
+    59.1,
+    59.1
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 5,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    113,
+    134.9,
+    154,
+    154
+   ],
+   "commands": [
+    49.8,
+    60.8,
+    66.6,
+    66.6
+   ],
+   "models": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 5,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1280,
+    720
+   ],
+   "scale": 1.25,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1600,
+    900
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    114.1,
+    130.9,
+    188.6,
+    188.6
+   ],
+   "commands": [
+    49.8,
+    56.9,
+    60.6,
+    60.6
+   ],
+   "models": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "05.06f",
+   "row": 6,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    62.1,
+    73,
+    74.1,
+    74.1
+   ],
+   "commands": [
+    27.3,
+    32.8,
+    34.6,
+    34.6
+   ],
+   "models": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 6,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    63,
+    73,
+    74.4,
+    74.4
+   ],
+   "commands": [
+    27.8,
+    35.5,
+    36.5,
+    36.5
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 6,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    63.1,
+    70,
+    81,
+    81
+   ],
+   "commands": [
+    27.6,
+    32.2,
+    40.7,
+    40.7
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "07.01",
+   "row": 6,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    60.7,
+    69.5,
+    102.8,
+    102.8
+   ],
+   "commands": [
+    27.3,
+    32.7,
+    39.5,
+    39.5
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 6,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    59.2,
+    64.4,
+    79.9,
+    79.9
+   ],
+   "commands": [
+    26.2,
+    30.2,
+    30.9,
+    30.9
+   ],
+   "models": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 6,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 3,
+   "frames": 48,
+   "fingerprint": "aaf3632d4422",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    58.8,
+    67.8,
+    72.4,
+    72.4
+   ],
+   "commands": [
+    25.5,
+    30.9,
+    31.5,
+    31.5
+   ],
+   "models": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "07.01",
+   "row": 7,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    61.7,
+    67.8,
+    68.8,
+    68.8
+   ],
+   "commands": [
+    25.2,
+    29,
+    30.5,
+    30.5
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  },
+  {
+   "rev": "06.10",
+   "row": 7,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    66.4,
+    80,
+    103,
+    103
+   ],
+   "commands": [
+    27.3,
+    35.5,
+    46.8,
+    46.8
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "05.06f",
+   "row": 7,
+   "round": 0,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    63.4,
+    68.6,
+    75.3,
+    75.3
+   ],
+   "commands": [
+    26.7,
+    32.6,
+    34,
+    34
+   ],
+   "models": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "05.06f",
+   "row": 7,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    61.6,
+    68.9,
+    69.8,
+    69.8
+   ],
+   "commands": [
+    26.3,
+    32.7,
+    36,
+    36
+   ],
+   "models": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "revision": "Rev 05.06f"
+  },
+  {
+   "rev": "06.10",
+   "row": 7,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    64,
+    73.7,
+    77.2,
+    77.2
+   ],
+   "commands": [
+    26.7,
+    34.8,
+    36.1,
+    36.1
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 06.10"
+  },
+  {
+   "rev": "07.01",
+   "row": 7,
+   "round": 1,
+   "device": "desktop viewport",
+   "css": [
+    1366,
+    768
+   ],
+   "scale": 1,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    1366,
+    768
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    59.3,
+    66.4,
+    67.7,
+    67.7
+   ],
+   "commands": [
+    24.2,
+    29.3,
+    31.1,
+    31.1
+   ],
+   "models": [
+    11,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.01"
+  }
+ ],
+ "crowdWithOtherJobs": [
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "dynamic",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    99,
+    126.9,
+    130.5,
+    130.5
+   ],
+   "commands": [
+    47.5,
+    75,
+    85.3,
+    85.3
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "static",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    84.8,
+    104.2,
+    111.6,
+    111.6
+   ],
+   "commands": [
+    41.1,
+    62.8,
+    64.2,
+    64.2
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    92.1,
+    124.8,
+    354.9,
+    354.9
+   ],
+   "commands": [
+    42.6,
+    61.6,
+    171.8,
+    171.8
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    89.5,
+    126.8,
+    131.9,
+    131.9
+   ],
+   "commands": [
+    43.1,
+    70.3,
+    74.2,
+    74.2
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "static",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    94.8,
+    135.2,
+    157.9,
+    157.9
+   ],
+   "commands": [
+    50.2,
+    76,
+    114.5,
+    114.5
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "dynamic",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    115.5,
+    163.2,
+    182.7,
+    182.7
+   ],
+   "commands": [
+    64,
+    88.6,
+    100,
+    100
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    41.3,
+    52.5,
+    69.8,
+    69.8
+   ],
+   "commands": [
+    15.2,
+    25.3,
+    43.7,
+    43.7
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "static",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    52.1,
+    78.7,
+    103,
+    103
+   ],
+   "commands": [
+    22.7,
+    46,
+    66.2,
+    66.2
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "dynamic",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    59.4,
+    84.6,
+    91.3,
+    91.3
+   ],
+   "commands": [
+    31.5,
+    55.9,
+    60.2,
+    60.2
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "dynamic",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    55,
+    81,
+    85.2,
+    85.2
+   ],
+   "commands": [
+    26.9,
+    59.1,
+    63.4,
+    63.4
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "static",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    48.9,
+    73.7,
+    85.7,
+    85.7
+   ],
+   "commands": [
+    21.6,
+    37,
+    56.8,
+    56.8
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    40.7,
+    52.3,
+    54.8,
+    54.8
+   ],
+   "commands": [
+    15.5,
+    19,
+    26.5,
+    26.5
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  }
+ ],
+ "crowd": [
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "dynamic",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    72.2,
+    92.2,
+    96,
+    96
+   ],
+   "commands": [
+    38.4,
+    43.8,
+    45,
+    45
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "static",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    72.4,
+    87.1,
+    90.5,
+    90.5
+   ],
+   "commands": [
+    37.3,
+    42,
+    52.4,
+    52.4
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    57,
+    78.2,
+    84.2,
+    84.2
+   ],
+   "commands": [
+    26.6,
+    34.4,
+    36.5,
+    36.5
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    55.8,
+    71.9,
+    80.5,
+    80.5
+   ],
+   "commands": [
+    25.7,
+    31.9,
+    36.1,
+    36.1
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "static",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    62.2,
+    85.2,
+    91.3,
+    91.3
+   ],
+   "commands": [
+    32.1,
+    39.6,
+    44.2,
+    44.2
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 1,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    375,
+    690
+   ],
+   "scale": 2,
+   "quality": "120",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    750,
+    1380
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "dynamic",
+   "camera": [
+    "end",
+    100
+   ],
+   "ms": [
+    73.6,
+    89.2,
+    95,
+    95
+   ],
+   "commands": [
+    39.5,
+    45.2,
+    47.1,
+    47.1
+   ],
+   "models": [
+    10,
+    12,
+    12,
+    12
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    33.3,
+    39.2,
+    40.1,
+    40.1
+   ],
+   "commands": [
+    13.5,
+    16.3,
+    17.8,
+    17.8
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "static",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    38.7,
+    41.5,
+    43.5,
+    43.5
+   ],
+   "commands": [
+    18.4,
+    21.6,
+    23.5,
+    23.5
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 0,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "dynamic",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    39.3,
+    45.1,
+    52.7,
+    52.7
+   ],
+   "commands": [
+    20.5,
+    25.8,
+    28.4,
+    28.4
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "dynamic",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    37.5,
+    45,
+    48,
+    48
+   ],
+   "commands": [
+    19.4,
+    22.8,
+    28.6,
+    28.6
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "static",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    37.8,
+    44.4,
+    76.1,
+    76.1
+   ],
+   "commands": [
+    17.9,
+    20.7,
+    21.7,
+    21.7
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  },
+  {
+   "rev": "07.02",
+   "row": 2,
+   "round": 1,
+   "device": "mobile viewport",
+   "css": [
+    360,
+    674
+   ],
+   "scale": 3,
+   "quality": "60",
+   "n": 5,
+   "frames": 48,
+   "fingerprint": "c5a4ed435d9e",
+   "canvas": [
+    540,
+    1011
+   ],
+   "renderer": "WebGL 2 · Bitmap",
+   "clubs": [
+    "aurora",
+    "wolves"
+   ],
+   "mode": "off",
+   "camera": [
+    "side",
+    100
+   ],
+   "ms": [
+    30.3,
+    32.8,
+    36,
+    36
+   ],
+   "commands": [
+    12.2,
+    14.7,
+    16.3,
+    16.3
+   ],
+   "models": [
+    10,
+    11,
+    11,
+    11
+   ],
+   "revision": "БЕТА   /   REV 07.02"
+  }
+ ],
+ "log": {
+  "final-sound": [
+   "menu + restore OK [ 'pads' ]",
+   "drop, whistle, period and final OK",
+   "goal, host 0 net,goalH,goalLift,dr0,dr3,dr2,dr4,dr1,dr5,dr0,home",
+   "goal, host 1 net,goalA,groanA,away",
+   "Open [ true, true, true, true, 'goal', 'play' ]",
+   "replay replay,net,chance,replay",
+   "entrance [ [ 0, 0 ], 2, false ]",
+   "final [ [ 0, 0 ], 2, false ]",
+   "show [ [ 0, 0 ], 2, false ]",
+   "semi [ [ 0, 0 ], 2, false ]",
+   "win [ [ 0, 0 ], 2, false ]",
+   "cup [ [ 0, 0, 24 ], 3, false ]",
+   "attack [ 'dr1', 'dr5', 'dr2' ]",
+   "PASS"
+  ],
+  "final-broadcast": [
+   "Show, menu, lights, rotation, 8 presets, TV tuning, pause, touch, OT, save and standard OK",
+   "tv replay, score and return OK",
+   "standard replay, score and return OK",
+   "Overtime, replay, full automatic ceremony, 32 clubs OK",
+   "Gamepad, no replay, reduced motion, semifinal loss, both Cup winners OK"
+  ],
+  "final-integration": [
+   "PWA · offline restart, manifest, three icons and match OK",
+   "05.06f · resumed match, shots 0 partial true cup 16 [ 'bears', 'orca' ] JSON OK",
+   "05.07 · resumed match, shots 0 partial true cup 16 [ 'bears', 'orca' ] JSON OK",
+   "05.07a · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.01e · resumed match, shots 1 partial false cup 32 [ 'wolves', 'pilots' ] JSON OK",
+   "06.02 · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.04 · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.04a · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.05 · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.06 · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.07 · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.07a · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.07b · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.07c · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.08 · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.08a · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.08b · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.08c · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.08d · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.09 · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "06.10 · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "Cup saved at buzzer, skip did not advance twice",
+   "07.01 · resumed match, shots 1 partial false cup 16 [ 'bears', 'orca' ] JSON OK",
+   "3×3 · fourth skater, 21 training choices, independent pause, final protocol and rematch OK",
+   "Mixed sources · independent selection, empty bindings, backup, rollback and old saves OK"
+  ],
+  "final-cadence": [
+   "OK · 54 сочетания частоты, профиля и темпа, пауза, смена качества, неравномерный ритм",
+   "{\"id\":\"commands\",\"hz\":60,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":60,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":60,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":120,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":120,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":120,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":144,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":144,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":144,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":90,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":90,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"commands\",\"hz\":90,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":54,\"hash\":\"babd596a7a7b5447d0a6d890a18881825763ba52ecd85e6ce1101c77d9f897a0\"}",
+   "{\"id\":\"touch\",\"hz\":60,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":60,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":60,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":120,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":120,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":120,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":144,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":144,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":144,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":90,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":90,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"touch\",\"hz\":90,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.06666666667147,\"score\":[0,0],\"events\":78,\"hash\":\"c2b0eee8f0a3bebf0d596ee68123bd423c939c5819082c86f280a6911150ea49\"}",
+   "{\"id\":\"pad\",\"hz\":60,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":60,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":60,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":120,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":120,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":120,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":144,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":144,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":144,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":90,\"q\":\"120\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":90,\"q\":\"60\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"pad\",\"hz\":90,\"q\":\"record\",\"ticks\":1080,\"seconds\":11.999999999999961,\"clock\":110.43333333333796,\"score\":[0,0],\"events\":57,\"hash\":\"b1d79a591a07817e27847b68a2bad248f141a771ab058e7be60335d5c9ae79b5\"}",
+   "{\"id\":\"match\",\"hz\":60,\"q\":\"120\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":60,\"q\":\"60\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":60,\"q\":\"record\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":120,\"q\":\"120\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":120,\"q\":\"60\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":120,\"q\":\"record\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":144,\"q\":\"120\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":144,\"q\":\"60\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":144,\"q\":\"record\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":90,\"q\":\"120\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":90,\"q\":\"60\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}",
+   "{\"id\":\"match\",\"hz\":90,\"q\":\"record\",\"ticks\":5400,\"seconds\":60.00000000000682,\"clock\":80.8706167272698,\"score\":[0,3],\"events\":236,\"hash\":\"b068b593b76e319e9ce49e97f5c5cbb4328875c64cc3656b0483eb5ed4d4781c\"}"
+  ],
+  "final-input": [
+   "5x5 keyboard {\"ticks\":23133,\"draws\":18,\"actions\":180,\"score\":[0,4],\"shots\":[6,39],\"drawWins\":[16,2],\"ot\":false,\"hash\":\"5ab3589369fa8fa160ba8aad6c00db96074cc24ebf7b7d1433ed768c2eafa9b9\"}",
+   "3x3 keyboard {\"ticks\":22783,\"draws\":17,\"actions\":182,\"score\":[0,8],\"shots\":[13,29],\"drawWins\":[15,2],\"ot\":false,\"hash\":\"b452e05b0cf4315b592b2e3ed1071e7ad22361e7adc9242550af6a5dca856cd9\"}",
+   "5x5 touch {\"ticks\":23583,\"draws\":19,\"actions\":185,\"score\":[0,5],\"shots\":[18,31],\"drawWins\":[17,2],\"ot\":false,\"hash\":\"c9739d9a8355f0dbd31d87ba1b8908fcca8c99b516d3ec4026c8426e5ac2555f\"}",
+   "3x3 touch {\"ticks\":23290,\"draws\":18,\"actions\":181,\"score\":[0,5],\"shots\":[9,31],\"drawWins\":[16,2],\"ot\":false,\"hash\":\"5c990a7a645c91003a3c28292fc0fdd5266a52d5175c309252feb2a1b7cea0e9\"}",
+   "5x5 pad {\"ticks\":23182,\"draws\":18,\"actions\":182,\"score\":[0,1],\"shots\":[13,23],\"drawWins\":[16,2],\"ot\":false,\"hash\":\"57a27eb1ed866260aacb52752eeb0dbc254f400fa3d6149fc572e91191f1b766\"}",
+   "3x3 pad {\"ticks\":24477,\"draws\":21,\"actions\":181,\"score\":[0,5],\"shots\":[14,23],\"drawWins\":[19,1],\"ot\":false,\"hash\":\"70826964fe0ed7520ad5a38b5dfd9eca160c566dc0efd1e9aacefa3ceb657926\"}"
+  ],
+  "tape": [
+   "Chrome CPU ×1 {",
+   "  players: 12,",
+   "  bytes: 472320,",
+   "  medianMsPer120: 0.07100000023841858,",
+   "  maxMsPer120: 0.09599999994039536",
+   "}",
+   "Chrome CPU ×4 {",
+   "  players: 12,",
+   "  bytes: 472320,",
+   "  medianMsPer120: 0.11199999988079071,",
+   "  maxMsPer120: 0.4080000001192093",
+   "}"
+  ]
+ }
+}

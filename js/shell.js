@@ -156,7 +156,7 @@ Rink.chromeUI=(()=>{
    items.forEach((b,i)=>{
     if(b.parentNode!==list)return;
     const mark=b.matches('.airEntry,.airTry')?'star':b.matches('.airMode')?['speed','play','video'][i]:b.matches('.replayEntry')?'video':b.matches('.crowdEntry')?'fans':b.matches('.crowdMode')?['speed','fans','jersey','video','screen'][i]:
-     marks[screen][i-(screen==='graphics'&&items[0].matches('.crowdEntry')?(items[1]?.matches('.airEntry')?3:1):0)]||'tune';
+     marks[screen][i-(screen==='pace'&&items[0].matches('.sessionStart,.sessionSave')?1:0)-(screen==='graphics'&&items[0].matches('.crowdEntry')?(items[1]?.matches('.airEntry')?3:1):0)]||'tune';
     b.insertAdjacentHTML('afterbegin',icon(mark))
    })
   }

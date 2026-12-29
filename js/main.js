@@ -54,7 +54,7 @@ Rink.main.frameStats=()=>{
  const frames=times.length,percentile=q=>times[Math.ceil(q*frames)-1];
  return {ms,frames,zero,fps:frames*1000/ms,p95:percentile(.95),p99:percentile(.99),slow:times.filter(x=>x>25).length,max:times[frames-1]}
 };
-function loop(now){
+function runFrame(now){
  const test=deviceTest?.current;
  if(deviceTest){
   if(!test){requestAnimationFrame(loop);return}
@@ -128,6 +128,7 @@ function loop(now){
    // его окончания, чтобы не включить прессинг раньше порога.
    if(scene&&acc+1e-10<dt)motion.before(scale);
    match.tick(dt/pace,dt/scale,now-acc*1000/scale);
+   Rink.main.session?.step();
    if(scene)lens.stepInput(dt/scale);
    if(test)deviceTest.checkpoint();
    if(view.screen==='end'||view.screen==='cup'||view.screen==='injury'||state.contactLab?.duel){acc=0;break}
@@ -172,6 +173,7 @@ function loop(now){
  if(Rink.replay.transitioning)Rink.replay.reveal(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }
+const loop=Rink.main.session?.wrap(runFrame)||runFrame;
 ui.lobby();lens.resize();deviceTest?.menu();
 if(!deviceTest&&!Rink.storage.offer()){
  if(globalThis.location?.hash==='#cup')Rink.cupPanel.preview();

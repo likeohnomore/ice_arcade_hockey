@@ -58,14 +58,16 @@ function frameNote(){
   '<small>Графика · '+quality.label+' · '+view.can.width+'×'+view.can.height+'<br>Модели · '+Rink.renderer.label+'<br>Трибуны · '+crowd.names[crowd.choice]+(crowd.choice==='auto'?' · '+crowd.names[crowd.mode()]:'')+'<br>Интерполяция движения включена.</small></div>'
 }
 function paceMenu(){
- pacePaused=view.screen==='pause';view.screen='pace';$('home').hidden=true;
- panels('Скорость игры','Меняется скорость хоккеистов и шайбы. Время нажатий и длина периода сохраняются.'+frameNote(),[
+ if(view.screen!=='pace')pacePaused=view.screen==='pause';
+ view.screen='pace';$('home').hidden=true;
+ panels('Скорость игры','Меняется скорость хоккеистов и шайбы. Время нажатий и длина периода сохраняются.'+frameNote()+(Rink.main.session?.note()||''),[
+  ...(Rink.main.session?.options(paceMenu)||[]),
   ...(pacePaused&&Rink.main.perf?Rink.main.perf.options():[]),
   ...Object.entries(paces).map(([id,p])=>[p.name+' · '+p.tag+(id===view.pace?'  ✓':''),
    ()=>{setPace(id);closePace()},id===view.pace?'activeLevel':'',p.hint]),
   ['Назад',closePace,'muted']
  ]);
- $('panel').querySelector?.('.activeLevel')?.focus?.()
+ $('panel').querySelector?.(Rink.main.session?'.sessionSave,.sessionStart,.activeLevel':'.activeLevel')?.focus?.()
 }
 setPace(readPreference(paceKey,paces,'regular'),false);
 $('pace').onclick=paceMenu;
@@ -765,6 +767,7 @@ function mobileHelp(fromPause=false,category=0){
 }
 
 function pauseGame(){
+ Rink.main.session?.interrupt();
  if(Rink.broadcast?.active){Rink.broadcast.suspend();return}
  if(Rink.replay?.active){Rink.replay.resetPad();Rink.replay.pause(true);return}
  if(Rink.post.focus)return Rink.post.finish();

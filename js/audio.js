@@ -634,7 +634,7 @@
  document.addEventListener('visibilitychange',()=>document.hidden?hide():show());
 
  if(window.AudioBuffer)preparePads();
- Object.assign(A,{unlock:wake,quiet:()=>{flush('ice');ramp(field,0)},sync,mute,pad,event,transition,
+ Object.assign(A,{isPlaying:on,unlock:wake,quiet:()=>{flush('ice');ramp(field,0)},sync,mute,pad,event,transition,
   ice,open:()=>panel(true),nav:()=>cue('nav'),back:()=>{if(v.screen!=='pause')cue('back')}});
  Rink.hooks.sound=eventOnIce;ui();
 })();
