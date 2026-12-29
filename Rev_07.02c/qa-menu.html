@@ -60,7 +60,10 @@ async function run(list,manual=false){
    await pause(500);tap('.saveExitC');check(g.view.screen==='home'&&g.checkpoint.read()?.n===5,'запись');
    tap('#resumeQuick');check(g.view.screen==='play','продолжение');tap('#pause');tap('~В главное меню');await pause(480);tap('.dangerB');
    tap('#play');check(g.state.skaterCount===3,'3×3');tap('#pause');tap('~В главное меню');await pause(480);tap('.saveExitC');check($('#modalHead').textContent.includes('Заменить'),'замена слота');tap('.dockC .backC');check(g.checkpoint.read().n===5,'исходный слот');tap('~В главное меню');await pause(480);tap('.dangerB');
-   tap('#cup');tap('~Жеребьёвка');tap('~Начать Кубок');tap('~Играть 5×5');tap('#pause');tap('.cupExit');tap('~В меню');check(g.view.screen==='home'&&g.checkpoint.read().n===5,'Кубок и слот');fit('#cup');
+   tap('#cup');tap('~Жеребьёвка');tap('~Начать Кубок');tap('~Играть 5×5');tap('#airSkip');check($('#onAir').hidden,'пропуск заставки');tap('#pause');tap('.cupExit');tap('~В меню');check(g.view.screen==='home'&&g.checkpoint.read().n===5,'Кубок и слот');fit('#cup');fit('#resumeQuick');fit('#cupStage');fit('#practice');
+   const stage=$('#cupStage').getBoundingClientRect(),card=$('#cup').getBoundingClientRect();
+   if(stage.bottom>card.bottom+1)warnings.push('подпись Кубка');
+   tap('#cup');tap('~Продолжить матч');if(!$('#onAir').hidden)tap('#airSkip');check(g.view.screen==='play','возврат в Кубок');tap('#pause');tap('.cupExit');tap('~В меню');
    check(!win.qaErrors.length,'ошибки страницы');line.className=warnings.length?'fail':'ok';line.textContent=name+' · '+n+' проверок · '+(warnings.join(' / ')||'OK')
   }catch(e){line.className='fail';line.textContent=name+' · '+step+' · '+e.message+' '+(win.qaErrors||[]).slice(0,3).join(' / ');if(!g)break}
  }
