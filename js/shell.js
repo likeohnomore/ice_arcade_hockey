@@ -100,17 +100,17 @@ Rink.chromeUI=(()=>{
    move(find(/^Назад|^Выбрать другого/),'back','Назад');
    move(find(/^Продолжить/),'next','Продолжить','play')
   }else if(screen!=='injury'){
-   const ret=(screen==='ruleCompare'&&find(/^К решению/))||items.find(b=>b.matches('.backA,.reviewBack'))||find(/^(Назад|Отмена|К (настройкам|заявке|эпизодам|уроку|паузе|Кубку|параметрам|составу|примерке|выбору|тренировкам|урокам|упражнениям|списку|упражнению|школе|заданиям)|Все уроки|В главное меню|Главное меню)/)
+   const ret=(screen==='ruleReference'&&find(/^К решению/))||items.find(b=>b.matches('.backA,.reviewBack'))||find(/^(Назад|Отмена|К (настройкам|заявке|эпизодам|уроку|паузе|Кубку|параметрам|составу|примерке|выбору|тренировкам|урокам|упражнениям|списку|упражнению|школе|заданиям)|Все уроки|В главное меню|Главное меню)/)
     ||(screen!=='rules'&&find(/^Готово/));
    if(ret)move(ret,'back',/меню/.test(name(ret))?'В меню':/Отмена/.test(name(ret))?'Отмена':'Назад');
-   const next=['guideA','rules','ruleConfirm'].includes(screen)?items[0]:
+   const next=['guideA','rules'].includes(screen)?items[0]:
     (screen==='cup'&&find(/^(Жеребьёвка|Мой клуб$)/))||
     (['report','dekeResult','ruleSchool','example'].includes(screen)&&items.find(b=>b!==ret&&b.matches('.hot')&&/^(На лёд|Матч |Далее|Следующ|К результатам|Повторить|Второй момент|К заданию|Попробовать|Новая )/.test(name(b))))||
     find(/^(Продолжить|Сохранить|Применить|Начать Кубок|Заменить Кубок|Жеребьёвка|Играть |Выбрать пару|Участники Кубка|Выбрать клуб|Реванш|Повторить$|На лёд$)/)
     ||(screen==='end'&&find(/^Расширенная/))||items.find(b=>b.matches('.reviewExport'));
    if(next&&next!==ret){
     const t=name(next);
-    const short=screen==='ruleConfirm'?'Играть 3×3':/^Далее ·/.test(t)?'Далее':screen==='guideA'?(/Помощь/.test(t)?'Помощь и финты':'Настроить кнопки'):
+    const short=/^Далее ·/.test(t)?'Далее':screen==='guideA'?(/Помощь/.test(t)?'Помощь и финты':'Настроить кнопки'):
      /^Расширенная/.test(t)?'Подробнее':/^Заменить Кубок/.test(t)?'Заменить Кубок':next.matches('.reviewExport')?'Скачать JSON':'';
     move(next,'next',short,/^Сохран|Готово|Применить/.test(t)?'check':/Играть|Реванш|Продолжить|Повторить/.test(t)?'play':'right')
    }

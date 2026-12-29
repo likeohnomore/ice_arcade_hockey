@@ -4,12 +4,12 @@ Rink.ruleDrills=(()=>{
  const {state:s,keys:k,official:o,actions:a,match,skating,geo:{FT},G,M,dt}=Rink;
  const ids=['entry','return','length','race','save','clear','contact'];
  function begin(id,rulesetId,side=1,part=0,n=5){
-  if(!ids.includes(id)||id==='race'&&rulesetId==='simple')throw Error('Недоступный урок');
-  const count=rulesetId==='simple'&&n===3?3:5;
+  if(!ids.includes(id))throw Error('Недоступный урок');
+  const count=n===3?3:5;
   match.begin('match',false,count,null,{rulesetId,helpLevel:1});
   s.draw=null;s.phase='live';s.stageTime=0;
   const u=s.user,h=s.lines[1].all[0],wing=s.lines[0].all[1],p=s.p;
-  const q=s.ruleDrill={id,side,part,count,rulesetId,started:false,elapsed:0,done:false,initial:u,marker:null};
+  const q=s.ruleDrill={id,side,part,count,rulesetId:s.rules.rulesetId,started:false,elapsed:0,done:false,initial:u,marker:null};
   // Фоновые полевые сохраняют свои стартовые места. Никто не сыграет за ученика.
   for(const m of s.men){
    Object.assign(m,{x:-side*(m.t?214:159),y:570+86*m.i,drawLock:12,vx:0,vy:0});

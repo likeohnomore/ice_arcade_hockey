@@ -317,7 +317,7 @@ addEventListener('keydown',e=>{
   return
  }
  if(e.target?.tagName==='INPUT')return;
- if(['home','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','ruleConfirm','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
+ if(['home','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
   const root=$(view.screen==='home'?'home':'panel');
   if(view.screen==='home'&&!$('playA').hidden&&e.code==='Enter'&&document.activeElement===document.body&&!e.repeat){
    e.preventDefault();$('playFive').click();return
@@ -332,7 +332,7 @@ addEventListener('keydown',e=>{
   }
   return
  }
- if(!['injury','cup','roster','dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleCompare','scrumMenu','scrum','bench','benchDrills','strategy','specialPlan','difficulty','pace','graphics','rules','ruleGuide','ruleConfirm','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(!['injury','cup','roster','dekeList','dekeLesson','dekeCard','dekeResult','ruleSchool','ruleCall','ruleReference','scrumMenu','scrum','bench','benchDrills','strategy','specialPlan','difficulty','pace','graphics','rules','ruleGuide','school','lessonCard','report','drawMenu','drawReport','drills'].includes(view.screen)||e.ctrlKey||e.altKey||e.metaKey)return;
  const step=({ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1,Tab:e.shiftKey?-1:1})[e.code];
  if(!step)return;
  const buttons=Array.from($('panel').querySelectorAll('button'));
@@ -648,7 +648,7 @@ function showHUD(){
 
 function panels(title,blurb,options,tag=document.title){
  $('shade').hidden=false;
- const panel=$('panel');panel.classList.toggle('groupedA',false);panel.dataset.screen=view.screen;panel.classList.toggle('injuryPick',view.screen==='injury');panel.classList.toggle('cup',view.screen==='cup');panel.classList.toggle('roster',view.screen==='roster');panel.classList.toggle('scrum',view.screen==='scrum');panel.classList.toggle('bench',view.screen==='bench');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleCompare'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['dekeList','dekeLesson','dekeCard','dekeResult','school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',['school','dekeList'].includes(view.screen));panel.classList.toggle('strategy',['strategy','specialPlan'].includes(view.screen));panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
+ const panel=$('panel');panel.classList.toggle('groupedA',false);panel.dataset.screen=view.screen;panel.classList.toggle('injuryPick',view.screen==='injury');panel.classList.toggle('cup',view.screen==='cup');panel.classList.toggle('roster',view.screen==='roster');panel.classList.toggle('scrum',view.screen==='scrum');panel.classList.toggle('bench',view.screen==='bench');panel.classList.toggle('ruleLesson',['ruleSchool','ruleCall','ruleReference'].includes(view.screen));panel.classList.toggle('ruleConfig',view.screen==='rules');panel.classList.toggle('school',['dekeList','dekeLesson','dekeCard','dekeResult','school','lessonCard','report','drawMenu','drawReport'].includes(view.screen));panel.classList.toggle('dropMenu',view.screen==='drawMenu');panel.classList.toggle('course',['school','dekeList'].includes(view.screen));panel.classList.toggle('strategy',['strategy','specialPlan'].includes(view.screen));panel.classList.toggle('guide',view.screen==='help');panel.innerHTML='<div class="kicker">'+tag+'</div><h2 id="modalHead">'+title+'</h2>'+(blurb?'<div class="note">'+blurb+'</div>':'')+'<div class="list"></div>';
  const list=panel.lastChild;
  if(view.screen==='pause'&&!view.demonstrating&&!state.dekeDrill?.demo){
   const p=paces[view.pace];
@@ -667,7 +667,6 @@ function startGame(type,watch=false,skaters=3,practiceSpot=null,settings=null){
  if(type==='match'&&practiceSpot===null){
   settings=settings||Rink.rulePanel.selected;
   if(Rink.rosterPanel)settings={...settings,clubs:settings.clubs===null?null:settings.clubs??Rink.rosterPanel.ids()};
-  if(skaters===3&&settings.rulesetId!=='simple'){Rink.rulePanel.confirm();return}
  }
  view.demonstrating=watch;view.demoFrame=0;
  $('again').setAttribute('aria-label',type==='shoulder'||type==='boards'||type==='crease'||type==='height'?'Следующий эпизод':type==='stop'?'Повторить серию':'Повторить упражнение');
@@ -678,7 +677,7 @@ function startGame(type,watch=false,skaters=3,practiceSpot=null,settings=null){
 function testMatch(n){
  setLevel('normal',false);setPlan('balance',false);setPace('regular',false);
  state.specialPlans=[special.preferences(),special.preferences()];
- startGame('match',false,n,null,{rulesetId:'simple',clubs:['aurora','wolves'],periods:3,length:2})
+ startGame('match',false,n,null,{clubs:['aurora','wolves'],periods:3,length:2})
 }
 function lobby(){
  Rink.cupPanel?.leave();

@@ -161,7 +161,7 @@ Rink.benchPanel=(()=>{
  }
  function practice(id){
   const injury=id==='injury';
-  ui.startGame('match',false,5,null,{clubs:injury?Rink.rosterPanel.ids():null,rulesetId:'khl',length:5});
+  ui.startGame('match',false,5,null,{clubs:injury?Rink.rosterPanel.ids():null,length:5});
   s.benchPractice=id;s.rules.period=3;s.rules.goals=[[0,0],[0,0]];
   s.score=injury||id==='shift'?[0,0]:id==='defend'?[1,0]:[0,1];
   s.time=injury||id==='shift'?60:15;

@@ -1,33 +1,33 @@
-// Карточки используют текущий профиль. Просмотр из паузы не перезапускает матч.
+// Уроки 5×5 и 3×3 с общим прогрессом. Просмотр из паузы не перезапускает матч.
 'use strict';
 Rink.ruleSchool=(()=>{
  const {view:v,ui,rulePanel:rules,official:o,state:s,ruleDrills:drills,bind,profiles:P}=Rink,{$}=v;
- const key='led.ruleSchool.v1',groups=Object.keys(o.profiles);
- let profile,count=5,side=1,selected='entry',previous,progress={},saved=true;
+ const key='led.ruleSchool.v1',profile='standard',progress={standard:[]};
+ let count=5,side=1,selected='entry',previous,saved=true;
  try{
   const raw=JSON.parse(Rink.storage.getItem(key)||'{}');
-  for(const name of groups)progress[name]=drills.ids.filter(id=>Array.isArray(raw?.[name])&&raw[name].includes(id))
+  progress.standard=drills.ids.filter(id=>['standard','khl','nhl','simple'].some(name=>Array.isArray(raw?.[name])&&raw[name].includes(id)))
  }catch{}
- const completed=()=>progress[profile]??=[];
- const list=()=>drills.ids.filter(id=>id!=='race'||profile!=='simple');
+ const completed=()=>progress.standard;
+ const list=()=>drills.ids;
  const label=()=>o.profiles[profile]+'  ·  '+count+'×'+count;
  const cards={
-  entry:{title:'Синяя линия',ref:83,goal:'Проведи шайбу в зону первым.',cue:'Смотри на оба конька партнёра.',
+  entry:{title:'Синяя линия',goal:'Проведи шайбу в зону первым.',cue:'Смотри на оба конька партнёра.',
    pair:['При входе шайбы №17 уже за синей обоими коньками.','В тот же момент задний конёк №17 ещё на синей.'],
    why:['Партнёр вошёл раньше шайбы. Вбрасывание в средней зоне.','Конёк на линии. Атака продолжается.']},
-  return:{title:'Отложенный офсайд',ref:83,goal:'Выйди из зоны и войди снова после снятия сигнала.',cue:'За синей не должно остаться ни одного красного.',
+  return:{title:'Отложенный офсайд',goal:'Выйди из зоны и войди снова после снятия сигнала.',cue:'За синей не должно остаться ни одного красного.',
    pair:['После заброса оба нападающих вышли за синюю. Теперь один вернулся к шайбе.','Последний нападающий коснулся шайбы до выхода за синюю.'],
    why:['Вся команда вышла. Судья снял сигнал.','Раннее касание прервало атаку. При забросе от центра вбрасывание у синей.'],reverse:true},
-  length:{title:'Длинный вынос',ref:81,goal:'Пройди центр и вынеси шайбу вперёд.',cue:'Важна точка выпуска. Вынос идёт мимо ворот без касаний, защита успевает первой.',
+  length:{title:'Длинный вынос',goal:'Пройди центр и вынеси шайбу вперёд.',cue:'Важна точка выпуска. Вынос идёт мимо ворот без касаний, защита успевает первой.',
    pair:['Красные выпустили шайбу со своей половины.','Та же траектория, но шайба при выпуске уже за центром.'],
    why:['Проброс. Вбрасывание вернётся к воротам красных.','Выпуск за красной линией. Проброса нет.']},
-  race:{title:'Гонка за шайбой',ref:81,goal:'Догони вынос и подбери шайбу у ворот.',cue:'При гибридном пробросе судья сравнивает время подхода к шайбе.',
+  race:{title:'Гонка за шайбой',goal:'Догони вынос и подбери шайбу у ворот.',cue:'При гибридном пробросе судья сравнивает время подхода к шайбе.',
    pair:['Защитник и нападающий успевают к шайбе одновременно. Касаний нет, шайба проходит мимо ворот.','Нападающий успевает к той же шайбе первым.'],
    why:['При равном времени преимущество у защиты. Проброс, точка у своих ворот.','Нападающий быстрее. Проброс отменён.']},
-  save:{title:'Отскок или фиксация',ref:67,goal:'Подготовь добивание до подбора.',cue:'Смотри, осталась ли шайба свободной после сейва.',
+  save:{title:'Отскок или фиксация',goal:'Подготовь добивание до подбора.',cue:'Смотри, осталась ли шайба свободной после сейва.',
    pair:['Шайба отскочила от щитка на пятак.','Вратарь прижал её под давлением соперника.'],
    why:['Шайба свободна. Её можно добивать.','Эпизод завершён. Вбрасывание у ворот вратаря.'],reverse:true},
-  clear:{title:'Быстрый вынос',ref:81,goal:'Вынеси шайбу на фланг под касание партнёра.',cue:'Вынос со своей половины мимо ворот. Защита успевает первой.',
+  clear:{title:'Быстрый вынос',goal:'Вынеси шайбу на фланг под касание партнёра.',cue:'Вынос со своей половины мимо ворот. Защита успевает первой.',
    pair:['До линии ворот шайба коснулась только борта.','В средней зоне шайба коснулась ещё и клюшки партнёра.'],
    why:['Отскок от борта не снимает проброс. Точка у своих ворот.','Касание игрока отменило проброс. Игра продолжается.']},
   contact:{title:'Плечо или клюшка',goal:'Сравни три действия из одной позиции.',cue:'Одна кнопка, два действия. Смотри на длительность нажатия.',
@@ -42,19 +42,15 @@ Rink.ruleSchool=(()=>{
  function back(){previous?.()}
  function exit(){ui.lobby();ui.practices()}
  function menu(){
-  profile=rules.selected.rulesetId;count=5;side=1;selected='entry';catalog()
+  count=5;side=1;selected='entry';catalog()
  }
  function catalog(){
   const ids=list(),done=completed();
   const opts=ids.map((id,i)=>[(done.includes(id)?'✓ ':String(i+1).padStart(2,'0')+'  ')+cards[id].title,()=>{selected=id;quiz(id,0)},done.includes(id)?'passed':'']);
-  opts.push(['Правила · '+o.profiles[profile],()=>{
-   profile=groups[(groups.indexOf(profile)+1)%groups.length];count=5;selected='entry';catalog()
-  }]);
-  if(profile==='simple')opts.push(['Формат · '+count+'×'+count,()=>{count=count===5?3:5;catalog()}]);
+  opts.push(['Формат · '+count+'×'+count,()=>{count=count===5?3:5;catalog()}]);
   opts.push(['К тренировкам',exit,'muted']);
   panel('ruleSchool','Школа правил','<div class="ruleProgress"><span style="width:'+100*done.length/ids.length+'%"></span></div>'+
    'Пройдено '+done.length+' из '+ids.length+' · два решения и выход на лёд.'+
-   (profile==='simple'?'<br>Проброс по линии. Гонка доступна в КХЛ и NHL.':'')+
    (saved?'':'<br>Прогресс доступен до закрытия страницы.'),opts,label(),exit,Math.max(0,ids.indexOf(selected)))
  }
  // Схема ориентирована по ходу атаки слева направо независимо от ракурса матча.
@@ -92,7 +88,7 @@ Rink.ruleSchool=(()=>{
   }
   panel('ruleSchool',c.title,diagram(id,b)+'<div class="ruleQuestion">'+c.pair[b]+'</div>'+(b?'':'<div class="ruleCue">'+c.cue+'</div>'),
    [[options[0],()=>answer(0)],[options[1],()=>answer(1)],['К урокам',catalog,'muted']],
-   label()+'  ·  '+(b?'2':'1')+' / 2'+(c.ref&&profile==='nhl'?'  ·  §'+c.ref:''),catalog)
+   label()+'  ·  '+(b?'2':'1')+' / 2',catalog)
  }
  function command(id,part=0,out=false){
   const key=bind.hint,phone=v.touch;
@@ -167,15 +163,12 @@ Rink.ruleSchool=(()=>{
    (q.reason==='period'?(q.ot?'Далее · овертайм '+(q.ot+1):'Далее · '+(q.period+1)+'-й период'):q.reason==='penaltyShot'?'Одна попытка':'Вбрасывание · '+rules.point(q.index))+
    '<div class="ruleCue">'+rules.advice(q)+'</div>'+(card?card[1]:''):
    'После остановки здесь появятся причина, место вбрасывания и совет по следующему розыгрышу.';
-  panel('ruleCall',title,note,[['Продолжить матч',ui.resumeGame,'hot'],['Сравнить правила',compare],['К паузе',ui.pauseGame,'muted']],
+  panel('ruleCall',title,note,[['Продолжить матч',ui.resumeGame,'hot'],['Правила на льду',reference],['К паузе',ui.pauseGame,'muted']],
    'Последняя остановка  /  '+o.profiles[r.rulesetId]+'  ·  '+s.skaterCount+'×'+s.skaterCount,ui.pauseGame)
  }
- function compare(){
-  const note='<div class="ruleCard"><b>Во всех профилях</b>Партнёры ждут шайбу у синей. После отскока можно добивать, после фиксации под давлением будет вбрасывание.</div>'+
-   '<div class="ruleCard"><b>Упрощённые · 3×3 или 5×5</b>Проброс по линии. В тройках при удалении добавляем полевого сопернику. Выброс за стекло без штрафа.</div>'+
-   '<div class="ruleCard"><b>КХЛ и NHL · 5×5</b>В игре оба профиля учитывают гонку к шайбе. В меньшинстве можно выбрасывать шайбу без проброса. Прямой вылет из своей зоны за стекло даёт малый штраф.</div>';
-  panel('ruleCompare','Сравнить правила',note,[['К решению судьи',last,'hot'],['К паузе',ui.pauseGame,'muted']],
-   'В матче остаются · '+o.profiles[s.rules.rulesetId],last)
+ function reference(){
+  panel('ruleReference','Правила на льду',rules.reference(),[['К решению судьи',last,'hot'],['К паузе',ui.pauseGame,'muted']],
+   o.profiles[s.rules.rulesetId]+'  ·  '+s.skaterCount+'×'+s.skaterCount,last)
  }
- return {menu,catalog,back,last,compare,quiz,brief,start,result,retry,pause,hud,completed,cards}
+ return {menu,catalog,back,last,reference,quiz,brief,start,result,retry,pause,hud,completed,cards}
 })();

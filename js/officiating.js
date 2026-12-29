@@ -3,22 +3,23 @@
 'use strict';
 Rink.official=(()=>{
  const {state:s,geo:{FT,puckR,modelUnit:u},M,G,H,B,N,dir,opp,dist,clamp,record}=Rink;
- const minutes=[1,2,3,5,10,20],profiles={khl:'КХЛ',nhl:'NHL',simple:'Упрощённые'};
+ const minutes=[1,2,3,5,10,20],profiles={standard:'Стандартные'};
  const hints=['Минимум','Краткие','Обучение'];
  const penalties=Rink.penalties;
  const reasons={injury:'Травма',penalty:'Удаление',penaltyShot:'Штрафной бросок',miss:'Без гола',offside:'Вне игры',icing:'Проброс',cover:'Вратарь прижал шайбу',out:'Шайба вне площадки',high:'Высокая клюшка',highGoal:'Гол отменён',period:'Конец периода'};
- function config(v={}){
-  const rulesetId=typeof v.rulesetId==='string'&&Object.hasOwn(profiles,v.rulesetId)?v.rulesetId:'khl';
+ function config(v={},resume=false){
+  // Только при продолжении сохраняем один период из старой записи.
+  const rulesetId='standard';
   const discipline=Rink.discipline.normalize(v.discipline);
-  const simple=rulesetId==='simple',length=minutes.includes(v.length)?v.length:2;
+  const length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
-  return {rulesetId,discipline,reactions:v.reactions===1?1:0,length,periods:simple&&v.periods!==3?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'05.06',stage:v.stage==='cup'?'cup':'match',hybrid:!simple,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot','substitutions',...(v.reactions===1?['reactions']:[])]}
+  return {rulesetId,discipline,reactions:v.reactions===1?1:0,length,periods:resume&&v.periods===1?1:3,helpLevel,clockScale:20/length,
+   season:'2026/27',revision:'07.01',stage:v.stage==='cup'?'cup':'match',hybrid:true,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot','substitutions',...(v.reactions===1?['reactions']:[])]}
  }
  function init(settings){
   s.rules=null;
   if(!settings)return;
-  const cfg=config(s.skaterCount===3?{...settings,rulesetId:'simple'}:settings);
+  const cfg=config(settings,settings.resumePeriod===true);
   s.time=cfg.length*60;
   s.rules={...cfg,period:1,otNumber:0,history:[],last:null,sequence:0,box:penalties.init(),goals:[],side:-1}
  }
@@ -263,7 +264,7 @@ Rink.official=(()=>{
    cancelIce('атака первой успевает к шайбе');return
   }
   if((p.y-opp(t))*d>=Rink.geo.goalEdge&&(Math.abs(p.x)>N||p.z>=Rink.geo.goalH))
-   return blow('icing',t,endSpot(t,q.side),r.hybrid?'Защита успела к шайбе':'Вынос со своей половины',q.number)
+   return blow('icing',t,endSpot(t,q.side),'Защита успела к шайбе',q.number)
  }
  // Вызывается после каждого перемещения, до приёма шайбы, в обеих ветках физики.
  function segment(x,y,start=0,end=1,z=s.p.z){

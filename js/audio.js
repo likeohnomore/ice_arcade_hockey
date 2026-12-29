@@ -449,8 +449,7 @@
   if(is('[aria-disabled=true]')||/Недоступно|Недоступен|Занято/.test(name))return 'deny';
   if(id==='pause')return 'pause';
   if(is('.resumeMatch,#resumeQuick,.loadMatch')||/^Продолжить( матч)?[›\s]*$/.test(name))return 'resume';
-  if(id==='play')return Rink.rulePanel.selected.rulesetId==='simple'?'start':'select';
-  if(id==='playFive'||/^(Играть [35]×[35]|3×3 · упрощённые|Реванш)/.test(name))return 'start';
+  if(id==='play'||id==='playFive'||/^(Играть [35]×[35]|Реванш)/.test(name))return 'start';
   if(id==='sound'||/^Звук (выключен|включён)/.test(name))return 'sound';
   if(is('.replayEntry')&&Rink.broadcast.mode==='arcade')return 'deny';
   if(is('.replayEntry,.airDance,.airLights,.limitB,.autoB,.injuryToggle'))return name.includes('Выкл')?'on':'off';

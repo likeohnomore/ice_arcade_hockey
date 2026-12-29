@@ -98,7 +98,7 @@ Rink.penalties=(()=>{
  function fighting(d){
   // Экспериментальная пара больших не снимает ранее назначенный малый.
   if(!d||d!==s.contactLab?.duel||d.phase!=='offer'||!d.agreed||s.phase!=='whistle'||
-     d.stop!==s.rules.last||s.rules.rulesetId!=='nhl'||s.skaterCount!==5||
+     d.stop!==s.rules.last||s.skaterCount!==5||
      d.ids.some((number,t)=>!s.men.some(m=>m.t===t&&m.number===number)||
       box().calls.some(q=>q.t===t&&q.number===number&&q.kind==='fight')))return false;
   for(const [t,number] of d.ids.entries())assess({kind:'fight',t,number,minutes:5},true).paired=true;
@@ -106,9 +106,9 @@ Rink.penalties=(()=>{
  }
  function commit(){
   const b=box(),batch=b.pending.splice(0);
-  // Единственная пара малых в полном составе лиги даёт 4×4.
+  // Единственная пара малых при полных пятёрках даёт 4×4. В тройках составы сохраняются.
   const equal=batch.length===2&&batch[0].t!==batch[1].t&&batch.every(e=>!e.award&&e.minutes===2);
-  const offset=equal&&(s.rules.rulesetId==='simple'||b.calls.length>0);
+  const offset=equal&&(s.skaterCount===3||b.calls.length>0);
   for(const e of batch)if(e.award)s.rules.award=e;else assess(e,offset).paired=equal
  }
  function stop(reason,team,index,detail,number){
@@ -161,7 +161,7 @@ Rink.penalties=(()=>{
   if(!b||kind==='fight'||!Object.hasOwn(names,kind)||s.phase!=='live'||s.penaltyShot||s.ruleDrill||s.lesson||s.draw?.practice||
    !m||m.keeper||!s.men.includes(m)||b.pending.some(q=>q.t===m.t&&q.number===m.number)||
    ((!s.ot||r.stage==='cup')&&r.fraction*s.clockStep>=s.time-1e-10))return false;
-  const minutes=r.rulesetId==='simple'?2:options.major?5:options.double?4:2;
+  const minutes=options.major?5:options.double?4:2;
   const award=(kind==='trip'||kind==='hook'||kind==='slash')&&options.lost&&breakaway(m,h);
   const e={t:m.t,number:m.number,kind,minutes,side:s.p.x>0?1:-1,award:!!award,
    victim:h?.number,when:s.age,x:m.x,y:m.y};

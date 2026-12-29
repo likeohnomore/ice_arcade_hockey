@@ -19,7 +19,7 @@ Rink.cupPanel=(()=>{
    if(!stored)return;
    const data=JSON.parse(stored);
    if(!C.valid(data)){damaged=true;return}
-   data.cfg=o.config(data.cfg);
+   data.cfg=o.config(data.cfg,true);
    if(data.squads){
     const checked={};
     for(const id of data.field)if(Object.hasOwn(data.squads,id)){
@@ -33,7 +33,7 @@ Rink.cupPanel=(()=>{
     if(!v||!ids||v.n!==5||v.cfg.stage!=='cup'||!ids.every((id,i)=>v.clubs?.[i]===id)||
        ['rulesetId','periods','length'].some(k=>v.cfg[k]!==data.cfg[k])){
      data.checkpoint=null;warning='Сетка восстановлена. Повреждённую запись матча придётся начать заново.'
-    }
+    }else data.checkpoint.cfg=v.cfg;
    }
    cup=data
   }catch{damaged=!!stored;if(!damaged)warning='Нет доступа к памяти браузера. Прогресс доступен только на этой странице.'}
@@ -70,16 +70,14 @@ Rink.cupPanel=(()=>{
   const change=(patch,i)=>{d.cfg=o.config({...r,...patch});configure(i)};
   const cycle=(list,v)=>list[(list.indexOf(v)+1)%list.length];
   const note='<div class="cupHero" style="border-top-color:'+Rink.kits.hex(Rink.kits.get(club(d.user)).main)+'">'+Rink.kitPanel.badge(club(d.user))+'<div><small>Твой клуб</small><b>'+club(d.user).name+'</b></div><strong>'+rank(d.user)+'</strong></div>'+
-   '<div class="cupFacts"><b>5×5</b> · '+(n===16?'4 победы':'5 побед')+' до трофея · один матч на вылет<br>'+
-   (r.periods===1?'Сокращённый матч · ':'')+r.periods+' × '+r.length+' мин чистого времени. Каждый период на табло длится 20 минут. При ничьей играем дополнительные периоды до гола.</div>';
+   '<div class="cupFacts"><b>5×5</b> · Стандартные правила<br>'+(n===16?'4 победы':'5 побед')+' до трофея · один матч на вылет<br>'+
+   r.periods+' × '+r.length+' мин чистого времени. Каждый период на табло длится 20 минут. При ничьей играем дополнительные периоды до гола.</div>';
   const cancel=cup?()=>hub():home;
   show('Новый Кубок',note,[
    ...[16,32].map((size,i)=>[nTeams(size),()=>{d.size=size;configure(i)},n===size?'activeLevel':'muted']),
    ['Выбрать клуб',()=>cards.browse([club(d.user)],c=>{if(c)d.user=c.id;configure(2)},true),'full'],
-   ['Правила · '+o.profiles[r.rulesetId],()=>change({rulesetId:cycle(Object.keys(o.profiles),r.rulesetId)},3),'','Сменить профиль'],
-   ['Период · '+r.length+' мин',()=>change({length:cycle(o.minutes,r.length)},4),'','Сменить длительность'],
-   ...(r.rulesetId==='simple'?[[r.periods===1?'Один период':'Три периода',()=>change({periods:r.periods===1?3:1},5),'full']]:[]),
-   ['Сложность · '+ui.levels[d.difficulty],()=>{d.difficulty=cycle(Object.keys(ui.levels),d.difficulty);configure(r.rulesetId==='simple'?6:5)},'full'],
+   ['Период · '+r.length+' мин',()=>change({length:cycle(o.minutes,r.length)},3),'full','Сменить длительность'],
+   ['Сложность · '+ui.levels[d.difficulty],()=>{d.difficulty=cycle(Object.keys(ui.levels),d.difficulty);configure(4)},'full'],
    ['Жеребьёвка',draw,'hot full'],['Назад',cancel,'muted full']
   ],cancel,'Кубок  /  Настройки',focus)
  }
@@ -402,7 +400,7 @@ Rink.cupPanel=(()=>{
   const v=resumeData();
   if(v){restoring=true;try{save.restore(v,C.host(cup))}finally{restoring=false}}
   else{
-   ui.startGame('match',false,5,null,{...cup.cfg,clubs:ids,host:C.host(cup),medical:{plans:ids.map(id=>C.plan(cup,id))}});
+   ui.startGame('match',false,5,null,{...cup.cfg,resumePeriod:true,clubs:ids,host:C.host(cup),medical:{plans:ids.map(id=>C.plan(cup,id))}});
    Rink.broadcast.entrance(C.entrants(cup).length)
   }
  }
@@ -418,7 +416,7 @@ Rink.cupPanel=(()=>{
  }
  function updateRules(){
   if(!playing)return;
-  cup.cfg=o.config(s.rules);
+  cup.cfg=o.config(s.rules,true);
   if(cup.checkpoint)cup.checkpoint.cfg=cup.cfg;
   persist()
  }

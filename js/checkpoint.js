@@ -8,13 +8,13 @@ Rink.checkpoint=(()=>{
  }
  function decode(v){
   try{
-   const r=o.config(v.cfg),box=v.box;
+   const r=o.config(v.cfg,true),box=v.box;
    if(r.stage==='cup'&&(!v.time||!Number.isSafeInteger(v.otNumber)||v.otNumber<0||
     v.ot!==(v.otNumber>0)||v.ot&&(v.period!==r.periods||v.score[0]!==v.score[1])))return;
    if(v.clubs!=null&&!Rink.rosters?.valid(v.clubs))return;
    if(v.medical&&(!Rink.squad.validSave(v.clubs,v.medical)||
       v.box.calls.some(q=>v.medical.plans[q.t].out.some(e=>e.n===q.number))))return;
-   if(![3,5].includes(v.n)||v.n===3&&r.rulesetId!=='simple'||!Number.isFinite(v.time)||
+   if(![3,5].includes(v.n)||!Number.isFinite(v.time)||
     v.time<0||v.time>r.length*60||typeof v.ot!=='boolean'||(!v.ot&&!v.time)||
     !Number.isInteger(v.period)||v.period<1||v.period>r.periods||!Number.isInteger(v.index)||!Rink.faceoff.spots[v.index]||
     ![v.score,v.shots,v.saves,box.count,box.minutes,box.pp,box.shots].every(pair)||
@@ -41,7 +41,7 @@ Rink.checkpoint=(()=>{
  function snapshot(){
   const r=s.rules,index=s.medical?.choice?r.last.index:s.phase==='ready'?s.draw.index:0;
   return {uniform:Rink.kits.snapshot(s.uniform),clubs:s.clubs?.map(c=>c.id)??null,n:s.skaterCount,bench:Rink.bench.save(),medical:Rink.squad?.snapshot(),stamina:Rink.stamina?.save(),reactions:Rink.reactions.save(),index,time:s.time,score:s.score,shots:s.shots,saves:s.saves,stats:s.stats,
-   showUsed:!!r.showUsed,ot:s.ot,otNumber:r.otNumber,cfg:o.config(r),box:{...r.box,calls:r.box.calls.filter(q=>!q.wait)},period:r.period,
+   showUsed:!!r.showUsed,ot:s.ot,otNumber:r.otNumber,cfg:o.config(r,true),box:{...r.box,calls:r.box.calls.filter(q=>!q.wait)},period:r.period,
    matchLog:Rink.matchLog?.snapshot(),goals:r.goals,history:r.history.map(q=>({team:q.team,reason:q.reason,
     period:q.period,ot:q.ot,time:q.time,index:q.index,kind:q.kind,number:q.number,detail:q.detail}))};
  }
@@ -49,7 +49,7 @@ Rink.checkpoint=(()=>{
   try{Rink.storage.setItem(key,JSON.stringify(snapshot()));return true}catch{return false}
  }
  function restore(v,host=0){
-  ui.startGame('match',false,v.n,null,{...v.cfg,clubs:v.clubs??null,medical:v.medical,host,uniform:v.uniform});
+  ui.startGame('match',false,v.n,null,{...v.cfg,resumePeriod:true,clubs:v.clubs??null,medical:v.medical,host,uniform:v.uniform});
   for(const name of ['score','time','ot','shots','saves'])s[name]=v[name];
   for(const name of Object.keys(s.stats))if(pair(v.stats?.[name]))s.stats[name]=v.stats[name];
   Object.assign(s.rules,{showUsed:v.showUsed===true,otNumber:v.otNumber||Number(v.ot),period:v.period,box:v.box,goals:v.goals,history:v.history.filter(q=>q&&Object.hasOwn(o.reasons,q.reason))});

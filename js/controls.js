@@ -66,8 +66,8 @@ function press(code,mouse=false,stamp){
   else if(view.screen==='pace')ui.closePace();
   else if(view.screen==='graphics')ui.closeGraphics();
   else if(['dekeList','dekeLesson','dekeCard','dekeResult'].includes(view.screen))Rink.dekeSchool.back();
-  else if(['ruleSchool','ruleCall','ruleCompare'].includes(view.screen))Rink.ruleSchool.back();
-  else if(['rules','ruleGuide','ruleConfirm'].includes(view.screen))Rink.rulePanel.back();
+  else if(['ruleSchool','ruleCall','ruleReference'].includes(view.screen))Rink.ruleSchool.back();
+  else if(['rules','ruleGuide'].includes(view.screen))Rink.rulePanel.back();
   else if(['strategy','specialPlan'].includes(view.screen))ui.closePlan();
   else if(['drawMenu','drawReport'].includes(view.screen))Rink.drawPanel.back();
   else if(['school','lessonCard','report'].includes(view.screen))Rink.lessons.back();

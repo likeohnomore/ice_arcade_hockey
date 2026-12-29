@@ -112,9 +112,9 @@ Rink.cup=(()=>{
    !Array.isArray(c.field)||![16,32].includes(c.field.length)||!c.field.includes(c.user)||
    new Set(c.field).size!==c.field.length||!c.field.every(id=>clubs.has(id))||
    !['rookie','normal','pro'].includes(c.difficulty)||!Array.isArray(c.rounds)||c.rounds.length>Math.log2(c.field.length)||
-   c.cfg?.stage!=='cup'||!['khl','nhl','simple'].includes(c.cfg.rulesetId)||
+   c.cfg?.stage!=='cup'||!['standard','khl','nhl','simple'].includes(c.cfg.rulesetId)||
    !Rink.official.minutes.includes(c.cfg.length)||![1,3].includes(c.cfg.periods)||
-   c.cfg.periods===1&&c.cfg.rulesetId!=='simple')return false;
+   c.cfg.periods===1&&!['simple','standard'].includes(c.cfg.rulesetId))return false;
   if(!c.rounds.every((round,k)=>Array.isArray(round)&&round.length===c.field.length/2**(k+1)&&round.every(validResult)))return false;
   return !!(champion(c)||pair(c))
  }

@@ -17,7 +17,7 @@ Rink.scrum=(()=>{
   if(!lab||!lab.pending||lab.duel||!reactions.enabled())return;
   const q=lab.pending;lab.pending=null;
   const r=s.reactions;
-  if(s.rules.rulesetId!=='nhl'||s.skaterCount!==5||lab.next>r.time||lab.count>=2||r.time-q.at>8||s.time<.1||s.ot||
+  if(s.skaterCount!==5||lab.next>r.time||lab.count>=2||r.time-q.at>8||s.time<.1||s.ot||
    s.rules.award||!['out','cover','penalty','offside','high'].includes(stop.reason))return;
   const ids=q.t?[q.target,q.victim]:[q.victim,q.target];
   if(ids.some((n,t)=>!s.men.some(m=>m.number===n&&m.t===t&&!m.changing)))return;
@@ -82,7 +82,7 @@ Rink.scrum=(()=>{
  }
  // Упражнения начинаются с живого матча и используют тот же протокол остановки.
  function practice(mode){
-  Rink.ui.startGame('match',false,5,null,{clubs:null,rulesetId:'nhl',length:5,reactions:1,
+  Rink.ui.startGame('match',false,5,null,{clubs:null,length:5,reactions:1,
    discipline:mode==='refusal'?'careful':'medium'});
   init(mode);
   if(mode==='match')return;
