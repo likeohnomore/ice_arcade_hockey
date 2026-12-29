@@ -59,15 +59,25 @@ async function load(){
   ui.testMatch(5);s.uniform.host=0;s.phase='live';s.draw.done=true;s.tick++;s.age+=3;
   s.p.last=s.p.holder=s.user;s.p.x=0;s.p.y=g.opp(0);s.p.frozen=false;g.audio.sync()
  }
+ let detail='';
+ win.addEventListener('resize',()=>{if(v.screen==='play'){g.camera.resize();g.camera.render();ui.showHUD()}});
  function manual(){
-  size(960,540);c.device('keyboard');live();g.camera.render();ui.showHUD();
+  size(960,540);g.camera.resize();c.device('keyboard');live();g.camera.render();ui.showHUD();
   log.className='';log.textContent='Щёлкни по льду, передвинь мышь и нажми Esc. Состояние игры зафиксировано для проверки.';
   const report=()=>{
    const p=v.mouse;log.textContent='Захват · '+(d.pointerLockElement===v.can?'активен':'выключен')+'   Экран · '+v.screen+
-    '   Прицел · '+(p?Math.round(p.x)+' × '+Math.round(p.y):'свободно')+'   Кнопки · '+v.heldKeys.size
+    '   Прицел · '+(p?Math.round(p.x)+' × '+Math.round(p.y):'свободно')+'   Кнопки · '+v.heldKeys.size+detail
   };
   if(!win.qaWatching){
-   win.qaWatching=true;d.addEventListener('pointerlockchange',report);
+   win.qaWatching=true;
+   d.addEventListener('pointerlockchange',()=>{detail='';report()});
+   const request=v.can.requestPointerLock;
+   if(request)v.can.requestPointerLock=function(...args){
+    detail='';
+    const denied=e=>{detail=' · '+e.name+' · '+e.message;report()};
+    try{const p=request.apply(this,args);p?.catch(denied);return p}
+    catch(e){denied(e);throw e}
+   };else{detail=' · Браузер без Pointer Lock';report()}
    for(const name of ['mousemove','mouseup','keydown','mousedown'])win.addEventListener(name,report)
   }
  }
