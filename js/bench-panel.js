@@ -26,7 +26,7 @@ Rink.benchPanel=(()=>{
   if(origin)ui.pauseGame();else ui.resumeGame()
  }
  function command(ok){
-  if(!ok){show('Смена сейчас недоступна. Дождись продолжения игры.');return}
+  if(!ok){Rink.audio?.event('deny');show('Смена сейчас недоступна. Дождись продолжения игры.');return}
   ui.resumeGame()
  }
  function open(){

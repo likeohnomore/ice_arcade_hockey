@@ -671,7 +671,7 @@ function startGame(type,watch=false,skaters=3,practiceSpot=null,settings=null){
  }
  view.demonstrating=watch;view.demoFrame=0;
  $('again').setAttribute('aria-label',type==='shoulder'||type==='boards'||type==='crease'||type==='height'?'Следующий эпизод':type==='stop'?'Повторить серию':'Повторить упражнение');
- audio.unlock();view.currentType=type;view.screen='play';Rink.pad.resetMenu?.();clearInput();match.begin(type,false,skaters,practiceSpot,settings);view.showUntil=type==='match'?0:4.7;
+ Rink.audio?.transition('start');audio.unlock();view.currentType=type;view.screen='play';Rink.pad.resetMenu?.();clearInput();match.begin(type,false,skaters,practiceSpot,settings);view.showUntil=type==='match'?0:4.7;
  $('shade').hidden=$('home').hidden=true;$('hud').hidden=false;$('pad').hidden=!view.touch||view.demonstrating;view.lastUi='';lens.updateCam(1);showHUD()
 }
 
@@ -716,9 +716,7 @@ function practices(){
 
 function toggleSound(){
  view.muted=!view.muted;
- $('sound').setAttribute('aria-pressed',String(!view.muted));
- write($('soundLabel'),view.muted?'Звук выключен':'Звук включён');
- if(view.muted)audio.quiet();else{audio.unlock();playSound('pass')}
+ audio.mute()
 }
 function help(fromPause=false){Rink.design.guide(fromPause)}
 function mobileHelp(fromPause=false,category=0){
@@ -771,7 +769,7 @@ function pauseGame(){
  if(Rink.broadcast?.active){Rink.broadcast.suspend();return}
  if(Rink.replay?.active){Rink.replay.resetPad();Rink.replay.pause(true);return}
  if(Rink.post.focus)return Rink.post.finish();
- if(view.screen==='play')Rink.design.resetPause();
+ if(view.screen==='play'){Rink.audio?.transition('pause');Rink.design.resetPause()}
  Rink.motion.reset();
  if(state.medical?.choice)return;
  audio.quiet();if(!view.demonstrating)clearInput();view.screen='pause';$('pad').hidden=true;
@@ -808,10 +806,10 @@ function pauseGame(){
   ...(state.mode==='match'&&!view.demonstrating?[['Тактика · '+plans[state.profilesAI[0]][0],()=>teamMenu(true),'pausePlan']]:[]),
   ...(state.mode==='match'?[]:[['К упражнениям',()=>{lobby();practices()}],['Играть 5×5',()=>startGame('match',false,5)],['Играть 3×3',()=>startGame('match')]]),
   ...(state.rules?[[ 'Почему свисток?',()=>Rink.ruleSchool.last(),'whyCall' ],[ 'Правила · '+Rink.official.profiles[state.rules.rulesetId],()=>Rink.rulePanel.open(true),'pausedRules' ]]:[]),
-  ['Управление',()=>help(true)],[$('soundLabel').textContent,()=>{toggleSound();pauseGame()}],...(cup?[]:[['В главное меню',lobby,'muted']])])
+  ['Управление',()=>help(true)],['Звук',()=>audio.open(),'pauseAudio'],...(cup?[]:[['В главное меню',lobby,'muted']])])
 }
 
-function resumeGame(){if(state.medical?.choice)return;Rink.pad.resetMenu?.();audio.unlock();if(!view.demonstrating)clearInput();view.screen='play';$('shade').hidden=true;$('pad').hidden=!view.touch||view.demonstrating;showHUD()}
+function resumeGame(){if(state.medical?.choice)return;Rink.audio?.transition('resume');Rink.pad.resetMenu?.();audio.unlock();if(!view.demonstrating)clearInput();view.screen='play';$('shade').hidden=true;$('pad').hidden=!view.touch||view.demonstrating;showHUD()}
 hooks.finish=()=>{
  if(state.aiOnly){match.begin('match',true);
  state.uniform=Rink.kits.resolve(Rink.rosterPanel.selected());return}
@@ -840,13 +838,14 @@ hooks.finish=()=>{
  const review=Rink.review.capture();
  const showResult=()=>{if(!review){view.screen='end';panels('Матч завершён',table+smart,[['Реванш',()=>startGame('match',false,state.skaterCount,null,{...state.rules,uniform:Rink.kits.snapshot(state.uniform),clubs:state.clubs?.map(c=>c.id)??null}),'hot'],['В главное меню',lobby]]);return}
    Rink.design.result(review,table+smart,()=>startGame('match',false,state.skaterCount,null,{...state.rules,uniform:Rink.kits.snapshot(state.uniform),clubs:state.clubs?.map(c=>c.id)??null}),lobby)};
- Rink.post.final(showResult)
+ const won=state.score[0]>state.score[1];
+ Rink.post.final(()=>{showResult();Rink.audio.event(won?'win':'loss')})
 };
 $('skipStop').onclick=()=>Rink.post.skip();
 $('playFive').onclick=()=>startGame('match',false,5);
 $('play').onclick=()=>startGame('match');$('practice').onclick=practices;
 $('benchB').onclick=()=>{if(view.screen==='play'&&!view.demonstrating)Rink.benchPanel.open()};
-$('help').onclick=()=>help();$('sound').onclick=toggleSound;$('pause').onclick=pauseGame;
+$('help').onclick=()=>help();$('sound').onclick=()=>audio.open();$('pause').onclick=pauseGame;
 function redo(){
  if(view.screen!=='play')return;
  if(state.contactLab)return Rink.scrumPanel.start(state.contactLab.mode);

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Лёд — Аркадный хоккей · Предрелизная альфа · Rev 06.09</title>
+<title>Лёд — Аркадный хоккей · Бета · Rev 06.10</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Лёд">
@@ -12,7 +12,7 @@
 <meta name="description" content="Аркадный хоккей 5 на 5 и 3 на 3. Выбери команды из 32 клубов, изучи составы и выходи на лёд.">
 <meta name="theme-color" content="#06162d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23071730'/%3E%3Cg transform='translate(12 4) skewX(-12)'%3E%3Cpath fill='%23ff4838' d='M3 0h7v6H3zM14 0h7v6h-7z'/%3E%3Cpath fill='%23effcff' d='M0 9h23v6H8v3h12v5H8v3h15v6H0z'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="version" content="Rev 06.09">
+<meta name="version" content="Rev 06.10">
 <link href="css/rink.css" rel="stylesheet">
 <link href="css/lens.css" rel="stylesheet">
 <link href="css/kits.css" rel="stylesheet">
@@ -21,6 +21,7 @@
 <link href="css/menu.css" rel="stylesheet">
 <link href="css/replay.css" rel="stylesheet">
 <link href="css/broadcast.css" rel="stylesheet">
+<link href="css/sound.css" rel="stylesheet">
 </head>
 <body>
 <canvas id="rink" aria-label="Хоккейная площадка"></canvas>
@@ -46,7 +47,7 @@
    <use href="#dots" fill="#ff4939"/>
   </g>
  </svg>
-</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">АЛЬФА   /   REV 06.09</small></div></header>
+</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">БЕТА   /   REV 06.10</small></div></header>
  <nav aria-label="Главное меню">
   <button data-front="playA" aria-pressed="true">Игра</button>
   <button data-front="settingsA" aria-pressed="false">Параметры</button>
@@ -89,7 +90,7 @@
   <div class="levelsA"><button id="rookie">Новичок</button><button id="normal">Обычный</button><button id="pro">Профи</button></div>
   <p id="levelTip"></p>
   <div class="subA">Изображение и звук</div>
-  <div class="levelsA"><button id="cameraButton">Камера</button><button id="graphics">Графика</button><button id="sound" aria-pressed="true"><span id="soundLabel">Звук включён</span></button></div>
+  <div class="levelsA"><button id="cameraButton">Камера</button><button id="graphics">Графика</button><button id="sound" aria-haspopup="dialog" aria-controls="mixPanel"><span id="soundLabel">Звук</span></button></div>
   <div class="returnC"><button id="playBackC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 12H4l7-7m-7 7 7 7"/></svg>Назад</button><button id="install" hidden>Установить игру</button><button id="transfer" hidden>Сохранения</button></div>
  </div>
  <div id="device" hidden></div>
@@ -235,7 +236,6 @@
 <script src="js/renderer.js"></script>
 <script src="js/actors.js"></script>
 <script src="js/camera.js"></script>
-<script src="js/audio.js"></script>
 <script src="js/bindings.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/shell.js"></script>
@@ -267,6 +267,39 @@
 <script src="js/cup-entrance.js"></script>
 <script src="js/cup-victory.js"></script>
 <script src="js/broadcast.js"></script>
+<div id="mixVeil" hidden></div>
+<aside role="dialog" aria-modal="true" id="mixPanel" aria-label="Настройки звука" hidden>
+ <div class="mxHead">
+  <div class="mxTitle"><small><i></i>ЛЁД &nbsp; / &nbsp; ПАРАМЕТРЫ</small><h2>ЗВУК</h2></div>
+  <button id="mxAudio" aria-label="Включить звук"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mxLoud" d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/><path class="mxSilent" d="M16 10l5 5m-5 0 5-5"/></svg><span>Включить</span></button>
+  <button id="mxFold" aria-label="Закрыть настройки звука" title="Закрыть"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"><path d="M5 8l7 7 7-7"/></svg></button>
+ </div>
+ <div class="mxWrap">
+  <div id="mxFaders">
+   <label for="mxB">
+    <span class="mxIcon" aria-hidden="true"><span class="mxBars"><i></i><i></i><i></i><i></i><i></i></span></span>
+    <span><b>Фон</b><small>ТВ-микс · Гитара и трибуны</small></span>
+    <output id="mxBV" for="mxB">100%</output>
+    <input type="range" id="mxB" min="0" max="100" step="1" value="100" aria-label="Громкость фона">
+   </label>
+   <label for="mxU">
+    <span class="mxIcon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l13 5-6 2-2 6zM4 4l1.5 1.5M9 2v2M2 9h2M4 14l1.5-1.5M14 4l-1.5 1.5"/></svg></span>
+    <span><b>Кнопки</b><small>Минимал · Мягкий щелчок</small></span>
+    <output id="mxUV" for="mxU">100%</output>
+    <input type="range" id="mxU" min="0" max="100" step="1" value="100" aria-label="Громкость кнопок">
+   </label>
+   <label for="mxA">
+    <span class="mxIcon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="9" rx="9" ry="4"/><path d="M3 9v6a9 4 0 0 0 18 0V9M8 16v2m4-2v3m4-3v2"/></svg></span>
+    <span><b>Арена</b><small>Матч, повторы и шоу</small></span>
+    <output id="mxAV" for="mxA">100%</output>
+    <input type="range" id="mxA" min="0" max="100" step="1" value="100" aria-label="Громкость матча и шоу">
+   </label>
+  </div>
+  <div id="mxInfo" role="status"></div>
+ </div>
+</aside>
+<script src="js/sound-data.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

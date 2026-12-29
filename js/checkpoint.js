@@ -70,7 +70,7 @@ Rink.checkpoint=(()=>{
   if(s.rules?.stage==='cup')return [];
   if(!s.rules||s.contactLab||s.benchPractice||s.penaltyPractice||s.penaltyShot||s.rules.box.pending.length||!['live','ready'].includes(s.phase))return [];
   return [[read()?'Обновить сохранение':'Сохранить матч',function(){
-   this.textContent=save()?'Сохранено · продолжить из меню':'Браузер запретил сохранение'
+   const ok=save();this.textContent=ok?'Сохранено · продолжить из меню':'Браузер запретил сохранение';Rink.audio?.event(ok?'save':'deny')
   },'saveMatch','Один слот на этом устройстве. После загрузки начнём с вбрасывания'+(s.phase==='live'?' в центре.':'.')]]
  }
  function loadOption(v=read()){

@@ -81,7 +81,7 @@ function stop(g,part){
  p.chip=null;p.shot=false;p.target=null;p.route=null;p.flight=0;p.trail.length=0;
  p.rebound=0;keys.queue=0;keys.followUp=0;keys.queuedAim=null;
  g.glove=.25;g.dive=high?.09:.32;g.slide=Math.sign(offset);g.tx=g.x;g.ty=g.y;
- playSound('save');
+ playSound(catchable?'glove':'save');
  if(catchable){
   keys.crease=null;g.mode='hold';g.poke=0;g.hold=state.mode==='match'?.68:.85;
   state.stats.catches[g.t]++;p.frozen=g;g.coveredShot=!!onGoal;

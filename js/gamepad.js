@@ -277,7 +277,7 @@ const padMenu=(()=>{
   const next=target(root,el,dx,dy);
   if(readMore(root,el,next,dy))return;
   if(dy)previousY=next;
-  if(next!==el)show(next)
+  if(next!==el){Rink.audio?.nav();show(next)}
  }
  function poll(b,x,y,press,now){
   const root=rootFor();
@@ -303,7 +303,7 @@ const padMenu=(()=>{
   const tab=press(4)?-1:press(5)?1:0;
   if(back||confirm||tab){
    if(dir)block();
-   if(back)activate(root,el,()=>menuBack(root,view.screen==='lens'),true);
+   if(back){Rink.audio?.back();activate(root,el,()=>menuBack(root,view.screen==='lens'),true)}
    else if(tab)switchTab(root,tab);
    else if(usable(el,root))activate(root,el,()=>el.click(),el.matches('.backC:not(.benchBtn),#camDone,#camClose,#playBackC'));
    return
@@ -415,6 +415,7 @@ function poll(now){
    p.buttons[6]?.value||(b[6]?1:0),p.buttons[7]?.value||(b[7]?1:0),now);
   return
  }
+ if(previous.length&&Rink.audio.pad(b,press,lx,ly,now))return;
  if(view.device==='pad'){
   if(view.screen==='scrum'&&Rink.scrumPanel.pad(press))return;
   if(view.screen!=='play'){

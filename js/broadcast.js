@@ -240,5 +240,5 @@ Rink.broadcast=(()=>{
  skipB.onclick=()=>close();resumeB.onclick=resume;
  return {enabled,stop,dismiss,preview,entrance,celebrate,jump,get canJump(){return canJump()},set,setLights,setDance,frame,suspend,skip,names,
   get lights(){return lights},get dance(){return dance},get duration(){return show?.duration},
-  get active(){return !!show},get kind(){return show?.kind},get mode(){return mode}}
+  get current(){return show},get active(){return !!show},get kind(){return show?.kind},get mode(){return mode}}
 })();

@@ -29,7 +29,7 @@ function wall(s,r,e,quiet=false){
   contacts.loose(s);s.deflected=true;s.shot=false;
   if(state.bank?.stage==='out')state.bank.stage='back';
   if(k>30)contacts.note(glass?'glass':'board',before);
-  if(k>115)playSound('wall');
+  if(k>115)playSound(glass?'glass':'wall');
   if(k>480)impact(.38);
   return
  }

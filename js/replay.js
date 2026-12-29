@@ -384,6 +384,6 @@ Rink.replay=(()=>{
   c.restore()
  }
  return {open,finish,frame,reveal,wipeAt,pause,change,jump,key,pad,highlight,
-  resetPad,get transitioning(){return !!cut},
+  resetPad,get seconds(){return clip?remaining():0},get exiting(){return !!cut?.out},get transitioning(){return !!cut},
   get active(){return !!clip},get paused(){return paused},get angle(){return angles[index]},get tick(){return at}}
 })();

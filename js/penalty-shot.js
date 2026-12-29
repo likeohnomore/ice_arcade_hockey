@@ -24,7 +24,7 @@ Rink.penaltyShot=(()=>{
   const q=s.penaltyShot,{u,g,t}=q,d=dir(t),p=s.p;
   s.tick++;s.age+=dt;s.kick*=.86;
   if((q.wait-=dt)>0)return;
-  if(!q.started){q.started=true;Rink.playSound('whistle')}
+  if(!q.started){q.started=true;Rink.playSound('start')}
   const cpu=t===1||s.aiOnly;
   const along=(u.y-Rink.M)*d;
   const lateral=cpu?Math.sin(along*.013+q.u.number)*.21:k.x;

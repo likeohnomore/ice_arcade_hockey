@@ -108,7 +108,7 @@ Rink.flight=(()=>{
   if(p.last&&p.vy*dir(p.last.t)<=0)p.shot=false;
   Rink.contacts.note('bar',before);
   record('bar',{x:p.x,y:p.y,z:p.z,attempt:p.attempt});
-  Rink.feedback('Перекладина');Rink.accent('ПЕРЕКЛАДИНА',.7);Rink.impact(1.2);Rink.playSound('post');
+  Rink.feedback('Перекладина');Rink.accent('ПЕРЕКЛАДИНА',.7);Rink.impact(1.2);Rink.playSound('bar');
   const rest=part*(1-t);
   p.x+=p.vx*rest;p.y+=p.vy*rest;p.z+=p.vz*rest;
   return true

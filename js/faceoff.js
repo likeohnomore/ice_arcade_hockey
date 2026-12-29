@@ -102,7 +102,7 @@ Rink.faceoff=(()=>{
  function drop(){
   const q=s.draw,p=s.p;
   s.phase='live';q.released=true;q.at=s.age;
-  Rink.playSound('whistle');
+  Rink.playSound('drop');
   const bot=s.aiOnly;
   const cmd=bot?q.rival:q.accepted;
   const team=bot?(s.serial+Math.floor(s.age*1.72))%2:cmd?0:1;

@@ -177,7 +177,7 @@ function move(s,x,y,fast,focus,brake=false){
  s.pushLeg=sin(s.step)<0?-1:1;
  if(s.pushLeg!==oldLeg&&moving&&v>119){
   if(v>211)spray(s,2);
-  if(s===state.user)playSound('edge')
+  if(s===state.user)playSound('edge');else if(state.aiOnly&&v>150&&Rink.view?.screen==='home')Rink.audio?.ice?.('edge')
  }
  const loaded=s===state.user&&keys.held&&state.p.holder===s;
  const load=loaded?Rink.actions.shotPower():0;

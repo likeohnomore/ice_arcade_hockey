@@ -136,7 +136,7 @@ Rink.cupPanel=(()=>{
   function submit(){
    if(cup.checkpoint||!Q.valid(c,a))return;
    cup.squads={...cup.squads,[c.id]:Q.copy(a)};
-   persist();hub(stats,true)
+   const storedOk=persist();hub(stats,true);Rink.audio?.event(storedOk?'save':'deny')
   }
   function page(k,focus=k){
    const team=Q.team(c,a),slots=a.numbers.slice(k*5,k*5+5).map(n=>map.get(n));
@@ -435,7 +435,7 @@ Rink.cupPanel=(()=>{
   cup=C.advance(cup,s.clubs.map(c=>c.id),s.score,s.rules.otNumber,s.medical);
   lastReview=Rink.review.capture();
   leave();persist();
-  Rink.post.final(()=>{if(lastReview)Rink.design.result(lastReview,stats,null,()=>hub(stats));else hub(stats)},playedSize)
+  const won=s.score[0]>s.score[1];Rink.post.final(()=>{if(lastReview)Rink.design.result(lastReview,stats,null,()=>hub(stats));else hub(stats);Rink.audio?.event(won?'win':'loss')},playedSize)
  }
  load();refresh();
  $('cup').onclick=open;
