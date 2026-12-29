@@ -61,14 +61,15 @@ Rink.mouseLock=(()=>{
   if(locked)return {x,y};
   const point={x:e.clientX,y:e.clientY};
   if(!supported||!playable()||e.isTrusted===false||pending||leaving||document.pointerLockElement||
-    e.button===1||declined||Rink.post.active||s.phase==='goal'||s.phase==='whistle')return point;
+    (e.button===1&&!bind.assigned('pc','Mouse1'))||declined||Rink.post.active||s.phase==='goal'||s.phase==='whistle')return point;
   position(point.x,point.y);pending=true;cancelled=false;
   try{can.requestPointerLock()?.catch(fail)}catch{fail()}
   return point
  }
  function move(e){
   if(!locked||!owns()||!playable())return;
-  return position(x+(e.movementX||0),y+(e.movementY||0))
+  const scale=(bind.mouseSpeed??100)/100;
+  return position(x+(e.movementX||0)*scale,y+(e.movementY||0)*scale)
  }
  // В режиме захвата браузер адресует нажатия холсту даже над кнопкой паузы.
  function hud(e){

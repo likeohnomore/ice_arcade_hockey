@@ -77,9 +77,9 @@ Rink.design=(()=>{
   paint();focus(row.querySelector('button'))
  }
  function guide(paused,device=view.touch?'touch':view.device==='pad'?'pad':'pc',category=0){
-  const bind=Rink.bind,devices=['touch','pc','pad'],mobile=device==='touch';
+  const bind=Rink.bind,devices=['touch','pc','mouse','pad'],mobile=device==='touch',mouse=device==='mouse',profile=mouse?'pc':device;
   const info=(action,text)=>mobile?text:bind.hint(action,device);
-  const casual=mobile||bind.selected(device)==='casual';
+  const casual=mobile||bind.selected(profile)==='casual';
   const format=paused&&state.mode==='match'&&state.skaterCount===3?'В 3×3 вместо вратаря выйдет четвёртый полевой.':'Выбери звено, игрока или вратаря.';
   function topics(){
    const shot=info('shoot','Бросок'),contact=info('hit','Силовой'),drawKey=info('drawPass','Пас');
@@ -110,25 +110,13 @@ Rink.design=(()=>{
   ]}
   view.screen='guideA';$('home').hidden=true;
   exit=paused?ui.pauseGame:ui.lobby;
-  const options=mobile?[['Настроить кнопки',()=>ui.mobileHelp(paused,category)]]:[['Настроить кнопки',()=>bind.show(paused,device,category)]];
-  const aid=mobile||casual?'<button id="gestureC" aria-expanded="false">Помощь и жесты ⌄</button><div id="helpersC" hidden>'+
+  const options=mouse?[]:mobile?[['Настроить кнопки',()=>ui.mobileHelp(paused,category)]]:[['Настроить кнопки',()=>bind.show(paused,device,category)]];
+  const aid=!mouse&&(mobile||casual)?'<button id="gestureC" aria-expanded="false">Помощь и жесты ⌄</button><div id="helpersC" hidden>'+
    (mobile?'<button id="assistC"></button>':'')+'<button id="looseC"></button></div>':'';
-  const capture=device==='pc'?'<div class="mouseD"><button id="lockD"></button><p id="lockTipD"></p></div>':'';
-  ui.panels('Управление',tabs('Устройство',['Телефон','Клавиатура','Геймпад'],devices.indexOf(device))+
-    '<div class="subA">'+(casual?'Казуал':bind.selected(device)==='standard'?'Стандарт':'Моя схема')+'</div>'+
-    tabs('Ситуация',['С шайбой','Без шайбы','Вбрасывание','Общее','У ворот'],category)+'<div id="commandsA"></div>'+capture+aid,
+  ui.panels('Управление',tabs('Устройство',['Телефон','Клавиатура','Мышь','Геймпад'],devices.indexOf(device))+
+    '<div class="subA">'+(casual?'Казуал':bind.selected(profile)==='standard'?'Стандарт':'Моя схема')+'</div>'+
+    (mouse?Rink.mouseMenu.settings:'')+tabs('Ситуация',['С шайбой','Без шайбы','Вбрасывание','Общее','У ворот'],category)+(mouse?Rink.mouseMenu.commands:'<div id="commandsA"></div>')+aid,
    [...options.map(([txt,fn])=>[txt,()=>{exit=null;fn()},'hot']),['Назад',()=>back()]],'Лёд   /   Подсказки');
-  if(capture){
-   const b=$('lockD'),tip=$('lockTipD'),ok=Rink.mouseLock.supported;
-   const show=(saved=true)=>{
-    const on=ok&&bind.mouseLock;
-    b.disabled=!ok;b.setAttribute('aria-pressed',String(on));
-    b.textContent='Захват мыши · '+(ok?(on?'Вкл':'Выкл'):'Недоступен');
-    tip.textContent=(!ok?'В этом браузере курсор свободен.':on?'Щёлкни по льду для захвата. Esc освобождает курсор и ставит игру на паузу.':'Курсор может выходить за границы игры.')+(saved?'':' Выбор действует до закрытия страницы.')
-   };
-   b.onclick=()=>{show(bind.setMouseLock(!bind.mouseLock));Rink.mouseLock.sync()};
-   show()
-  }
   if(aid){
    const paint=()=>{
     if(mobile)$('assistC').textContent='Помощь в защите · '+(bind.mobileAssist?'Вкл':'Выкл');
@@ -144,8 +132,10 @@ Rink.design=(()=>{
    paint()
   }
   const rows=$('panel').querySelectorAll('.tabsA');
+  const mouseDraw=mouse&&Rink.mouseMenu.mount();
   const draw=i=>{
    category=i;
+   if(mouse)return mouseDraw(i);
    $('commandsA').innerHTML=topics()[i].map(([title,key,detail])=>{
     const missing=!key||key==='Не назначено';
     return `<div><b>${title}</b><kbd${missing?' class="missingKey"':''}>${key||'Не назначено'}</kbd><p>${missing?'Открой «Настроить кнопки» и выбери свободную кнопку.':detail}</p></div>`
