@@ -20,7 +20,7 @@ if(process.argv[2]){
   fs.writeFileSync(path.join(dir,name),fs.readFileSync(path.join(root,name),'utf8').replaceAll('\r\n','\n'));
  const hash=require('node:crypto').createHash('sha256').update(html).update(read('manifest.webmanifest')).update(read('sw.js'));
  for(const name of fs.readdirSync(path.join(root,'icons')).sort())hash.update(fs.readFileSync(path.join(root,'icons',name)));
- fs.writeFileSync(path.join(dir,'sw.js'),read('sw.js').replace('07.02d-1',hash.digest('hex').slice(0,16))+'\n');
+ fs.writeFileSync(path.join(dir,'sw.js'),read('sw.js').replace('07.02d-2',hash.digest('hex').slice(0,16))+'\n');
  fs.writeFileSync(path.join(dir,'index.html'),html+'\n');
  // Публичная бета содержит только игру и её ресурсы. Старые лаборатории
  // по-прежнему можно собрать локально при помощи --labs.

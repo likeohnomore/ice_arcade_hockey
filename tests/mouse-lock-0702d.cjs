@@ -32,6 +32,14 @@ assert(lock.consumeEscape({preventDefault(){}}));
 now+=500;v.screen='play';capture();lock.consumeEscape({preventDefault(){}});assert.equal(paused,2);
 v.screen='play';lock.down(click);lock.release();grant();assert(!lock.active);assert.equal(paused,2);
 capture();changes.blur();assert(!lock.active);
-can.requestPointerLock=()=>{throw new Error('Unsupported')};
+const request=can.requestPointerLock;
+let denied=0;
+can.requestPointerLock=()=>{denied++;throw new Error('Unsupported')};
 assert.deepEqual(lock.down(click),{x:240,y:120});assert(!lock.active);assert(!mouseHintD.hidden);
-console.log('OK · Pointer Lock ·',requests,'requests,',exits,'explicit releases,',paused,'Escape pauses')
+now+=6000;lock.down(click);assert.equal(denied,1);
+can.requestPointerLock=request;
+g.ui.pauseGame();v.screen='play';capture();lock.release();
+lock.down(click);changes.pointerlockerror();const before=requests;
+now+=6000;lock.down(click);assert.equal(requests,before);
+lock.release();capture();lock.release();
+console.log('OK · Pointer Lock ·',requests,'requests,',exits,'explicit releases,',paused,'pauses including 2 Escapes')
