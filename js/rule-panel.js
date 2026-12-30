@@ -78,9 +78,6 @@ Rink.rulePanel=(()=>{
   const discipline='<div class="fairPlay"><div class="ruleTitle">Дисциплина ИИ · обе команды</div>'+
    row('discipline',Object.entries(optionsAI).map(([id,c])=>[id,c.label]),'Дисциплина ИИ','playStyle')+
    '<div class="ruleSub">'+optionsAI[r.discipline].note+'</div>'+
-   '<div class="ruleTitle">Ответы ИИ на грубость</div>'+
-   row('reactions',[[0,'Выкл'],[1,'Вкл']],'Реакции ИИ')+
-   '<div class="ruleSub">Шкалы напряжения работают всегда. Включи реакции, чтобы ИИ учитывал грубость соперника. Драки доступны только в тренировке.</div>'+
    '</div>';
   const main=fromPause?'':'<div class="ruleTitle">Сложность</div>'+
    row('level',Object.entries(ui.levels),'Сложность','playStyle')+
@@ -94,15 +91,15 @@ Rink.rulePanel=(()=>{
     [fromPause?'Готово':'Сохранить',()=>{
 
      if(fromPause){
-      const {helpLevel,discipline,reactions}=draft;
-      if(reactions!==s.rules.reactions||s.rules.discipline!==discipline)Rink.reactions.clear(!reactions&&!s.clubs);
+      const {helpLevel,discipline}=draft;
       if(s.rules.discipline!==discipline){
+       Rink.reactions.clear(!s.contactLab&&!s.clubs);
        for(const m of s.men)m.challenge=null;
        Rink.record('disciplineChanged',{from:s.rules.discipline,to:discipline})
       }
-      Object.assign(s.rules,{helpLevel,discipline,reactions,enabledFeatures:draft.enabledFeatures});
+      Object.assign(s.rules,{helpLevel,discipline});
       if(s.rules.stage==='cup')Rink.cupPanel.updateRules();
-      else if(!s.contactLab)persist({...saved,helpLevel,discipline,reactions})
+      else if(!s.contactLab)persist({...saved,helpLevel,discipline})
      }else{ui.setPace(pace);ui.setLevel(level);persist(draft)}
      back()
     },'hot'],
@@ -243,7 +240,7 @@ Rink.rulePanel=(()=>{
   if(!r)return '';
   const row=(label,text)=>'<div class="matchStat"><span>'+label+'</span><b>'+text+'</b></div>';
   let prev=[0,0],out=row('Дисциплина ИИ',Rink.discipline.profiles[r.discipline].label);
-  if(r.reactions||s.stats.responses.some(Boolean))out+=row('Ответы ИИ',s.stats.responses.join(' — '));
+  if(s.contactLab&&r.reactions)out+=row('Ответы ИИ',s.stats.responses.join(' — '));
   r.goals.forEach((g,i)=>{out+=row((i+1)+'-й период',g.map((n,t)=>n-prev[t]).join(' — '));prev=g});
   if(s.ot)out+=row('Овертайм'+(r.otNumber>1?' '+r.otNumber:''),s.score.map((n,t)=>n-prev[t]).join(' — '));
   for(const id of ['offside','icing','cover']){

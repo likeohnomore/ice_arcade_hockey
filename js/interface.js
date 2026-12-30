@@ -97,7 +97,7 @@ Rink.interface=(()=>{
     '<span class="heatTrack" style="--level:'+v+'%"><span></span></span>'+
     '<p>'+event+leader+'</p></div>'
   });
-  return '<div class="temperature"><div class="tensionTitle">Напряжение <span>Ответы ИИ · '+(s.rules.reactions?s.stats.responses.join(' — '):'выкл.')+'</span></div>'+
+  return '<div class="temperature"><div class="tensionTitle">Напряжение</div>'+
    '<div class="heatTeams">'+details.join('')+'</div><small>Шкала показывает максимум у одного игрока. Напряжение растёт от грубости соперника и спадает по ходу игры.</small></div>'
  }
  function stats(rows){

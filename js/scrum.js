@@ -82,9 +82,12 @@ Rink.scrum=(()=>{
  }
  // Упражнения начинаются с живого матча и используют тот же протокол остановки.
  function practice(mode){
-  Rink.ui.startGame('match',false,5,null,{clubs:null,length:5,reactions:1,
+  Rink.ui.startGame('match',false,5,null,{clubs:null,length:5,
    discipline:mode==='refusal'?'careful':'medium'});
   init(mode);
+  // Ответы включаются только при явном запуске упражнения.
+  s.rules.reactions=1;
+  s.rules.enabledFeatures.push('reactions');
   if(mode==='match')return;
   s.phase='live';s.draw.done=true;s.tick++;official.before();
   const a=s.user,b=s.lines[1].all[0];
