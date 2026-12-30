@@ -8,16 +8,38 @@
 <h1>Лёд · Автономный запуск</h1>
 <p>Стенд проверяет файлы установленной копии и запускает матч из кэша с запретом сетевых запросов внутри игры. Сохранения и настройки на устройстве остаются без изменений.</p>
 <button id="run">Проверить копию</button>
+<button id="info">Состояние загрузки</button>
 <div id="log" role="status"></div><div id="box"></div>
 <script>
 'use strict';
 const run=document.getElementById('run'),log=document.getElementById('log'),box=document.getElementById('box');
 const check=(value,why)=>{if(!value)throw Error(why)};
 const write=line=>log.textContent+=line+'\n';
-navigator.serviceWorker?.addEventListener('message',e=>{
+const base=new URL('./',location.href),prefix='led-hockey:'+base.href+':';
+function issue(e){
  const d=e.data;
  if(d?.type==='CACHE_ISSUE')write((d.retry?'Повторная загрузка':'Сбой')+' · '+d.path+' · '+d.reason)
-});
+}
+navigator.serviceWorker?.addEventListener('message',issue);
+if(typeof BroadcastChannel!=='undefined'){
+ const chan=new BroadcastChannel(prefix+'qa');chan.onmessage=issue
+}
+document.getElementById('info').onclick=async()=>{
+ try{
+  const reg=await navigator.serviceWorker.getRegistration(base.href);
+  const states=['installing','waiting','active'].filter(x=>reg?.[x]).map(x=>reg[x].state);
+  write('Состояние · '+(states.join(', ')||'нет регистрации'));
+  const keys=(await caches.keys()).filter(k=>k.startsWith(prefix));
+  for(const key of keys){
+   const files=await (await caches.open(key)).keys();
+   write(key.slice(prefix.length)+' · '+files.length+' файлов')
+  }
+  if(navigator.storage?.estimate){
+   const {usage,quota}=await navigator.storage.estimate();
+   if(quota)write('Доступно сайту около '+Math.floor((quota-usage)/1048576)+' МБ')
+  }
+ }catch(err){write(err.name+' · '+err.message)}
+};
 function verify(worker){
  return new Promise((resolve,reject)=>{
   const {port1,port2}=new MessageChannel();
@@ -29,7 +51,6 @@ function verify(worker){
 run.onclick=async()=>{
  log.textContent='';log.className='';box.replaceChildren();run.disabled=true;
  try{
-  const base=new URL('./',location.href);
   const reg=await navigator.serviceWorker?.getRegistration(base.href);
   check(reg?.active&&reg.scope===base.href,'Открой игру онлайн и дождись готовности в разделе «Параметры → Установка».');
   write('Проверяем файлы…');
