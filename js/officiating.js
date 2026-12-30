@@ -14,7 +14,7 @@ Rink.official=(()=>{
   const length=minutes.includes(v.length)?v.length:2;
   const helpLevel=[0,1,2].includes(v.helpLevel)?v.helpLevel:1;
   return {rulesetId,discipline,reactions:v.reactions===1?1:0,length,periods:resume&&v.periods===1?1:3,helpLevel,clockScale:20/length,
-   season:'2026/27',revision:'07.02g.1',stage:v.stage==='cup'?'cup':'match',hybrid:true,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot','substitutions',...(v.reactions===1?['reactions']:[])]}
+   season:'2026/27',revision:'07.03',stage:v.stage==='cup'?'cup':'match',hybrid:true,enabledFeatures:['offside','icing','cover','height','out','high','penalties','penaltyShot','substitutions',...(v.reactions===1?['reactions']:[])]}
  }
  function init(settings){
   s.rules=null;

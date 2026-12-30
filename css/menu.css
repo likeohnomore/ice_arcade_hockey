@@ -1396,3 +1396,22 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
 #shade #panel.panel .note .saveWarningE{padding:10px 12px;border-radius:9px;border-left:3px solid #ed8e79;line-height:1.35}
 #shade #panel.panel .note .oldSlotE b{color:#ffb48e}
 #shade #panel.panel .note .backupE{color:#91f5e1;border-top:1px solid #69c4c042;padding-top:.45em;line-height:1.35}
+
+/* Rev 07.03. Состояние локальной копии и управление установкой. */
+#shade #panel[data-screen="install"] .note{display:block;color:#d0e0ef;font-size:clamp(13px,1.9vh,16px);text-align:left}
+#offlineStatus{--light:#ffc370;display:flex;gap:12px;padding:14px;align-items:flex-start;border-radius:12px;border:1px solid #335674;background:#0a2035;line-height:1.35}
+#offlineStatus[data-state="ready"]{--light:#6fe5c4}
+#offlineStatus[data-state="update"]{--light:#86cdff}
+#offlineStatus[data-state="error"]{--light:#ffb59e}
+#offlineStatus:before{content:"";flex:none;width:9px;height:9px;background:var(--light);border-radius:50%;box-shadow:0 0 0 4px #ffffff0f;margin:6px 1px 0}
+#offlineTitle{display:block;color:var(--light);font-weight:800;font-size:1.08em;margin-bottom:3px}
+#panel .appHint,#panel #appNote{margin:10px 2px 0;line-height:1.4}
+#panel #appNote{color:#ffdc9e}
+#panel #appNote:empty,#shade #panel[data-screen="install"] [hidden]{display:none!important}
+#shade #panel[data-screen="install"] .list{grid-template-columns:1fr}
+#shade #panel[data-screen="install"] .btn{min-height:44px}
+@media(max-height:460px){
+ #offlineStatus{padding:9px 11px}
+ #shade #panel[data-screen="install"] .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #shade #panel[data-screen="install"] .list button{font-size:14px}
+}

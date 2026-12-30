@@ -1,0 +1,67 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лёд · Проверка копии · 07.03</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;background:#081d31;color:#f1f8ff;padding:18px;font:16px/1.45 system-ui}h1{font-size:clamp(20px,4vw,30px);margin:0}p{color:#c6d8ed;max-width:72ch}button{background:#80f0d7;color:#071d30;border:none;border-radius:10px;font:inherit;font-weight:bold;padding:11px 16px}button:disabled{opacity:.55}
+#log{white-space:pre-line;margin:14px 0;color:#80f0d7}.bad{color:#ffb589!important}iframe{border:0;width:100%;height:min(66vh,710px);border-radius:16px}
+</style></head><body>
+<h1>Лёд · Автономный запуск</h1>
+<p>Стенд проверяет файлы установленной копии и запускает матч из кэша с запретом сетевых запросов внутри игры. Сохранения и настройки на устройстве остаются без изменений.</p>
+<button id="run">Проверить копию</button>
+<div id="log" role="status"></div><div id="box"></div>
+<script>
+'use strict';
+const run=document.getElementById('run'),log=document.getElementById('log'),box=document.getElementById('box');
+const check=(value,why)=>{if(!value)throw Error(why)};
+const write=line=>log.textContent+=line+'\n';
+function verify(worker){
+ return new Promise((resolve,reject)=>{
+  const {port1,port2}=new MessageChannel();
+  const timer=setTimeout(()=>reject(Error('Копия не отвечает. Открой игру и дождись готовности.')),30000);
+  port1.onmessage=e=>{port1.close();clearTimeout(timer);resolve(e.data)};
+  worker.postMessage({type:'VERIFY'},[port2])
+ })
+}
+run.onclick=async()=>{
+ log.textContent='';log.className='';box.replaceChildren();run.disabled=true;
+ try{
+  const base=new URL('./',location.href);
+  const reg=await navigator.serviceWorker?.getRegistration(base.href);
+  check(reg?.active&&reg.scope===base.href,'Открой игру онлайн и дождись готовности в разделе «Параметры → Установка».');
+  write('Проверяем файлы…');
+  const r=await verify(reg.active);
+  check(r.ready&&!r.error,'Проверка не пройдена. Обнови копию в игре.');
+  write('Rev '+r.revision+' · совпало файлов '+r.files+' из '+r.total);
+  const key='led-hockey:'+base.href+':'+r.id;
+  check(await caches.has(key),'Копия изменилась во время проверки.');
+  const cache=await caches.open(key);
+  async function read(file){
+   const response=await cache.match(new URL(file,base).href);
+   check(response?.ok,'Не найден файл '+file);return response.text()
+  }
+  const input=await read('index.html');
+  const links=/<(?:script src|link href)="((?:css|js)\/[\w.-]+)"(?: rel="stylesheet">|><\/script>)/g;
+  const assets=new Map();
+  for(const [,file]of input.matchAll(links))assets.set(file,await read(file));
+  const guard='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; connect-src \'none\'">';
+  const setup='<script>const storeQA=new Map(),localStorage={getItem:k=>storeQA.get(k)??null,setItem:(k,v)=>storeQA.set(k,String(v)),removeItem:k=>storeQA.delete(k)}; window.qaErrors=[];addEventListener("error",e=>qaErrors.push(e.message));<\/script>';
+  const content=input.replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]+>/g,'').replace('<head>','<head>'+guard+setup).replace(links,(_,file)=>{
+   const tag=file.startsWith('css/')?'style':'script';
+   return '<'+tag+'>'+assets.get(file)+'</'+tag+'>'
+  });
+  const frame=document.createElement('iframe');
+  const ready=new Promise(resolve=>frame.onload=resolve);
+  frame.srcdoc=content;box.append(frame);
+  await ready;
+  const doc=frame.contentDocument,w=frame.contentWindow;
+  check(w.qaErrors?.length===0,'Ошибка загрузки '+w.qaErrors?.join(' '));
+  const el=id=>doc.getElementById(id);
+  check(!el('home').hidden&&el('play').offsetHeight,'Главное меню недоступно');
+  el('play').click();check(!el('hud').hidden,'Не запустился матч');
+  el('pause').click();check(!el('shade').hidden&&el('panel').dataset.screen==='pause','Пауза недоступна');
+  check(!w.qaErrors.length,w.qaErrors.join(' '));
+  write('OK · запуск из кэша, главное меню, матч 3×3 и пауза. Сеть для игры закрыта.')
+ }catch(err){log.className='bad';write(err.message)}
+ finally{run.disabled=false}
+};
+</script></body></html>
