@@ -2,7 +2,7 @@
 // Таблица выпуска создаётся командой node tools/cache.cjs.
 const release=/* bundle */{
  "revision": "07.03",
- "id": "b1c558486b77461248ec",
+ "id": "dd3dc0e2f9ccd43e8caf",
  "files": {
   "index.html": "8c378c18d06268d4ab6a1bb1c5befd4615d0c6a073f51761c234b4bf3b88fc13",
   "manifest.webmanifest": "0f9b74b6293ac1e48ccde314b7b84d35b58a4cfab1b7ea5174e3373b8711578f",
@@ -125,6 +125,29 @@ if(release.archive&&root.pathname.endsWith('/'+release.archive.path+'/'))files[e
 const paths=Object.keys(files);
 const url=path=>new URL(path,base).href;
 const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('');
+const audio='js/sound-data.js';
+// Один неизменяемый банк для двух страниц и последующих обновлений.
+// Уже загруженный банк первых сборок 07.03 оставляем на месте без второй записи.
+const family=release.archive&&['play',release.archive.path].includes(root.pathname.split('/').at(-2))?url('../'):base;
+const initial=['5e28c67e2c33f93f9117','f50de0585feedeb3cf0c','b1c558486b77461248ec'];
+const legacyAudio=key=>initial.some(id=>key==='led-hockey:'+base+':'+id);
+async function bank(){
+ if(!files[audio])return null;
+ const keys=await caches.keys();
+ const key='led-bank:'+family+':'+files[audio];
+ const canonical={key,url:new URL(audio,family).href};
+ if(keys.includes(key)&&(await (await caches.open(key)).keys()).some(r=>r.url===canonical.url))return canonical;
+ if(files[audio]==='git:96e57a42c0edae425fef5d9b6191096c1476d7e3'){
+  for(const scope of ['play/','Rev_07.03/']){
+   const folder=new URL(scope,family).href;
+   for(const id of initial){
+    const old='led-hockey:'+folder+':'+id;
+    if(keys.includes(old))return {key:old,url:new URL(audio,folder).href}
+   }
+  }
+ }
+ return canonical
+}
 
 async function verify(path,response){
  if(!response||response.status!==200||response.redirected)throw Error('Не получен '+path);
@@ -156,7 +179,7 @@ async function report(path,error,retry){
   }
  }catch{}
 }
-async function download(cache,path){
+async function download(cache,path,target=url(path)){
  let response;
  for(let attempt=0;attempt<2;attempt++){
   try{
@@ -169,9 +192,18 @@ async function download(cache,path){
    if(attempt)throw error
   }
  }
- try{await cache.put(url(path),response.clone())}
+ try{await cache.put(target,response.clone())}
  catch(error){await report(path+' · запись',error,false);throw error}
  return response
+}
+async function sound(check){
+ const ref=await bank(),cache=await caches.open(ref.key);
+ const saved=await cache.match(ref.url);
+ if(saved){
+  if(!check)return saved;
+  try{await verify(audio,saved.clone());return saved}catch{}
+ }
+ return download(cache,audio,ref.url)
 }
 async function prepare(){
  let cache;
@@ -182,7 +214,7 @@ async function prepare(){
  const assets=paths.filter(p=>p!==entry);
  try{
   for(let i=0;i<assets.length;i+=8){
-   const results=await Promise.allSettled(assets.slice(i,i+8).map(p=>download(cache,p)));
+   const results=await Promise.allSettled(assets.slice(i,i+8).map(p=>p===audio?sound(true):download(cache,p)));
    const error=results.find(r=>r.status==='rejected');if(error)throw error.reason
   }
   await download(cache,entry)
@@ -191,7 +223,11 @@ async function prepare(){
 self.addEventListener('install',event=>event.waitUntil(prepare()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim();
- for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==name)await caches.delete(key)
+ for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==name){
+  if(!legacyAudio(key)){await caches.delete(key);continue}
+  const cache=await caches.open(key);
+  for(const req of await cache.keys())if(req.url!==url(audio))await cache.delete(req.url)
+ }
 })()));
 function lookup(request){
  if(request.method!=='GET'||!request.url.startsWith(base)||request.headers.has('range'))return;
@@ -201,11 +237,14 @@ function lookup(request){
 self.addEventListener('fetch',event=>{
  const path=lookup(event.request);if(!path)return;
  event.respondWith((async()=>{
-  const cache=await caches.open(name);
-  const saved=await cache.match(url(path));
-  if(saved)return saved;
-  // Если браузер вытеснил часть кэша, не смешиваем старый код с новым.
-  try{return await download(cache,path)}catch{
+  try{
+   if(path===audio)return await sound(false);
+   const cache=await caches.open(name);
+   const saved=await cache.match(url(path));
+   if(saved)return saved;
+   // Если браузер вытеснил часть кэша, не смешиваем старый код с новым.
+   return await download(cache,path)
+  }catch{
    return new Response('Копия игры неполная. Подключись к сети, закрой окна игры и открой её снова.',{
     status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}})
   }
@@ -214,9 +253,17 @@ self.addEventListener('fetch',event=>{
 async function inspect(deep){
  const cache=await caches.open(name);
  const keys=new Set((await cache.keys()).map(q=>q.url));
- const found=paths.filter(p=>keys.has(url(p)));
+ const found=paths.filter(p=>p!==audio&&keys.has(url(p)));
  if(deep)for(const path of found)await verify(path,await cache.match(url(path)));
- return {id:release.id,revision:release.revision,ready:found.length===paths.length,files:found.length,total:paths.length}
+ const ref=await bank();
+ if(ref&&(await caches.keys()).includes(ref.key)){
+  const storage=await caches.open(ref.key);
+  if((await storage.keys()).some(r=>r.url===ref.url)){
+   if(deep)await verify(audio,await storage.match(ref.url));
+   found.push(audio)
+  }
+ }
+ return {id:release.id,revision:release.revision,bank:ref,ready:found.length===paths.length,files:found.length,total:paths.length}
 }
 self.addEventListener('message',event=>{
  const port=event.ports?.[0],source=event.source;
@@ -227,7 +274,10 @@ self.addEventListener('message',event=>{
    if(type==='STATUS'||type==='VERIFY')return port.postMessage(await inspect(type==='VERIFY'));
    if(type==='REPAIR'){
     const cache=await caches.open(name);
-    for(const path of paths)if(!await cache.match(url(path)))await download(cache,path);
+    for(const path of paths){
+     if(path===audio)await sound(true);
+     else if(!await cache.match(url(path)))await download(cache,path)
+    }
     return port.postMessage(await inspect(true))
    }
    if(type!=='APPLY')return;
