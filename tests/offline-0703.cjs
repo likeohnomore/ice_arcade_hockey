@@ -19,7 +19,7 @@ const caches={
  },
  async keys(){return [...store.keys()]},async delete(key){return store.delete(key)}
 };
-let online=true,other=false,skipped=0,limit='',bad='',count=0;
+let online=true,other=false,skipped=0,limit='',bad='',once='',count=0;
 function worker(id,scope=base){
  const listeners={},self={registration:{scope},clients:{async claim(){},async matchAll(){
   return [app,{id:'outside',url:'https://hockey.test/other/'},...(other?[{id:'tab',url:base+'index.html'}]:[])]
@@ -32,7 +32,11 @@ function worker(id,scope=base){
  }
  async function fetch(url){
   count++;if(!online)throw Error('offline');
-  const f=url.slice(scope.length);
+  const f=url.slice(scope.length).split('?')[0];
+  if(f===once){
+   if(!url.includes('?led='))return new Response('stale asset');
+   once=''
+  }
   const data=testBank&&f==='js/sound-data.js'?stub:f==='index.html'&&scope!==base?release.archiveHTML:read(f);
   return new Response(f===bad?'mixed release':data)
  }
@@ -61,7 +65,7 @@ function worker(id,scope=base){
   assert((await a.query('VERIFY')).ready);assert(!store.has('led-hockey:'+base+':B'))
  }
  limit='css/menu.css';await assert.rejects(b.install(),/quota/);limit='';
- await b.install();assert((await a.query('STATUS')).ready);
+ once='index.html';await b.install();assert.equal(once,'');assert((await a.query('STATUS')).ready);
  other=true;assert((await b.query('APPLY')).busy);assert.equal(skipped,0);
  other=false;assert((await b.query('APPLY')).applying);assert.equal(skipped,1);
  await b.activate();assert(!store.has('led-hockey:'+base+':A'));assert(store.has(prior)&&store.has('other-project'));
