@@ -84,7 +84,7 @@ function press(code,mouse=false,stamp){
  if(view.screen!=='play'||Rink.post.active||state.phase==='whistle'||Rink.broadcast?.active)return;
  if(state.dekeDrill?.demo){if(action==='repeat')ui.redo();return}
  if(view.demonstrating){if(action==='repeat')ui.startGame('pair');return}
- if(!mouse&&['pass','cut','shoot','slap'].includes(action))view.mouse=null;
+ if(!mouse&&['pass','cut','shoot','slap'].includes(action)&&!Rink.bind.driverKey(action,code))view.mouse=null;
  const already=view.heldKeys.has(code);
  view.heldKeys.add(code);dirKeys();
  if(already)return;
@@ -255,15 +255,22 @@ addEventListener('pointerdown',initPad,true);
 // Отслеживаем кнопки раздельно, чтобы можно было отдать пас во время замаха.
 can.addEventListener('mousedown',e=>{
  if(Rink.replay?.active)return;
- if(view.screen!=='play'||view.touch||view.demonstrating||e.button>2||e.sourceCapabilities?.firesTouchEvents)return;
+ if(view.screen!=='play'||view.touch||view.demonstrating||e.sourceCapabilities?.firesTouchEvents)return;
+ const code=Rink.bind.mouseButton(e.button);
+ if(!code)return;
  e.preventDefault();
+ if(e.button>2&&!Rink.bind.assigned('pc',code))return;
  if(Rink.mouseLock.hud(e))return;
  view.mouse=Rink.mouseLock.down(e);mouseAim();
- press('Mouse'+e.button,true,e.timeStamp)
+ press(code,true,e.timeStamp)
 });
 addEventListener('mouseup',e=>{
- if(!e.sourceCapabilities?.firesTouchEvents)release('Mouse'+e.button,false,e.timeStamp)
+ const code=Rink.bind.mouseButton(e.button);
+ if(!code||e.sourceCapabilities?.firesTouchEvents)return;
+ if(e.button>2&&(view.heldKeys.has(code)||e.target===can))e.preventDefault();
+ release(code,false,e.timeStamp)
 });
+can.addEventListener('auxclick',e=>e.preventDefault());
 function stickMove(){
  if(view.stickID===null||!view.rawMove)return;
  setMotion(...view.rawMove);
@@ -313,7 +320,7 @@ can.onpointermove=e=>{
 can.onpointerup=can.onpointercancel=can.onlostpointercapture=e=>{
  if(e.pointerType==='mouse'&&e.type!=='pointercancel')return;
  if(e.pointerType!=='touch'){
-  for(const n of [0,1,2])release('Mouse'+n,e.type!=='pointerup',e.timeStamp);
+  for(const code of view.heldKeys)if(code.startsWith('Mouse'))release(code,e.type!=='pointerup',e.timeStamp);
   return
  }
  if(view.stickID!==e.pointerId)return;

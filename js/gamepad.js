@@ -378,6 +378,9 @@ function poll(now){
  const b=current.get(active);
  const previous=samples.get(active)||[];samples=current;
  const press=i=>b[i]&&!previous[i];
+ if(view.screen==='guideA'&&$('mouseListen')?.open){
+  padMenu.block();if(press(1))$('mouseCancel').click();return
+ }
  const [lx,ly]=axis(p.axes[0],p.axes[1]),[rx,ry]=axis(p.axes[2],p.axes[3]);
  if(awaitNeutral){
   if(b.some(Boolean)||Math.hypot(lx,ly)>.34||Math.hypot(rx,ry)>.34){

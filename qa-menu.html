@@ -1,6 +1,6 @@
-<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лёд · Проверка меню 07.02d.1</title>
+<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лёд · Проверка меню 07.02d.2</title>
 <style>body{background:#071d30;color:#eef8ff;font:15px system-ui;margin:16px}h1{font-size:22px}button{padding:10px;border-radius:8px;margin:3px;border:0;background:#75e8d4;color:#082439;font-weight:bold}iframe{border:0;transform-origin:0 0;background:#123;display:block}#stage{overflow:hidden}p{margin:5px 0}.ok{color:#7dfddb}.fail{color:#ffbdb2}small{color:#afd3e8}</style>
-<h1>Лёд · Проверка меню 07.02d.1</h1><p>Размеры окна в CSS-пикселях. Ввод синтетический. Тестовые сохранения остаются в памяти этой страницы.</p>
+<h1>Лёд · Проверка меню 07.02d.2</h1><p>Размеры окна в CSS-пикселях. Ввод синтетический. Тестовые сохранения остаются в памяти этой страницы.</p>
 <div id="bar"><button id="all">Проверить все</button></div><div id="log" aria-live="polite"></div><div id="stage"></div>
 <script>
 const sizes=[[1366,768],[360,674],[375,690],[690,375],[768,1024],[1024,768],[320,568],[844,390]],box=document.getElementById('stage'),out=document.getElementById('log'),bar=document.getElementById('bar');
@@ -10,7 +10,7 @@ async function run(list,manual=false){
  if(busy)return;busy=true;out.replaceChildren();
  try{
  const raw=await fetch('./index.html',{cache:'no-store'}).then(r=>r.text());
- if(!raw.includes('Rev 07.02d.1'))throw Error('Проверьте версию страницы');
+ if(!raw.includes('Rev 07.02d.2'))throw Error('Проверьте версию страницы');
  for(const [w,h] of list){
   const line=document.createElement('p'),name=w+' × '+h;
   out.append(line);line.textContent=name+' · загрузка';
@@ -55,9 +55,16 @@ async function run(list,manual=false){
    tap('#cameraButton');tap('#camFine');check(!$('#row-tilt').hidden,'наклон');tap('#camFine');check($('#row-tilt').hidden,'скрыть наклон');tap('#camDone');
    tap('#teamPlan');tap('.autoInjuryC');check(g.squad.auto,'автозамена');tap('.dockC .backC');
    tap('#playBackC');tap('#help');tap('~Мышь');fit('.tabsA[aria-label="Устройство"]');fit('.mouseD');
-   const on=sel=>$(sel)?.getAttribute('aria-pressed')==='true';
-   const mouse=(action,code)=>'#mouseRows [data-action="'+action+'"][data-code="Mouse'+code+'"]';
-   check(on(mouse('shoot',0))&&on(mouse('pass',2)),'исходные кнопки');
+   const mouse=a=>'#mouseRows [data-action="'+a+'"]';
+   const has=(a,code)=>$(mouse(a)+' kbd')?.textContent===code;
+   const listen=()=>$('#mouseListen').open;
+   function begin(a){tap(mouse(a));check(listen(),'ожидание кнопки');fit('#mouseListen')}
+   async function button(n){
+    for(const event of ['mousedown','mouseup'])$('#mousePrompt').dispatchEvent(new win.MouseEvent(event,{button:n,cancelable:true,bubbles:true}));
+    await pause(12)
+   }
+   function key(code){$('#mouseCancel').dispatchEvent(new win.KeyboardEvent('keydown',{code,bubbles:true,cancelable:true}))}
+   check(has('shoot','ЛКМ')&&has('pass','ПКМ'),'исходные кнопки');
    check($('#mouseSpeed').value==='100','скорость по умолчанию');
    if(g.mouseLock.supported){
     tap('#lockD');check($('#mouseSpeed').disabled,'свободная мышь');tap('#lockD');
@@ -65,17 +72,25 @@ async function run(list,manual=false){
     check(g.bind.mouseSpeed===65&&$('#mouseValue').textContent==='65%','чувствительность');
     tap('#mouseDefault');check(g.bind.mouseSpeed===100,'сброс скорости')
    }
-   tap('#mouseSwap');check(on(mouse('shoot',2))&&on(mouse('pass',0)),'смена кнопок');
-   tap(mouse('trick',1));check(g.bind.lookupCode('pc','KeyE')==='trick'&&on(mouse('trick',1)),'клавиша и колесо');
-   tap('~Без шайбы');check(on(mouse('poke',0)),'защита');tap('~Вбрасывание');check(on(mouse('drawTie',0)),'вбрасывание');
-   tap('~Общее');tap(mouse('run',1));check(!on(mouse('run',1)),'конфликт');
-   tap('~У ворот');check(on(mouse('finish',0))&&on(mouse('netPoke',0)),'у ворот');
-   tap('~С шайбой');tap('#mouseReset');check(on(mouse('shoot',2)),'подтверждение сброса');tap('#mouseReset');
-   check(on(mouse('shoot',0))&&!on(mouse('trick',1)),'возврат кнопок');check($('.bodyC').scrollWidth<=$('.bodyC').clientWidth+2,'ширина управления');
+   begin('shoot');await button(2);
+   check(listen()&&!$('#mouseAccept').hidden&&has('shoot','ЛКМ'),'ожидание подтверждения');
+   tap('#mouseAccept');check(!listen()&&has('shoot','ПКМ')&&has('pass','ЛКМ'),'обмен');
+   begin('trick');await button(1);check(g.bind.lookupCode('pc','KeyE')==='trick'&&has('trick','СКМ'),'клавиша и колесо');
+   begin('trick');await button(11);check(has('trick','Мышь 12')&&!g.bind.assigned('pc','Mouse1'),'замена кнопки');
+   begin('trick');key('Escape');check(!listen()&&has('trick','Мышь 12'),'отмена');
+   begin('cut');key('Digit9');check(has('cut','Клавиша 9'),'кнопка через драйвер');
+   begin('cut');tap('#mouseClear');check(has('cut','Назначить')&&g.bind.lookupCode('pc','KeyI')==='cut','снять назначение');
+   tap('~Без шайбы');check(has('poke','ЛКМ'),'защита');tap('~Вбрасывание');check(has('drawTie','ЛКМ'),'вбрасывание');
+   tap('~Общее');check(d.querySelectorAll('#mouseRows button').length===4,'четыре команды');
+   begin('run');await button(11);check(listen()&&$('#mousePrompt').textContent.includes('освободи'),'конфликт');
+   await button(3);check(!listen()&&has('run','Мышь 4'),'боковая кнопка');
+   tap('~У ворот');check(has('finish','ЛКМ')&&has('netPoke','ЛКМ'),'у ворот');
+   tap('~С шайбой');tap('#mouseReset');check(has('shoot','ПКМ'),'подтверждение сброса');tap('#mouseReset');
+   check(has('shoot','ЛКМ')&&has('trick','Назначить'),'возврат кнопок');check($('.bodyC').scrollWidth<=$('.bodyC').clientWidth+2,'ширина управления');
    tap('~Клавиатура');tap('.dockC .nextC');check(g.view.screen==='bindings','клавиатура');tap('#bindDone');
    tap('~Телефон');tap('#gestureC');tap('#assistC');tap('#looseC');tap('.dockC .backC');
    tap('#playFive');check(g.state.skaterCount===5&&g.view.screen==='play','5×5');if(touch)check(!$('#pad').hidden,'сенсорное управление');
-   tap('#pause');tap('~Параметры');tap('~Управление');tap('~Мышь');check(g.view.screen==='guideA'&&on(mouse('shoot',0)),'мышь из паузы');tap('.dockC .backC');check(g.view.screen==='pause','возврат в паузу');
+   tap('#pause');tap('~Параметры');tap('~Управление');tap('~Мышь');check(g.view.screen==='guideA'&&has('shoot','ЛКМ'),'мышь из паузы');tap('.dockC .backC');check(g.view.screen==='pause','возврат в паузу');
    tap('~Матч');tap('.matchReview');check($('.reviewCaption').textContent.endsWith('Классика'),'темп в разборе');tap('.reviewBack');tap('~В главное меню');check(g.view.screen==='confirmExit','защита выхода');
    await pause(500);tap('.saveExitC');check(g.view.screen==='home'&&g.checkpoint.read()?.n===5,'запись');
    tap('#resumeQuick');check(g.view.screen==='play','продолжение');tap('#pause');tap('~В главное меню');await pause(480);tap('.dangerB');

@@ -46,13 +46,21 @@ Rink.bind=(()=>{
   pause:'Пауза',repeat:'Повтор тренировки'};
  const actionName=a=>names[a];
  let glyph='auto',detected='xbox',mobileAssist=true,mouseLock=true;
- const mouseCodes=['Mouse0','Mouse2','Mouse1'];
+ // Мыши могут передавать браузеру номер кнопки или клавишу из профиля драйвера.
+ const rawMouse=/^Mouse(?:[0-9]|[12][0-9]|3[01])$/;
+ const mouseKey=/^MouseKey:(?:Digit[0-9]|Numpad[0-9]|Key[A-Z]|Minus|Equal|NumpadAdd|NumpadSubtract|F(?:1[3-9]|2[0-4]))$/;
+ const isMouse=v=>typeof v==='string'&&(rawMouse.test(v)||mouseKey.test(v));
+ const physical=v=>typeof v==='string'&&v.startsWith('MouseKey:')?v.slice(9):v;
+ const mouseButton=n=>Number.isInteger(n)&&n>=0&&n<=31?'Mouse'+n:null;
+ const commonMouse=['run','brake','bench','pause'];
+ // До трёх дополнительных полей в прежних пользовательских профилях.
+ const extraSlots=4;
  const sensitivity=value=>Number.isFinite(value)?Math.min(250,Math.max(25,Math.round(value/5)*5)):100;
  const glyphMode=()=>glyph==='auto'?detected:glyph;
  let current='pc',category=0,back,editing,testing=false,resetting=false,expires=0,writable=true;
  const copy=v=>JSON.parse(JSON.stringify(v));
  const valid=(dev,code)=>dev==='pad'?Number.isInteger(code)&&code>=0&&code<pads.length:
-  typeof code==='string'&&(Object.hasOwn(labels,code)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Enter|Backspace|CapsLock|Delete|Insert|Home|End|PageUp|PageDown)$/.test(code));
+  typeof code==='string'&&(isMouse(code)||Object.hasOwn(labels,code)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Enter|Backspace|CapsLock|Delete|Insert|Home|End|PageUp|PageDown)$/.test(code));
  // Явные пропуски имеют приоритет над автоматической подстановкой.
  // Сначала распределяем пользовательские кнопки, затем недостающие слоты.
  function normalize(dev,base,src){
@@ -62,15 +70,15 @@ Rink.bind=(()=>{
    out[a]=slots.map((_,i)=>{
     if(!Object.hasOwn(list,i))return undefined;
     const v=list[i];
-    if(!valid(dev,v)||used.has(v))return null;
-    used.add(v);return v
+    if(!valid(dev,v)||used.has(physical(v)))return null;
+    used.add(physical(v));return v
    })
   }
   for(const [a,slots]of Object.entries(out))slots.forEach((v,i)=>{
    if(v!==undefined)return;
    const d=base[a][i];
-   slots[i]=d!=null&&!used.has(d)?d:null;
-   if(slots[i]!=null)used.add(d)
+   slots[i]=d!=null&&!used.has(physical(d))?d:null;
+   if(slots[i]!=null)used.add(physical(d))
   });
   return out
  }
@@ -92,8 +100,8 @@ Rink.bind=(()=>{
     next[action]=group[action].slice();
     for(const val of next[action]){
      if(val==null)continue;
-     if(!valid(dev,val)||codes.has(val))return false;
-     codes.set(val,action)
+     if(!valid(dev,val)||codes.has(physical(val)))return false;
+     codes.set(physical(val),action)
     }
    }
   }
@@ -121,13 +129,13 @@ Rink.bind=(()=>{
    // Дополнительные слоты мыши не вытесняют пользовательские клавиши.
    if(dev==='pc')for(const [a,slots] of Object.entries(same)){
     const n=Array.isArray(src[a])?src[a].length:0;
-    if(n>slots.length)same[a]=slots.concat(Array(Math.min(mouseCodes.length,n-slots.length)).fill(null))
+    if(n>slots.length)same[a]=slots.concat(Array(Math.min(extraSlots,n-slots.length)).fill(null))
    }
    Object.assign(out,normalize(dev,same,src))
   }
   // Неполные профили не должны перекрывать общие команды.
-  const global=new Set(contexts.common.flatMap(a=>out[a]||[]));
-  for(const a in out)if(contextOf[a]!=='common')out[a]=out[a].map(v=>global.has(v)?null:v);
+  const global=new Set(contexts.common.flatMap(a=>out[a]||[]).map(physical));
+  for(const a in out)if(contextOf[a]!=='common')out[a]=out[a].map(v=>global.has(physical(v))?null:v);
   return out
  }
  for(const name of Object.keys(presets))profiles[name]={pc:fromProfile(name,'pc'),pad:fromProfile(name,'pad')};
@@ -164,6 +172,8 @@ Rink.bind=(()=>{
  }
  function label(code,dev=current){if(code==null)return 'Не назначено';
   if(dev==='pad')return (glyphMode()==='ps'?sony:pads)[code];
+  if(rawMouse.test(code))return labels[code]||'Мышь '+(Number(code.slice(5))+1);
+  if(mouseKey.test(code))return 'Клавиша '+label(physical(code),'pc');
   return labels[code]||code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ')
  }
  function hint(action,dev=view.device==='pad'?'pad':'pc'){
@@ -171,12 +181,18 @@ Rink.bind=(()=>{
  }
  const lookupCode=(dev,code,context='attack')=>lookup[dev].common.get(code)||lookup[dev][context]?.get(code);
  const assigned=(dev,code)=>Object.values(lookup[dev]).some(m=>m.has(code));
- const held=(dev,a,test)=>map[dev][a]?.some(v=>v!=null&&test(v))??false;
- const mouseContexts=i=>sections[i]==='special'?['rebound','net']:[sections[i]];
+ const held=(dev,a,test)=>map[dev][a]?.some(v=>v!=null&&test(physical(v)))??false;
+ const driverKey=(action,code)=>map.pc[action]?.includes('MouseKey:'+code)??false;
  function mouseRows(i){
-  return mouseContexts(i).map(k=>({title:headings[k],actions:contexts[k].filter(a=>map.pc[a]).map(a=>({
-   action:a,name:names[a],buttons:map.pc[a].filter(v=>mouseCodes.includes(v))
-  }))}))
+  const groups=sections[i]==='special'?['rebound','net']:[sections[i]];
+  return groups.map(k=>{
+   // Прежние назначения доступны, даже если команда ушла из короткого списка.
+   const extra=a=>!commonMouse.includes(a)&&map.pc[a]?.some(isMouse);
+   const actions=k==='common'?[...commonMouse,...contexts.common.filter(extra)]:contexts[k];
+   return {title:headings[k],actions:actions.filter(a=>map.pc[a]).map(a=>({
+    action:a,name:names[a],buttons:map.pc[a].filter(isMouse)
+   }))}
+  })
  }
  function addMouse(group,action,code){
   const slots=group[action],empty=slots.indexOf(null);
@@ -188,38 +204,43 @@ Rink.bind=(()=>{
   for(const [a,slots] of Object.entries(group)){
    const n=defaults[a].length;
    while(slots.length>n&&slots.at(-1)==null)slots.pop();
-   if(slots.length>n+mouseCodes.length)return 'Освободи одно назначение в разделе «Клавиатура».'
+   if(slots.length>n+extraSlots)return {error:'Сначала освободи одно поле во вкладке «Клавиатура».'}
   }
-  if(!set('pc',group))return 'Назначения пересекаются. Изменения отменены.';
-  save();return message+(writable?'':' · До закрытия страницы')
+  if(!set('pc',group))return {error:'Назначения пересекаются. Выбери другую кнопку.'};
+  save();return {message:message+(writable?'':' · До закрытия страницы')}
  }
- function assignMouse(action,code){
+ function assignMouse(action,code,confirmed=false){
   const context=contextOf[action];
-  if(!context||!map.pc[action]||!mouseCodes.includes(code))return 'Кнопка недоступна';
-  const index=lookup.pc,group=copy(map.pc),from=index[context].get(code);
-  const conflict=context==='common'?Object.keys(contexts).find(k=>k!=='common'&&index[k].has(code)):index.common.has(code)?'common':null;
-  if(conflict){
-   const section=['rebound','net'].includes(conflict)?'У ворот':headings[conflict];
-   return 'Сначала освободи '+label(code,'pc')+' в «'+section+'» у команды «'+names[index[conflict].get(code)]+'».'
+  if(!context||!map.pc[action]||(code!==null&&!isMouse(code)))return {error:'Эта кнопка недоступна.'};
+  const group=copy(map.pc),index=lookup.pc,key=physical(code),from=index[context].get(key);
+  const old=group[action].filter(isMouse);
+  if(code!==null){
+   const conflict=context==='common'?Object.keys(contexts).find(k=>k!=='common'&&index[k].has(key)):index.common.has(key)?'common':null;
+   const owner=conflict?index[conflict].get(key):from;
+   if(owner&&!group[owner].includes(code))return {error:label(key,'pc')+' уже назначена на «'+names[owner]+'» на клавиатуре. Выбери свободную клавишу.'};
+   if(conflict){
+    const section=['rebound','net'].includes(conflict)?'У ворот':headings[conflict];
+    return {error:'Сначала освободи '+label(code,'pc')+' в «'+section+'» у команды «'+names[owner]+'».'}
+   }
+   if(from===action)return {message:names[action]+' · '+label(code,'pc')};
+   if(from){
+    const swap=old.length===1;
+    if(!confirmed)return {confirm:swap?'Поменять кнопки команд «'+names[from]+'» и «'+names[action]+'»?':
+     label(code,'pc')+' занята командой «'+names[from]+'». Передать её команде «'+names[action]+'»?',swap};
+    group[from][group[from].indexOf(code)]=swap?old[0]:null
+   }
   }
-  if(from)group[from][group[from].indexOf(code)]=null;
-  if(from!==action)addMouse(group,action,code);
-  const info=label(code,'pc')+' · '+(from===action?'Назначение снято':names[action]);
-  return applyMouse(group,info+(from&&!group[from].some(x=>x!=null)?' · Нет кнопки для «'+names[from]+'»':''))
- }
- function swapMouse(i){
-  const group=copy(map.pc),keys=mouseContexts(i);
-  if(!keys.some(k=>lookup.pc[k].has('Mouse0')||lookup.pc[k].has('Mouse2')))return 'Левая и правая кнопки здесь свободны.';
-  if(keys[0]!=='common'&&mouseCodes.slice(0,2).some(c=>lookup.pc.common.has(c)))return 'Сначала освободи кнопку в разделе «Общее».';
-  for(const k of keys)for(const a of contexts[k])if(group[a])
-   group[a]=group[a].map(v=>v==='Mouse0'?'Mouse2':v==='Mouse2'?'Mouse0':v);
-  return applyMouse(group,'ЛКМ и ПКМ поменялись местами · '+titles[i])
+  group[action]=group[action].map(v=>isMouse(v)?null:v);
+  if(code!==null)addMouse(group,action,code);
+  const empty=[from,action].find(a=>a&&!group[a].some(v=>v!=null));
+  return applyMouse(group,names[action]+' · '+(code===null?'Назначение снято':label(code,'pc'))+
+    (empty?' · Нет кнопки для «'+names[empty]+'»':''))
  }
  function resetMouse(){
   const group=copy(map.pc),defaults=split(selected('pc'),'pc');
   for(const a in group){
-   group[a]=group[a].map(v=>mouseCodes.includes(v)?null:v);
-   for(const v of defaults[a])if(mouseCodes.includes(v))addMouse(group,a,v)
+   group[a]=group[a].map(v=>isMouse(v)?null:v);
+   for(const v of defaults[a])if(isMouse(v))addMouse(group,a,v)
   }
   return applyMouse(group,'Исходные кнопки мыши восстановлены')
  }
@@ -335,7 +356,7 @@ Rink.bind=(()=>{
    return true
   }
   const from=lookup[dev][context].get(code);
-  if(from)group[from][group[from].indexOf(code)]=null;
+  if(from)group[from][group[from].findIndex(v=>physical(v)===code)]=null;
   group[action][index]=code;
   if(!set(dev,group))return true;
   save();cancel();paint();
@@ -425,7 +446,7 @@ Rink.bind=(()=>{
  },true);
  addEventListener('blur',()=>{if(view.screen==='bindings')cancel()});
  return {hint,label,lookupCode,assigned,selected,held,show,cancel,close,capture,capturePad,idle,detect,select,swapMobile,setMobileAssist,
-  mouseCodes:Object.freeze(mouseCodes),mouseRows,assignMouse,swapMouse,resetMouse,
+  mouseButton,driverKey,mouseRows,assignMouse,resetMouse,
   get mouseSpeed(){return mouseSpeed},setMouseSpeed(value){mouseSpeed=sensitivity(value);save();return writable},
   get mouseLock(){return mouseLock},setMouseLock(on){mouseLock=!!on;save();return writable},
   get mobileAssist(){return mobileAssist},

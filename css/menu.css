@@ -1326,7 +1326,7 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
  gap:8px 26px;background:linear-gradient(110deg,#153858,#0e2e4a);border:1px solid #78c8ee50;
  border-radius:12px;padding:12px 16px;margin:10px 0 14px;box-sizing:border-box
 }
-#shade #panel .mouseD .mouseTune>div,#shade #panel .mouseTools{
+#shade #panel .mouseD .mouseTune>div{
  display:flex;align-items:center;justify-content:space-between;gap:12px
 }
 #shade #panel .mouseTune label{color:#f3faff;font:bold 16px/1.2 Arial,sans-serif}
@@ -1342,26 +1342,46 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
 #shade #panel .mouseD #lockD{min-height:38px;color:#dfefff;background:#0e2641}
 #shade #panel .mouseD #lockD[aria-pressed=true]{color:#87ffe1;background:#0a3b46;border-color:#50debc88}
 #shade #panel .mouseD p{font-size:13px;margin:5px 0 0}
-#shade #panel .mouseTools{margin:8px 0 0;font:700 14px/1.3 Arial,sans-serif;color:#c7e4f9}
-#shade #panel #mouseNote{min-height:18px;margin:4px 0 8px;color:#b8d5ed;font:14px/1.3 Arial,sans-serif}
+#shade #panel #mouseNote{min-height:18px;margin:13px 0 9px;color:#b8d5ed;font:14px/1.3 Arial,sans-serif}
 #shade #panel #mouseRows{display:grid;gap:10px}
 #shade #panel #mouseRows section{padding:3px 14px;background:#102d4a;border-radius:12px;border:1px solid #6fa7dd4d}
 #shade #panel #mouseRows h3{margin:10px 0 5px;color:#85e6d6;font:700 14px/1.25 Arial,sans-serif}
-#shade #panel .mouseAction{
- display:grid;grid-template-columns:minmax(0,1fr) repeat(3,minmax(54px,13%));gap:7px;align-items:center;
- min-height:46px;padding:4px 0;box-sizing:border-box;font:700 15px/1.2 Arial,sans-serif;color:#f1f8ff
+/* 07.02d.2 · Одна строка на действие, назначение по фактическому нажатию. */
+#shade #panel #mouseRows .mouseAction{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;
+ min-height:48px;padding:5px 8px;border:0;border-radius:6px;box-shadow:none;background:transparent;
+ color:#f1f8ff;font:700 15px/1.2 Arial,sans-serif;overflow-wrap:anywhere
 }
-#shade #panel .mouseAction+.mouseAction{border-top:1px solid #91c9ef26}
-#shade #panel #mouseRows button{padding:6px 1px;color:#c4daef;background:#09233c}
-#shade #panel #mouseRows button[aria-pressed=true]{color:#052438;background:#6be8d0;border-color:#91f5dd;box-shadow:0 2px #23776c}
+#shade #panel #mouseRows .mouseAction+.mouseAction{border-top:1px solid #91c9ef26}
+#shade #panel #mouseRows .mouseAction:is(:hover,:focus-visible){background:#194163}
+#shade #panel .mouseAction kbd{
+ min-width:105px;max-width:52%;box-sizing:border-box;padding:7px 10px;border:1px dashed #7ca7cd;
+ color:#c7e4f9;font:700 14px/1.2 Arial,sans-serif;text-align:center;background:#0b223b;border-radius:7px
+}
+#shade #panel .mouseAction kbd.bound{border:1px solid #67e5cbaa;color:#9effe1;background:#0a3b46;box-shadow:0 2px #23776c}
+#shade #panel #mouseListen{
+ margin:auto;box-sizing:border-box;width:min(458px,92vw);max-height:90dvh;padding:0;
+ background:linear-gradient(130deg,#133554,#0b223b);color:white;text-align:center;
+ border:1px solid #669bbe;border-radius:18px;box-shadow:0 14px 60px #031022b8;overflow:auto
+}
+#mouseListen::backdrop{background:#010e21c9}
+#shade #panel .mouseCaptureBox{padding:clamp(16px,3vw,26px)}
+#shade #panel #mouseTopic{font:800 12px/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#93e5d6}
+#shade #panel #mouseName{font:700 25px/1.16 Arial,sans-serif;color:white;margin:6px 0 16px}
+#shade #panel #mousePrompt{font:700 16px/1.32 Arial,sans-serif;padding:16px 10px;background:#08243d;color:#99f8dc;border-radius:10px;border:1px dashed #6ce2d1bd}
+#shade #panel .mouseCaptureBox p{color:#bfd6ec;margin:12px 0 18px;font:14px/1.4 Arial,sans-serif}
+#shade #panel .mouseChoices{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+#shade #panel #mouseListen button{min-height:42px}
+#shade #panel #mouseListen #mouseAccept{background:#68e9d1;color:#052439}
+#shade #panel #mouseClear{color:#ffd69c;border-color:#ffc38966;background:#342835}
 #shade #panel #mouseReset{margin:10px 0 0;background:transparent;color:#bad8ef}
 @media(max-width:640px){
  #shade #panel .bodyC .mouseD{grid-template-columns:1fr;padding:10px 12px;gap:8px}
  #shade #panel.panel[data-screen=guideA] .bodyC .tabsA[aria-label="Устройство"] button{padding-inline:1px;font-size:12px;min-width:0}
  #shade #panel #mouseRows section{padding-inline:8px}
- #shade #panel .mouseAction{grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:4px;font-size:13px;overflow-wrap:anywhere}
- #shade #panel #mouseRows button{font-size:12px;min-height:40px}
- #shade #panel #mouseNote,#shade #panel .mouseTools{font-size:13px}
+ #shade #panel #mouseRows .mouseAction{gap:6px;padding:5px 3px;font-size:14px}
+ #shade #panel .mouseAction kbd{font-size:12px;min-width:88px;padding:7px 4px}
+ #shade #panel #mouseNote{font-size:13px}
 }
 @media(max-width:405px){
  #shade #panel.panel[data-screen=guideA] .bodyC .tabsA[aria-label="Устройство"]{grid-template-columns:repeat(2,minmax(0,1fr))}

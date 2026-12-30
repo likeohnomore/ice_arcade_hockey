@@ -10,16 +10,29 @@ Rink.mouseMenu=(()=>{
   <div class="mouseCapture"><button id="lockD"></button><p id="lockTipD"></p></div>
  </section>`;
  const commands=`<div id="mouseActions">
-  <div class="mouseTools"><span>СКМ — нажатие колеса</span><button id="mouseSwap">ЛКМ ⇄ ПКМ</button></div>
   <p id="mouseNote" role="status"></p><div id="mouseRows"></div>
   <button id="mouseReset">Сбросить кнопки мыши</button>
   <p id="mouseConfirm" role="status" hidden>Вернуть кнопки мыши во всех ситуациях этой схемы? Клавиши и чувствительность сохранятся.</p>
+  <dialog id="mouseListen" aria-labelledby="mouseName" aria-describedby="mousePrompt">
+   <div class="mouseCaptureBox">
+    <div id="mouseTopic"></div><h3 id="mouseName"></h3>
+    <div id="mousePrompt" role="status"></div>
+    <p>Если игра не видит боковую кнопку, назначь ей свободную цифру в программе мыши и нажми кнопку снова.</p>
+    <div class="mouseChoices">
+     <button id="mouseCancel" autofocus>Отмена · Esc</button>
+     <button id="mouseClear">Очистить</button>
+     <button id="mouseAccept" hidden>Заменить</button>
+    </div>
+   </div>
+  </dialog>
  </div>`;
  function mount(){
   const lock=$('lockD'),speed=$('mouseSpeed'),def=$('mouseDefault'),reset=$('mouseReset');
   const ok=Rink.mouseLock.supported;
-  const tip=$('lockTipD'),note=$('mouseNote'),swap=$('mouseSwap'),rows=$('mouseRows');
-  let category=0,confirm=false;
+  const tip=$('lockTipD'),note=$('mouseNote'),rows=$('mouseRows');
+  let category=0,confirm=false,editing=null,proposal=null,held=null;
+  const dialog=$('mouseListen'),prompt=$('mousePrompt'),clear=$('mouseClear'),accept=$('mouseAccept');
+  const label=v=>bind.label(v,'pc');
   function paint(saved=true){
    const on=ok&&bind.mouseLock;
    lock.disabled=!ok;lock.setAttribute('aria-pressed',String(on));
@@ -35,40 +48,93 @@ Rink.mouseMenu=(()=>{
    confirm=false;reset.textContent='Сбросить кнопки мыши';$('mouseConfirm').hidden=true
   }
   function status(msg){
-   stopReset();note.textContent=msg||'Выбери кнопку напротив действия. Нажми ещё раз, чтобы снять назначение.'
+   stopReset();note.textContent=msg||'Выбери действие, затем нажми нужную кнопку мыши.'
   }
   lock.onclick=()=>{paint(bind.setMouseLock(!bind.mouseLock));Rink.mouseLock.sync();status()};
   speed.oninput=()=>{paint(bind.setMouseSpeed(speed.valueAsNumber));status()};
   def.onclick=()=>{paint(bind.setMouseSpeed(100));status()};
-  function update(msg){
-   for(const b of rows.querySelectorAll('button')){
-    const {action,code}=b.dataset;
-    const on=bind.held('pc',action,v=>v===code);
-    b.setAttribute('aria-pressed',String(on))
+  function render(msg,focusAction){
+   const groups=bind.mouseRows(category);
+   rows.innerHTML=groups.map(({title,actions})=>`<section>${groups.length>1?'<h3>'+title+'</h3>':''}${actions.map(({action,name,buttons})=>
+    `<button class="mouseAction" data-action="${action}" aria-haspopup="dialog">
+      <span>${name}</span><kbd class="${buttons.length?'bound':''}">${buttons.map(label).join(' / ')||'Назначить'}</kbd>
+     </button>`).join('')}</section>`).join('');
+   for(const group of groups)for(const item of group.actions){
+    const row=rows.querySelector('[data-action="'+item.action+'"]');
+    row.onclick=()=>begin(group.title,item)
    }
-   status(msg)
+   status(msg);
+   if(focusAction){
+    const b=rows.querySelector('[data-action="'+focusAction+'"]')||rows.querySelector('button');
+    b?.focus({preventScroll:true})
+   }
   }
-  swap.onclick=()=>update(bind.swapMouse(category));
+  function finish(msg){
+   if(!editing)return;
+   const action=editing.action;
+   editing=held=proposal=null;
+   window.removeEventListener('blur',cancel);
+   dialog.close();
+   if(msg)render(msg,action)
+  }
+  function cancel(){finish()}
+  function begin(title,item){
+   stopReset();editing=item;held=proposal=null;
+   $('mouseTopic').textContent=title;
+   $('mouseName').textContent=item.name;
+   prompt.textContent='Нажми кнопку мыши'+(item.buttons.length?' · Сейчас '+item.buttons.map(label).join(' / '):'');
+   clear.hidden=!item.buttons.length;accept.hidden=true;
+   dialog.showModal();
+   window.addEventListener('blur',cancel)
+  }
+  function choose(code,approved=false){
+   if(!editing)return;
+   const result=bind.assignMouse(editing.action,code,approved);
+   if(result.message){finish(result.message);return}
+   accept.hidden=!result.confirm;proposal=result.confirm?code:null;
+   accept.textContent=result.swap?'Поменять местами':'Переназначить';
+   prompt.textContent=result.error||result.confirm
+  }
+  $('mouseCancel').onclick=cancel;
+  dialog.oncancel=e=>{e.preventDefault();cancel()};
+  clear.onclick=()=>choose(null);
+  accept.onclick=()=>{if(proposal)choose(proposal,true)};
+  // Закрываем диалог только после отпускания. Первый щелчок открывает его,
+  // второй выбирает кнопку, ни один из них не должен нажать строку под окном.
+  dialog.onmousedown=e=>{
+   if(!editing||e.sourceCapabilities?.firesTouchEvents)return;
+   if(e.button===0&&e.target.closest('button'))return;
+   e.preventDefault();e.stopPropagation();
+   if(!held)held=bind.mouseButton(e.button)
+  };
+  dialog.onmouseup=e=>{
+   if(!editing)return;
+   if(e.button!==0)e.preventDefault();
+   if(!held||held!==bind.mouseButton(e.button))return;
+   const was=editing,code=held;held=null;
+   setTimeout(()=>{if(editing===was&&dialog.open)choose(code)},0)
+  };
+  dialog.onpointercancel=()=>{held=null};
+  dialog.onauxclick=dialog.oncontextmenu=e=>e.preventDefault();
+  dialog.onkeydown=e=>{
+   e.stopPropagation();
+   if(e.code==='Tab'||e.ctrlKey||e.altKey||e.metaKey)return;
+   if(e.repeat){e.preventDefault();return}
+   if(e.code==='Enter'||e.code==='Space')return;
+   e.preventDefault();
+   if(e.code==='Escape'){cancel();return}
+   if(e.code==='Delete'){if(!clear.hidden)choose(null);return}
+   choose('MouseKey:'+e.code)
+  };
   reset.onclick=()=>{
    if(!confirm){
     confirm=true;reset.textContent='Подтвердить сброс';
     $('mouseConfirm').hidden=false;$('mouseConfirm').scrollIntoView({block:'nearest'});return
    }
-   update(bind.resetMouse())
+   const result=bind.resetMouse();render(result.message||result.error)
   };
   paint();
-  return i=>{
-   category=i;
-   const groups=bind.mouseRows(i);
-   rows.innerHTML=groups.map(({title,actions})=>`<section>${groups.length>1?'<h3>'+title+'</h3>':''}${actions.map(({action,name})=>
-    `<div class="mouseAction"><span>${name}</span>${bind.mouseCodes.map(code=>{
-     const label=bind.label(code,'pc');
-     return `<button data-action="${action}" data-code="${code}" aria-label="${title} · ${name} · ${label}">${label}</button>`
-    }).join('')}</div>`).join('')}</section>`).join('');
-   for(const b of rows.querySelectorAll('button'))b.onclick=()=>update(bind.assignMouse(b.dataset.action,b.dataset.code));
-   swap.setAttribute('aria-label','Поменять ЛКМ и ПКМ местами · '+groups.map(g=>g.title).join(' и '));
-   update(i===3?'Общие кнопки действуют во всех ситуациях. Сначала освободи их в других вкладках.':'')
-  }
+  return i=>{category=i;render()}
  }
  return {settings,commands,mount}
 })();
