@@ -27,25 +27,23 @@ if(typeof BroadcastChannel!=='undefined'){
 document.getElementById('info').onclick=async()=>{
  try{
   const reg=await navigator.serviceWorker.getRegistration(base.href);
-  const states=['installing','waiting','active'].filter(x=>reg?.[x]).map(x=>reg[x].state);
+  const labels={installing:'загрузка',waiting:'ожидает перезапуска',active:'активна'};
+  const states=Object.keys(labels).filter(x=>reg?.[x]).map(x=>labels[x]);
   write('Состояние · '+(states.join(', ')||'нет регистрации'));
-  const keys=(await caches.keys()).filter(k=>k.startsWith(prefix));
-  for(const key of keys){
-   const files=await (await caches.open(key)).keys();
-   write(key.slice(prefix.length)+' · '+files.length+' файлов')
-  }
-  if(navigator.storage?.estimate){
-   const {usage,quota}=await navigator.storage.estimate();
-   if(quota)write('Доступно сайту около '+Math.floor((quota-usage)/1048576)+' МБ')
+  if(reg?.active&&reg.scope===base.href){
+   const r=await verify(reg.active,'STATUS');
+   check(!r.error,'Не удалось прочитать состояние копии.');
+   write('Rev '+r.revision+' · доступно файлов '+r.files+' из '+r.total+' · сборка '+r.id);
+   if(r.ready&&r.bank)write('Звуковой банк учтён в общем числе файлов и может использоваться повторно.')
   }
  }catch(err){write(err.name+' · '+err.message)}
 };
-function verify(worker){
+function verify(worker,type='VERIFY'){
  return new Promise((resolve,reject)=>{
   const {port1,port2}=new MessageChannel();
   const timer=setTimeout(()=>reject(Error('Копия не отвечает. Открой игру и дождись готовности.')),30000);
   port1.onmessage=e=>{port1.close();clearTimeout(timer);resolve(e.data)};
-  worker.postMessage({type:'VERIFY'},[port2])
+  worker.postMessage({type},[port2])
  })
 }
 run.onclick=async()=>{
