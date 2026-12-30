@@ -13,7 +13,7 @@ Rink.reactions=(()=>{
  // Полосы отражают контактную игру и при отключённых ответах ИИ.
  const tracking=()=>!!s.rules&&(!!s.clubs||!!s.rules.reactions)&&!s.lesson&&!s.ruleDrill&&!s.penaltyShot&&!s.draw?.practice&&
   !s.benchPractice&&!s.penaltyPractice;
- const enabled=()=>!!s.contactLab&&!!s.rules?.reactions&&tracking();
+ const enabled=()=>!!s.rules?.reactions&&tracking();
  function peak(t){
   let top=null;
   for(const q of s.reactions.pairs)if(q.t===t&&q.value>0&&(!top||q.value>top.value||q.value===top.value&&q.at>top.at))top=q;
@@ -79,7 +79,7 @@ Rink.reactions=(()=>{
   return 'body'
  }
  function bias(m,h){
-  if(!enabled()||s.reactions.time<s.reactions.next[m.t]||dist(m,h)>154)return 0;
+  if(!s.rules?.reactions||s.reactions.time<s.reactions.next[m.t]||dist(m,h)>154)return 0;
   const v=level(m,h);
   return v>=20&&risk(m,h)!=='hold'?v*.0016:0
  }
