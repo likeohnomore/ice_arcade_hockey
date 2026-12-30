@@ -15,7 +15,7 @@ function fixture(data=new Map(),mobile=false){
  },removeItem:k=>{if(block)throw Error('quota');data.delete(k)}};
  const fire=(type,props={})=>(handlers[type]||[]).forEach(f=>f({type,preventDefault(){},...props}));
  const window={requestAnimationFrame:()=>1,addEventListener:register,install(d){
-  doc=d;d.addEventListener=register;d.hasFocus=()=>focus;d.hidden=false
+  doc=d;d.getElementById('onAir').querySelector=q=>q==='.airFoot'?{offsetTop:640,style:{}}:null;d.addEventListener=register;d.hasFocus=()=>focus;d.hidden=false
  }};
  const pad={index:0,connected:true,mapping:'standard',id:'Xbox',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))};
  let connected=false;
@@ -109,4 +109,24 @@ for(const size of [16,32]){
  const changed=b.data.get(cupKey)+' ';b.data.set(cupKey,changed);b.event('pagehide');
  assert.equal(b.data.get(cupKey),changed);assert.equal(b.cp.read().n,3);
  console.log('OK cup',size,'restore / write error / retry / stale tab')
+}
+{
+ const a=fixture(),{s,g,v}=a;a.start();a.frame(0);
+ for(let i=1;i<=360;i++)a.frame(i*16.66);
+ assert.equal(s.phase,'live');assert(g.tape.enabled);g.physics.goalFor(0);
+ for(let i=361;i<1100&&!g.replay.active;i++)a.frame(i*16.66);
+ assert(g.replay.active);a.event('blur');assert(g.replay.paused);a.event('focus');
+ for(let i=0;i<60;i++)g.replay.frame(.02,true);
+ const tick=g.replay.tick;assert(g.replay.paused);g.replay.pause(false);g.replay.frame(.02,true);
+ assert(g.replay.tick>tick);g.replay.finish();assert(g.replay.transitioning);a.event('pagehide');
+ assert(g.replay.paused);assert(!g.replay.transitioning);assert(!a.cp.interrupted());
+ console.log('OK replay / entry and exit')
+}
+{
+ const a=fixture(),{s,g,v}=a;a.start();
+ v.$('airSkip').focus=()=>{};
+ assert(g.broadcast.preview(2));a.event('blur');a.event('focus');
+ assert(g.broadcast.current.paused);a.frame(5600);assert.equal(g.broadcast.current.elapsed,0);
+ g.broadcast.skip();assert(!g.broadcast.current.paused);
+ console.log('OK broadcast pause / manual continuation')
 }
