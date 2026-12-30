@@ -2,7 +2,7 @@
 // Таблица выпуска создаётся командой node tools/cache.cjs.
 const release=/* bundle */{
  "revision": "07.03",
- "id": "5e28c67e2c33f93f9117",
+ "id": "f50de0585feedeb3cf0c",
  "files": {
   "index.html": "8c378c18d06268d4ab6a1bb1c5befd4615d0c6a073f51761c234b4bf3b88fc13",
   "manifest.webmanifest": "0f9b74b6293ac1e48ccde314b7b84d35b58a4cfab1b7ea5174e3373b8711578f",
@@ -98,7 +98,7 @@ const release=/* bundle */{
   "js/mouse-lock.js": "d90c55c8a5725d855b004e433282c01b356753b6de41978c3729a86e5df4c236",
   "js/controls.js": "164c07140a2ea08863679b3c2cbb88c7ab32e885c8c5f53a10387f0a2d824fb3",
   "js/gamepad.js": "93f6473b21341f310d52dc6d7003f3fdc1e03e4f849a0eb1105ba0a20528a39e",
-  "js/install.js": "c17824776e25585e5b5a33544fe1de5903ea53d2977149bc5f145ddacd3b832c",
+  "js/install.js": "1381f41d46aeb0248302ea055af869d471521c27d5ce26be244ab9a636a4b300",
   "js/perf-window.js": "46deb763c5f61eb771f796a9e42ceffd3978fba773c521c3b392b0ef1c6b1e8f",
   "js/device-test.js": "bdf7eb2c275b736d5ca322a280fc0d6830dca74dcf8b08e03191675da01f3a57",
   "js/replay.js": "39ab5294bab6de7f73291319fa1953fcb47d326f6e901b6c030284d73b112e25",
@@ -140,9 +140,28 @@ async function verify(path,response){
  }else actual=hex(await crypto.subtle.digest('SHA-256',data));
  if(actual!==expected)throw Error('Файл другой сборки '+path)
 }
+async function report(path,error,retry){
+ // Выводим только имя ресурса и причину в открытом окне проверки.
+ try{
+  for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
+   if(client.url.split(/[?#]/)[0]===url('qa-pwa.html'))
+    client.postMessage({type:'CACHE_ISSUE',path,retry,reason:error.name+' '+error.message})
+  }
+ }catch{}
+}
 async function download(cache,path){
- const response=await fetch(url(path),{cache:'reload',redirect:'error',credentials:'same-origin'});
- await verify(path,response.clone());
+ let response;
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const src=url(path)+(attempt?'?led='+release.id:'');
+   response=await fetch(src,{cache:'reload',redirect:'error',credentials:'same-origin'});
+   await verify(path,response.clone());
+   break
+  }catch(error){
+   await report(path,error,!attempt);
+   if(attempt)throw error
+  }
+ }
  await cache.put(url(path),response.clone());
  return response
 }

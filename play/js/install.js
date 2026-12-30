@@ -16,6 +16,7 @@
   if(applying)return ['Завершаем обновление','Игра откроется заново.'];
   if(waiting())return ['Обновление готово','Можно перезапустить игру сейчас или закрыть все её окна и открыть снова.'];
   if(reg?.installing&&reg.active)return ['Загружаем обновление','Пока можно играть в текущую версию.'];
+  if(reg?.installing||checking&&!snapshot?.ready)return ['Загружаем игру','Дождись завершения загрузки перед отключением интернета.'];
   if(snapshot?.ready)return ['Можно играть без сети',navigator.onLine===false?'Сейчас игра работает без интернета.':'Матчи, Кубок и тренировки доступны без интернета.'];
   if(!sw)return ['Нужен интернет','Браузер не поддерживает автономный режим.'];
   if(problem||snapshot)return ['Копия не готова','Проверь подключение и свободное место. Затем повтори загрузку.'];
@@ -83,7 +84,7 @@
   if(checking||applying||!dialog())return;
   notice='';checking=true;refresh();
   try{
-   if(!reg||(!reg.active&&!reg.installing))await register();
+   if(!reg||(!reg.active&&!reg.installing)){problem=false;await register()}
    else await reg.update();
    if(reg.active&&!reg.installing&&!waiting()){
     await sync();
@@ -155,7 +156,8 @@
  addEventListener('online',()=>{refresh();if(dialog())sync()});
  addEventListener('offline',refresh);
  sw?.addEventListener('controllerchange',()=>{
-  if(applying&&dialog()){clearTimeout(timer);location.reload();return}
+  clearTimeout(timer);
+  if(applying&&dialog()){location.reload();return}
   applying=false;sync()
  });
  refresh();
