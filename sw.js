@@ -2,7 +2,7 @@
 // Таблица выпуска создаётся командой node tools/cache.cjs.
 const release=/* bundle */{
  "revision": "07.03",
- "id": "f50de0585feedeb3cf0c",
+ "id": "b1c558486b77461248ec",
  "files": {
   "index.html": "8c378c18d06268d4ab6a1bb1c5befd4615d0c6a073f51761c234b4bf3b88fc13",
   "manifest.webmanifest": "0f9b74b6293ac1e48ccde314b7b84d35b58a4cfab1b7ea5174e3373b8711578f",
@@ -142,10 +142,17 @@ async function verify(path,response){
 }
 async function report(path,error,retry){
  // Выводим только имя ресурса и причину в открытом окне проверки.
+ const data={type:'CACHE_ISSUE',path,retry,reason:error.name+' '+error.message};
+ if(typeof BroadcastChannel!=='undefined'){
+  try{
+   const ch=new BroadcastChannel(prefix+'qa');
+   ch.postMessage(data);ch.close();return
+  }catch{}
+ }
  try{
   for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true})){
    if(client.url.split(/[?#]/)[0]===url('qa-pwa.html'))
-    client.postMessage({type:'CACHE_ISSUE',path,retry,reason:error.name+' '+error.message})
+    client.postMessage(data)
   }
  }catch{}
 }
@@ -162,11 +169,14 @@ async function download(cache,path){
    if(attempt)throw error
   }
  }
- await cache.put(url(path),response.clone());
+ try{await cache.put(url(path),response.clone())}
+ catch(error){await report(path+' · запись',error,false);throw error}
  return response
 }
 async function prepare(){
- const cache=await caches.open(name);
+ let cache;
+ try{cache=await caches.open(name)}
+ catch(error){await report('Открытие кэша',error,false);throw error}
  // Предыдущая активная версия всегда использует отдельный кэш.
  // Сначала проверяем ресурсы, затем добавляем точку входа.
  const assets=paths.filter(p=>p!==entry);

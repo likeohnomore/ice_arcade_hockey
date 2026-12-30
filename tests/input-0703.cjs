@@ -79,7 +79,7 @@ function play(version,device,n=5,reactions=0){
  }
  assert.equal(v.screen,'end');assert.ok(draws&&actions);
  const review=g.review?.capture();
- if(version.startsWith('07.02')){assert.ok(review?.tracking);assert.equal(replays,s.score[0]+s.score[1])}
+ assert.ok(review?.tracking);assert.equal(replays,s.score[0]+s.score[1])
  if(review){
   assert.equal(review.finished,true);
   assert.deepEqual(review.totals.score,s.score);
