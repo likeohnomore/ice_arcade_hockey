@@ -61,7 +61,8 @@ run.onclick=async()=>{
   check(await caches.has(key),'Копия изменилась во время проверки.');
   const cache=await caches.open(key);
   async function read(file){
-   const response=await cache.match(new URL(file,base).href);
+   const response=file==='js/sound-data.js'&&r.bank?
+    await (await caches.open(r.bank.key)).match(r.bank.url):await cache.match(new URL(file,base).href);
    check(response?.ok,'Не найден файл '+file);return response.text()
   }
   const input=await read('index.html');

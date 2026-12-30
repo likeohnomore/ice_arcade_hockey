@@ -14,7 +14,7 @@ const caches={
   if(store.has(key))return store.get(key);
   const items=new Map(),cache={items,async match(k){return items.get(k)?.clone()},
    async put(k,r){if(limit&&k.endsWith(limit))throw Error('quota');items.set(k,r)},
-   async keys(){return [...items.keys()].map(url=>({url}))}};
+   async delete(k){return items.delete(k)},async keys(){return [...items.keys()].map(url=>({url}))}};
   store.set(key,cache);return cache
  },
  async keys(){return [...store.keys()]},async delete(key){return store.delete(key)}
@@ -28,7 +28,7 @@ function worker(id,scope=base){
  const stub=Buffer.from('Rink.soundData={};');
  if(testBank){
   const digest=crypto.createHash('sha1').update('blob '+stub.length+'\0').update(stub).digest('hex');
-  code=code.replace(release.files['js/sound-data.js'],'git:'+digest)
+  code=code.replaceAll(release.files['js/sound-data.js'].slice(4),digest)
  }
  async function fetch(url){
   count++;if(!online)throw Error('offline');
@@ -51,6 +51,7 @@ function worker(id,scope=base){
 (async()=>{
  await caches.open(prior);await caches.open('other-project');
  const a=worker('A'),b=worker('B');
+ bad='js/sound-data.js';await assert.rejects(a.install(),/сборки/);bad='';
  await a.install();await a.activate();assert((await a.query('VERIFY')).ready);assert.equal(skipped,0);
  const start=count;online=false;
  for(const f of [...files,'','?source=home','index.html?q=1','js/install.js?v=7']){
@@ -60,12 +61,12 @@ function worker(id,scope=base){
  assert.equal(a.get('../other/'),undefined);assert.equal(a.get('index.html',{method:'POST'}),undefined);
  console.log('OK offline',files.length,'resources, no network',testBank?'(test audio)':'');
  await assert.rejects(b.install(),/offline/);online=true;
- for(const name of ['js/install.js','index.html','manifest.webmanifest','js/sound-data.js']){
+ for(const name of ['js/install.js','index.html','manifest.webmanifest']){
   bad=name;await assert.rejects(b.install(),/сборки/);bad='';
   assert((await a.query('VERIFY')).ready);assert(!store.has('led-hockey:'+base+':B'))
  }
  limit='css/menu.css';await assert.rejects(b.install(),/quota/);limit='';
- once='index.html';await b.install();assert.equal(once,'');assert((await a.query('STATUS')).ready);
+ limit='js/sound-data.js';once='index.html';await b.install();assert.equal(once,'');assert((await a.query('STATUS')).ready);
  other=true;assert((await b.query('APPLY')).busy);assert.equal(skipped,0);
  other=false;assert((await b.query('APPLY')).applying);assert.equal(skipped,1);
  await b.activate();assert(!store.has('led-hockey:'+base+':A'));assert(store.has(prior)&&store.has('other-project'));
@@ -79,5 +80,18 @@ function worker(id,scope=base){
  await archive.install();await archive.activate();online=false;
  assert.match(await (await archive.get('')).text(),/name="led-channel"/);
  assert.match(await (await b.get('')).text(),/rel="manifest"/);
- assert((await b.query('VERIFY')).ready);console.log('OK archive and play side by side')
+ assert((await b.query('VERIFY')).ready);console.log('OK archive and play side by side');
+ const ref=(await b.query('STATUS')).bank;
+ const item=await (await caches.open(ref.key)).match(ref.url);
+ await caches.delete(ref.key);assert(!(await b.query('STATUS')).ready);
+ const original=await caches.open('led-hockey:'+base+':5e28c67e2c33f93f9117');
+ original.items.set(base+'js/sound-data.js',item);
+ original.items.set(base+'index.html',new Response('old'));
+ online=true;const c=worker('C');await c.install();await c.activate();online=false;
+ assert.equal(original.items.size,1);
+ assert((await c.query('VERIFY')).ready);
+ assert.equal((await archive.get('js/sound-data.js')).status,200);
+ original.items.clear();assert.equal((await c.get('js/sound-data.js')).status,503);
+ limit='';online=true;assert((await c.query('REPAIR')).ready);
+ console.log('OK shared bank, in-place upgrade without duplicate writes, recovery')
 })().catch(err=>{console.error(err);process.exitCode=1});
