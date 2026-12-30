@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Лёд · Звук и управление · 07.02d.2</title>
+<title>Лёд · Звук и управление · 07.02e</title>
 <style>
 *{box-sizing:border-box}body{background:#071d30;color:#eef8ff;font:15px/1.45 system-ui;margin:0 auto;padding:14px;max-width:1060px}h1{font-size:22px;margin:6px 0}
 button{border:none;background:#80f0d7;color:#071d30;border-radius:8px;font-weight:bold;padding:12px 16px;margin:0 6px 6px 0}button:disabled{opacity:.55}
 iframe{border:none;display:block;transform-origin:top left}#box{overflow:hidden}#log{color:#8cf0dc;white-space:pre-wrap;margin:8px 0}#log.bad{color:#ffb6a4}
 </style></head>
-<body><h1>Лёд · Звук и управление · 07.02d.2</h1>
+<body><h1>Лёд · Звук и управление · 07.02e</h1>
 <p>Тестовая игра хранит данные в памяти вкладки. Проверка звука регистрирует запуски Web Audio, динамики отключены только на стенде.</p>
 <button id="run" disabled>Проверить звук и ввод</button><button id="mouse" disabled>Проверить мышь вручную</button>
 <div id="log" role="status">Загрузка игры…</div><div id="box"></div>
@@ -46,7 +46,7 @@ function fail(e){log.className='bad';log.textContent+='\nОшибка · '+e.mes
 function check(x,title){if(!x)throw Error(title)}
 async function load(){
  const raw=await fetch('./index.html',{cache:'no-store'}).then(r=>r.text());
- check(raw.includes('Rev 07.02d.2'),'Неожиданная версия');
+ check(raw.includes('Rev 07.02e'),'Неожиданная версия');
  const setup='<script>const storeQA=new Map(),localStorage={getItem:k=>storeQA.get(k)??null,setItem:(k,v)=>storeQA.set(k,String(v)),removeItem:k=>storeQA.delete(k)};('+observe.toString()+')();<\/script>';
  const done=new Promise(r=>frame.onload=r);
  frame.srcdoc=raw.replace(/<link rel="manifest".*?>/,'').replace('<head>','<head>'+setup).replace('</body>','<script>window.g=Rink;window.qaFrame(0);<\/script></body>');

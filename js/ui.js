@@ -349,7 +349,7 @@ addEventListener('keydown',e=>{
   return
  }
  if(e.target?.tagName==='INPUT')return;
- if(['home','confirmExit','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
+ if(['home','confirmExit','resumeChoice','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
   const root=$(view.screen==='home'?'home':'panel');
   if(view.screen==='home'&&!$('playA').hidden&&e.code==='Enter'&&document.activeElement===document.body&&!e.repeat){
    e.preventDefault();$('playFive').click();return
@@ -703,6 +703,7 @@ function startGame(type,watch=false,skaters=3,practiceSpot=null,settings=null){
  view.demonstrating=watch;view.demoFrame=0;
  $('again').setAttribute('aria-label',type==='shoulder'||type==='boards'||type==='crease'||type==='height'?'Следующий эпизод':type==='stop'?'Повторить серию':'Повторить упражнение');
  Rink.audio?.transition('start');audio.unlock();view.currentType=type;view.screen='play';Rink.pad.resetMenu?.();clearInput();match.begin(type,false,skaters,practiceSpot,settings);view.showUntil=type==='match'?0:4.7;
+ if(state.rules?.stage==='match')Rink.checkpoint?.begin();
  $('shade').hidden=$('home').hidden=true;$('hud').hidden=false;$('pad').hidden=!view.touch||view.demonstrating;view.lastUi='';lens.updateCam(1);showHUD()
 }
 
@@ -840,13 +841,20 @@ function pauseGame(){
   ...(state.mode==='match'&&!view.demonstrating?[['Тактика · '+plans[state.profilesAI[0]][0],()=>teamMenu(true),'pausePlan']]:[]),
   ...(state.mode==='match'?[]:[['К упражнениям',()=>{lobby();practices()}],['Играть 5×5',()=>startGame('match',false,5)],['Играть 3×3',()=>startGame('match')]]),
   ...(state.rules?[[ 'Почему свисток?',()=>Rink.ruleSchool.last(),'whyCall' ],[ 'Настройки матча · '+state.rules.periods+' × '+state.rules.length+' мин',()=>Rink.rulePanel.open(true),'pausedRules' ]]:[]),
-  ['Управление',()=>help(true)],['Звук',()=>audio.open(),'pauseAudio'],...(cup?[]:[['В главное меню',lobby,'muted']])])
+  ['Управление',()=>help(true)],['Звук',()=>audio.open(),'pauseAudio'],
+  ...(cup?[]:[['В главное меню',Rink.checkpoint.regular()?()=>Rink.design.confirmExit(true,false):lobby,'muted']])])
 }
 
-function resumeGame(){if(state.medical?.choice)return;Rink.audio?.transition('resume');Rink.pad.resetMenu?.();audio.unlock();if(!view.demonstrating)clearInput();view.screen='play';$('shade').hidden=true;$('pad').hidden=!view.touch||view.demonstrating;showHUD()}
+function resumeGame(){
+ if(state.medical?.choice||document.hidden||view.screen==='play')return;
+ Rink.main.resetClock?.();Rink.audio?.transition('resume');Rink.pad.resetMenu?.();audio.unlock();
+ if(!view.demonstrating)clearInput();
+ view.screen='play';$('shade').hidden=true;$('pad').hidden=!view.touch||view.demonstrating;showHUD()
+}
 hooks.finish=()=>{
  if(state.aiOnly){match.begin('match',true);
  state.uniform=Rink.kits.resolve(Rink.rosterPanel.selected());return}
+ Rink.checkpoint?.discard();
  clearInput();view.screen='end';$('pad').hidden=true;
  if(state.trial){
   const t=state.trial;

@@ -1387,3 +1387,12 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
  #shade #panel.panel[data-screen=guideA] .bodyC .tabsA[aria-label="Устройство"]{grid-template-columns:repeat(2,minmax(0,1fr))}
  #shade #panel .mouseTune label{font-size:14px}
 }
+
+/* Сохранения и прерванный матч */
+#shade #panel.panel[data-screen=resumeChoice] .bodyC .list{display:grid;grid-template-columns:1fr}
+#shade #panel.panel[data-screen=resumeChoice] .list .btn{min-height:66px;text-align:left}
+#shade #panel.panel[data-screen=resumeChoice] .list .btn .hint{display:block;color:inherit;opacity:.86;white-space:normal;overflow-wrap:anywhere}
+#shade #panel.panel .note .saveWarningE,#shade #panel.panel .note .oldSlotE{background:#402432;border-color:#ed8e79;color:#ffe1ce}
+#shade #panel.panel .note .saveWarningE{padding:10px 12px;border-radius:9px;border-left:3px solid #ed8e79;line-height:1.35}
+#shade #panel.panel .note .oldSlotE b{color:#ffb48e}
+#shade #panel.panel .note .backupE{color:#91f5e1;border-top:1px solid #69c4c042;padding-top:.45em;line-height:1.35}

@@ -16,17 +16,32 @@ Rink.interface=(()=>{
  }
  function home(clubs,pair){Rink.design.home(clubs,pair)}
  function resume(){
-  const button=$('resumeQuick'),v=Rink.checkpoint.read(),load=Rink.checkpoint.loadOption(v)[0];
-  button.hidden=!load;
-  button.onclick=load?()=>{
-   const fresh=Rink.checkpoint.loadOption()[0];
-   if(fresh)fresh[1]();else resume()
+  const cp=Rink.checkpoint,button=$('resumeQuick'),saved=cp.read(),auto=cp.interrupted(),v=auto||saved;
+  button.hidden=!v;
+  button.onclick=v?()=>{
+   if(view.screen!=='home')return;
+   const current=cp.read(),copy=cp.interrupted();
+   if(current&&copy){
+    view.screen='resumeChoice';$('home').hidden=true;
+    const start=useCopy=>{
+     if(view.screen!=='resumeChoice')return;
+     if(useCopy){if(!cp.resumeBackup())ui.lobby();return}
+     const fresh=cp.read();if(fresh)cp.restore(fresh);else ui.lobby()
+    };
+    ui.panels('Продолжить матч','Начнём с вбрасывания. Счёт, время и удаления сохранятся.',[
+     ['Автокопия',()=>start(true),'hot autoResume',cp.describe(copy)],
+     ['Ручное сохранение',()=>start(false),'manualResume',cp.describe(current)],
+     ['Назад',ui.lobby,'backA']
+    ],'Лёд  /  Быстрый матч');
+    $('panel').querySelector?.('.autoResume')?.focus?.({preventScroll:true})
+   }else if(copy){if(!cp.resumeBackup())resume()}
+   else if(current)cp.restore(current);else resume()
   }:null;
-  if(load){
+  if(v){
    const clubs=v?.clubs&&Rink.rosters.pair(v.clubs);
    const desc=clubs?clubs[0].abbr+' '+v.score.join(' : ')+' '+clubs[1].abbr:v.score.join(' : ');
-   button.innerHTML='<span>Продолжить матч</span><b>'+desc+' · '+(v.ot?'ОТ':v.period+' пер.')+' ›</b>';
-   button.title=load[3]
+   button.innerHTML='<span>Продолжить матч</span><b>'+(auto&&saved?'2 записи':desc+' · '+(v.ot?'ОТ':v.period+' пер.'))+' ›</b>';
+   button.title=auto&&saved?'Автокопия и ручное сохранение':cp.describe(v)
   }
  }
  const heatName=t=>s.clubs?kit.role(t)+' · '+s.clubs[t].name:t?'Синие':'Красные';

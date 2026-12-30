@@ -460,5 +460,9 @@ function poll(now){
  }
 }
 addEventListener('gamepaddisconnected',e=>{samples.delete(e.gamepad.index);if(e.gamepad.index===active)disconnect()});
-Object.assign(Rink.pad,{poll,axis,projectAxes,resetMenu:padMenu.reset});
+function interrupt(){
+ // Не воспринимаем кнопку, зажатую в фоне, как команду «Продолжить».
+ axesReady=false;awaitNeutral=true;samples.clear();padMenu.reset();Rink.replay?.resetPad()
+}
+Object.assign(Rink.pad,{poll,axis,projectAxes,resetMenu:padMenu.reset,interrupt});
 })();

@@ -6,6 +6,7 @@ const { camera: lens, controls, dt, match, motion, state, ui, view } = Rink;
 let acc=0,last=null;
 const {perf,deviceTest}=Rink.main;
 let lastScreen='',clockMatch;
+Rink.main.resetClock=()=>{last=null;live=false;nextDraw=null};
 // Период ограничивает только вывод. При 90/144 Гц переносим дробный
 // остаток между кадрами. После зависания не отрабатываем пропущенные кадры.
 let nextDraw=null,drawMatch,drawScreen,drawLimit;

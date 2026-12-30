@@ -3,8 +3,21 @@
 Rink.checkpoint=(()=>{
  const {state:s,penalties:b,ui,official:o}=Rink,key='led.match.save.0501';
  const pair=x=>Array.isArray(x)&&x.length===2&&x.every(n=>Number.isSafeInteger(n)&&n>=0);
- function read(){
-  try{return decode(JSON.parse(Rink.storage.getItem(key)))}catch{return null}
+ function quick(raw){
+  try{const v=decode(JSON.parse(raw));return v?.cfg.stage==='match'?v:null}catch{return null}
+ }
+ function slot(){
+  try{const raw=Rink.storage.getItem(key)??null;return {raw,value:quick(raw)}}catch{return {unavailable:true}}
+ }
+ function read(){return slot().value??null}
+ function interrupted(){
+  try{return quick(Rink.storage.recover())}catch{return null}
+ }
+ function describe(v){
+  const teams=v.clubs?Rink.rosters.pair(v.clubs).map(c=>c.abbr).join(' — ')+' · ':'';
+  const t=Math.max(0,Math.ceil(v.time*v.cfg.clockScale-1e-8));
+  const clock=v.ot?'ОТ':v.period+'-й период · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  return teams+v.n+'×'+v.n+' · '+v.score.join(' : ')+' · '+clock
  }
  function decode(v){
   try{
@@ -45,8 +58,54 @@ Rink.checkpoint=(()=>{
    matchLog:Rink.matchLog?.snapshot(),goals:r.goals,history:r.history.map(q=>({team:q.team,reason:q.reason,
     period:q.period,ot:q.ot,time:q.time,index:q.index,kind:q.kind,number:q.number,detail:q.detail}))};
  }
- function save(){
-  try{Rink.storage.setItem(key,JSON.stringify(snapshot()));return true}catch{return false}
+ // Отдельная страховка на случай закрытия вкладки. Не трогаем чужую
+ // запись, если с начала матча автокопию уже изменила другая вкладка.
+ let game=null,prior=null,owns=false;
+ function begin(){
+  game=s.events;owns=false;
+  try{prior=Rink.storage.recover()}catch{prior=undefined}
+ }
+ function regular(){
+  return !s.aiOnly&&s.mode==='match'&&s.rules?.stage==='match'&&!s.contactLab&&
+   !s.benchPractice&&!s.penaltyPractice&&!s.ruleDrill&&!s.lesson&&!s.dekeDrill&&!s.draw?.practice&&
+   !Rink.main.deviceTest&&!Rink.view.demonstrating
+ }
+ function canSave(){
+  return regular()&&!s.penaltyShot&&!s.rules.award&&!s.rules.box.pending.length&&
+   (s.ot||s.time>0)&&['live','ready'].includes(s.phase)
+ }
+ function discard(){
+  if(!owns||game!==s.events)return true;
+  try{
+   if(Rink.storage.updateRecovery(prior,null))prior=null;
+   owns=false;return true
+  }catch{return false}
+ }
+ function backup(){
+  if(game!==s.events||!canSave())return '';
+  try{
+   const raw=JSON.stringify(snapshot());
+   if(!quick(raw))return 'Доиграй эпизод до вбрасывания.';
+   if(raw===Rink.storage.getItem(key)){discard();return 'Матч сохранён'}
+   if(prior===undefined)prior=Rink.storage.recover();
+   if(!Rink.storage.updateRecovery(prior,raw))return 'Автокопия изменена в другой вкладке. Сохрани матч вручную.';
+   prior=raw;owns=true;return 'Автокопия создана'
+  }catch{return 'Не удалось создать автокопию. Не закрывай игру.'}
+ }
+ function save(expected){
+  if(!canSave())return false;
+  try{
+   const raw=JSON.stringify(snapshot());
+   if(!quick(raw)||expected!==undefined&&(Rink.storage.getItem(key)??null)!==expected)return false;
+   Rink.storage.setItem(key,raw);discard();return true
+  }catch{return false}
+ }
+ function resumeBackup(){
+  let raw;
+  try{raw=Rink.storage.recover()}catch{return false}
+  const v=quick(raw);
+  if(!v)return false;
+  restore(v);owns=raw===prior;return true
  }
  function restore(v,host=0){
   ui.startGame('match',false,v.n,null,{...v.cfg,resumePeriod:true,clubs:v.clubs??null,medical:v.medical,host,uniform:v.uniform});
@@ -67,16 +126,16 @@ Rink.checkpoint=(()=>{
   }
  }
  function saveOption(){
-  if(s.rules?.stage==='cup')return [];
-  if(!s.rules||s.contactLab||s.benchPractice||s.penaltyPractice||s.penaltyShot||s.rules.box.pending.length||!['live','ready'].includes(s.phase))return [];
-  return [[read()?'Обновить сохранение':'Сохранить матч',function(){
-   const ok=save();this.textContent=ok?'Сохранено · продолжить из меню':'Браузер запретил сохранение';Rink.audio?.event(ok?'save':'deny')
-  },'saveMatch','Один слот на этом устройстве. После загрузки начнём с вбрасывания'+(s.phase==='live'?' в центре.':'.')]]
+  if(!canSave())return [];
+  return [[slot().raw!=null?'Обновить сохранение':'Сохранить матч',function(){
+   Rink.design.saveMatch(this)
+  },'saveMatch','После загрузки начнём с вбрасывания'+(s.phase==='live'?' в центре.':'.')]]
  }
  function loadOption(v=read()){
   if(!v||v.cfg.stage==='cup')return [];
   return [['Загрузить матч · '+v.score.join(' — '),()=>restore(v),'loadMatch',
    (v.clubs?Rink.rosters.pair(v.clubs).map(c=>c.abbr).join(' — ')+' · ':'')+o.profiles[v.cfg.rulesetId]+' · '+v.n+'×'+v.n+' · '+(v.ot?'ОТ':v.period+'-й период')+' · штрафы сохраняются']]
  }
- return {read,save,saveOption,loadOption,snapshot,decode,restore}
+ return {read,save,saveOption,loadOption,snapshot,decode,restore,begin,regular,canSave,
+  backup,discard,hasBackup:()=>owns&&game===s.events,interrupted,resumeBackup,slot,describe}
 })();

@@ -115,6 +115,12 @@ Rink.replay=(()=>{
    '← →  Ракурс     ·     P  Пауза     ·     R  Сначала     ·     Пробел  В матч';
   lastDevice=v.device
  }
+ function suspend(){
+  if(!clip)return;
+  // Если уход совпал с переходом на лёд, оставляем открытым плеер.
+  if(cut?.out){cut=null;wipe.hidden=true}
+  scrub=false;resetPad();pause(true)
+ }
  function pause(value=!paused){
   if(!clip)return;
   if(!value&&done()){
@@ -383,7 +389,7 @@ Rink.replay=(()=>{
   c.lineWidth=1.55*scale;c.strokeStyle=at>=clip.tick?'#52ffd3':'#ffb432';c.stroke();
   c.restore()
  }
- return {open,finish,frame,reveal,wipeAt,pause,change,jump,key,pad,highlight,
+ return {open,finish,frame,reveal,wipeAt,pause,suspend,change,jump,key,pad,highlight,
   resetPad,get seconds(){return clip?remaining():0},get exiting(){return !!cut?.out},get transitioning(){return !!cut},
   get active(){return !!clip},get paused(){return paused},get angle(){return angles[index]},get tick(){return at}}
 })();

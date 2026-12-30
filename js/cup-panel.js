@@ -41,12 +41,13 @@ Rink.cupPanel=(()=>{
  function persist(){
   refresh();
   try{
-   if(stored!==undefined&&(Rink.storage.getItem(key)??null)!==stored){
+   if((Rink.storage.getItem(key)??null)!==(stored??null)){
     warning='Другая вкладка изменила Кубок. Здесь прогресс остаётся только в памяти. Обнови страницу для загрузки сохранённой сетки.';
     return false
    }
    const raw=JSON.stringify(cup);
-   Rink.storage.setItem(key,raw);stored=raw;warning='';damaged=false;return true
+   if(raw!==stored)Rink.storage.setItem(key,raw);
+   stored=raw;warning='';damaged=false;return true
   }catch{warning='Браузер не сохранил Кубок. Прогресс доступен только до закрытия страницы.';return false}
  }
  function show(title,note,options,back,tag='Кубок  /  Плей-офф',focus=0){
@@ -83,10 +84,23 @@ Rink.cupPanel=(()=>{
  }
  function draw(){
   const d=draft,temp=C.create(d.size,d.user,{...d.cfg,difficulty:d.difficulty},d.seed);
+  const guard=performance.now()+430;
+  function accept(){
+   if(playing||view.screen!=='cup'||cup===temp||((cup||damaged)&&performance.now()<guard))return;
+   const old=cup;
+   cup=temp;
+   if(!persist()&&(old||damaged)){
+    cup=old;refresh();
+    show('Кубок не заменён','Прежний турнир остался на месте.',[
+     ['Повторить попытку',accept,'hot full'],['Назад',draw,'muted full']
+    ],draw);return
+   }
+   hub()
+  }
   const note=versus(C.pair(temp),temp)+'<p>'+nTeams(d.size)+' · '+fmt(temp.cfg)+' · '+ui.levels[d.difficulty]+'</p>'+
    (cup||damaged?'<p class="cupWarn">Начало нового турнира заменит '+(damaged?'повреждённое сохранение.':'предыдущий Кубок. До подтверждения он сохранён.')+'</p>':'');
   show('Первая встреча',note,[
-   [cup||damaged?'Заменить Кубок и начать':'Начать Кубок',()=>{cup=temp;persist();hub()},'hot full'],
+   [cup||damaged?'Заменить Кубок и начать':'Начать Кубок',accept,'hot full'],
    ['Вся сетка',()=>bracket(temp,0,draw)],['Перемешать',()=>{d.seed=rnd();draw()}],
    ['К настройкам',()=>configure(),'muted full']
   ],()=>configure(),stage(temp)+'  /  Жеребьёвка')
@@ -172,7 +186,7 @@ Rink.cupPanel=(()=>{
   const info=champ?'<div class="cupHero trophy">'+($('cup').querySelector?.('svg')?.outerHTML||'')+
    Rink.kitPanel.badge(club(champ))+'<div><small>Обладатель Кубка</small><b>'+club(champ).name+'</b></div></div>'+
    '<p class="cupOutcome">'+Rink.kitPanel.badge(club(c.user),true)+club(c.user).name+' · '+(win?'Победа в финале':'Последний раунд — '+stage(c,k))+'</p><p class="finalPair">'+club(c.user).abbr+' '+result(last.goals)+' '+club(last.rival).abbr+suffix(last.ot)+'</p>':versus(ids,c)+
-   '<p>'+fmt(c.cfg)+' · '+ui.levels[c.difficulty]+(v?'<br>Сохранено · '+(v.ot?'ОТ '+v.otNumber:v.period+'-й период')+' · '+result(v.score):'')+'</p>';
+   '<p>'+fmt(c.cfg)+' · '+ui.levels[c.difficulty]+(v?'<br>'+(warning?'На этой странице':'Сохранено')+' · '+(v.ot?'ОТ '+v.otNumber:v.period+'-й период')+' · '+result(v.score):'')+'</p>';
   const left=Math.log2(c.field.length)-k;
   const caption=champ?'Итоги':('До трофея · '+left+(left===1?' победа':left===5?' побед':' победы'));
   const victory=last&&!champ&&!v?'<p class="won">Победа над командой «'+club(last.rival).name+'» · '+result(last.goals)+suffix(last.ot)+'</p>':'';
@@ -217,7 +231,7 @@ Rink.cupPanel=(()=>{
    const b=source._items[opener]||source._items.find(el=>/^(Вся сетка|Сетка Кубка)/.test(el.textContent.trim()));
    if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
   };
-  const top=champion?'Обладатель Кубка':c.checkpoint?'Матч сохранён':'Твой клуб';
+  const top=champion?'Обладатель Кубка':c.checkpoint?(warning?'Матч на паузе':'Матч сохранён'):'Твой клуб';
   const leader=club(champion||c.user);
   const hero=`<div class="leaderE${champion?' goldE':''}">${Rink.kitPanel.badge(leader,true)}<div><small>${top}</small><strong>${leader.name}</strong></div></div>`;
   const tabs=rounds.map((o,r)=>`<button type="button" data-stage="${r}" aria-label="${o.title}${r<played?', завершён':r===played?', текущий раунд':''}">
@@ -412,7 +426,9 @@ Rink.cupPanel=(()=>{
   if(!playing||restoring||s.rules?.stage!=='cup'||s.penaltyShot||s.rules.award||s.rules.box.pending.length||
    (!['live','ready'].includes(s.phase)&&!(s.phase==='whistle'&&s.medical?.choice))||s.time<1e-8)return false;
   // Отделяем массивы от живой симуляции до следующей записи.
-  cup.checkpoint=JSON.parse(JSON.stringify(save.snapshot()));return persist()
+  const copy=JSON.parse(JSON.stringify(save.snapshot()));
+  if(!save.decode(copy)){warning='Сейчас сохранить нельзя. Доиграй эпизод до вбрасывания.';return false}
+  cup.checkpoint=copy;return persist()
  }
  function updateRules(){
   if(!playing)return;
@@ -422,7 +438,25 @@ Rink.cupPanel=(()=>{
  }
  function exitOption(){
   const safe=['live','ready'].includes(s.phase)&&!s.penaltyShot&&!s.rules.award&&!s.rules.box.pending.length&&s.time>1e-8;
-  return safe?['К сетке Кубка',()=>{checkpoint();leave();hub()},'cupExit',
+  function exit(){
+   if(!playing||!['pause','confirmExit'].includes(view.screen))return;
+   const old=cup.checkpoint;
+   if(checkpoint()){leave();hub();return}
+   // При отказе записи оставляем матч на паузе. Выход с копией в
+   // памяти доступен только если снимок текущего эпизода валиден.
+   const guard=performance.now()+430;
+   view.screen='confirmExit';
+   ui.panels('Кубок не сохранён','<p role="alert" class="saveWarningE">'+warning+'</p>',[
+    ['К паузе',ui.pauseGame,'backA'],
+    ['Повторить запись',exit,'hot retryCupE'],
+    ...(cup.checkpoint!==old?[['К сетке без записи',()=>{
+     if(!playing||performance.now()<guard||view.screen!=='confirmExit')return;
+     leave();hub()
+    },'dangerB','Продолжить можно только до закрытия страницы.']]:[])
+   ],'Лёд  /  Кубок');
+   $('panel').querySelector?.('.retryCupE')?.focus?.({preventScroll:true})
+  }
+  return safe?['К сетке Кубка',exit,'cupExit',
    warning||'Продолжишь с вбрасывания. Время, счёт и удаления сохранятся.']:
    ['Доиграть эпизод',ui.resumeGame,'muted','Выход в сетку доступен после остановки или штрафного броска.']
  }
@@ -437,6 +471,5 @@ Rink.cupPanel=(()=>{
  }
  load();refresh();
  $('cup').onclick=open;
- addEventListener('pagehide',()=>{if(playing)checkpoint()});
  return {open,back,preview,checkpoint,finish,leave,updateRules,exitOption,matchTitle:()=>stage(cup)+' · Пауза'}
 })();

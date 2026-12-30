@@ -405,8 +405,37 @@ $('main').onpointerup=e=>{
 $('main').onpointercancel=$('main').onlostpointercapture=e=>{
  if(view.buttonID===e.pointerId){if(keys.crease?.team===0)keys.crease=null;view.buttonID=null;keys.held=false;keys.quick=null;keys.run=!!view.boost}
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&view.screen==='play')ui.pauseGame()});
-addEventListener('blur',()=>{if(view.screen==='play')ui.pauseGame()});
+// Телефон может сразу скрыть страницу, а на ПК окно часто остаётся
+// видимым. Повторные события одного ухода не открывают меню заново.
+function interrupt(){
+ Rink.pad.interrupt?.();
+ Rink.main.resetClock?.();
+ if(Rink.broadcast?.active){
+  Rink.broadcast.suspend();ui.clearInput();return
+ }
+ if(Rink.replay?.active){Rink.replay.suspend();return}
+ const playing=view.screen==='play';
+ if(playing)ui.pauseGame();
+ if(Rink.main.deviceTest||state.aiOnly||state.phase==='end')return;
+ // Также страхуем закрытие из уже открытой паузы и её подменю.
+ if(!playing&&state.rules?.stage==='cup')Rink.cupPanel.checkpoint();
+ const info=Rink.checkpoint.backup();
+ if(view.screen!=='pause'||!playing&&!info)return;
+ const panel=$('panel'),head=panel.querySelector?.('.kicker');
+ if(playing&&head)head.textContent='Лёд  /  Автопауза';
+ if(info){
+  const note=panel.querySelector?.('.note');
+  if(note){
+   const line=panel.querySelector('.backupE')||document.createElement('div');
+   line.className='backupE gameFacts';line.setAttribute('role','status');
+   line.textContent=info;if(!line.parentNode)note.append(line)
+  }
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
+document.addEventListener('freeze',interrupt);
+addEventListener('pagehide',interrupt);
+addEventListener('blur',interrupt);
 addEventListener('resize',()=>{
  const landscape=view.w>view.h;
  lens.resize();Rink.mouseLock.resize();

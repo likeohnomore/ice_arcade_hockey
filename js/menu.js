@@ -21,6 +21,7 @@ Rink.design=(()=>{
   }
  }
  function back(){
+  if(view.screen==='resumeChoice'){ui.lobby();focus($('resumeQuick'));return true}
   if(view.screen==='confirmExit'){ui.pauseGame();return true}
   if(['catalog','guideA','end'].includes(view.screen)&&exit){const fn=exit;exit=null;fn();return true}
   if(view.screen==='home'&&section!=='playA'){front('playA');focus($('playFive'));return true}
@@ -164,26 +165,57 @@ Rink.design=(()=>{
      [replay?'В главное меню':'К Кубку',()=>back(),replay?'':'hot']],
     (replay?'Матч':'Кубок')+'   /   '+(data.ot?'Овертайм':'Финальная сирена'))
  }
+ function saveMatch(button){
+  if(view.screen!=='pause'||button.disabled)return;
+  const cp=Rink.checkpoint,slot=cp.slot();
+  if(slot.raw!=null){confirmExit(false,true);return}
+  const ok=!slot.unavailable&&cp.save(null);
+  if(!ok){confirmExit(false,false,'Не удалось записать матч. Проверь доступ к памяти браузера.');return}
+  Rink.audio?.event('save');button.textContent='Матч сохранён';button.disabled=true;
+  $('panel').querySelector?.('.backupE')?.remove()
+ }
  function confirmExit(leaving,replace,message=''){
-  const cp=Rink.checkpoint,slot=cp.read(),canSave=cp.saveOption().length>0;
-  const old=slot&&((slot.clubs?Rink.rosters.pair(slot.clubs).map(c=>c.abbr).join(' — '):slot.n+'×'+slot.n)+' · '+slot.score.join(' : ')+' · '+(slot.ot?'ОТ':slot.period+'-й период'));
+  const cp=Rink.checkpoint,slot=cp.slot(),canSave=cp.canSave();
+  replace=!!(replace&&slot.raw!=null);
+  const old=slot.value?cp.describe(slot.value):'Повреждённая запись';
   const close=()=>{front('playA');ui.lobby()};
   const guard=performance.now()+430;
+  let handled=false;
+  function once(fn){
+   return ()=>{
+    if(handled||view.screen!=='confirmExit'||performance.now()<guard)return;
+    handled=true;fn()
+   }
+  }
   function save(){
-   if(performance.now()<guard)return;
-   if(cp.read()&&!replace){confirmExit(leaving,true);return}
-   if(!cp.save()){confirmExit(leaving,replace,'Не удалось записать матч. Проверь доступ к памяти браузера.');return}
+   const fresh=cp.slot();
+   if(fresh.unavailable){confirmExit(leaving,replace,'Нет доступа к памяти браузера. Матч остаётся на паузе.');return}
+   if(fresh.raw!==slot.raw){
+    confirmExit(leaving,fresh.raw!=null,'Сохранение изменилось в другой вкладке. Проверь запись ещё раз.');return
+   }
+   if(fresh.raw!=null&&!replace){confirmExit(leaving,true);return}
+   if(!cp.save(fresh.raw)){
+    confirmExit(leaving,replace,'Не удалось сохранить матч. Освободи место или разреши запись и повтори попытку.');return
+   }
    Rink.audio?.event('save');
    if(leaving)close();else{ui.pauseGame();const b=$('panel').querySelector('.saveMatch');if(b){b.textContent='Матч сохранён';b.disabled=true}}
   }
+  const action=replace?(leaving?'Заменить и выйти':'Заменить запись'):leaving?'Сохранить и выйти':'Сохранить матч';
+  const current=cp.describe({clubs:state.clubs?.map(c=>c.id),n:state.skaterCount,score:state.score,
+   time:state.time,period:state.rules.period,ot:state.ot,cfg:state.rules});
   view.screen='confirmExit';
-  ui.panels(replace?'Заменить сохранение?':'Выйти из матча?',
-   '<div class="ruleCard"><b>'+state.clubs.map(c=>c.name).join(' — ')+'</b>'+state.score.join(' : ')+' · '+(state.ot?'ОТ':state.rules.period+'-й период')+'</div>'+
-   (message?'<p role="alert">'+message+'</p>':'')+(replace?'В слоте · '+old+'. Предыдущая запись будет заменена.':canSave?'После загрузки начнём с вбрасывания.':'Сейчас сохранить нельзя. Доиграй эпизод.'),
+  ui.panels(replace?'Заменить сохранение?':leaving?'Выйти из матча?':'Сохранить матч?',
+   (message?'<p class="saveWarningE" role="alert">'+message+'</p>':'')+
+   '<div class="ruleCard"><b>Сейчас на льду</b>'+current+'</div>'+
+   (replace?'<div class="ruleCard oldSlotE"><b>Будет заменено</b>'+old+'</div>':
+    canSave?'После загрузки начнём с вбрасывания.':'Сейчас сохранить нельзя. Доиграй эпизод до вбрасывания.')+
+   (leaving&&!replace&&cp.hasBackup()?'<p>При выходе без сохранения автокопия этого матча удалится.</p>':''),
    [['К паузе',ui.pauseGame,'backA'],
     ['Вернуться в матч',ui.resumeGame,'hot safeExitC'],
-    ...(canSave?[[replace?(leaving?'Заменить и выйти':'Заменить запись'):'Сохранить и выйти',save,'saveExitC']]:[]),
-    ...(leaving&&!replace?[['Выйти без сохранения',()=>{if(performance.now()>=guard)close()},'dangerB']]:[])],
+    ...(canSave?[[action,once(save),'saveExitC']]:[]),
+    ...(leaving&&!replace?[['Выйти без сохранения',once(()=>{
+     if(cp.discard())close();else confirmExit(true,false,'Автокопия недоступна. Закрыть её не удалось.')
+    }),'dangerB']]:[])],
     'Быстрый матч');
   $('panel').querySelector?.('.safeExitC')?.focus?.({preventScroll:true})
  }
@@ -222,16 +254,6 @@ Rink.design=(()=>{
     row.title='Последние '+(q.ms/1000).toFixed(1)+' с активной игры. Интервалы между отрисовками.';
     note.append(row)
    }
-   const save=list.querySelector('.saveMatch');
-   if(save){
-    const original=save.onclick;
-    save.onclick=function(){
-     if(Rink.checkpoint.read()){confirmExit(false,true);return}
-     original.call(this);if(this.textContent.startsWith('Сохранено'))this.disabled=true
-    }
-   }
-   const quit=list.querySelector('.muted:last-child');
-   if(quit&&quit.textContent.includes('В главное меню'))quit.onclick=()=>confirmExit(true,false)
   }
   function show(i){
    if(drills){
@@ -273,5 +295,5 @@ Rink.design=(()=>{
   if(btn.id==='flipA')Rink.rosterPanel.apply(Rink.rosterPanel.ids().reverse());
   if(btn.id==='styleA')Rink.rosterPanel.studio();
  });
- return {home,resetPause,back,choose,chooseClub,guide,group,result,refreshGuide(){ $('commandsA')?.refreshGlyphs?.() }}
+ return {home,resetPause,back,saveMatch,confirmExit,choose,chooseClub,guide,group,result,refreshGuide(){ $('commandsA')?.refreshGlyphs?.() }}
 })();
