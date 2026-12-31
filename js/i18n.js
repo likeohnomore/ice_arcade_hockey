@@ -24,15 +24,35 @@ Rink.i18n=(()=>{
   }
   return 'en'
  }
+ const clubRows=new Map(Rink.localTeams.clubs.map(row=>[row[0],row]));
+ // Match full-width text and either Japanese syllabary. Only the search key changes.
+ const searchKey=s=>s.normalize('NFKC').toLowerCase().replace(/ё/g,'е')
+  .replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s.’'・-]/g,'');
+ function matches(c,query){
+  if(!query)return true;
+  const row=clubRows.get(c.id);
+  const fields=[c.name,c.abbr,t(c.name),t(c.abbr)];
+  if(language==='ja'&&row)fields.push(row[7],row[8],row[7]+row[5].replace(/^[一-龯]+/u,''));
+  const term=searchKey(query);
+  return fields.some(field=>searchKey(field).includes(term))
+ }
+ function sortName(c){
+  return language==='ja'?clubRows.get(c.id)?.[7]||t(c.name):t(c.name)
+ }
  function use(code){
   language=code;cache.clear();words.clear();casefold.clear();
   if(code==='ru')return;
   const col=codes.indexOf(code);
-  for(const row of Rink.lexicon){
+  function add(row){
    const ru=normalize(row[0]),en=row[col]||row[1];
    words.set(ru,en);
    if(!casefold.has(ru.toLowerCase()))casefold.set(ru.toLowerCase(),en)
   }
+  for(const row of Rink.lexicon)add(row);
+  for(const [,ru,abbr,en,us,ja,jp] of clubRows.values()){
+   add([ru,en,ja]);add([abbr,us,jp])
+  }
+  for(const row of Rink.localTeams.players)add(row);
   // Prefer entire captions. For scores and numbered messages use the longest
   // matching pieces, respecting Cyrillic boundaries including the letter ё.
   if(!fragments){
@@ -155,5 +175,5 @@ Rink.i18n=(()=>{
   })
  }
  if(active)document.addEventListener('DOMContentLoaded',mount,{once:true});
- return {ice,get language(){return language},t,raw,same,choose}
+ return {ice,get language(){return language},t,raw,same,choose,matches,sortName}
 })();

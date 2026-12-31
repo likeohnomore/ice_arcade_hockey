@@ -57,9 +57,9 @@ Rink.design=(()=>{
   function paint(){
    const q=norm(input.value),gap=c=>Math.abs(other.average-c.average);
    let clubs=Rink.rosters.ranked.slice();
-   if(sort===1)clubs.sort((a,b)=>Rink.i18n.t(a.name).localeCompare(Rink.i18n.t(b.name),Rink.i18n.language));
+   if(sort===1)clubs.sort((a,b)=>Rink.i18n.sortName(a).localeCompare(Rink.i18n.sortName(b),Rink.i18n.language));
    if(sort===2)clubs=clubs.filter(c=>!!q||c.id!==other.id).sort((a,b)=>gap(a)-gap(b));
-   clubs=clubs.filter(c=>norm(c.name+' '+c.abbr+' '+Rink.i18n.t(c.name)+' '+Rink.i18n.t(c.abbr)).includes(q));
+   clubs=clubs.filter(c=>Rink.i18n.matches(c,q));
    $('countA').textContent=(sort===2?'По разнице с «'+other.name+'»':'Клубы')+' · '+clubs.length;
    list.innerHTML=clubs.map(c=>`<button class="clubA" data-id="${c.id}" aria-pressed="${c.id===current.id}">${Rink.kitPanel.badge(c)}
     <span><strong>${c.name}</strong><small>${!cupClub&&c.id===other.id?'⇄ Поменять местами':c.units.map((x,j)=>['АТК','ЗЩ','ВР'][j]+' '+Math.round(x)).join('  ·  ')}</small></span><b>${round(c)}</b></button>`).join('')||'<p>Нет совпадений. Попробуй другое название или нажми «Сброс».</p>';
