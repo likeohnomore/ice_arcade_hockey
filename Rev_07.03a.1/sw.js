@@ -2,7 +2,7 @@
 // Таблица выпуска создаётся командой node tools/cache.cjs.
 const release=/* bundle */{
  "revision": "07.03a.1",
- "id": "59ab9e0b549d2ed644d0",
+ "id": "bedae86088b7ddeb4998",
  "files": {
   "index.html": "42523bfe9b64d7553e08944bd6910b05bd13c28c8d90c75786093922946c35c2",
   "manifest.webmanifest": "0f9b74b6293ac1e48ccde314b7b84d35b58a4cfab1b7ea5174e3373b8711578f",
@@ -23,7 +23,7 @@ const release=/* bundle */{
   "js/world.js": "3c8356d767577aa158b654e6e62c8dca2350dae9812997f6019536be8493f2c9",
   "js/lexicon.js": "f14c42a326d03706c0de2ac9978037d92e9640ded35fad912c69a6a198eea109",
   "js/roster-locales.js": "be0b55abb0b2a5e1c8b0f7b2f8495e13ca07bd9ba1b1d0aa02f69ecad5caea79",
-  "js/i18n.js": "6308de27af9ac093630b7873bbb4293bca4e80710ac121401a20e50606db4d42",
+  "js/i18n.js": "ff50baec5fe7b0fb33dd30b23fb59ef88ff19c74d103ae19814cc25e9e6bbd0d",
   "js/storage.js": "ab965718e5de26cde6598313635e0e40ca43ab0102f2e6267bd8065159de9807",
   "js/skating.js": "73742184c47f2aa8bb5644fc86d59b70f2b083f32040e3b202724a51dd800e41",
   "js/stops.js": "35fbaf3d7a8d19159509a2763d48f3e8873485ea493dbce553f17e9025f4cd5f",
