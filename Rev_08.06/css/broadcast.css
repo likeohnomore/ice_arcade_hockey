@@ -1,0 +1,92 @@
+/* Один титр для турнира и перерывов. Размеры в коротком альбомном окне привязаны к высоте. */
+#onAir{
+ --accent:#6af6dd;--safe:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+ position:fixed;inset:0;z-index:28;isolation:isolate;display:grid;place-items:end center;
+ padding:0 var(--safe) calc(76px + env(safe-area-inset-bottom));color:#f5fbff;
+ font:800 clamp(12px,1.8vmin,18px)/1.1 Ice,'Segoe UI',system-ui,sans-serif
+}
+#onAir[data-scene=final]{--accent:#ffda79}
+#airSkip,#skipStop{
+ position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);
+ white-space:nowrap;min-height:44px;border-radius:8px;padding:8px 18px;font:700 14px/1.2 'Segoe UI',sans-serif;
+ letter-spacing:.02em;touch-action:manipulation;cursor:pointer;background:#061b32ef;border:1px solid #7fdcd59a;
+ color:white;box-shadow:0 3px 10px #02152633
+}
+#airSkip:after,#skipStop:after{font:900 19px/1 sans-serif;vertical-align:-1px;margin-left:10px;color:#70efdc;content:'››'}
+#airSkip:active,#skipStop:active{background:#115768}
+#airResume{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#123d53;padding:1.1em 2em;font-size:1.25em;border-radius:10px}
+.airFoot{width:min(100%,690px);box-shadow:0 6px 21px #02122866;border-radius:7px 7px 0 0;overflow:hidden}
+.airCap{display:flex;align-items:center;justify-content:space-between;font-size:clamp(10px,2.7vw,15px);letter-spacing:.075em;background:linear-gradient(115deg,#124d70,#092545);padding-right:1em}
+#airPeriod{background:var(--accent);color:#061a2d;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 100%,0 100%);padding:.55em 1.8em .55em 1.1em}
+.airBar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:10px 18px;gap:8px;background:linear-gradient(115deg,#14365a,#06172f 70%,#102d50)}
+.airClub{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;letter-spacing:-.02em;font-size:clamp(13px,3.2vw,21px);font-weight:900;font-style:italic}
+.airClub:last-child{justify-content:flex-end;text-align:right}
+.airClub .crest{display:block;width:clamp(30px,7vw,54px);height:auto}
+.airCentre{display:grid;justify-items:center;gap:3px;font-variant-numeric:tabular-nums;white-space:pre}
+#airScore{font-size:clamp(24px,6.6vw,41px);letter-spacing:.015em;font-weight:900;line-height:1}
+#airShots{font-size:clamp(10px,2.65vw,15px);color:#ceeaf9}
+#airShots:empty,.airCentre:has(#airScore:empty),.airClub:has(#airRival:empty){display:none}
+.airBar:has(#airScore:empty){display:flex;justify-content:center}
+:is([data-scene=entrance],[data-scene=final]) #airScore{color:var(--accent);font-style:italic;font-size:clamp(19px,4vw,27px);padding-inline:.38em}
+[data-scene=final] #airPeriod{background:linear-gradient(105deg,#ffbe46,#fff4bf,#ffce68)}
+[data-scene=final] .airClub{transition:color .25s,opacity .25s}
+[data-scene=final][data-feature="0"] .airClub:first-child,[data-scene=final][data-feature="1"] .airClub:last-child{color:var(--accent)}
+[data-scene=final][data-feature="1"] .airClub:first-child,[data-scene=final][data-feature="0"] .airClub:last-child{opacity:.63}
+.airTime{height:3px;background:#1f5371}
+#airProgress{display:block;height:100%;background:var(--accent);transform-origin:left}
+#shade #panel[data-screen=graphics] .airEntry,#shade #panel[data-screen=graphics] .airTry{border-color:#6bfbe372;background:linear-gradient(115deg,#14545b,#153757)}
+@media(max-width:540px){
+ .airCap{letter-spacing:.025em;padding-right:.7em}
+ .airBar{padding:7px 6px;gap:4px}
+ .airClub{gap:4px}
+ #airPeriod{padding-inline:.8em 1.7em}
+}
+@media(max-width:460px){
+ .airClub,.airClub:last-child{flex-direction:column;text-align:center;line-height:1.06}
+ .airClub:last-child{flex-direction:column-reverse}
+}
+@media(max-height:500px){
+ #onAir{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+ .airFoot{width:min(100%,504px)}.airBar{padding:3px 8px}
+ .airClub{font-size:14px;gap:5px}.airClub .crest{width:28px}
+ .airCap,#airShots{font-size:10px}#airPeriod{padding-block:.37em}#airScore{font-size:20px}
+ #airSkip,#skipStop{bottom:calc(6px + env(safe-area-inset-bottom))}
+}
+@media(max-height:440px) and (min-aspect-ratio:3/2){
+ #onAir{padding-bottom:calc(10px + env(safe-area-inset-bottom));justify-items:start}
+ .airFoot{width:min(60%,516px)}
+ #airSkip,#skipStop{left:auto;right:max(10px,env(safe-area-inset-right));transform:none;bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+#airStage{
+ position:absolute;display:none;pointer-events:none;left:50%;text-align:center;white-space:nowrap;line-height:1;
+ color:#f8fffe;font:1000 italic min(8.5vw,7.4vh,74px)/1 Ice,system-ui,sans-serif;
+ padding:0 .4em .21em;letter-spacing:.035em;text-shadow:0 .04em .04em #021329,0 0 .45em #092644;
+ background:linear-gradient(90deg,transparent,var(--accent),transparent) center bottom / 100% 2px no-repeat
+}
+#onAir:is([data-scene=entrance],[data-scene=final]) #airStage{display:block}
+#onAir[data-scene=final] #airStage{color:#ffe59c;text-shadow:0 .05em .07em #211413,0 0 .35em #ba7518}
+#onAir.day #airStage{color:#102a47;text-shadow:0 0 .18em white,0 0 .28em white}
+/* Слева — следующий эпизод, там же, где была кнопка пропуска, — сразу к итогам. */
+#onAir:is([data-scene=champions],[data-scene=win]) .airBar{grid-template-columns:1fr auto}
+#onAir[data-scene=champions]{--accent:#ffda79}
+#onAir[data-scene=champions] #airPeriod{background:linear-gradient(110deg,#ffbf4a,#fff4bd 47%,#ffc24c)}
+#onAir[data-scene=champions] .airClub{color:#ffebbe}
+#onAir[data-scene=champions] #airScore:has(+ #airShots:not(:empty)){font:800 clamp(12px,2.4vw,16px)/1.2 Ice,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+#onAir[data-scene=champions] #airShots{font-size:clamp(14px,3vw,20px)}
+#airAward{
+ position:absolute;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));
+ min-height:44px;background:#102441ef;color:#ffe7a7;border:1px solid #ffdb7db3;border-radius:8px;
+ font:700 14px/1.1 'Segoe UI',sans-serif;white-space:nowrap;touch-action:manipulation;padding:8px 14px
+}
+#airAward:active{background:#785510}
+@media(max-width:670px){
+ #onAir:has(#airAward:not([hidden])) #airSkip{left:auto;right:max(10px,env(safe-area-inset-right));transform:none}
+ #airAward,#onAir:has(#airAward:not([hidden])) #airSkip{font-size:13px;padding:8px}
+}
+@media(max-width:460px){
+ #onAir:is([data-scene=champions],[data-scene=win]) .airClub{flex-direction:row;text-align:left;gap:8px;font-size:16px}
+ #onAir:is([data-scene=champions],[data-scene=win]) .airCap{letter-spacing:.035em}
+}
+@media(max-height:440px) and (min-aspect-ratio:3/2){
+ #airAward{left:auto;right:max(10px,env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom))}
+}

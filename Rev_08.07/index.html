@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Лёд — Аркадный хоккей · Бета · Rev 08.07</title>
+<script>
+// Запоминаем приглашение браузера до загрузки ресурсов игры.
+if(window===window.top)window.addEventListener('beforeinstallprompt',event=>{
+ if(document.querySelector('link[rel=manifest]')){event.preventDefault();window.ledInstallPrompt=event}
+},{once:true})
+</script>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Лёд">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="led-channel" content="../play/">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="application-name" content="Лёд">
+<meta name="description" content="Аркадный хоккей 5 на 5 и 3 на 3. Выбери команды из 32 клубов, изучи составы и выходи на лёд.">
+<meta name="theme-color" content="#06162d">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23071730'/%3E%3Cg transform='translate(12 4) skewX(-12)'%3E%3Cpath fill='%23ff4838' d='M3 0h7v6H3zM14 0h7v6h-7z'/%3E%3Cpath fill='%23effcff' d='M0 9h23v6H8v3h12v5H8v3h15v6H0z'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="version" content="Rev 08.07">
+<link href="css/rink.css" rel="stylesheet">
+<link href="css/lens.css" rel="stylesheet">
+<link href="css/kits.css" rel="stylesheet">
+<link href="css/interface.css" rel="stylesheet">
+<link href="css/review.css" rel="stylesheet">
+<link href="css/menu.css" rel="stylesheet">
+<link href="css/replay.css" rel="stylesheet">
+<link href="css/broadcast.css" rel="stylesheet">
+<link href="css/sound.css" rel="stylesheet">
+<link href="css/locale.css" rel="stylesheet">
+</head>
+<body>
+<canvas id="rink" aria-label="Хоккейная площадка"></canvas>
+<div id="benchIdle" hidden><div id="benchTrack"><i id="benchPuck"></i></div><b id="benchTitle"></b><span id="benchNote"></span></div>
+<button id="benchStop" hidden aria-label="Прервать текущий тест"><span id="benchClock"></span> <b>Ⅱ</b></button>
+<section id="home" class="revA">
+<div class="frontA">
+ <header><h1 class="logoA" aria-label="Лёд">
+ <svg viewBox="0 0 360 152" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="frost" x1="0" x2=".07" y1="0" y2="1">
+    <stop stop-color="#fff"/><stop offset=".54" stop-color="#f6fdff"/>
+    <stop offset=".545" stop-color="#ddf5ff"/><stop offset="1" stop-color="#b2e3ff"/>
+   </linearGradient>
+   <path id="letters" fill-rule="evenodd" d="M0 128V102H12L18 96 29 28H101V128H71V53H53L44 108 24 128Z M111 28H204V53H141V66H194V89H141V103H204V128H111Z M212 144V103H220L226 96 237 28H318V103H330V144H302V128H240V144Z M252 103H289V53H261L255 96Z"/>
+   <path id="dots" d="M129 0H153V19H129Z M162 0H186V19H162Z"/>
+  </defs>
+  <g transform="translate(30 0) skewX(-12)">
+   <use href="#letters" transform="translate(0 7)" fill="#3479b7"/>
+   <use href="#letters" transform="translate(0 3)" fill="#71c7ed"/>
+   <use href="#letters" fill="url(#frost)"/>
+   <use href="#dots" transform="translate(0 4)" fill="#b02029"/>
+   <use href="#dots" fill="#ff4939"/>
+  </g>
+ </svg>
+</h1><div class="brandA">АРКАДНЫЙ ХОККЕЙ<small class="revision">БЕТА   /   REV 08.07</small></div>
+ <label class="localeA" translate="no">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></svg>
+  <span id="langCode" aria-hidden="true">RU</span>
+  <select id="langChoice" aria-label="Язык" dir="ltr"><option lang="ru" value="ru">Русский</option><option lang="en" value="en">English</option><option lang="ja" value="ja">日本語</option><option lang="de" value="de">Deutsch</option><option lang="fr" value="fr">Français</option><option lang="cs" value="cs">Čeština</option><option lang="tr" value="tr">Türkçe</option><option lang="zh-Hans" value="zh-Hans">简体中文</option><option lang="ko" value="ko">한국어</option><option lang="kk" value="kk">Қазақша</option><option lang="sv" value="sv">Svenska</option><option lang="fi" value="fi">Suomi</option><option lang="sk" value="sk">Slovenčina</option></select>
+ </label></header>
+ <nav aria-label="Главное меню">
+  <button data-front="playA" aria-pressed="true">Игра</button>
+  <button data-front="settingsA" aria-pressed="false">Параметры</button>
+  <button id="help">Управление</button>
+ </nav>
+ <div id="playA">
+  <button id="resumeQuick" hidden></button>
+  <div class="matchA">
+   <div class="pairA">
+    <button id="choose0" data-team="0"></button>
+    <button id="flipA" aria-label="Поменять клубы местами" title="Поменять местами">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg>
+    </button>
+    <button id="choose1" data-team="1"></button>
+   </div>
+   <div class="detailsA"><button id="clubs">Составы ›</button><button id="styleA">Форма ›</button></div>
+  </div>
+  <button id="quickC" title="Быстрые настройки матча">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h4m4 0h12M2 12h12m4 0h4M2 18h6m4 0h10M6 4h4v4H6zM14 10h4v4h-4zM8 16h4v4H8z"/></svg>
+   <span id="qDuration"></span><span id="qLevel"></span><span id="qPace"></span><b>›</b></button>
+  <div class="modesA"><button id="playFive">Играть 5×5 <span>›</span></button><button id="play">3×3</button></div>
+  <div class="moreA"><button id="cup"><b>Кубок</b><small id="cupStage">16 / 32 клуба</small><svg class="art trophy" viewBox="0 0 160 148" fill="none" aria-hidden="true">
+ <defs><linearGradient id="gold"><stop stop-color="#f99631"/><stop offset=".25" stop-color="#ffe3a2"/><stop offset=".36" stop-color="#fffad5"/><stop offset=".7" stop-color="#ef9b27"/><stop offset="1" stop-color="#ffd67b"/></linearGradient></defs>
+ <g transform="rotate(10 80 74)">
+ <path d="M56 29H20Q21 77 70 77M103 29h36Q138 77 90 77" stroke="url(#gold)" stroke-width="9"/>
+ <path fill="url(#gold)" d="M42 13h76l-7 44Q108 76 90 84L87 99l11 8v7H62v-7l11-8-3-15Q52 76 49 57Z"/>
+ <path fill="#8a390d" opacity=".34" d="M107 13h11l-7 44Q106 81 83 84Q104 69 107 13M74 89h12l-1 6H75Z"/>
+ <path fill="#a24a18" d="m80 29 5 11 13 1-10 9 2 12-10-6-10 6 2-12-10-9 13-1Z"/>
+ <path fill="#251e35" stroke="#ffce77" stroke-width="3" d="M54 111h52l5 22H49Z"/>
+ <path fill="url(#gold)" d="M63 117h34v10H63Z"/><path stroke="#fff1cd" stroke-width="6" d="M39 14h82"/></g></svg></button>
+   <button id="practice"><b>Тренировка</b><small>Упражнения</small><svg class="art school" viewBox="0 0 160 148" fill="none" aria-hidden="true">
+ <g transform="rotate(17 75 84)"><rect x="34" y="12" width="93" height="132" rx="11" fill="#095376" stroke="#91f7ff" stroke-width="4"/>
+ <path d="M39 89h83M39 82h83" stroke="#599cc1" stroke-width="2"/><rect x="60" y="4" width="42" height="17" rx="4" fill="#cdf9fc"/>
+ <g stroke="#70f8fa" stroke-width="4"><circle cx="57" cy="105" r="7"/><circle cx="100" cy="52" r="7"/><path d="m53 42 13 13m0-13L53 55m43 52 13 13m0-13-13 13"/></g>
+ <path d="M70 105C95 94 65 79 90 62" stroke="white" stroke-width="3" stroke-dasharray="6 4"/><path fill="white" d="m78 62 17-5-5 17Z"/></g></svg></button></div>
+ </div>
+ <div id="settingsA" hidden>
+  <div class="optionsA menuC">
+   <button id="rules">Настройки матча <span id="ruleName"></span></button>
+   <button id="teamPlan">Команда и тактика <span id="planName"></span></button>
+   <button id="cameraButton">Камера <span id="camName"></span></button>
+   <button id="graphics">Графика <span id="qualityName"></span></button>
+   <button id="airMenu">Трансляция <span id="airName"></span></button>
+   <button id="sound" aria-haspopup="dialog" aria-controls="mixPanel"><span id="soundLabel">Звук</span></button>
+   <button id="pace" hidden>Темп и диагностика <span id="paceName"></span></button>
+  </div>
+  <div hidden><button id="rookie"></button><button id="normal"></button><button id="pro"></button></div>
+  <p id="levelTip" hidden></p>
+  <div class="returnC"><button id="playBackC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M20 12H4l7-7m-7 7 7 7"/></svg>Назад</button><button id="install" hidden>Установка</button><button id="transfer">Данные и перенос</button></div>
+ </div>
+ <div id="device" hidden></div>
+</div>
+</section>
+<div id="aimD" hidden aria-hidden="true"></div>
+<div id="mouseHintD" hidden role="status"></div>
+<div id="hud" hidden>
+<button class="icon" id="again" aria-label="Повторить атаку" hidden>↻</button>
+<div class="scorebox"><div class="side" id="homeScore"><i id="mark0"></i><span id="red">МЕД</span><strong id="scoreR">0</strong><div class="heat" id="heat0" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="heatTrack"><span></span></span><b id="temp0">0</b></div></div><div class="matchClock"><div id="clock">20:00</div><span id="numbers"></span></div><div class="side b" id="awayScore"><i id="mark1"></i><span id="blue">ВОЛ</span><strong id="scoreB">0</strong><div class="heat" id="heat1" role="meter" aria-valuemin="0" aria-valuemax="100"><span class="heatTrack"><span></span></span><b id="temp1">0</b></div></div></div>
+<button class="icon" id="benchB" hidden aria-label="Замены">⇄<small>Замены</small></button>
+<button class="icon" id="pause" aria-label="Пауза">Ⅱ</button>
+<span id="energy" hidden></span>
+<div id="strength" hidden></div>
+<div id="status" hidden></div><div id="banner" hidden></div><div id="keys"></div><button id="skipStop" type="button" hidden>Пропустить</button></div>
+<div id="rpWipe" hidden aria-hidden="true">
+ <div id="rpSheet"><div class="rpRays"></div></div>
+ <div id="rpStamp"><svg viewBox="0 0 360 152" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <linearGradient id="rpFrost" x1="0" x2=".07" y1="0" y2="1">
+    <stop stop-color="#fff"/><stop offset=".54" stop-color="#f6fdff"/>
+    <stop offset=".545" stop-color="#ddf5ff"/><stop offset="1" stop-color="#b2e3ff"/>
+   </linearGradient>
+   <path id="rpLetters" fill-rule="evenodd" d="M0 128V102H12L18 96 29 28H101V128H71V53H53L44 108 24 128Z M111 28H204V53H141V66H194V89H141V103H204V128H111Z M212 144V103H220L226 96 237 28H318V103H330V144H302V128H240V144Z M252 103H289V53H261L255 96Z"/>
+   <path id="rpDots" d="M129 0H153V19H129Z M162 0H186V19H162Z"/>
+  </defs>
+  <g transform="translate(30 0) skewX(-12)">
+   <use href="#rpLetters" transform="translate(0 7)" fill="#3479b7"/>
+   <use href="#rpLetters" transform="translate(0 3)" fill="#71c7ed"/>
+   <use href="#rpLetters" fill="url(#rpFrost)"/>
+   <use href="#rpDots" transform="translate(0 4)" fill="#b02029"/>
+   <use href="#rpDots" fill="#ff4939"/>
+  </g>
+ </svg>
+  <div class="rpRibbon"><b id="rpStampText">ПОВТОР</b></div>
+ </div>
+</div>
+<section id="onAir" hidden aria-label="Трансляция матча">
+ <div id="airStage" aria-hidden="true"></div>
+ <div class="airFoot">
+  <div class="airCap"><b id="airPeriod"></b><span id="airLabel"></span></div>
+  <div class="airBar">
+   <div class="airClub"><span id="airCrest"></span><strong id="airTitle"></strong></div>
+   <div class="airCentre"><b id="airScore"></b><span id="airShots"></span></div>
+   <div class="airClub"><strong id="airRival"></strong><span id="airBadge"></span></div>
+  </div>
+  <div class="airTime"><i id="airProgress"></i></div>
+ </div>
+ <button type="button" id="airAward" hidden>К награждению</button>
+ <button type="button" id="airSkip"></button>
+ <button type="button" id="airResume" hidden>▶ Продолжить</button>
+</section>
+<section id="replay" hidden aria-label="Повтор гола">
+ <div class="rpVisor" aria-hidden="true">
+   <svg viewBox="0 0 1000 600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+     <linearGradient id="rpWire" x2="1" y2=".04">
+      <stop stop-color="#03152a"/><stop offset=".24" stop-color="#263d52"/><stop offset=".41" stop-color="#a5becb"/><stop offset=".65" stop-color="#405869"/><stop offset="1" stop-color="#091d33"/>
+     </linearGradient>
+     <g id="rpRails" fill="none" stroke-linecap="round">
+      <path d="M88 -12 Q-20 240 110 612 M-26 82 Q104 242 28 620" stroke="#04121d" stroke-width="9"/>
+      <path d="M88 -12 Q-20 240 110 612 M-26 82 Q104 242 28 620" stroke="url(#rpWire)" stroke-width="6"/>
+      <path d="M-5 245 Q35 215 58 194 M-5 455 Q40 416 59 398" stroke="#1b2c3e" stroke-width="7"/>
+      <path d="M-5 243 Q35 213 58 192 M-5 453 Q40 414 59 396" stroke="#9eb6c4" stroke-width="2"/>
+     </g>
+    </defs>
+    <use href="#rpRails"/><use href="#rpRails" transform="translate(1000 0) scale(-1 1)"/>
+   </svg>
+  </div>
+  <div class="rpTop">
+  <div class="rpBug"><strong><i></i>ПОВТОР</strong><span id="rpTeam"></span><b id="rpScore"></b></div>
+  <button type="button" id="rpExit"><span class="rpKey" id="rpExitKey"></span>В матч <b>››</b></button>
+ </div>
+ <div class="rpBottom">
+  <div class="rpInfo"><span id="rpCredit"></span><strong id="rpMoment"></strong></div>
+  <div class="rpTrack" id="rpTrack">
+   <input type="range" id="rpSeek" aria-label="Момент повтора" step="any">
+   <button id="rpLine" type="button" aria-label="Точный момент гола" title="Точный момент гола"></button>
+  </div>
+  <div class="rpControls">
+   <button id="rpAgain" type="button" aria-label="Смотреть атаку с начала" title="С начала атаки"><span class="rpKey" id="rpFirstKey"></span><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+   <button id="rpPause" type="button" aria-label="Пауза повтора"><span class="rpKey" id="rpPlayKey"></span><svg viewBox="0 0 24 24"><path id="rpGlyph" d="M8 5v14m8-14v14"/></svg></button>
+   <div class="rpAngles"><button id="rpPrev" type="button" aria-label="Предыдущий ракурс">‹</button><button type="button" id="rpCamera" title="Сменить ракурс"><span id="rpName"></span><small id="rpCount"></small></button><button type="button" id="rpNext" aria-label="Следующий ракурс">›</button></div>
+   <button id="rpSpeed" type="button" aria-label="Скорость повтора"><span class="rpKey" id="rpRateKey"></span><span id="rpSpeedText">Авто</span></button>
+  </div>
+  <div id="rpKeys"></div>
+ </div>
+</section>
+<div id="pad" hidden><div class="joy" id="joy"><i id="knob"></i></div><button id="pass">ПАС</button><button id="main">БРОСОК</button></div>
+<div id="shade" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="modalHead" id="panel"></div></div>
+<section hidden id="lensPanel" role="dialog" aria-modal="true" aria-label="Камера"></section>
+<script src="js/world.js"></script>
+<script src="js/lexicon.js"></script>
+<script src="js/roster-locales.js"></script>
+<script src="js/locale-de.js"></script>
+<script src="js/locale-fr.js"></script>
+<script src="js/locale-cs.js"></script>
+<script src="js/locale-tr.js"></script>
+<script src="js/locale-zh-Hans.js"></script>
+<script src="js/locale-ko.js"></script>
+<script src="js/locale-kk.js"></script>
+<script src="js/locale-sv.js"></script>
+<script src="js/locale-fi.js"></script>
+<script src="js/locale-sk.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/skating.js"></script>
+<script src="js/stops.js"></script>
+<script src="js/passing.js"></script>
+<script src="js/dekes.js"></script>
+<script src="js/flight.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/tactics.js"></script>
+<script src="js/special.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/contacts.js"></script>
+<script src="js/goalies.js"></script>
+<script src="js/goalie-play.js"></script>
+<script src="js/discipline.js"></script>
+<script src="js/reactions.js"></script>
+<script src="js/teams.js"></script>
+<script src="js/shoulder.js"></script>
+<script src="js/boards.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/crease.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/defense.js"></script>
+<script src="js/faceoff.js"></script>
+<script src="js/penalties.js"></script>
+<script src="js/fouls.js"></script>
+<script src="js/penalty-shot.js"></script>
+<script src="js/officiating.js"></script>
+<script src="js/bench.js"></script>
+<script src="js/scrum.js"></script>
+<script src="js/club-data.js"></script>
+<script src="js/rosters.js"></script>
+<script src="js/kits.js"></script>
+<script src="js/squad.js"></script>
+<script src="js/stamina.js"></script>
+<script src="js/cup.js"></script>
+<script src="js/match.js"></script>
+<script src="js/flight-drill.js"></script>
+<script src="js/school.js"></script>
+<script src="js/rule-drills.js"></script>
+<script src="js/deke-drills.js"></script>
+<script src="js/view.js"></script>
+<script src="js/profiles.js"></script>
+<script src="js/after-whistle.js"></script>
+<script src="js/replay-tape.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/quality.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/crowd.js"></script>
+<script src="js/mesh.js"></script>
+<script src="js/crests.js"></script>
+<script src="js/referee.js"></script>
+<script src="js/players.js"></script>
+<script src="js/rig.js"></script>
+<script src="js/webgpu.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/bindings.js"></script>
+<script src="js/mouse-menu.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/draw-panel.js"></script>
+<script src="js/kit-panel.js"></script>
+<script src="js/interface.js"></script>
+<script src="js/match-log.js"></script>
+<script src="js/review.js"></script>
+<script src="js/roster-panel.js"></script>
+<script src="js/bench-panel.js"></script>
+<script src="js/scrum-panel.js"></script>
+<script src="js/checkpoint.js"></script>
+<script src="js/rule-panel.js"></script>
+<script src="js/cup-panel.js"></script>
+<script src="js/rule-school.js"></script>
+<script src="js/lens-panel.js"></script>
+<script src="js/deke-school.js"></script>
+<script src="js/mouse-lock.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/gamepad.js"></script>
+<script src="js/install.js"></script>
+<script src="js/perf-window.js"></script>
+<script src="js/device-test.js"></script>
+<script src="js/replay.js"></script>
+<script src="js/ice-dance.js"></script>
+<script src="js/ice-figures.js"></script>
+<script src="js/ice-lights.js"></script>
+<script src="js/cup-entrance.js"></script>
+<script src="js/cup-victory.js"></script>
+<script src="js/broadcast.js"></script>
+<div id="mixVeil" hidden></div>
+<aside role="dialog" aria-modal="true" id="mixPanel" aria-label="Настройки звука" hidden>
+ <div class="mxHead">
+  <div class="mxTitle"><small><i></i>ЛЁД &nbsp; / &nbsp; ПАРАМЕТРЫ</small><h2>ЗВУК</h2></div>
+  <button id="mxAudio" aria-label="Включить звук"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mxLoud" d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/><path class="mxSilent" d="M16 10l5 5m-5 0 5-5"/></svg><span>Включить</span></button>
+  <button id="mxFold" aria-label="Закрыть настройки звука" title="Закрыть"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"><path d="M5 8l7 7 7-7"/></svg></button>
+ </div>
+ <div class="mxWrap">
+  <div id="mxFaders">
+   <label for="mxB">
+    <span class="mxIcon" aria-hidden="true"><span class="mxBars"><i></i><i></i><i></i><i></i><i></i></span></span>
+    <span><b>Фон</b><small>ТВ-микс · Гитара и трибуны</small></span>
+    <output id="mxBV" for="mxB">100%</output>
+    <input type="range" id="mxB" min="0" max="100" step="1" value="100" aria-label="Громкость фона">
+   </label>
+   <label for="mxU">
+    <span class="mxIcon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l13 5-6 2-2 6zM4 4l1.5 1.5M9 2v2M2 9h2M4 14l1.5-1.5M14 4l-1.5 1.5"/></svg></span>
+    <span><b>Кнопки</b><small>Минимал · Мягкий щелчок</small></span>
+    <output id="mxUV" for="mxU">100%</output>
+    <input type="range" id="mxU" min="0" max="100" step="1" value="100" aria-label="Громкость кнопок">
+   </label>
+   <label for="mxA">
+    <span class="mxIcon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="9" rx="9" ry="4"/><path d="M3 9v6a9 4 0 0 0 18 0V9M8 16v2m4-2v3m4-3v2"/></svg></span>
+    <span><b>Арена</b><small>Матч, повторы и шоу</small></span>
+    <output id="mxAV" for="mxA">100%</output>
+    <input type="range" id="mxA" min="0" max="100" step="1" value="100" aria-label="Громкость матча и шоу">
+   </label>
+  </div>
+  <div id="mxInfo" role="status"></div>
+  <button id="mxRetry" hidden>Повторить загрузку</button>
+ </div>
+</aside>
+<script src="js/sound-data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/session-perf.js"></script>
+<script src="js/stadium-effects.js"></script>
+<script src="js/stadium.js"></script>
+<script src="js/compare.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
