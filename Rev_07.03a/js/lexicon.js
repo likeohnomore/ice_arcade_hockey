@@ -3003,5 +3003,6 @@ Rink.lexicon=[
 ["Яровский","Yarovsky","Yarovsky"],
 ["Ярцев","Yartsev","Yartsev"],
 ["Яшин","Yashin","Yashin"],
-["Язык","Language","言語"]
+["Язык","Language","言語"],
+["Период","Period","ピリオド"]
 ];

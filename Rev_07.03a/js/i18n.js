@@ -10,6 +10,7 @@ Rink.i18n=(()=>{
   [[[4,0],[39,0],[39,17],[4,17]],[[49,0],[84,0],[84,17],[49,17]]]
  ];
  const active=typeof MutationObserver==='function'&&typeof document!=='undefined'&&document.documentElement;
+ const decimal=/\d,\d/;
  const cyr=/[А-Яа-яЁё]/, textMap=new WeakMap(),attrsMap=new WeakMap(),logos=new WeakMap();
  const attrs=['aria-label','title','alt','placeholder','aria-description','aria-valuetext','data-deke'];
  const words=new Map(),casefold=new Map(),cache=new Map();
@@ -35,18 +36,41 @@ Rink.i18n=(()=>{
   // Prefer entire captions. For scores and numbered messages use the longest
   // matching pieces, respecting Cyrillic boundaries including the letter ё.
   if(!fragments){
-   const parts=[...words.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-   fragments=new RegExp('(^|[^а-яё])('+parts.join('|')+')(?![а-яё])','gi')
+   fragments=new Map();
+   for(const key of [...words.keys()].sort((a,b)=>b.length-a.length)){
+    const phrase=key.toLowerCase(),first=/[а-яё]+/.exec(phrase);
+    if(!first)continue;
+    if(!fragments.has(first[0]))fragments.set(first[0],[]);
+    fragments.get(first[0]).push({phrase,offset:first.index})
+   }
   }
+ }
+ function compose(s){
+  const lower=s.toLowerCase(),re=/[а-яё]+/g;
+  let m,start=0,out='';
+  while((m=re.exec(lower))){
+   const choices=fragments.get(m[0]);
+   if(!choices)continue;
+   for(const {phrase,offset} of choices){
+    const from=m.index-offset,to=from+phrase.length;
+    if(from<start||!lower.startsWith(phrase,from)||(cyr.test(phrase.slice(-1))&&cyr.test(s.charAt(to))))continue;
+    const token=s.slice(from,to);
+    out+=s.slice(start,from)+(lookup(token)??token);
+    start=to;re.lastIndex=to;break
+   }
+  }
+  return out+s.slice(start)
  }
  function lookup(s){return words.get(s)??casefold.get(s.toLowerCase())}
  function t(value){
-  if(language==='ru'||typeof value!=='string'||!cyr.test(value))return value;
+  if(language==='ru'||typeof value!=='string'||(!cyr.test(value)&&!decimal.test(value)))return value;
   if(cache.has(value))return cache.get(value);
   let s=normalize(value),result=lookup(s);
   if(result==null){
    s=s.replace(/(\d+)-й период завершён/gi,(_,n)=>language==='ja'?'第'+n+'ピリオド終了':'Period '+n+' complete');
-   result=s.replace(fragments,(_,prefix,k)=>prefix+(lookup(k)??k))
+   s=s.replace(/(\d+)-й период/gi,(_,n)=>language==='ja'?'第'+n+'ピリオド':'Period '+n);
+   s=s.replace(/против команды «([^»]+)»/g,(_,name)=>(language==='ja'?'対 ':'vs ')+name);
+   result=compose(s).replace(/(\d),(?=\d)/g,'$1.')
   }
   result=value.slice(0,value.length-value.trimStart().length)+result+value.slice(value.trimEnd().length);
   if(cache.size>=2048)cache.clear();
@@ -67,8 +91,13 @@ Rink.i18n=(()=>{
  function updateText(n){
   if(!n.parentElement||/^(SCRIPT|STYLE|OPTION|TEXTAREA|NOSCRIPT)$/.test(n.parentElement.tagName))return;
   const source=original(n);
-  if(!cyr.test(source))return;
-  const out=t(source);
+  if(!cyr.test(source)&&!decimal.test(source))return;
+  // The self-pass and an icing call share the same Russian caption.
+  let out=t(source);
+  if(language!=='ru'&&n.parentElement.id==='pass'){
+   if(source==='ПРОБРОС')out=language==='ja'?'バンク':'BANK';
+   if(source==='ТОЧНО')out=language==='ja'?'狙う':'AIM'
+  }
   if(out===n.data)return;
   textMap.set(n,[source,out]);n.data=out
  }
@@ -118,7 +147,12 @@ Rink.i18n=(()=>{
   apply(choose(codes.includes(preview)?preview:saved,navigator.languages||[navigator.language||'en']),false);
   const select=document.getElementById('langChoice');
   select.addEventListener('keydown',e=>e.stopPropagation());
-  select.addEventListener('change',()=>{apply(select.value,true);select.blur()})
+  select.addEventListener('change',()=>{
+   apply(select.value,true);select.blur();
+   if(preview)try{
+    const url=new URL(location.href);url.searchParams.delete('lang');history.replaceState(history.state,'',url)
+   }catch{}
+  })
  }
  if(active)document.addEventListener('DOMContentLoaded',mount,{once:true});
  return {ice,get language(){return language},t,raw,same,choose}

@@ -116,7 +116,7 @@ Rink.rulePanel=(()=>{
    else draft=o.config({...draft,[field]:field==='discipline'?value:Number(value)});
    paint(b.id)
   };
-  const guide=Array.from($('panel')._items||$('panel').querySelectorAll('.list button')).find(b=>b.textContent?.includes('Справка'));if(guide)guide.id='guideOpen';
+  const guide=Array.from($('panel')._items||$('panel').querySelectorAll('.list button')).find(b=>Rink.i18n.raw(b)?.includes('Справка'));if(guide)guide.id='guideOpen';
   ($('panel').querySelector('.bodyC')||$('panel')).scrollTop=scroll;
   focus(remember);
   if(remember)$(remember)?.scrollIntoView?.({block:'nearest'})

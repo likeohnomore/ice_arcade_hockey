@@ -2,7 +2,7 @@
 // Таблица выпуска создаётся командой node tools/cache.cjs.
 const release=/* bundle */{
  "revision": "07.03a",
- "id": "984e2ce4b98e09f0ad8b",
+ "id": "83122967a0bbcf882f8a",
  "files": {
   "index.html": "79969ea7c04732882a418dcedbce5502c9cec763a3deab7b2549c497ce8eef60",
   "manifest.webmanifest": "0f9b74b6293ac1e48ccde314b7b84d35b58a4cfab1b7ea5174e3373b8711578f",
@@ -21,8 +21,8 @@ const release=/* bundle */{
   "css/sound.css": "2a377d22d719c509f2d3da706ddd5f5f093c70029ca4fe0cc35e3d13c232e12e",
   "css/locale.css": "e0556dbfe61b2c3be2ceb20bfef297daf2c7cc434c9f3b74bad21b40121b5173",
   "js/world.js": "3c8356d767577aa158b654e6e62c8dca2350dae9812997f6019536be8493f2c9",
-  "js/lexicon.js": "5b63c27eb939adb63e30463e7b8c1356d2195b320360a7994d4eb7dcb4d140a4",
-  "js/i18n.js": "8eb4e24dba366952ad990f1f831ea26530736c06041f225f2a850d3e83cf9f12",
+  "js/lexicon.js": "41cc1233f290c0ef262a21484f3b53b696491ce34cd9469154778e86c500016e",
+  "js/i18n.js": "081be007fc1c869d7d59dd8b0e06a34fabcb12e88f19a16c9d83633743712dd5",
   "js/storage.js": "53886d7ea3bae6ac5aeaf5c3865eded53f0612554047dff3d6a6be98e6979ccc",
   "js/skating.js": "73742184c47f2aa8bb5644fc86d59b70f2b083f32040e3b202724a51dd800e41",
   "js/stops.js": "35fbaf3d7a8d19159509a2763d48f3e8873485ea493dbce553f17e9025f4cd5f",

@@ -410,7 +410,7 @@
   }
  }
  function snapshot(el){
-  const name=el.textContent.replace(/\s+/g,' ').trim(),sc=v.screen,id=el.id;
+  const name=Rink.i18n.raw(el).replace(/\s+/g,' ').trim(),sc=v.screen,id=el.id;
   const is=q=>el.matches(q);
   if(is('.saveMatch'))return name.startsWith('Обновить')&&!el.dataset.ask?'select':'save';
   if(sc==='cup'&&/^Сохранить заявку/.test(el.dataset.original||name))return 'save';
