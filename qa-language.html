@@ -6,7 +6,7 @@ h1{font-size:21px}button{padding:10px 20px;background:#a2e8ff;border:0;border-ra
 iframe{border:0;transform-origin:top left}pre{white-space:pre-wrap;overflow-wrap:anywhere}#out{color:#8bf4ce}
 </style>
 <h1>Лёд · Языки · 07.03a</h1>
-<p>Три языка и четыре размера экрана. Ввод синтетический. Настройки и матчи хранятся только в тестовом окне.</p>
+<p>Три языка и пять размеров экрана. Ввод синтетический. Настройки и матчи хранятся только в тестовом окне.</p>
 <button id="run">Запустить</button>
 <pre id="out" role="status"></pre><pre id="info"></pre><div id="box"></div>
 <script>
@@ -20,7 +20,7 @@ run.onclick=async()=>{
  try{
   const raw=await fetch('./index.html',{cache:'no-store'}).then(r=>r.text());
   assert(raw.includes('Rev 07.03a'),'версия');
-  for(const [w,h] of [[390,844],[844,390],[768,1024],[1366,768]]){
+  for(const [w,h] of [[320,568],[390,844],[844,390],[768,1024],[1366,768]]){
    const f=document.createElement('iframe'),scale=Math.min(1,(innerWidth-34)/w,0.64*innerHeight/h);
    f.width=w;f.height=h;f.style.transform='scale('+scale+')';byId('box').style.height=h*scale+'px';
    const done=new Promise(r=>f.onload=r);
@@ -62,16 +62,29 @@ run.onclick=async()=>{
     const codes=g.rosters.ranked.map(c=>g.i18n.t(c.abbr));
     assert(codes.length===32&&new Set(codes).size===32&&codes.every(x=>/^[A-Z]{3}$/.test(x)),'коды клуба');
     await tap('#choose0');checkText('clubs');
-    const c=g.rosters.ranked[0],input=$('#queryA');
+    const input=$('#queryA');
+    for(const c of g.rosters.ranked){
     input.value=g.i18n.t(c.name);input.dispatchEvent(new win.Event('input'));
-    assert($('#poolA button')?.dataset.id===c.id,'поиск');
+    assert([...d.querySelectorAll('#poolA button')].some(b=>b.dataset.id===c.id),'поиск '+c.id);
+    }
     await home();
     for(const sel of ['#quickC','#clubs','#help','#cup','#practice','#styleA']){
-     await tap(sel);checkText(sel);await home()
+     await tap(sel);checkText(sel);
+     if(sel==='#practice'||sel==='#help'){
+      for(const b of [...d.querySelectorAll('#panel .tabsA button')]){
+       if(!b.isConnected||!b.offsetHeight)continue;
+       b.click();await wait(15);checkText(sel+'-tab')
+      }
+     }
+     await home()
     }
     for(const sel of ['#rules','#teamPlan','#graphics','#airMenu','#cameraButton','#sound']){
      await tap('[data-front=settingsA]');checkText('settings');await tap(sel);checkText(sel);
      if(sel==='#sound')await tap('#mxFold');
+     if(sel==='#rules'){
+      await tap('#contactC');checkText('contact');
+      if($('#guideOpen')?.offsetHeight){await tap('#guideOpen');checkText('rules-help')}
+     }
      await home()
     }
     for(const sel of ['#playFive','#play']){
@@ -79,6 +92,8 @@ run.onclick=async()=>{
      await tap('#pause');assert(g.view.screen==='pause','пауза');checkText('pause');
      await tap('#panel .tabsA button:nth-child(3)');checkText('options');
      assert($('.pauseAudio')?.offsetHeight,'звук в паузе');
+     await tap('#panel .tabsA button:nth-child(1)');
+     if($('.matchReview')?.offsetHeight){await tap('.matchReview');checkText('review')}
      await home()
     }
     for(const msg of win.fail)errors.add(msg);

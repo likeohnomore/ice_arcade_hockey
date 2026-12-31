@@ -8,7 +8,17 @@ function play(version,device,n=5,reactions=0){
  const pad={index:0,connected:true,mapping:'standard',id:'Xbox',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false}))};
  const navigator={getGamepads:()=>device==='pad'?[pad]:[]};
  const touch=device==='touch';
- const {g,canvas}=setup(touch?'mobile':'pc','base','game',scripts('Led_Rev_'+version+'.html'),{window,navigator});
+ const sources=scripts('Led_Rev_'+version+'.html');
+ // Exercise the language-specific paths without a DOM in the Node simulation.
+ const language=process.argv[3]||'ru';
+ if(version==='07.03a'&&language!=='ru'){
+  assert(['en','ja'].includes(language));
+  const index=sources.findIndex(s=>s.includes('Rink.i18n=(()=>'));
+  assert(index>=0);
+  sources[index]=sources[index].replace('if(active)document.addEventListener',"use('"+language+"');if(active)document.addEventListener")
+ }
+ const {g,canvas}=setup(touch?'mobile':'pc','base','game',sources,{window,navigator});
+ if(version==='07.03a')assert.equal(g.i18n.language,language);
  const {state:s,view:v}=g;
  v.muted=true;g.quality.set('60');g.bind.select('casual');g.controls.device(device);
  g.ui.setLevel('normal',false);g.squad.setAuto(true);
