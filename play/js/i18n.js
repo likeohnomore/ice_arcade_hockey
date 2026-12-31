@@ -2,7 +2,7 @@
 // Localize presentation only. The simulation, events, bindings and save schema
 // keep their original values, including while a lobby is being translated.
 Rink.i18n=(()=>{
- const key='led.locale.v1', codes=['ru','en','ja'];
+ const key='led.locale.v1', codes=['ru','en','ja',...Object.keys(Rink.countries)];
  const ice=[
   [[[4,28],[88,28],[88,52],[62,52],[62,104],[88,104],[88,128],[4,128],[4,104],[30,104],[30,52],[4,52]],
    [[118,28],[194,28],[194,54],[132,54],[132,102],[194,102],[194,128],[118,128],[100,110],[100,46]],
@@ -16,10 +16,17 @@ Rink.i18n=(()=>{
  const words=new Map(),casefold=new Map(),cache=new Map();
  let language='ru',fragments,observer;
  const normalize=s=>s.trim().replace(/\s+/g,' ');
+ function supported(value){
+  if(typeof value!=='string')return;
+  const tag=value.toLowerCase().replace(/_/g,'-');
+  if(tag==='zh'||tag.startsWith('zh-'))return 'zh-Hans';
+  const base=tag.split('-')[0];
+  return codes.includes(base)?base:undefined
+ }
  function choose(saved,languages){
-  if(codes.includes(saved))return saved;
+  if(supported(saved))return supported(saved);
   for(const item of languages){
-   const code=item.toLowerCase().split('-')[0];
+   const code=supported(item);
    if(codes.includes(code))return code
   }
   return 'en'
@@ -27,6 +34,8 @@ Rink.i18n=(()=>{
  const clubRows=new Map(Rink.localTeams.clubs.map(row=>[row[0],row]));
  // Match full-width text and either Japanese syllabary. Only the search key changes.
  const searchKey=s=>s.normalize('NFKC').toLowerCase().replace(/ё/g,'е')
+  .replace(/\p{Script=Latin}\p{M}*/gu,c=>c.normalize('NFD').replace(/\p{M}/gu,''))
+  .replace(/ı/g,'i').replace(/ß/g,'ss')
   .replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s.’'・-]/g,'');
  function matches(c,query){
   if(!query)return true;
@@ -42,17 +51,18 @@ Rink.i18n=(()=>{
  function use(code){
   language=code;cache.clear();words.clear();casefold.clear();
   if(code==='ru')return;
-  const col=codes.indexOf(code);
-  function add(row){
-   const ru=normalize(row[0]),en=row[col]||row[1];
+  const col=codes.indexOf(code),pack=Rink.countries[code];
+  function add(row,local){
+   const ru=normalize(row[0]),en=local||row[col]||row[1];
    words.set(ru,en);
    if(!casefold.has(ru.toLowerCase()))casefold.set(ru.toLowerCase(),en)
   }
-  for(const row of Rink.lexicon)add(row);
-  for(const [,ru,abbr,en,us,ja,jp] of clubRows.values()){
-   add([ru,en,ja]);add([abbr,us,jp])
+  Rink.lexicon.forEach((row,i)=>add(row,pack?.ui[i]));
+  for(const [id,ru,abbr,en,us,ja,jp] of clubRows.values()){
+   const team=pack?.clubs[id];
+   add([ru,en,ja],team?.name);add([abbr,us,jp],team?.abbr)
   }
-  for(const row of Rink.localTeams.players)add(row);
+  Rink.localTeams.players.forEach((row,i)=>add(row,pack?.players[i]));
   // Prefer entire captions. For scores and numbered messages use the longest
   // matching pieces, respecting Cyrillic boundaries including the letter ё.
   if(!fragments){
@@ -87,10 +97,12 @@ Rink.i18n=(()=>{
   if(cache.has(value))return cache.get(value);
   let s=normalize(value),result=lookup(s);
   if(result==null){
-   s=s.replace(/(\d+)-й период завершён/gi,(_,n)=>language==='ja'?'第'+n+'ピリオド終了':'Period '+n+' complete');
-   s=s.replace(/(\d+)-й период/gi,(_,n)=>language==='ja'?'第'+n+'ピリオド':'Period '+n);
-   s=s.replace(/против команды «([^»]+)»/g,(_,name)=>(language==='ja'?'対 ':'vs ')+name);
-   result=compose(s).replace(/(\d),(?=\d)/g,'$1.')
+   const forms=Rink.countries[language]?.forms;
+   s=s.replace(/(\d+)-й период завершён/gi,(_,n)=>forms?forms[1].replace('%',n):language==='ja'?'第'+n+'ピリオド終了':'Period '+n+' complete');
+   s=s.replace(/(\d+)-й период/gi,(_,n)=>forms?forms[0].replace('%',n):language==='ja'?'第'+n+'ピリオド':'Period '+n);
+   s=s.replace(/против команды «([^»]+)»/g,(_,name)=>(forms?forms[2]+' ':language==='ja'?'対 ':'vs ')+name);
+   result=compose(s);
+   if(['en','ja','ko','zh-Hans'].includes(language))result=result.replace(/(\d),(?=\d)/g,'$1.')
   }
   result=value.slice(0,value.length-value.trimStart().length)+result+value.slice(value.trimEnd().length);
   if(cache.size>=2048)cache.clear();
@@ -120,8 +132,8 @@ Rink.i18n=(()=>{
   // The self-pass and an icing call share the same Russian caption.
   let out=caption(n.parentElement,source);
   if(language!=='ru'&&n.parentElement.id==='pass'){
-   if(source==='ПРОБРОС')out=language==='ja'?'バンク':'BANK';
-   if(source==='ТОЧНО')out=language==='ja'?'狙う':'AIM'
+   if(source==='ПРОБРОС')out=Rink.countries[language]?.forms[3]||(language==='ja'?'バンク':'BANK');
+   if(source==='ТОЧНО')out=Rink.countries[language]?.forms[4]||(language==='ja'?'狙う':'AIM')
   }
   if(out===n.data)return;
   textMap.set(n,[source,out]);n.data=out
@@ -147,7 +159,7 @@ Rink.i18n=(()=>{
   if(persist)try{localStorage.setItem(key,code)}catch{}
   const $=id=>document.getElementById(id);
   document.documentElement.lang=code;
-  $('langChoice').value=code;$('langCode').textContent=code.toUpperCase();
+  $('langChoice').value=code;$('langCode').textContent=code.split('-')[0].toUpperCase();
   for(const [id,index] of [['letters',0],['dots',1],['rpLetters',0],['rpDots',1]]){
    const el=$(id);if(!el)continue;
    if(!logos.has(el))logos.set(el,el.getAttribute('d'));
@@ -169,7 +181,7 @@ Rink.i18n=(()=>{
   let saved;
   try{saved=localStorage.getItem(key)}catch{}
   const preview=new URLSearchParams(location.search).get('lang');
-  apply(choose(codes.includes(preview)?preview:saved,navigator.languages||[navigator.language||'en']),false);
+  apply(choose(supported(preview)||saved,navigator.languages||[navigator.language||'en']),false);
   const select=document.getElementById('langChoice');
   select.addEventListener('keydown',e=>e.stopPropagation());
   select.addEventListener('change',()=>{
@@ -180,5 +192,5 @@ Rink.i18n=(()=>{
   })
  }
  if(active)document.addEventListener('DOMContentLoaded',mount,{once:true});
- return {ice,get language(){return language},t,raw,same,choose,matches,sortName}
+ return {ice,get language(){return language},t,raw,same,choose,matches,sortName,codes:codes.slice()}
 })();

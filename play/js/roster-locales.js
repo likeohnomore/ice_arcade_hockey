@@ -2,6 +2,7 @@
 // Locale-specific display names. The game still saves club IDs and sweater numbers.
 // Club row: id, original name/code, US name/code, JP name/code, kana, romanized city.
 // Player row: original surname key, US surname, Japanese surname. No runtime draw.
+Rink.countries=Object.create(null);
 Rink.localTeams={
  clubs:[
   ["bears","Северные Медведи","МЕД","Anchorage Grizzlies","ANC","札幌エゾベアーズ","SPK","さっぽろ","Sapporo"],
