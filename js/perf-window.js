@@ -307,7 +307,7 @@
   const target60=live?{hz:60,over25ms:run.rows.filter(([ms,,active])=>active&&ms>25).length,
    passesRafWindow:run.status==='complete'&&live.rafHz>=59.4&&live.p95<=1100/60&&live.p99<=25&&
     live.late[60].pct<=1&&live.late[60].longest<=2&&live.over50ms===0}:null;
-  return {...run,buffers:{...run.buffers,events},costs:costs(),cadence:cadence(),all:summary(false),live,render:output(live),target60}
+  return {...run,models0801:Rink.renderer.label,rigError:Rink.renderer.rigError||null,buffers:{...run.buffers,events},costs:costs(),cadence:cadence(),all:summary(false),live,render:output(live),target60}
  }
  function download(data,filename){
   const link=document.createElement('a');
@@ -319,7 +319,7 @@
   if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  download(exportRun(),'Led_07.03a.5_'+run.quality.choice+'_'+route)
+  download(exportRun(),'Led_08.01_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',

@@ -43,6 +43,7 @@ function sample(now,steps,pace,paint){
  }
  sampleTime=now;sampleSteps=0
 }
+Rink.main.clearFrameStats=()=>{count=head=sampleSteps=0;sampleTime=null;live=false};
 Rink.main.frameStats=()=>{
  if(!count||prevCrowd!==Rink.crowd.choice||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped||prevMatch!==state.events||prevRate!==view.playRate)return null;
  const times=[];
@@ -175,7 +176,7 @@ function runFrame(now){
  if(Rink.replay.transitioning)Rink.replay.reveal(elapsed);
  lastScreen=view.screen;view.redraw=false;requestAnimationFrame(loop)
 }
-const loop=Rink.main.session?.wrap(runFrame)||runFrame;
+const loop=Rink.main.compare?.wrap(runFrame)||Rink.main.session?.wrap(runFrame)||runFrame;
 ui.lobby();lens.resize();deviceTest?.menu();
 if(!deviceTest&&!Rink.storage.offer()){
  if(globalThis.location?.hash==='#cup')Rink.cupPanel.preview();

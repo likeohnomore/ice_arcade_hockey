@@ -1,4 +1,16 @@
-# Лёд — Аркадный хоккей · Rev 07.03a.5
+# Лёд — Аркадный хоккей · Rev 08.01
+
+**[Играть в 08.01](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.01/)** · [Сравнить FPS на телефоне](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.01/?compare=1&lang=ru) · [Вращать модели в 3D](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.01/models/) · [Измерения](Performance_Rev_08.01.md) · [План 115](Plan_Rev_08.01_review_115.md)
+
+Тестовая версия для проверки производительности. В матче сетки частей тела и экипировки повторно используются на видеокарте. Цвета, нашивки и номера задаются отдельно. Доступны 32 клуба и 64 комплекта формы.
+
+[![Полевой игрок, вратарь, судья и группа поддержки](tests/results-0801/cast.png)](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.01/models/)
+
+На телефоне открой сравнение и нажми «Старт 5×5». За четыре коротких прохода игра сравнит два способа отрисовки. Сохрани итоговую таблицу или JSON. В обычной игре переключатель доступен в «Параметры → Графика → Дополнительно → 3D». [Прежний расчёт моделей в 08.01](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.01/?models=classic).
+
+Выпуск 1.0 отложен до проверки производительности. [Контрольная версия 07.03a.5](https://likeohnomore.github.io/ice_arcade_hockey/play/) остаётся доступной.
+
+## Архив · Rev 07.03a.5
 
 [Играть](https://likeohnomore.github.io/ice_arcade_hockey/play/) · [Тестовая версия 07.03a.5](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.5/) · [План 114](Plan_Rev_07.03a.5-07_review_114.md) · [Прежняя версия 07.03a.4](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/)
 

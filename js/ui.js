@@ -139,6 +139,9 @@ function extraGraphics(){
     quality.setCap(!quality.capped);temporaryGraphics=!remember(capKey,quality.capped?'on':'off');
     preferenceHint();extraGraphics()
    },'limitB','Для записи экрана.']]:[]),
+  ...(!Rink.main.deviceTest&&!Rink.main.perf&&Rink.renderer.enabled&&!Rink.renderer.rigError?[
+   ['3D · '+(Rink.renderer.preferRig?'GPU':'JS'),()=>{Rink.renderer.setRig(!Rink.renderer.preferRig);extraGraphics();$('panel').querySelector('.rigMode')?.focus()},'rigMode','GPU ↔ JS']
+  ]:[]),
   ...(Rink.main.session||Rink.main.perf?[['Модели · '+Rink.renderer.label,()=>{Rink.renderer.toggle();extraGraphics()},'modelMode','Временное переключение отрисовки для диагностики.']]:[]),
   ['Назад',closeGraphics,'muted']
  ],'Лёд  /  Графика');

@@ -8,6 +8,8 @@ Rink.renderer=(()=>{
  let sheet=null,context=null;
  const tiles=new Map(),pool=[],columns=4,rows=4,capacity=13;
  let batch,count=0,used=0;
+ let preferRig=!/[?&]models=classic(?:&|$)/.test(globalThis.location?.search||'');
+ let rig=null,rigError='';
  // Основной путь — один ImageBitmap на кадр. Прямой доступ оставлен для
  // несовместимых устройств и для отдельного контрольного замера.
  const preferBitmap=!(globalThis.location?.hash==='#perf'&&/[?&]transfer=direct(?:&|$)/.test(globalThis.location.search));
@@ -114,7 +116,7 @@ Rink.renderer=(()=>{
    });
    sheet.addEventListener?.('webglcontextrestored',()=>{
     if(sheet!==own)return;
-    lost=false;failure=null;device=null;ready=false
+    lost=false;failure=null;device=null;ready=false;rigError=''
    })
   }
   let gl;
@@ -279,7 +281,7 @@ Rink.renderer=(()=>{
    const w=152*rate,h=166*rate;
    sorted.length=0;grouped=true;
    for(const t of tiles.values()){
-    if(!t.length)continue;
+    if(!t.length&&!t.rigid)continue;
     // Проекция за границы локального холста требует аппаратного отсечения
     // в отдельном viewport. Иначе вершины попадут на соседнюю модель.
     if(t.l<0||t.t<0||t.r>w-1||t.b>h-1)grouped=false;
@@ -328,15 +330,17 @@ Rink.renderer=(()=>{
     stats.rectPixels+=t.w*t.h
    }
   }
+  const rigOffsets=new Float32Array(capacity*2);
   function submit(rate){
-   if(!count)return;
+   if(!count&&!rig?.parts)return;
    layout(rate);
    if(!sorted.length)return;
-   upload();
+   if(count)upload();
    gl.useProgram(shade);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
    gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
    gl.uniform2fv(placement,offsets);
-   if(grouped){
+   if(!count)gl.viewport(0,0,viewportW,viewportH);
+   else if(grouped){
     gl.viewport(0,0,viewportW,viewportH);gl.uniform2f(size,viewportW,viewportH);
     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)
    }else{
@@ -347,7 +351,14 @@ Rink.renderer=(()=>{
     }
     gl.viewport(0,0,viewportW,viewportH)
    }
-   gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
+   gl.bindVertexArray(null);
+   if(rig?.parts){
+    for(const t of sorted){
+     rigOffsets[2*t.slot]=t.vx;rigOffsets[2*t.slot+1]=viewportH-t.vy-166*scale
+    }
+    rig.draw(rigOffsets,viewportW,viewportH,stats)
+   }
+   gl.disable(gl.DEPTH_TEST);
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clear(gl.COLOR_BUFFER_BIT);
    gl.useProgram(edge);
    if(boxW!==viewportW||boxH!==viewportH){
@@ -355,13 +366,14 @@ Rink.renderer=(()=>{
    }
    gl.uniform4iv(boxes,rects,0,sorted.length*8);
    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,sorted.length);
-   stats.grouped=grouped;stats.drawCalls=grouped?2:sorted.length+1;stats.atlasPixels=width*height;
+   stats.grouped=grouped;stats.drawCalls=stats.rigCalls+(!count?1:grouped?2:sorted.length+1);stats.atlasPixels=width*height;
    stats.fullPixels=152*166*columns*rows*scale*scale;
-   stats.uploadBytes=4*used+2*count;
+   stats.uploadBytes=4*used+2*count+stats.rigBytes;
    // Не вызываем синхронный getError на каждом 120-м кадре матча.
    if(check){check=false;if(gl.getError()!==gl.NO_ERROR)throw Error('draw')}
   }
-  return {submit}
+  let cached;
+  return {submit,models:()=>cached??=Rink.createRig(gl,program,shadeSource)}
  }
  function start(body){
   if(tiles.size>=capacity)throw Error('too-many-players');
@@ -369,7 +381,8 @@ Rink.renderer=(()=>{
   batch.slot=tiles.size;batch.tag=batch.slot<<24;
   batch.offset=count;batch.length=0;batch.visible=false;
   batch.l=batch.t=Infinity;batch.b=batch.r=-Infinity;
-  tiles.set(body,batch)
+  batch.rigid=false;
+  tiles.set(body,batch);rig?.start(batch)
  }
  function end(){batch.length=count-batch.offset}
  function prepare(f,roster=s,referee=null){
@@ -378,6 +391,8 @@ Rink.renderer=(()=>{
   ready=false;stats.path='cpu';stats.models=stats.triangles=stats.webglModels=stats.compactModels=0;
   stats.drawCalls=stats.atlasPixels=stats.viewportPixels=stats.fullPixels=stats.rectPixels=stats.uploadBytes=0;
   stats.geometryMs=stats.submitMs=0;
+  stats.batches=stats.templates=stats.rigCalls=stats.rigBytes=stats.parts=stats.rigTriangles=stats.newTemplates=0;
+  rig=null;
   stats.reason=enabled?failure:null;
   tiles.clear();count=used=0;
   if(!enabled||failure||lost||(!f.iceShow&&v.screen!=='play'))return;
@@ -385,6 +400,9 @@ Rink.renderer=(()=>{
   try{
    if(!device)device=init();
    if(context.isContextLost())throw Error('context-lost');
+   if(preferRig&&!rigError&&!Rink.main.deviceTest&&Rink.createRig){
+    rig=device.models();rig.reset(f,Rink.quality.scale(f))
+   }
    collecting=true;
    for(const m of roster.men)Rink.actors.draw(m,true);
    for(const m of roster.keepers)Rink.actors.draw(m,true);
@@ -394,8 +412,14 @@ Rink.renderer=(()=>{
    const timer=probe?.beginGpu?.(context);
    try{device.submit(Rink.quality.scale(f))}finally{if(timer)probe.endGpu()}
    if(probe?.measuring){stats.geometryMs=built-begin;stats.submitMs=performance.now()-built}
-   ready=true;stats.path='webgl2';stats.triangles=count/3
+   ready=true;stats.path='webgl2';stats.triangles=count/3+stats.rigTriangles
   }catch(error){
+   if(preferRig&&!rigError&&device&&Rink.createRig&&!context.isContextLost()){
+    rigError=error.message||'rig';rig=null;collecting=false;
+    context.bindVertexArray(null);context.disable(context.CULL_FACE);
+    context.bindFramebuffer(context.FRAMEBUFFER,null);context.disable(context.DEPTH_TEST);
+    context.getError();return prepare(f,roster,referee)
+   }
    failure=stats.reason=['unavailable','shader','program','size','framebuffer','allocation','draw','context-lost','index-limit','vertex-limit','too-many-players'].includes(error.message)?error.message:'setup';
    tiles.clear();ready=false;stats.compactModels=0
   }finally{
@@ -422,7 +446,10 @@ Rink.renderer=(()=>{
   stats.webglModels++;return true
  }
  return {id:'webgl2',prepare,release,preferBitmap,stats,triangle,start,end,paint,get collecting(){return collecting},
+  get rig(){return rig},get rigError(){return rigError},get preferRig(){return preferRig},
+  setRig(value){preferRig=!!value;Rink.main.clearFrameStats?.();v.redraw=true},
   toggle(){enabled=!enabled;ready=false;if(enabled&&!lost)failure=null;Rink.main.perf?.graphicsChanged()},
   get enabled(){return enabled},
-  get label(){return !enabled?'CPU · 05.06d.1':failure?'CPU · WebGL 2 недоступен':useBitmap?'WebGL 2 · Bitmap':'WebGL 2'}}
+  get label(){return !enabled?'CPU · 05.06d.1':failure?'CPU · WebGL 2 недоступен':
+   'WebGL 2'+(useBitmap?' · Bitmap':'')+(rigError?' · JS ('+rigError+')':preferRig&&!Rink.main.deviceTest?' · GPU':' · JS')}}
 })();

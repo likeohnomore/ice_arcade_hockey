@@ -166,6 +166,7 @@ Rink.mesh=(()=>{
   let u=normal||up;
   if(abs(dot(u,k))>.985)u=abs(k[0])<.9?[1,0,0]:[0,1,0];
   const w=unit(cross(u,k));u=cross(k,w);
+  if(gpu&&Rink.renderer.rig?.form(a,k,len,u,w,rows,n,gloss))return;
   const circ=circle(n);
   let prev=0,next=n;
   for(let j=0;j<rows.length;j++){
@@ -202,6 +203,7 @@ Rink.mesh=(()=>{
   }
  }
  // Цилиндр с постоянным радиусом. У обоих сечений совпадают нормали.
+ const tube=[[0,0,0,0],[1,0,0]];
  function rod(a,b,r,color,end=r){
   if(end!==r){form(a,b,null,[[0,r,r,color],[1,end,end]],6);return}
   const axis=sub(b,a),len=length(axis);
@@ -209,6 +211,10 @@ Rink.mesh=(()=>{
   const k=mul(axis,1/len);
   let u=abs(k[2])>.985?[1,0,0]:up;
   const w=unit(cross(u,k));u=cross(k,w);
+  if(gpu&&Rink.renderer.rig){
+   tube[0][1]=tube[0][2]=tube[1][1]=tube[1][2]=r;tube[0][3]=color;
+   if(Rink.renderer.rig.form(a,k,len,u,w,tube,6,0,true))return
+  }
   const circ=hex;
   const o=add(a,axis);
   for(let i=0;i<6;i++){
