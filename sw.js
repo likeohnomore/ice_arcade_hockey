@@ -1,10 +1,10 @@
 'use strict';
 // Таблица выпуска создаётся командой node tools/cache.cjs.
 const release=/* bundle */{
- "revision": "07.03a.1",
- "id": "bedae86088b7ddeb4998",
+ "revision": "07.03a.2",
+ "id": "7d00a32dbbbf281403dd",
  "files": {
-  "index.html": "42523bfe9b64d7553e08944bd6910b05bd13c28c8d90c75786093922946c35c2",
+  "index.html": "9579358e135af270ea3f0b69b7851ce2f17996b1bab40165c9f8349d79fd7a7f",
   "manifest.webmanifest": "0f9b74b6293ac1e48ccde314b7b84d35b58a4cfab1b7ea5174e3373b8711578f",
   "icons/apple-touch-icon.png": "c383435ccc5e3b7f191ee85b8bcf4e583ccf315a588ad761de8f4a9020d32c58",
   "icons/ice-192.png": "a76881b996a2f3fe69c97f6ada2d2e30ea24f1fe9e80b713e9f6266303cc93b2",
@@ -19,12 +19,22 @@ const release=/* bundle */{
   "css/replay.css": "7af78ef9e7bc9eb78fd794e58fce9fd58dd25fcc2fb7a4b9eda20538e280d57f",
   "css/broadcast.css": "b75a36d3d143a9beb5abf5046e3a861c79383fbdfa12fea3d681c738e4271023",
   "css/sound.css": "2a377d22d719c509f2d3da706ddd5f5f093c70029ca4fe0cc35e3d13c232e12e",
-  "css/locale.css": "06854817ef4d262e585c3dfb84266479a8c53c8df468a623e83e130f027610cc",
+  "css/locale.css": "594653ff7ba074314824625c99cb72a6a5b8475d13c6864578730ba9a117f32f",
   "js/world.js": "3c8356d767577aa158b654e6e62c8dca2350dae9812997f6019536be8493f2c9",
-  "js/lexicon.js": "f14c42a326d03706c0de2ac9978037d92e9640ded35fad912c69a6a198eea109",
-  "js/roster-locales.js": "be0b55abb0b2a5e1c8b0f7b2f8495e13ca07bd9ba1b1d0aa02f69ecad5caea79",
-  "js/i18n.js": "ff50baec5fe7b0fb33dd30b23fb59ef88ff19c74d103ae19814cc25e9e6bbd0d",
-  "js/storage.js": "ab965718e5de26cde6598313635e0e40ca43ab0102f2e6267bd8065159de9807",
+  "js/lexicon.js": "7d5ad873bf31053642cd598480adad4e7dccf19eaa37c4cf87469ce0e53a81ff",
+  "js/roster-locales.js": "e4aee9e63c91a4a6dabb91efac91d961ad2e5dd5f886283481d321d271616170",
+  "js/locale-de.js": "ce1f554bfb8a7053719cf43801df53f13c5fbfd7e6351730f6ee8e2fe8cb2a53",
+  "js/locale-fr.js": "ced5f28e3d68bfe166353beff0ebeb183c3d46c2580718aa53cda4acec2c18ae",
+  "js/locale-cs.js": "3622fdfdf2ca76d71092f7d1c7a0dc295c7294f945c6d4002e9250d1cfbfccc9",
+  "js/locale-tr.js": "ca38d123c90abc58eae6e3104765524884bbbee89c757a4a082965aee5981b97",
+  "js/locale-zh-Hans.js": "5962ded024ab351eab623e52455fe55d794bc284b298add268d292c80b902847",
+  "js/locale-ko.js": "e28c81a0d146bd53f723585c09842cf7118b36706acda73d81628e1ba8a5a84c",
+  "js/locale-kk.js": "04ab54502ee39eb4c91c4a517b6a5e8fadc4ac28da2b78977bffdba6d6941d69",
+  "js/locale-sv.js": "9fc8eb3c5e064467641f05bfa4f1bbcb32211b726cf1b527e901cbd4a3d65f6c",
+  "js/locale-fi.js": "74ce896f0ac8501f83ce8572766c9b800b43ac09fd0fd1247185acc07b0a246c",
+  "js/locale-sk.js": "36a4d3475b77838091739bc9414614cc7fe09a508055c72e9ac06670d5f843a1",
+  "js/i18n.js": "96fd4e851272bcfac7ea21a789d9b12c6c26fa1ccd788202ba59ac7adc1e4455",
+  "js/storage.js": "f4eba09d425c214cd8aad81fd0d2a7dde0b11a24c7c799e1a73dfe84a5416574",
   "js/skating.js": "73742184c47f2aa8bb5644fc86d59b70f2b083f32040e3b202724a51dd800e41",
   "js/stops.js": "35fbaf3d7a8d19159509a2763d48f3e8873485ea493dbce553f17e9025f4cd5f",
   "js/passing.js": "13644e98cd6973ee7d1d28bb06afc5421fff7152fd0fdab9265ef272a7420c62",
@@ -50,7 +60,7 @@ const release=/* bundle */{
   "js/penalties.js": "f89bb3475dcb8fb7781110ada429865b868ad3651e8dbecc768dd71931f8684b",
   "js/fouls.js": "f9b984e9401b790878d0002c3685c635a2f7515fa384b448339f9e29c6044d88",
   "js/penalty-shot.js": "c46d37c6110bd1fbb0fe5b32eea0c11dceadda3ae0f9a1887247c83e944fe1f1",
-  "js/officiating.js": "fe8d5cfbd20b9c8bfe03f96b4eeb3a2397bb991247e530500a0a275f8adac220",
+  "js/officiating.js": "14aae7ebb439f3a0c2b5fa14048eb4e609911f4b941e3759485bbe4352227908",
   "js/bench.js": "443bad6ce9382f9237dce35442476363a0994e6bdb401f16efdbcd0333407055",
   "js/scrum.js": "a6897fff3144c6e7d2ad19bd61411df485d4d57eb6ce0a9df3f8eb69d1d63de6",
   "js/club-data.js": "83120fd0f474e4cc9d64f94bbf282f71bbff7a9bf747c12eee492c8b7575967e",
@@ -89,7 +99,7 @@ const release=/* bundle */{
   "js/kit-panel.js": "0ec05357acdf9b0e18008f01f8ad008bb0cd8f511ddb3dc054aee32cec6e3848",
   "js/interface.js": "6f9150868dd962cd7b1ad3c036d327cfbd544021be43d919a325f25a4d444dfe",
   "js/match-log.js": "b330c12b761079ca405d987c736134973466ae727ee6562ce15cedb5eb761650",
-  "js/review.js": "7718f29f670152cde796cd394b51b5d658cd3f79a6778ad7ba6ca6495df836b7",
+  "js/review.js": "9f460211388389ec7df1fed40206974b864ec15239f8bfc2c5edccd014d5dc68",
   "js/roster-panel.js": "740f4611f89713dff9a83f95ed709862a3fb8d2ffe87be6733fa7b90dcc8280e",
   "js/bench-panel.js": "b49fc49b5c302f5d8b978772f586b285fa09de5683dd9002b7fc2fea34eb6b7b",
   "js/scrum-panel.js": "b2ab22cd71f01a346ce533d776ee032f473853a83c7b4959fa6a0e2f7be276de",
@@ -103,8 +113,8 @@ const release=/* bundle */{
   "js/controls.js": "164c07140a2ea08863679b3c2cbb88c7ab32e885c8c5f53a10387f0a2d824fb3",
   "js/gamepad.js": "93f6473b21341f310d52dc6d7003f3fdc1e03e4f849a0eb1105ba0a20528a39e",
   "js/install.js": "1381f41d46aeb0248302ea055af869d471521c27d5ce26be244ab9a636a4b300",
-  "js/perf-window.js": "0ec694417f41dda1b88c57a921cc70ae507de644a0d61f123b882a3755db0d72",
-  "js/device-test.js": "5aeb89011b87909ffae78b50bdd08792be7c85769a5939e7b6bce4ebee7ba142",
+  "js/perf-window.js": "9b6ef7cb34c36e820e79e16e2d53afc0f08d46a90267205109c216b4ecf7e76a",
+  "js/device-test.js": "96263cb447c13a1c909b8292254f4368cb7d3180871bdd32ef765168e08afd42",
   "js/replay.js": "39ab5294bab6de7f73291319fa1953fcb47d326f6e901b6c030284d73b112e25",
   "js/ice-dance.js": "5aa22662659fcbffee10eda569fd252df7e4214d1f826c900f2e3e508bb42f75",
   "js/ice-figures.js": "c7b86a2905190f1cdf0c8dc63402abfd27633c36cfdbaa548c099ba538935ca3",
@@ -114,12 +124,12 @@ const release=/* bundle */{
   "js/broadcast.js": "2869ce061bb42fcc5ff8d9bd0161f21aa16cb6f49a384e609507a33680f55475",
   "js/sound-data.js": "git:96e57a42c0edae425fef5d9b6191096c1476d7e3",
   "js/audio.js": "133e048ed9ff3ddba8c5875d133bd7e0ba9bd0f057510b9e3f020eb2fa6770aa",
-  "js/session-perf.js": "dcd86f6c5adcb4e265ccce980172c0844982471dd64fabe8a2b182030106fd28",
+  "js/session-perf.js": "abeeb2e53fc70ca2a5c765be785350dd55af071cf1f9f8f5dbf7e2c334c1074a",
   "js/main.js": "f2f744beed426e6cfdb58d9ce5ed9661f45c7bf4ae5cf2aff180a8db7f2340e1"
  },
  "archive": {
-  "path": "Rev_07.03a.1",
-  "index": "6eba01191d8850c878e4af94779c3f5081fa87543c235a9e851548d5eef33bea"
+  "path": "Rev_07.03a.2",
+  "index": "6f17a2202b4b27eaf18fcea67bc9eba42461cfe805055442a9097528789bc2a1"
  }
 }/* end */;
 const base=self.registration.scope,root=new URL(base);

@@ -8,7 +8,7 @@ const html=read('index.html')
  .replace(/<link href="(css\/[^"]+)" rel="stylesheet">/g,(_,file)=>'<style>\n'+read(file)+'\n</style>')
  .replace(/<script src="(js\/[^"]+)"><\/script>/g,(_,file)=>'<script>\n'+read(file)+'\n</script>');
 if(/<script\s+src=|<link[^>]+stylesheet/i.test(html))throw Error('Остались внешние зависимости');
-const out=path.join(root,'Led_Rev_07.03a.1.html');
+const out=path.join(root,'Led_Rev_07.03a.2.html');
 fs.writeFileSync(out,html.replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]+>\s*/g,'')+'\n');
 console.log(out);
 if(process.argv[2]){
@@ -28,6 +28,7 @@ if(process.argv[2]){
  const engine=read('index.html').split('<script src="js/view.js">')[0]
   .replace('<script src="js/lexicon.js"></script>','')
   .replace('<script src="js/roster-locales.js"></script>','')
+  .replace(/<script src="js\/locale-[a-zA-Z-]+\.js"><\/script>/g,'')
   .replace('<script src="js/i18n.js"></script>','');
  const scripts=Array.from(engine.matchAll(/<script src="(js\/[^"]+)"><\/script>/g),m=>'<script>\n'+read(m[1])+'\n</script>').join('\n');
  const lab=read('tools/lab.html').replace('<!--ENGINE-->',()=>scripts).replace('/*POSITIONS*/',()=>read('tests/positions.json'));
