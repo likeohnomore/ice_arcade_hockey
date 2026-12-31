@@ -123,10 +123,7 @@ function badge(s,text,color){
 }
 function surface(){
  const p=state.p,disc=motion.at(p),f=view.optics;
- if(!Rink.quality.economy)for(const m of state.marks){
-  c.globalAlpha=clamp(m.life*(m.cut?.069:.035),0,1);
-  scene.strokeLine3D(m.x/FT,m.y/FT,0,(m.x-m.vx)/FT,(m.y-m.vy)/FT,0,'#264667',m.cut?2:1)
- }
+ scene.tracks(state.marks);
  c.globalAlpha=1;
  const r=state.rules;
  if(r&&r.helpLevel===2){

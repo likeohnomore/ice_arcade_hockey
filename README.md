@@ -1,4 +1,12 @@
-# Лёд — Аркадный хоккей · Rev 08.02
+# Лёд — Аркадный хоккей · Rev 08.03
+
+**[Тест арены на телефоне](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.03/?compare=1&lang=ru)** · [Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.03/?camera=tv&lang=ru) · [Что изменилось](Performance_Rev_08.03.md) · [План 117](Plan_Rev_08.03_review_117.md)
+
+Проверяем ускоренную отрисовку арены на высоких настройках. В матче сохранены цвет льда, следы коньков и детализация фигур. Основной способ вывода — WebGL 2 с ImageBitmap.
+
+На телефоне нажми «Старт 5×5». За полторы минуты тест дважды сравнит исходную арену, новые борта, обновлённый лёд, полную 08.03 и специальный вариант без царапин и следов. Можно сохранить таблицу в JSON. [Сравнить только 08.02 и 08.03](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.03/?compare=1&pair=quick&lang=ru).
+
+## Архив · Rev 08.02
 
 **[Проверить FPS на телефоне](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.02/?compare=1&lang=ru)** · [Играть с трибуны](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.02/?camera=tv&lang=ru) · [Попробовать WebGPU](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.02/?api=webgpu&camera=tv&lang=ru) · [Протокол](Performance_Rev_08.02.md) · [План 116](Plan_Rev_08.02_review_116.md)
 
