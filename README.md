@@ -1,4 +1,12 @@
-# Лёд — Аркадный хоккей · Rev 08.01
+# Лёд — Аркадный хоккей · Rev 08.02
+
+**[Проверить FPS на телефоне](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.02/?compare=1&lang=ru)** · [Играть с трибуны](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.02/?camera=tv&lang=ru) · [Попробовать WebGPU](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.02/?api=webgpu&camera=tv&lang=ru) · [Протокол](Performance_Rev_08.02.md) · [План 116](Plan_Rev_08.02_review_116.md)
+
+Камера «С трибуны · ТВ» теперь открывается по умолчанию. Сохраняется и прежний ручной выбор. В обычном матче работает WebGL 2. Для проверки на телефоне добавлен экспериментальный WebGPU. При его отсутствии игра остаётся на WebGL 2.
+
+В тесте нажми «Старт 5×5». За полторы минуты игра автоматически сравнит доступные варианты отрисовки. Арена и фигуры будут временно исчезать по очереди. В конце достаточно одного снимка таблицы. Никаких автоматических отправок.
+
+## Архив · Rev 08.01
 
 **[Играть в 08.01](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.01/)** · [Сравнить FPS на телефоне](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.01/?compare=1&lang=ru) · [Вращать модели в 3D](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.01/models/) · [Измерения](Performance_Rev_08.01.md) · [План 115](Plan_Rev_08.01_review_115.md)
 

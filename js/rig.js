@@ -2,7 +2,15 @@
 // На кадр передаём положение суставов, базис и материалы. Номера, плоские нашивки
 // и детали с переменным силуэтом могут использовать прежний поток треугольников.
 'use strict';
-Rink.createRig=function(gl,program,fragment){
+Rink.createRig=function(gl,program,fragment,alternate){
+ const width=256,height=128,data=new Float32Array(width*height*4);
+ const projection=new Float32Array(13*4);
+ const catalog=[],bySize=new Map(),seams=new Map();
+ const counts=new Int32Array(96),offset=new Int32Array(96),instances=new Int32Array(96),spans=new Int32Array(192);
+ let vCount=0,iCount=0;
+ let frame,rate,tile,extra,parts,triangles,bytes,created;
+ const backend=alternate||webGL();
+ function webGL(){
  const multi=gl.getExtension('WEBGL_multi_draw');
  const vertex=`#version 300 es
  ${multi?'#extension GL_ANGLE_multi_draw : require':''}
@@ -58,8 +66,6 @@ Rink.createRig=function(gl,program,fragment){
  const shader=program(vertex,clip),locations={};
  for(const k of ['poses',multi?'spans[0]':'span','projection[0]','placement[0]','size','camera','rate'])
   locations[k]=gl.getUniformLocation(shader,k);
- const width=256,height=128,data=new Float32Array(width*height*4);
- const projection=new Float32Array(13*4);
  const texture=gl.createTexture();
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texture);
  gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,width,height);
@@ -67,12 +73,7 @@ Rink.createRig=function(gl,program,fragment){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
  gl.useProgram(shader);gl.uniform1i(locations.poses,2);
  if(gl.getError()!==gl.NO_ERROR)throw Error('rig-texture');
- const catalog=[],bySize=new Map(),seams=new Map();
- const counts=new Int32Array(96),offset=new Int32Array(96),instances=new Int32Array(96),spans=new Int32Array(192);
- // Буферы сеток растут только при загрузке новой детали. Все шаблоны
- // расположены в одном VAO, чтобы объединять их через WEBGL_multi_draw.
  const vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();
- let vCount=0,iCount=0;
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
  gl.bufferData(gl.ARRAY_BUFFER,65536*32,gl.STATIC_DRAW);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,196608*2,gl.STATIC_DRAW);
@@ -80,7 +81,38 @@ Rink.createRig=function(gl,program,fragment){
   gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16)
  }
  gl.bindVertexArray(null);
- let frame,rate,tile,extra,parts,triangles,bytes,created;
+
+  function cacheMesh(vertexOffset,indexOffset,verts,inds){
+   gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+   gl.bufferSubData(gl.ARRAY_BUFFER,vertexOffset,verts);
+   gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,indexOffset,inds);
+   gl.bindVertexArray(null)
+  }
+  function submit({lines,batches,offsets,widthPx,heightPx}){
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,width,lines,gl.RGBA,gl.FLOAT,data);
+  gl.useProgram(shader);gl.uniform4fv(locations['projection[0]'],projection);
+  gl.uniform2fv(locations['placement[0]'],offsets);
+  gl.uniform4f(locations.camera,frame.cosY,frame.sinY,frame.Y,frame.Z);
+  gl.uniform2f(locations.size,widthPx,heightPx);gl.uniform1f(locations.rate,rate);
+  gl.enable(gl.CULL_FACE);gl.bindVertexArray(vao);
+  let calls=0;
+  try{
+   if(multi){
+    gl.uniform2iv(locations['spans[0]'],spans,0,2*batches);
+    multi.multiDrawElementsInstancedWEBGL(gl.TRIANGLES,counts,0,gl.UNSIGNED_SHORT,offset,0,instances,0,batches);
+    calls=1
+   }else for(let i=0;i<batches;i++){
+    gl.uniform2i(locations.span,spans[2*i],spans[2*i+1]);
+    gl.drawElementsInstanced(gl.TRIANGLES,counts[i],gl.UNSIGNED_SHORT,offset[i],instances[i]);calls++
+   }
+  }finally{gl.disable(gl.CULL_FACE);gl.bindVertexArray(null)}
+  if(created&&gl.getError()!==gl.NO_ERROR)throw Error('rig-draw');
+  return calls
+  }
+  return {cacheMesh,submit}
+ }
+
  function build(rows,n){
   const vertices=[],indices=[],levels=rows.length,profile=[];
   for(const row of rows)profile.push(row[0],row[1],row[2]);
@@ -111,10 +143,7 @@ Rink.createRig=function(gl,program,fragment){
   }
   cover(levels-1,2*levels-3);
   if(vCount+vertices.length/8>65536||iCount+indices.length>196608)throw Error('rig-capacity');
-  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
-  gl.bufferSubData(gl.ARRAY_BUFFER,vCount*32,new Float32Array(vertices));
-  gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,iCount*2,Uint16Array.from(indices,i=>i+vCount));
-  gl.bindVertexArray(null);
+  backend.cacheMesh(vCount*32,iCount*2,new Float32Array(vertices),Uint16Array.from(indices,i=>i+vCount));
   const stride=4+2*(levels-1);
   const item={offset:iCount*2,count:indices.length,profile,stride,used:0,poses:new Float32Array(stride*4*16)};
   vCount+=vertices.length/8;iCount+=indices.length;
@@ -200,26 +229,8 @@ Rink.createRig=function(gl,program,fragment){
    data.set(p.poses.subarray(0,p.used*p.stride*4),base*4)
   }
   const lines=Math.ceil(end/width);
-  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,texture);
-  gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,width,lines,gl.RGBA,gl.FLOAT,data);
   bytes=lines*width*16;
-  gl.useProgram(shader);gl.uniform4fv(locations['projection[0]'],projection);
-  gl.uniform2fv(locations['placement[0]'],offsets);
-  gl.uniform4f(locations.camera,frame.cosY,frame.sinY,frame.Y,frame.Z);
-  gl.uniform2f(locations.size,widthPx,heightPx);gl.uniform1f(locations.rate,rate);
-  gl.enable(gl.CULL_FACE);gl.bindVertexArray(vao);
-  let calls=0;
-  try{
-   if(multi){
-    gl.uniform2iv(locations['spans[0]'],spans,0,2*batches);
-    multi.multiDrawElementsInstancedWEBGL(gl.TRIANGLES,counts,0,gl.UNSIGNED_SHORT,offset,0,instances,0,batches);
-    calls=1
-   }else for(let i=0;i<batches;i++){
-    gl.uniform2i(locations.span,spans[2*i],spans[2*i+1]);
-    gl.drawElementsInstanced(gl.TRIANGLES,counts[i],gl.UNSIGNED_SHORT,offset[i],instances[i]);calls++
-   }
-  }finally{gl.disable(gl.CULL_FACE);gl.bindVertexArray(null)}
-  if(created&&gl.getError()!==gl.NO_ERROR)throw Error('rig-draw');
+  const calls=backend.submit({data,projection,frame,rate,counts,offset,instances,spans,lines,batches,offsets,widthPx,heightPx});
   Object.assign(stats,{parts,rigBytes:bytes,rigCalls:calls,batches,templates:catalog.length,newTemplates:created,rigTriangles:triangles})
  }
  return {reset,start,form,draw,get parts(){return parts}}

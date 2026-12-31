@@ -343,10 +343,11 @@ function drawScene(f,roster=state){
  c.setTransform(can.width/f.W,0,0,can.height/f.H,0,0);
  // Сначала отправляем модели. Пока GPU занят, готовим лёд и борта без чтения атласа.
  const test=Rink.main.deviceTest?.current;
- const models=!test||test.models,arena=!test||test.arena,full=models&&arena;
+ const models=test?test.models:!Rink.main.compare?.hideModels;
+ const arena=test?test.arena:!Rink.main.compare?.hideArena,full=!test||models&&arena;
  const official=models&&!test&&!f.iceShow?Rink.referee?.onIce(f,roster):null;
  if(models)Rink.renderer.prepare(f,roster,official);
- const probe=Rink.main.perf,measure=probe?.measuring;
+ const probe=Rink.main.perf||Rink.main.compare?.probe,measure=probe?.measuring;
  const started=measure?performance.now():0;
  let at=started;
  if(arena){

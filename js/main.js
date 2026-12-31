@@ -23,14 +23,16 @@ function due(now,limit){
  nextDraw+=interval;
  return true
 }
-let prevCrowd,prevCap, sampleTime=null,sampleSteps=0,prevQuality;
+let prevCrowd,prevCap, sampleTime=null,sampleSteps=0,prevQuality,prevMode,prevActive;
 
 // Небольшой локальный буфер. Сортируем только при открытии меню в паузе.
 // Интервалы между отрисовками. Все такты на пропущенных обновлениях учитываются.
 const capacity=1440,intervals=new Float64Array(capacity),idle=new Uint8Array(capacity);
 let count=0,head=0,prevMatch=null,prevRate=0,live=false;
 function sample(now,steps,pace,paint){
- if(prevMatch!==state.events||prevRate!==pace||prevCrowd!==Rink.crowd.choice||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped){
+ if(prevMatch!==state.events||prevRate!==pace||prevCrowd!==Rink.crowd.choice||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped||
+    prevMode!==Rink.crowd.mode()||prevActive!==Rink.quality.active){
+  prevMode=Rink.crowd.mode();prevActive=Rink.quality.active;
   count=head=0;prevMatch=state.events;prevRate=pace;prevQuality=Rink.quality.choice;prevCrowd=Rink.crowd.choice;prevCap=Rink.quality.capped;live=false
  }
  if(!live){sampleTime=null;sampleSteps=0}
@@ -45,7 +47,7 @@ function sample(now,steps,pace,paint){
 }
 Rink.main.clearFrameStats=()=>{count=head=sampleSteps=0;sampleTime=null;live=false};
 Rink.main.frameStats=()=>{
- if(!count||prevCrowd!==Rink.crowd.choice||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped||prevMatch!==state.events||prevRate!==view.playRate)return null;
+ if(!count||prevMode!==Rink.crowd.mode()||prevActive!==Rink.quality.active||prevCrowd!==Rink.crowd.choice||prevQuality!==Rink.quality.choice||prevCap!==Rink.quality.capped||prevMatch!==state.events||prevRate!==view.playRate)return null;
  const times=[];
  let ms=0,zero=0;
  for(let j=1;j<=count&&ms<5000-1e-6;j++){

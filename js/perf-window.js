@@ -215,9 +215,10 @@
   if(Rink.main.deviceTest?.current?.models===false){
    r.frames++;r.paths.arena=r.frames;r.transfers.none=r.frames;return
   }
-  const transfer=d.path==='webgl2'?d.transfer:'cpu';
+  const accelerated=d.path==='webgl2'||d.path==='webgpu';
+  const transfer=accelerated?d.transfer:'cpu';
   r.transfers[transfer]=(r.transfers[transfer]||0)+1;
-  if(d.path==='webgl2'&&d.grouped)r.groupedFrames++;
+  if(accelerated&&d.grouped)r.groupedFrames++;
   r.frames++;r.paths[d.path]=(r.paths[d.path]||0)+1;
   for(const name of ['models','sprites','bakes','webglModels','compactModels','triangles',
    'drawCalls','uploadBytes','atlasPixels','viewportPixels','fullPixels','rectPixels'])r[name]+=d[name]||0;
@@ -319,7 +320,7 @@
   if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  download(exportRun(),'Led_08.01_'+run.quality.choice+'_'+route)
+  download(exportRun(),'Led_08.02_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',

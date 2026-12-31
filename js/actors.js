@@ -102,7 +102,7 @@ function draw(s,collect=false){
  renderer.stats.models++;
  c.save();if(f.iceShow)c.globalAlpha=s.arrival;else if(s.referee)c.globalAlpha=s.opacity;
  c.translate(pt.sx,pt.sy);c.scale(zoom,zoom);
- const probe=Rink.main.perf;
+ const probe=Rink.main.perf||Rink.main.compare?.probe;
  if(probe?.measuring){
   const start=performance.now();
   const gl=renderer.paint(s,c);
