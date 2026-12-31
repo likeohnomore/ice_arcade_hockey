@@ -241,8 +241,8 @@ Rink.renderer=(()=>{
    return {sorted,rects,grouped,offsets,viewportW,viewportH,width,height,scale}
   }
  }
- function init(){
-  if(!sheet){
+ function init(stage=null){
+  if(!stage&&!sheet){
    if(useBitmap){
     try{sheet=new OffscreenCanvas(1,1)}catch{useBitmap=false}
    }
@@ -259,14 +259,14 @@ Rink.renderer=(()=>{
   }
   let gl;
   try{
-   gl=sheet.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,
+   gl=stage?.gl||sheet.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,
     preserveDrawingBuffer:false,depth:false,stencil:false})
   }catch{gl=null}
   if(!gl||!gl.createShader){
-   if(useBitmap){useBitmap=false;sheet=null;return init()}
+   if(useBitmap&&!stage){useBitmap=false;sheet=null;return init()}
    throw Error('unavailable')
   }
-  context=gl;
+  if(!stage)context=gl;
   function program(vertex,fragment){
    const p=gl.createProgram();
    for(const [kind,text] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
@@ -323,6 +323,8 @@ Rink.renderer=(()=>{
   gl.disable(gl.DITHER);gl.clearColor(0,0,0,0);
   gl.clearDepth(0);gl.depthFunc(gl.GEQUAL);
   const fbo=gl.createFramebuffer(),color=gl.createTexture(),depth=gl.createTexture();
+  // В единой сцене контур рисуется сразу в текстуру, видимую шейдеру арены.
+  const outlined=stage?gl.createFramebuffer():null;
   gl.useProgram(edge);
   gl.uniform1i(gl.getUniformLocation(edge,'colors'),0);
   gl.uniform1i(gl.getUniformLocation(edge,'depths'),1);
@@ -343,9 +345,18 @@ Rink.renderer=(()=>{
    if(width===x&&height===y&&scale===rate)return;
    const old=width*height;
    scale=rate;width=x;height=y;
-   if(sheet.width!==x)sheet.width=x;
-   if(sheet.height!==y)sheet.height=y;
-   if(gl.drawingBufferWidth!==x||gl.drawingBufferHeight!==y)throw Error('size');
+   if(!stage){
+    if(sheet.width!==x)sheet.width=x;
+    if(sheet.height!==y)sheet.height=y;
+    if(gl.drawingBufferWidth!==x||gl.drawingBufferHeight!==y)throw Error('size')
+   }else{
+    gl.bindFramebuffer(gl.FRAMEBUFFER,outlined);
+    texture(stage.outline,3,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.COLOR_ATTACHMENT0);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('outline-fbo');
+    stage.resizeModels(x,y)
+   }
    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
    texture(color,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.COLOR_ATTACHMENT0);
    texture(depth,1,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.DEPTH_ATTACHMENT);
@@ -390,13 +401,14 @@ Rink.renderer=(()=>{
     rig.draw(rigOffsets,viewportW,viewportH,stats)
    }
    gl.disable(gl.DEPTH_TEST);
-   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clear(gl.COLOR_BUFFER_BIT);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,outlined);gl.clear(gl.COLOR_BUFFER_BIT);
    gl.useProgram(edge);
    if(boxW!==viewportW||boxH!==viewportH){
     boxW=viewportW;boxH=viewportH;gl.uniform2f(frameSize,boxW,boxH)
    }
    gl.uniform4iv(boxes,rects,0,sorted.length*8);
    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,sorted.length);
+   if(stage)gl.bindFramebuffer(gl.FRAMEBUFFER,null);
    stats.grouped=grouped;stats.drawCalls=stats.rigCalls+(!count?1:grouped?2:sorted.length+1);stats.atlasPixels=width*height;
    stats.fullPixels=152*166*columns*rows*scale*scale;
    stats.uploadBytes=4*used+2*count+stats.rigBytes;
@@ -427,14 +439,23 @@ Rink.renderer=(()=>{
   stats.reason=enabled?failure:null;
   tiles.clear();count=used=0;
   const alt=selected==='webgpu'&&webgpu?.ready()&&preferRig&&!Rink.main.deviceTest;
-  if(!enabled||(!alt&&(failure||lost))||(!f.iceShow&&v.screen!=='play'))return;
+  const stage=Rink.stadium?.active;
+  const shared=stage&&stage.method!=='arena';
+  if(!enabled||(!shared&&!alt&&(failure||lost))||(!f.iceShow&&v.screen!=='play'))return;
+  let target;
   const probe=Rink.main.perf||Rink.main.compare?.probe,begin=probe?.measuring?performance.now():0;
   try{
-   if(alt){activeSheet=webgpu.canvas;rig=webgpu.rig;stats.reason=null}
+   if(shared){
+    target=stage.device??=init(stage);
+    if(stage.gl.isContextLost())throw Error('context-lost');
+    stats.reason=null;activeSheet=null;
+    if(preferRig&&!rigError)rig=target.models()
+   }else if(alt){activeSheet=webgpu.canvas;rig=webgpu.rig;stats.reason=null}
    else{
     if(!device)device=init();
     if(context.isContextLost())throw Error('context-lost');
     activeSheet=sheet;
+    target=device;
     if(preferRig&&!rigError&&!Rink.main.deviceTest&&Rink.createRig)rig=device.models()
    }
    rig?.reset(f,Rink.quality.scale(f));
@@ -444,14 +465,15 @@ Rink.renderer=(()=>{
    if(referee)Rink.actors.draw(referee,true);
    collecting=false;
    const built=probe?.measuring?performance.now():0;
-   const timer=!alt&&probe?.beginGpu?.(context);
+   const timer=!alt&&probe?.beginGpu?.(shared?stage.gl:context);
    try{
     if(alt)webgpu.submit(Rink.quality.scale(f),vertices,used,indices,count,stats);
-    else device.submit(Rink.quality.scale(f))
+    else target.submit(Rink.quality.scale(f))
    }finally{if(timer)probe.endGpu()}
    if(probe?.measuring){stats.geometryMs=built-begin;stats.submitMs=performance.now()-built}
    ready=true;stats.path=alt?'webgpu':'webgl2';stats.triangles=count/3+stats.rigTriangles
   }catch(error){
+   if(shared)throw error;
    if(alt){
     fallback(error.message);rig=null;collecting=false;
     return prepare(f,roster,referee)
@@ -492,7 +514,8 @@ Rink.renderer=(()=>{
   const t=tiles.get(body);if(!t?.visible)return;
   const stage=Rink.stadium.active;
   if(stats.transfer==='none'){
-   stage.upload(activeSheet);stats.transfer='atlas'
+   if(stage.method==='arena'){stage.upload(activeSheet);stats.transfer='atlas'}
+   else stats.transfer='shared'
   }
   stage.model(t,pt,zoom,opacity);stats.webglModels++
  }
@@ -503,6 +526,6 @@ Rink.renderer=(()=>{
   toggle(){enabled=!enabled;ready=false;if(enabled&&!lost)failure=null;Rink.main.perf?.graphicsChanged()},
   get enabled(){return enabled},
   get label(){return !enabled?'CPU · 05.06d.1':failure&&selected==='webgl2'?'CPU · WebGL 2 недоступен':
-   (selected==='webgpu'?'WebGPU':'WebGL 2')+(stats.transfer==='atlas'?' · Atlas':useBitmap&&!direct?' · Bitmap':' · Direct')+
+   (selected==='webgpu'?'WebGPU':'WebGL 2')+(stats.transfer==='shared'?' · FBO':stats.transfer==='atlas'?' · Atlas':useBitmap&&!direct?' · Bitmap':' · Direct')+
    (rigError&&selected==='webgl2'?' · JS ('+rigError+')':preferRig&&!Rink.main.deviceTest?' · GPU':' · JS')}}
 })();

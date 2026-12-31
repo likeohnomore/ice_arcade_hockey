@@ -3,7 +3,7 @@
 // используют исходный Canvas 2D с собственными эффектами.
 'use strict';
 Rink.stadium=(()=>{
- const REV=5;
+ const REV=6;
  const g=Rink,{state:s,view:v,scene,geo:{FT}}=g;
  const request=globalThis.location?.search||'';
  const chosen=request.match(/[?&]scene=(classic|arena|unified|effects)(?:&|$)/)?.[1];
@@ -157,7 +157,7 @@ Rink.stadium=(()=>{
     paint=vec4(mark.rgb+base*(1.-mark.a),1.);
    }`);
   const floor=geometry([0,100,...[...loop,loop[0]].flatMap(p=>[p.x,p.y])],[2]);
-  const marks=texture(),fans=texture(),logo=texture(),atlas=texture();
+  const marks=texture(),fans=texture(),logo=texture(),atlas=texture(),outline=texture();
   let stamp='',canvasKey='',fanSource,fanGeo;
   const spectator=program(`
    layout(location=0) in vec4 ends;
@@ -368,14 +368,17 @@ Rink.stadium=(()=>{
    `uniform sampler2D pic;uniform float opacity;in vec2 uv;
     void main(){paint=texture(pic,uv)*opacity;}`);
   let atlasWidth=0,atlasHeight=0;
+  let sharedWidth=0,sharedHeight=0;
+  function resizeModels(w,h){sharedWidth=w;sharedHeight=h}
   function upload(src){
    atlasWidth=src.width;atlasHeight=src.height;image(atlas,src);stats.atlasUploads++
   }
   function model(t,pt,zoom,alpha){
-   const u=use(piece);bind(atlas);
+   const u=use(piece),shared=method!=='arena';bind(shared?outline:atlas);
    const scale=zoom/t.scale;
    gl.uniform4f(u.box,pt.sx-76*zoom+t.left*scale,pt.sy-91*zoom+t.top*scale,t.w*scale,t.h*scale);
-   gl.uniform4f(u.imageBox,t.x/atlasWidth,t.sy/atlasHeight,t.w/atlasWidth,t.h/atlasHeight);
+   if(shared)gl.uniform4f(u.imageBox,t.x/sharedWidth,(t.y+t.h)/sharedHeight,t.w/sharedWidth,-t.h/sharedHeight);
+   else gl.uniform4f(u.imageBox,t.x/atlasWidth,t.sy/atlasHeight,t.w/atlasWidth,t.h/atlasHeight);
    gl.uniform1f(u.opacity,alpha??1);quads()
   }
   const disc=program(`uniform vec4 box;uniform float pad;out vec2 dist;
@@ -429,6 +432,7 @@ Rink.stadium=(()=>{
   }
   function begin(optics,pass){
    f=optics;method=pass;frameCalls=0;
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);
    U.set([f.worldX,f.worldY,f.sinY,f.cosY,f.Y,f.Z,f.k,f.invD,f.W,f.H,f.cx,f.cy,canvas.width,canvas.height,scale/Math.ceil(85*scale),+g.quality.economy]);
    const key=g.i18n.t('ЛЁД');
    if(canvasKey!==key){
@@ -442,7 +446,7 @@ Rink.stadium=(()=>{
    if(check){const error=gl.getError();if(error)throw Error('arena GL '+error);check=false}
    stats.frames++;stats.calls=frameCalls;stats.mode=method;stats.buffer=[canvas.width,canvas.height]
   }
-  return {gl,begin,base,ice,board,net,order,upload,model,puck,ring,end,get method(){return method}}
+  return {gl,outline,resizeModels,begin,base,ice,board,net,order,upload,model,puck,ring,end,get method(){return method}}
  }
  return {get active(){return current},get error(){return problem},get mode(){return choice},
   get label(){return problem?'GL → 2D':choice==='classic'?'2D':'GL · '+choice},

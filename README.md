@@ -1,4 +1,12 @@
-# Лёд — Аркадный хоккей · Rev 08.05
+# Лёд — Аркадный хоккей · Rev 08.06
+
+**[Играть с трибуны](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.06/?camera=tv&lang=ru)** · [Контрольная графика](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.06/?scene=classic&camera=tv&lang=ru)
+
+Площадка и персонажи используют один контекст WebGL 2. Модели рисуются в текстуру, которую сцена читает напрямую. Между контекстами больше не переносится атлас из 08.05.
+
+Экспериментальная ветка для обычных матчей 5×5 и 3×3 в WebGL 2. В меню, на повторах, в шоу, на уровне льда и в резервном режиме сохранён прежний вывод. Результаты реальных мобильных измерений пока открыты.
+
+## Архив · Rev 08.05
 
 **[Играть с трибуны](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.05/?camera=tv&lang=ru)** · [Контрольная графика](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.05/?scene=classic&camera=tv&lang=ru)
 
