@@ -72,7 +72,7 @@ Rink.scrumPanel=(()=>{
   }
   const score=q.accepted?q.score.join(' — '):Rink.penalties.sizes().join('×');
   const arena='<div class="duelRink"><canvas aria-hidden="true" id="duelCanvas" width="912" height="396"></canvas>'+
-   '<div class="duelNames"><b>МЕЛ · '+id[0]+'</b><strong>'+score+'</strong><b>ВОЛ · '+id[1]+'</b></div></div>';
+   '<div class="duelNames"><b>'+(s.clubs?.[0]?.abbr||'КРА')+' · '+id[0]+'</b><strong>'+score+'</strong><b>'+(s.clubs?.[1]?.abbr||'СИН')+' · '+id[1]+'</b></div></div>';
   open('scrum',title,arena+'<div class="duelNote" aria-live="polite">'+note+'</div>',buttons,
     (done?'Итог':playing?'Поединок':Rink.official.reasons[q.stop.reason])+'  /  Эксперимент');
   $('panel').classList.toggle('duelActive',playing);
