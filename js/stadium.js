@@ -3,7 +3,7 @@
 // используют исходный Canvas 2D с собственными эффектами.
 'use strict';
 Rink.stadium=(()=>{
- const REV=7;
+ const REV=8;
  const g=Rink,{state:s,view:v,scene,geo:{FT}}=g;
  const request=globalThis.location?.search||'';
  const chosen=request.match(/[?&]scene=(classic|arena|unified|effects)(?:&|$)/)?.[1];
@@ -362,6 +362,7 @@ Rink.stadium=(()=>{
     history[i++]=scene.finish==='fast'?Math.round(alpha*64)/64:alpha;
     history[i++]=m.cut?-2:-1
    }
+   stats.tracks=i/11;stats.added=i/11;stats.trackBytes=i*4;
    use(lines,iceMarks);gl.bindBuffer(gl.ARRAY_BUFFER,iceMarks.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,history,0,i);quads(i/11)
   }
   const piece=program(`uniform vec4 box;uniform vec4 imageBox;out vec2 uv;

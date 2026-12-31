@@ -70,7 +70,7 @@ function frameNote(){
  return '<div class="frameNote"><b>За '+num(q.ms/1000)+' с игры · '+Math.round(q.fps)+' кадр/с</b>'+
   '<br>Без шага физики · '+q.zero+' из '+q.frames+' кадров'+
   '<br>95% интервалов до '+num(q.p95)+' мс · 99% до '+num(q.p99)+' мс'+
-  '<small>Графика · '+quality.label+' · '+view.can.width+'×'+view.can.height+'<br>Модели · '+Rink.renderer.label+'<br>Трибуны · '+crowd.names[crowd.choice]+(crowd.choice==='auto'?' · '+crowd.names[crowd.mode()]:'')+'<br>'+finishes[quality.economy?'clean':Rink.scene.finish]+'<br>Интерполяция движения включена.</small></div>'
+  '<small>Графика · '+quality.label+' · '+view.can.width+'×'+view.can.height+'<br>Модели · '+Rink.renderer.label+(Rink.stadium?' · '+Rink.stadium.label:'')+'<br>Трибуны · '+crowd.names[crowd.choice]+(crowd.choice==='auto'?' · '+crowd.names[crowd.mode()]:'')+'<br>'+finishes[quality.economy?'clean':Rink.scene.finish]+'<br>Интерполяция движения включена.</small></div>'
 }
 function paceMenu(){
  if(view.screen!=='pace')pacePaused=view.screen==='pause';

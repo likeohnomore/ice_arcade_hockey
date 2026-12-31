@@ -102,7 +102,13 @@ function draw(s,collect=false){
  }
  renderer.stats.models++;
  if(Rink.stadium?.active){
+  const sample=Rink.main.perf||Rink.main.compare?.probe;
+  const start=sample?.measuring?performance.now():0;
   renderer.paintStage(s,pt,zoom,s.referee?s.opacity:1);
+  if(sample?.measuring){
+   const duration=performance.now()-start;
+   sample.composite+=duration;sample.models+=duration;sample.visible++
+  }
   return
  }
  c.save();if(f.iceShow)c.globalAlpha=s.arrival;else if(s.referee)c.globalAlpha=s.opacity;

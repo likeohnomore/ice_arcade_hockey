@@ -25,6 +25,7 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
  document.body.append(layer,chip);layer.append(board);
  const laps=[0,1,1,0],data=[],probe={measuring:false};
  const options={
+  stages:['08.04','08.05','08.06','08.07'],duel:['08.04','08.07'],
   finish:['08.03','Царапины','Чистый','Следы','Быстрый'],
   rink:['08.02','Борта','Лёд','08.03','Чистый'],quick:['08.03','Быстрый'],
   phone:['WebGL 2','WebGPU','Direct','Без арены','Без фигур'],
@@ -32,8 +33,10 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
   arena:['Матч','Без арены'],models:['JS','GPU']
  };
  const choice=new URLSearchParams(location.search).get('pair');
- const requested=Object.hasOwn(options,choice)?choice:'finish';
- const rink=requested==='rink',ice=requested==='finish',mobile=requested==='phone'||rink||ice;
+ const requested=Object.hasOwn(options,choice)?choice:'stages';
+ const stages=requested==='stages',sceneTest=stages||requested==='duel';
+ const route={'08.04':'classic','08.05':'arena','08.06':'unified','08.07':'effects'};
+ const rink=requested==='rink',ice=requested==='finish',mobile=requested==='phone'||rink||ice||stages;
  const detail={'08.03':'full','Царапины':'scratches','Чистый':'clean','Следы':'tracks','Быстрый':'fast'};
  const arenas={'08.02':'classic','Борта':'boards','Лёд':'ice','08.03':'batch','Чистый':'plain'};
  const warm=mobile?1800:2500,target=mobile?4500:7500;
@@ -41,10 +44,13 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
  let count=0,sums,ticks,protocol,drawMs;
  const f=t=>t.toFixed(1),kind=()=>options[pair][laps[index]];
  const progress=()=>String(index+1)+'/'+laps.length+'  ·  '+kind()+'  ·  ';
- const link='<p><a href="./">Открыть игру</a> · <a href="?compare=1&pair=quick&lang=ru">Короткий тест</a></p>';
- const report={wrap,probe,hideArena:false,hideModels:false};
+ const link='<p><a href="./">Открыть игру</a> · <a href="?compare=1&pair=duel&lang=ru">Только 08.04 и 08.07</a></p>';
+ let sceneCalls=0,atlasFrames=0,markBytes=0,markCount=0,snowCount=0,ringDraws=0;
+ const report={wrap,probe,sceneTest,hideArena:false,hideModels:false};
  let note='';
  const explanations={
+  stages:'Сравним обычный матч 08.04, новую арену 08.05, общую сцену 08.06 и эффекты на GPU 08.07. Девять отрезков. Контроль 08.04 повторяется в начале, середине и конце.',
+  duel:'Два прохода с обычной графикой 08.04 и два с полной новой сценой 08.07.',
   finish:'Сравним фоновые царапины, свежие следы коньков, чистый лёд и быстрый способ рисовать следы. Обычный лёд 08.03 проверим в начале, середине и конце.',
 
   rink:'В каждом матче на льду остаются обе пятёрки, вратари и судья. Проверим прежнюю арену, новые борта, обновлённый лёд и оба изменения вместе. В пробе «Чистый» временно уберём царапины и следы. Каждый вариант повторится дважды.',
@@ -61,8 +67,10 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
   }
   board.insertAdjacentHTML('beforeend',link)
  }
- board.innerHTML='<b>ЛЁД　/　REV 08.07</b><h2>Проверка на телефоне</h2><p>'+explanations[pair]+'</p><p>'+(mobile?'Около 1,5 минут.':'Около минуты.')+' Камера с трибуны, высокое качество, статичные трибуны, звук выключен. Держи телефон вертикально и не сворачивай окно. Сохранения игры не затрагиваются.</p><p id="probeNote"></p>';
+ board.innerHTML='<b>ЛЁД　/　REV 08.08</b><h2>Проверка на телефоне</h2><p>'+explanations[pair]+'</p><p>'+(mobile?'Около 1,5 минут.':'Около минуты.')+' Камера с трибуны, высокое качество, статичные трибуны, звук выключен. Держи телефон вертикально и не сворачивай окно. Сохранения игры не затрагиваются.</p><p id="probeNote"></p>';
  function lap(){
+  sceneCalls=atlasFrames=markBytes=markCount=snowCount=ringDraws=0;
+  g.stadium.set(sceneTest?route[kind()]:'classic');
   g.scene.setArena(rink?arenas[kind()]:'batch');
   g.scene.setFinish(ice||pair==='quick'?detail[kind()]:'full');
   g.main.resetClock();g.quality.set('120');g.quality.setCap(false);g.crowd.set('static');g.tape.set(true);
@@ -71,6 +79,7 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
   r.setRig(pair!=='models'||!!laps[index]);
   protocol=kind()==='WebGPU'?'webgpu':'webgl2';
   transfer=kind()==='Direct'||!r.canBitmap?'direct':'bitmap';
+  if(sceneTest&&kind()!=='08.04')transfer=kind()==='08.05'?'atlas':'shared';
   if(!r.select(protocol,transfer))return done('Выбранный способ вывода стал недоступен.');
   g.controls.device('touch');v.muted=true;
   g.profiles.switchTo(true);g.profiles.reset();g.profiles.preset(1);
@@ -83,6 +92,7 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
   if(active)return;
   mode=n;index=0;data.length=0;active=true;
   board.querySelectorAll('button').forEach(b=>b.disabled=true);
+  if(stages)laps.splice(0,laps.length,0,1,2,3,0,3,2,1,0);
   if(ice)laps.splice(0,laps.length,0,1,2,3,4,0,4,3,2,1,0);
   if(rink)laps.splice(0,laps.length,0,1,2,3,4,4,3,2,1,0);
   if(pair==='api'||pair==='phone'){
@@ -106,7 +116,7 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
   if(!active)return;
   active=false;lock?.release().catch(()=>{});lock=null;chip.hidden=true;
   layer.hidden=false;
-  board.innerHTML='<b>ЛЁД　/　08.07　/　'+mode+'×'+mode+'</b><h2>'+(reason?'Проверка прервана':'Результат')+'</h2>';
+  board.innerHTML='<b>ЛЁД　/　08.08　/　'+mode+'×'+mode+'</b><h2>'+(reason?'Проверка прервана':'Результат')+'</h2>';
   if(reason||note){
    const text=document.createElement('p');text.textContent=reason||note;board.append(text)
   }
@@ -120,8 +130,9 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
     const gl=data.find(d=>d.api==='webgl2');
     board.insertAdjacentHTML('beforeend','<p class="summary">'+buffer+' · ТВ 100% · Высокие · '+(gl?.multi?'Multi':'без Multi')+'</p>'+
      '<table><tr><th>Тест</th><th>FPS 1</th><th>FPS 2</th><th>p95</th><th>Код</th></tr>'+rows+'</table>'+
+     (stages&&data.length>=5?'<p class="summary">08.04 в середине · '+f(data[4].fps)+' FPS</p>':'')+
      (ice&&data.length>=6?'<p class="summary">08.03 в середине · '+f(data[5].fps)+' FPS</p>':'')+
-     '<p class="summary">FPS двух проходов, худший p95 и среднее время кода в мс. '+(ice?'Для 08.03 в таблице первый и последний замеры, p95 и код учитывают все три.':rink?'08.03 — новые борта и лёд со следами. Чистый — без следов и царапин.':'Direct — вывод WebGL 2 без Bitmap.')+'</p>'+
+     '<p class="summary">FPS двух проходов, худший p95 и среднее время кода в мс. '+(stages?'Для 08.04 показаны первый и последний проходы, p95 и код учитывают все три.':ice?'Для 08.03 в таблице первый и последний замеры, p95 и код учитывают все три.':rink?'08.03 — новые борта и лёд со следами. Чистый — без следов и царапин.':'Direct — вывод WebGL 2 без Bitmap.')+'</p>'+
      '<p class="dim">Сделай снимок таблицы или сохрани JSON.</p>')
    }else board.insertAdjacentHTML('beforeend','<p>'+buffer+' · ТВ 100% · Высокие</p><table><tr><th>Тест</th><th>FPS</th><th>p95</th><th>p99</th><th>Код</th><th>Кадр 3D+2D</th></tr>'+
     data.map(d=>'<tr><td>'+d.engine+'</td><td>'+f(d.fps)+'</td><td>'+f(d.p95)+'</td><td>'+f(d.p99)+'</td><td>'+d.code.toFixed(2)+'</td><td>'+d.draw.toFixed(2)+'</td></tr>').join('')+
@@ -129,13 +140,13 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
    const save=document.createElement('button');save.textContent='Сохранить JSON';
    save.onclick=()=>{
     const a=document.createElement('a');
-    const result={revision:'08.07',requested,pair,skaters:mode,camera:'side',zoom:100,quality:'120',crowd:'static',buffer,webgpu:r.gpuLevel||null,error:r.gpuError||null,aborted:reason||null,rows:data};
+    const result={revision:'08.08',requested,pair,skaters:mode,camera:'side',zoom:100,quality:'120',crowd:'static',buffer,webgpu:r.gpuLevel||null,error:g.stadium.error||r.gpuError||null,aborted:reason||null,rows:data};
     a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
-    a.download='Led_08.07_'+pair+'_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    a.download='Led_08.08_'+pair+'_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
    };board.append(save)
   }
   const restart=document.createElement('button');restart.textContent='Ещё раз';restart.onclick=()=>location.reload();board.append(restart);
-  board.insertAdjacentHTML('beforeend',link+(data.some(d=>d.api==='webgpu')?'<p><a href="?api=webgpu&lang=ru">Сыграть с WebGPU</a></p>':'')+(ice?'<p><a href="?ice=clean&quality=120&camera=tv&lang=ru">Играть на чистом льду</a></p>':rink?'<p><a href="?quality=120&camera=tv&lang=ru">Играть на высоких</a></p>':'<p><a href="?transfer=direct&lang=ru">Сыграть с Direct</a></p>'))
+  board.insertAdjacentHTML('beforeend',link+(sceneTest?'<p><a href="?scene=classic&lang=ru">Играть с графикой 08.04</a></p>':'<p><a href="?ice=clean&quality=120&camera=tv&lang=ru">Играть на чистом льду</a></p>'))
  }
  function wrap(run){
   buttons();g.replay.open=()=>false;
@@ -151,6 +162,7 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
    drawMs=0;
    const a=performance.now();run(stamp);
    const ms=performance.now()-a,t=report.hideModels?{transfer:'none',uploadBytes:0,drawCalls:0,geometryMs:0,submitMs:0,transferMs:0}:r.stats;
+   if(sceneTest&&g.stadium.error)return done('Арена недоступна на этапе '+kind()+'. '+g.stadium.error.slice(0,100));
    if(!report.hideModels&&(r.rigError||t.path!==protocol||(r.preferRig&&!t.parts)))return done('Выбранный режим недоступен. '+r.label);
    if(buffer!==v.can.width+'×'+v.can.height)return done('Размер окна изменился.');
    if(was&&s.phase==='live'&&v.screen==='play'){
@@ -160,6 +172,12 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
      else{
       if(!report.hideModels&&transfer!==t.transfer)return done('Сменился способ вывода. Повтори проверку в обычной вкладке.');
       elapsed+=dt;cost+=ms;upload+=t.uploadBytes;calls+=t.drawCalls;times.push([dt,drawMs]);
+      if(sceneTest&&g.stadium.active){
+       const info=g.stadium.stats;
+       if(info.mode!==route[kind()])return done('Сменился режим арены.');
+       sceneCalls+=info.calls;atlasFrames+=+(t.transfer==='atlas');markBytes+=info.trackBytes;
+       markCount+=info.added;snowCount+=info.dust;ringDraws+=+(info.mode==='effects'&&info.tracks>0)
+      }
       if(probe.measuring){
        count++;sums.geometry+=t.geometryMs;sums.submit+=t.submitMs;sums.transfer+=t.transferMs;
        for(const k of ['stands','ice','surface','board','net','models'])sums[k]+=probe[k]
@@ -175,7 +193,8 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
    for(const k of Object.keys(sums))sums[k]=count?sums[k]/count:null;
    data.push({engine:kind(),iceFinish:g.scene.finish,arena:g.scene.arenaMode,api:report.hideModels?'none':protocol,transfer:t.transfer,multi:protocol==='webgl2'&&t.rigCalls===1,frames:n,ms:elapsed,fps:n*1000/elapsed,p95:gaps[Math.ceil(.95*n)-1],
     p99:gaps[Math.ceil(.99*n)-1],over25:gaps.filter(t=>t>25).length,code:cost/n,draw:times.reduce((x,a)=>x+a[1],0)/n,
-    intervalsMs:times.map(a=>Math.round(a[0]*100)/100),bytes:upload/n,calls:calls/n,samples:count,breakdownMs:sums});
+    intervalsMs:times.map(a=>Math.round(a[0]*100)/100),bytes:upload/n,calls:calls/n,samples:count,breakdownMs:sums,
+    scene:sceneTest?{method:route[kind()],calls:sceneCalls/n,atlasFrames,markBytes,added:markCount,ringDraws,dust:snowCount}:null});
    if(++index===laps.length)done();else lap()
   };
   return loop

@@ -514,7 +514,12 @@ Rink.renderer=(()=>{
   const t=tiles.get(body);if(!t?.visible)return;
   const stage=Rink.stadium.active;
   if(stats.transfer==='none'){
-   if(stage.method==='arena'){stage.upload(activeSheet);stats.transfer='atlas'}
+   if(stage.method==='arena'){
+    const measuring=(Rink.main.perf||Rink.main.compare?.probe)?.measuring;
+    const start=measuring?performance.now():0;
+    stage.upload(activeSheet);stats.transfer='atlas';
+    if(measuring)stats.transferMs=performance.now()-start
+   }
    else stats.transfer='shared'
   }
   stage.model(t,pt,zoom,opacity);stats.webglModels++

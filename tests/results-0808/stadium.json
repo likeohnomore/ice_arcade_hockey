@@ -1,0 +1,242 @@
+[
+  {
+    "w": 360,
+    "h": 674,
+    "n": 5,
+    "lang": "ru",
+    "mode": "effects",
+    "rows": [
+      {
+        "tick": 0,
+        "crowd": "static",
+        "side": true,
+        "quality": "120",
+        "models": 11,
+        "transfer": "shared",
+        "draws": 37,
+        "mae": 2.4554453099241673,
+        "over20": 2.585517639301022,
+        "over80": 0.3690652818991098
+      },
+      {
+        "tick": 220,
+        "crowd": "static",
+        "side": true,
+        "quality": "120",
+        "models": 10,
+        "transfer": "shared",
+        "draws": 38,
+        "mae": 2.4067919551599077,
+        "over20": 2.548219584569733,
+        "over80": 0.38647790966040224
+      },
+      {
+        "tick": 366,
+        "crowd": "static",
+        "side": true,
+        "quality": "120",
+        "models": 10,
+        "transfer": "shared",
+        "draws": 37,
+        "mae": 2.4875319403231124,
+        "over20": 2.610348664688427,
+        "over80": 0.40172683811407844
+      },
+      {
+        "tick": 540,
+        "crowd": "static",
+        "side": false,
+        "quality": "120",
+        "models": 12,
+        "transfer": "shared",
+        "draws": 44,
+        "mae": 1.816499752720079,
+        "over20": 1.891588361358391,
+        "over80": 0.2912751401252885
+      },
+      {
+        "tick": 700,
+        "crowd": "off",
+        "side": false,
+        "quality": "120",
+        "models": 13,
+        "transfer": "shared",
+        "draws": 67,
+        "mae": 2.647455077481042,
+        "over20": 2.9506676557863503,
+        "over80": 0.5392762940982525
+      },
+      {
+        "tick": 822,
+        "crowd": "dynamic",
+        "side": true,
+        "quality": "120",
+        "models": 9,
+        "transfer": "shared",
+        "draws": 35,
+        "mae": 2.959452274975272,
+        "over20": 3.0242334322453015,
+        "over80": 0.45509808770194526
+      },
+      {
+        "tick": 970,
+        "crowd": "dynamic",
+        "side": true,
+        "quality": "60",
+        "models": 10,
+        "transfer": "shared",
+        "draws": 42,
+        "mae": 2.8231417371872367,
+        "over20": 3.2382679415320363,
+        "over80": 0.34930578451844524
+      },
+      {
+        "tick": 1040,
+        "crowd": "dynamic",
+        "side": true,
+        "quality": "120",
+        "models": 9,
+        "transfer": "shared",
+        "draws": 47,
+        "mae": 2.8646245466534785,
+        "over20": 3.3021142433234423,
+        "over80": 0.37298054731289154
+      }
+    ],
+    "stats": {
+      "frames": 8,
+      "builds": 5,
+      "atlasUploads": 0,
+      "dust": 102,
+      "trackBytes": 0,
+      "added": 0,
+      "tracks": 0,
+      "calls": 47,
+      "mode": "effects",
+      "buffer": [
+        720,
+        1348
+      ]
+    }
+  },
+  {
+    "w": 742,
+    "h": 375,
+    "n": 3,
+    "lang": "en",
+    "mode": "effects",
+    "rows": [
+      {
+        "tick": 0,
+        "crowd": "static",
+        "side": true,
+        "quality": "120",
+        "models": 7,
+        "transfer": "shared",
+        "draws": 30,
+        "mae": 3.1011796945193173,
+        "over20": 3.563611859838275,
+        "over80": 0.4021563342318059
+      },
+      {
+        "tick": 220,
+        "crowd": "static",
+        "side": true,
+        "quality": "120",
+        "models": 7,
+        "transfer": "shared",
+        "draws": 30,
+        "mae": 3.193995507637017,
+        "over20": 3.818598382749326,
+        "over80": 0.482659478885894
+      },
+      {
+        "tick": 366,
+        "crowd": "static",
+        "side": true,
+        "quality": "120",
+        "models": 8,
+        "transfer": "shared",
+        "draws": 36,
+        "mae": 3.2485265049415992,
+        "over20": 3.963522012578616,
+        "over80": 0.5783468104222821
+      },
+      {
+        "tick": 540,
+        "crowd": "static",
+        "side": false,
+        "quality": "120",
+        "models": 7,
+        "transfer": "shared",
+        "draws": 36,
+        "mae": 2.212044025157233,
+        "over20": 2.2590296495956874,
+        "over80": 0.4192273135669362
+      },
+      {
+        "tick": 700,
+        "crowd": "off",
+        "side": false,
+        "quality": "120",
+        "models": 9,
+        "transfer": "shared",
+        "draws": 52,
+        "mae": 0.9839541778975741,
+        "over20": 0.6684636118598383,
+        "over80": 0.09703504043126684
+      },
+      {
+        "tick": 822,
+        "crowd": "dynamic",
+        "side": true,
+        "quality": "120",
+        "models": 8,
+        "transfer": "shared",
+        "draws": 45,
+        "mae": 3.403516621743037,
+        "over20": 4.221922731356694,
+        "over80": 0.5911051212938006
+      },
+      {
+        "tick": 970,
+        "crowd": "dynamic",
+        "side": true,
+        "quality": "60",
+        "models": 1,
+        "transfer": "shared",
+        "draws": 21,
+        "mae": 3.27399105357482,
+        "over20": 4.559868117628096,
+        "over80": 0.29539480928602546
+      },
+      {
+        "tick": 1040,
+        "crowd": "dynamic",
+        "side": true,
+        "quality": "120",
+        "models": 1,
+        "transfer": "shared",
+        "draws": 20,
+        "mae": 3.0748634321653188,
+        "over20": 4.075741239892183,
+        "over80": 0.3175202156334232
+      }
+    ],
+    "stats": {
+      "frames": 8,
+      "builds": 5,
+      "atlasUploads": 0,
+      "dust": 0,
+      "trackBytes": 0,
+      "added": 0,
+      "tracks": 0,
+      "calls": 20,
+      "mode": "effects",
+      "buffer": [
+        1484,
+        750
+      ]
+    }
+  }
+]
