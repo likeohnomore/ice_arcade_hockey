@@ -1,7 +1,8 @@
 // Общая проекция макета V4. Координаты арены в футах.
 'use strict';
 Rink.scene=(()=>{
-const {c,$}=Rink.view,pi=Math.PI;
+const {$}=Rink.view,pi=Math.PI;
+let c=Rink.view.c,baking=false;
 let W,H,k,worldX,worldY,Y,Z,sinY,cosY,invD,D_clip,camX,camY,sideCam,markerMode,cx,cy;
 function frame(f){({W,H,k,worldX,worldY,Y,Z,sinY,cosY,invD,D_clip,camX,camY,sideCam,markerMode,cx,cy}=f)}
 function parseSvgPolys(d){
@@ -817,7 +818,8 @@ function groupedArena(){
     }
 
     if(!tracePolyIce(RINK_ICE_POLY))return;
-    gradients();c.save();c.fillStyle=high?highIce:ice;c.fill();
+    gradients();c.save();
+    if(!baking){c.fillStyle=high?highIce:ice;c.fill()}
     if(!high&&k*Y<6)c.clip();
     if(high&&hasScratches())texture();
     const red='#d63d52',blue='#1e6eb4';
@@ -1158,11 +1160,26 @@ function drawArenaBackdrop(){
   active=low?grouped:standard;
   iceLayer=batchIce?grouped:standard;
   boards=batchBoards?grouped:standard;
+  if(Rink.stadium?.active){Rink.stadium.active.base(stands);return}
   boards.drawArenaBackdrop(stands!=='off');
   if(stands!=='off')Rink.crowd.draw(stands);
   if(optics.iceShow)Rink.iceShow.stands(optics)
 }
+// Разметка в координатах площадки без цвета льда. Камера и рабочий холст
+// восстанавливаются синхронно, даже если создание текстуры не удалось.
+function bakeLines(scale){
+ const src=document.createElement('canvas'),original=c,old=Rink.view.optics;
+ src.width=Math.ceil(2*RH*scale);src.height=Math.round(200*scale);
+ try{
+  c=src.getContext('2d');baking=true;
+  frame({W:src.width,H:src.height,k:scale,worldX:0,worldY:100,Y:1,Z:0,
+   sinY:0,cosY:1,invD:0,D_clip:1e9,sideCam:old.sideCam,cx:src.width/2,cy:src.height/2});
+  (grouped??=groupedArena()).drawIceAndMarkings();
+  return src
+ }finally{c=original;baking=false;frame(old)}
+}
 return {frame,camSpace,depthAt,project,inverseIce,drawArenaBackdrop,tracks,setArena,get arenaMode(){return mode},
+ bakeLines,standRings:STAND_RINGS,
  setFinish,get finish(){return finish},
  drawIceAndMarkings:()=>iceLayer.drawIceAndMarkings(),
  drawNetShadow:t=>active.drawNetShadow(t),

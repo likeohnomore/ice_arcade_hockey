@@ -1,4 +1,12 @@
-# Лёд — Аркадный хоккей · Rev 08.04
+# Лёд — Аркадный хоккей · Rev 08.05
+
+**[Играть с трибуны](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.05/?camera=tv&lang=ru)** · [Контрольная графика](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.05/?scene=classic&camera=tv&lang=ru)
+
+Стационарная 3D-арена. Разметка и царапины хранятся в текстуре, борта, стекло, ворота и шайба используют постоянные сетки. Зрители рисуются группами из клубного атласа. Сетка игроков пока загружается из отдельного контекста через текстуру атласа.
+
+Экспериментальная ветка для обычных матчей 5×5 и 3×3 в WebGL 2. В меню, на повторах, в шоу, на уровне льда и в резервном режиме сохранён прежний вывод. Результаты реальных мобильных измерений пока открыты.
+
+## Архив · Rev 08.04
 
 **[Играть на чистом льду](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.04/?ice=clean&quality=120&camera=tv&lang=ru)** · [Обычный матч](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.04/) · [Сравнить на телефоне](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.04/?compare=1&lang=ru) · [Протокол](Performance_Rev_08.04.md) · [План 118](Plan_Rev_08.04_review_118.md)
 

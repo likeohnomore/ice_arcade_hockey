@@ -221,5 +221,13 @@ Rink.crowd=(()=>{
   }
   c.restore()
  }
- return {names,set,mode,observe,draw,get choice(){return choice()},get cached(){return !!atlas}}
+ function stadiumData(id){
+  const moving=id==='dynamic',team=moving?reaction():-1;
+  if(!layout)layout=blocks();
+  if(!atlas||uniform!==s.uniform||moving&&atlasPoses===1){
+   release();atlasPoses=moving?poses:1;atlas=texture(atlasPoses);uniform=s.uniform
+  }
+  return {atlas,atlasPoses,layout,moving,team,host:s.uniform?.host??0,time:s.age+(Rink.post.focus?Rink.post.elapsed:0)}
+ }
+ return {names,set,mode,observe,draw,stadiumData,get choice(){return choice()},get cached(){return !!atlas}}
 })();

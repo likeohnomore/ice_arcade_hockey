@@ -487,13 +487,22 @@ Rink.renderer=(()=>{
   }
   stats.webglModels++;return true
  }
- return {get id(){return selected},prepare,release,preferBitmap,stats,triangle,start,end,paint,get collecting(){return collecting},
+ function paintStage(body,pt,zoom,opacity){
+  if(!ready)throw Error('atlas');
+  const t=tiles.get(body);if(!t?.visible)return;
+  const stage=Rink.stadium.active;
+  if(stats.transfer==='none'){
+   stage.upload(activeSheet);stats.transfer='atlas'
+  }
+  stage.model(t,pt,zoom,opacity);stats.webglModels++
+ }
+ return {get id(){return selected},prepare,release,preferBitmap,stats,triangle,start,end,paint,paintStage,get collecting(){return collecting},
   requestGPU,select,get gpuError(){return gpuError},get gpuLevel(){return webgpu?.level},get canBitmap(){return useBitmap},
   get rig(){return rig},get rigError(){return rigError},get preferRig(){return preferRig},
   setRig(value){preferRig=!!value;if(!preferRig)selected='webgl2';Rink.main.clearFrameStats?.();v.redraw=true},
   toggle(){enabled=!enabled;ready=false;if(enabled&&!lost)failure=null;Rink.main.perf?.graphicsChanged()},
   get enabled(){return enabled},
   get label(){return !enabled?'CPU · 05.06d.1':failure&&selected==='webgl2'?'CPU · WebGL 2 недоступен':
-   (selected==='webgpu'?'WebGPU':'WebGL 2')+(useBitmap&&!direct?' · Bitmap':' · Direct')+
+   (selected==='webgpu'?'WebGPU':'WebGL 2')+(stats.transfer==='atlas'?' · Atlas':useBitmap&&!direct?' · Bitmap':' · Direct')+
    (rigError&&selected==='webgl2'?' · JS ('+rigError+')':preferRig&&!Rink.main.deviceTest?' · GPU':' · JS')}}
 })();

@@ -8,6 +8,7 @@ const angles=scene.iceCirclePts(0,0,1,30),markers=angles.map(()=>[0,0,0]);
 function ring(s,r,ink,w=3,fill=null){
  s=motion.at(s);
  const x=s.x/FT,y=s.y/FT;
+ if(Rink.stadium?.active)return Rink.stadium.active.ring(x,y,r,ink,w,fill,c.globalAlpha);
  for(let i=0;i<angles.length;i++){
   markers[i][0]=x+angles[i][0]*r;markers[i][1]=y+angles[i][1]*r
  }
@@ -100,6 +101,10 @@ function draw(s,collect=false){
   renderer.start(s);painter.draw(s,model,pt,zoom);renderer.end();return
  }
  renderer.stats.models++;
+ if(Rink.stadium?.active){
+  renderer.paintStage(s,pt,zoom,s.referee?s.opacity:1);
+  return
+ }
  c.save();if(f.iceShow)c.globalAlpha=s.arrival;else if(s.referee)c.globalAlpha=s.opacity;
  c.translate(pt.sx,pt.sy);c.scale(zoom,zoom);
  const probe=Rink.main.perf||Rink.main.compare?.probe;
@@ -123,7 +128,7 @@ function badge(s,text,color){
 }
 function surface(){
  const p=state.p,disc=motion.at(p),f=view.optics;
- scene.tracks(state.marks);
+ if(!Rink.stadium?.active)scene.tracks(state.marks);
  c.globalAlpha=1;
  const r=state.rules;
  if(r&&r.helpLevel===2){
