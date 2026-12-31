@@ -149,7 +149,7 @@
   reset();
   match=s.events;samples=[];sequence=0;stepsSinceDraw=0;
   const p=profiles.current();
-  run={version:document.querySelector('.revision').textContent,source:'requestAnimationFrame',
+  run={version:document.querySelector('.revision').textContent,source:'requestAnimationFrame',iceFinish:Rink.scene.finish,
    rate:v.playRate,players:s.skaterCount,clubs:s.clubs?.map(c=>c.id),rules:s.rules.rulesetId,
    camera:[profiles.key(),p.mode,p.zoom,p.tilt,p.persp,p.diag],device:v.device,
    canvas:[v.can.width,v.can.height],dpr:v.dpr,muted:v.muted,
@@ -320,7 +320,7 @@
   if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  download(exportRun(),'Led_08.03_'+run.quality.choice+'_'+route)
+  download(exportRun(),'Led_08.04_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',

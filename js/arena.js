@@ -383,7 +383,7 @@ function classicArena(){
     c.strokeStyle='rgba(70,115,152,0.08)';
     c.beginPath();
     const economy=Rink.quality.active==='60';
-    for(let i=0;i<SCRATCHES.length;i++){
+    for(let i=0,n=hasScratches()?SCRATCHES.length:0;i<n;i++){
       const s=SCRATCHES[i];
       // Обе точки лежат на льду. Сохраняем порядок вычислений project без
       // создания массивов и объектов для каждого конца отрезка.
@@ -819,7 +819,7 @@ function groupedArena(){
     if(!tracePolyIce(RINK_ICE_POLY))return;
     gradients();c.save();c.fillStyle=high?highIce:ice;c.fill();
     if(!high&&k*Y<6)c.clip();
-    if(high&&mode!=='plain')texture();
+    if(high&&hasScratches())texture();
     const red='#d63d52',blue='#1e6eb4';
     if(!hiddenBox(-RH,84,RH,116,0,k+4)){
       stripes(centerLine,red);stripes(checks,high?'#f7fcff':'#f1f7fa');
@@ -1088,8 +1088,35 @@ function iceSegment(x,y,bx,by,clip){
  if((x0<-4&&x1<-4)||(x0>W+4&&x1>W+4)||(y0<-4&&y1<-4)||(y0>H+4&&y1>H+4))return;
  c.moveTo(x0,y0);c.lineTo(x1,y1)
 }
+// Настройка поверхности не меняет детализацию фигур и бортов.
+const finishes=['full','clean','fast','tracks','scratches'];
+let finish='full';
+function setFinish(id){
+ if(!finishes.includes(id)||id===finish)return;
+ finish=id;Rink.main.clearFrameStats?.();Rink.view.redraw=true
+}
+const hasScratches=()=>mode!=='plain'&&finish!=='clean'&&finish!=='tracks';
+// Эксперимент. Сохраняем обе ширины и привязку штрихов к точкам на льду,
+// объединяем по прозрачности с шагом 1/64. Внутри одной группы совпадающие
+// штрихи покрывают пиксель один раз. В обычном режиме алгоритм 08.03.
+const bands=Array.from({length:40},()=>[]);
+function fastTracks(marks){
+ for(const m of marks){
+  const alpha=Math.round(Rink.clamp(m.life*(m.cut?.069:.035),0,.29)*64);
+  if(alpha)bands[alpha+(m.cut?20:0)].push(m)
+ }
+ c.strokeStyle='#264667';c.lineCap='round';
+ for(let i=0;i<bands.length;i++){
+  const a=bands[i];if(!a.length)continue;
+  c.beginPath();c.globalAlpha=(i%20)/64;c.lineWidth=i>=20?2:1;
+  for(const m of a)iceSegment(m.x/FT,m.y/FT,(m.x-m.vx)/FT,(m.y-m.vy)/FT,true);
+  c.stroke();a.length=0
+ }
+ c.globalAlpha=1
+}
 function tracks(marks){
- if(Rink.quality.economy||mode==='plain'||!marks.length)return;
+ if(Rink.quality.economy||mode==='plain'||finish==='clean'||finish==='scratches'||!marks.length)return;
+ if(finish==='fast')return fastTracks(marks);
  if(!batchIce){
   for(const m of marks){
    c.globalAlpha=Rink.clamp(m.life*(m.cut?.069:.035),0,1);
@@ -1136,6 +1163,7 @@ function drawArenaBackdrop(){
   if(optics.iceShow)Rink.iceShow.stands(optics)
 }
 return {frame,camSpace,depthAt,project,inverseIce,drawArenaBackdrop,tracks,setArena,get arenaMode(){return mode},
+ setFinish,get finish(){return finish},
  drawIceAndMarkings:()=>iceLayer.drawIceAndMarkings(),
  drawNetShadow:t=>active.drawNetShadow(t),
  netPart:(t,part)=>active.netPart(t,part),

@@ -70,7 +70,7 @@ function frameNote(){
  return '<div class="frameNote"><b>За '+num(q.ms/1000)+' с игры · '+Math.round(q.fps)+' кадр/с</b>'+
   '<br>Без шага физики · '+q.zero+' из '+q.frames+' кадров'+
   '<br>95% интервалов до '+num(q.p95)+' мс · 99% до '+num(q.p99)+' мс'+
-  '<small>Графика · '+quality.label+' · '+view.can.width+'×'+view.can.height+'<br>Модели · '+Rink.renderer.label+'<br>Трибуны · '+crowd.names[crowd.choice]+(crowd.choice==='auto'?' · '+crowd.names[crowd.mode()]:'')+'<br>Интерполяция движения включена.</small></div>'
+  '<small>Графика · '+quality.label+' · '+view.can.width+'×'+view.can.height+'<br>Модели · '+Rink.renderer.label+'<br>Трибуны · '+crowd.names[crowd.choice]+(crowd.choice==='auto'?' · '+crowd.names[crowd.mode()]:'')+'<br>'+finishes[quality.economy?'clean':Rink.scene.finish]+'<br>Интерполяция движения включена.</small></div>'
 }
 function paceMenu(){
  if(view.screen!=='pace')pacePaused=view.screen==='pause';
@@ -91,6 +91,10 @@ const quality=Rink.quality,graphicsKey='led.graphics.v1';
 // Прямая ссылка для парных замеров. Она не записывает выбор в профиль.
 const params=globalThis.location?.search?new URLSearchParams(location.search):null;
 const requested=params?.get('quality');
+const iceKey='led.iceDetail.v1';
+const finishes={full:'Лёд со следами',clean:'Чистый лёд',fast:'Быстрые следы',tracks:'Только следы коньков',scratches:'Только царапины'};
+const iceLink=params?.get('ice');
+Rink.scene.setFinish(Object.hasOwn(finishes,iceLink)?iceLink:readPreference(iceKey,finishes,'full'));
 const testMode=globalThis.location?.hash==='#perf'&&['120','60','full','auto'].includes(requested);
 const quickProfile=['120','60'].includes(requested);
 quality.set(quickProfile||testMode?requested:readPreference(graphicsKey,quality.names,'auto'));
@@ -130,10 +134,22 @@ function previewMenu(){
  $('panel').querySelector?.('.airTryCup')?.focus?.()
 }
 $('airMenu').onclick=()=>presentationMenu();
+let iceOpen=false;
+function iceMenu(){
+ iceOpen=true;
+ panels('Вид льда','На экономной графике лёд всегда чистый. На остальных режимах меняется только поверхность.',[
+  ...Object.entries(finishes).map(([id,label])=>[label,()=>{
+   Rink.scene.setFinish(id);temporaryGraphics=!remember(iceKey,id);preferenceHint();closeGraphics()
+  },'ice-'+id+(Rink.scene.finish===id?' activeLevel':''),Rink.scene.finish===id?'✓':'']),
+  ['Назад',closeGraphics,'muted']
+ ],'Лёд  /  Графика');
+ $('panel').querySelector?.('.activeLevel')?.focus?.({preventScroll:true})
+}
 function extraGraphics(){
  extraOpen=true;
  const eco=quality.choice==='60';
  panels('Дополнительно',eco?'Экономный профиль уже ограничен до 60 кадров/с.':'Частота отрисовки не меняет темп игры.',[
+  ...(!Rink.main.deviceTest&&!Rink.main.perf?[['Вид льда',iceMenu,'iceEntry',finishes[eco?'clean':Rink.scene.finish]]]:[]),
   ...(!eco&&!Rink.main.deviceTest&&!Rink.main.perf?[
    ['Лимит 60 кадров/с · '+(quality.capped?'Вкл':'Выкл'),()=>{
     quality.setCap(!quality.capped);temporaryGraphics=!remember(capKey,quality.capped?'on':'off');
@@ -170,6 +186,7 @@ function crowdMenu(){
 if(!quickProfile&&!testMode&&!Rink.main.deviceTest&&!Rink.main.perf)
  quality.setCap(readPreference(capKey,{'on':1,'off':1},'off')==='on');
 function closeGraphics(){
+ if(iceOpen){iceOpen=false;extraGraphics();$('panel').querySelector?.('.iceEntry')?.focus?.();return}
  if(scenesOpen){scenesOpen=false;presentationMenu('.airTryList');return}
  if(extraOpen){extraOpen=false;graphicsMenu();$('panel').querySelector?.('.extraEntry')?.focus?.();return}
  if(presentationOpen){

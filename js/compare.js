@@ -5,34 +5,36 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
  const layer=document.createElement('section'),board=document.createElement('div'),chip=document.createElement('div');
  const style=document.createElement('style');
  style.textContent=`
- #compare0803{position:fixed;inset:0;z-index:500;display:grid;place-items:safe center;padding:14px;overflow:auto;background:#05152ce8;font:15px/1.45 system-ui;color:#ecf6ff;touch-action:pan-y;user-select:text}
- #compare0803>div{max-width:530px;width:100%;margin:auto}
- #compare0803 h2{font:700 clamp(25px,6vw,36px)/1.2 Ice,sans-serif;margin:12px 0;color:#fff;text-align:left}
- #compare0803 p{margin:12px 0;color:#c3d9ee;font-size:15px}
- #compare0803 a,#compare0803 b{color:#71f5de}
- #compare0803 button,#cmpChip{background:#75f5db;color:#05152c;padding:12px 15px;border:0;border-radius:8px;font:700 15px/1.3 system-ui;cursor:pointer;min-height:44px;width:auto;box-shadow:none}
- #compare0803 button{display:inline-block;margin:5px 8px 8px 0}
- #compare0803 table{width:100%;font-size:clamp(12px,3.5vw,15px);border-collapse:collapse;font-variant-numeric:tabular-nums}
- #compare0803 .dim{color:#ffdc91}
- #compare0803 .summary{font-size:13px;margin:6px 0}
- #compare0803 td,#compare0803 th{border-bottom:1px solid #37526c;padding:8px 2px;text-align:right}
- #compare0803 td:first-child,#compare0803 th:first-child{text-align:left}
- #compare0803 td:nth-child(2){color:#72f6de;font-weight:700}
+ #compare0804{position:fixed;inset:0;z-index:500;display:grid;place-items:safe center;padding:14px;overflow:auto;background:#05152ce8;font:15px/1.45 system-ui;color:#ecf6ff;touch-action:pan-y;user-select:text}
+ #compare0804>div{max-width:530px;width:100%;margin:auto}
+ #compare0804 h2{font:700 clamp(25px,6vw,36px)/1.2 Ice,sans-serif;margin:12px 0;color:#fff;text-align:left}
+ #compare0804 p{margin:12px 0;color:#c3d9ee;font-size:15px}
+ #compare0804 a,#compare0804 b{color:#71f5de}
+ #compare0804 button,#cmpChip{background:#75f5db;color:#05152c;padding:12px 15px;border:0;border-radius:8px;font:700 15px/1.3 system-ui;cursor:pointer;min-height:44px;width:auto;box-shadow:none}
+ #compare0804 button{display:inline-block;margin:5px 8px 8px 0}
+ #compare0804 table{width:100%;font-size:clamp(12px,3.5vw,15px);border-collapse:collapse;font-variant-numeric:tabular-nums}
+ #compare0804 .dim{color:#ffdc91}
+ #compare0804 .summary{font-size:13px;margin:6px 0}
+ #compare0804 td,#compare0804 th{border-bottom:1px solid #37526c;padding:8px 2px;text-align:right}
+ #compare0804 td:first-child,#compare0804 th:first-child{text-align:left}
+ #compare0804 td:nth-child(2){color:#72f6de;font-weight:700}
  #cmpChip{position:fixed;bottom:env(safe-area-inset-bottom,5px);left:50%;transform:translateX(-50%);z-index:501;white-space:nowrap;min-height:0;padding:5px 9px;font-size:12px}
- #compare0803[hidden],#cmpChip[hidden]{display:none}
+ #compare0804[hidden],#cmpChip[hidden]{display:none}
  `;
- document.head.append(style);layer.id='compare0803';chip.id='cmpChip';chip.hidden=true;
+ document.head.append(style);layer.id='compare0804';chip.id='cmpChip';chip.hidden=true;
  document.body.append(layer,chip);layer.append(board);
  const laps=[0,1,1,0],data=[],probe={measuring:false};
  const options={
-  rink:['08.02','Борта','Лёд','08.03','Чистый'],quick:['08.02','08.03'],
+  finish:['08.03','Царапины','Чистый','Следы','Быстрый'],
+  rink:['08.02','Борта','Лёд','08.03','Чистый'],quick:['08.03','Быстрый'],
   phone:['WebGL 2','WebGPU','Direct','Без арены','Без фигур'],
   api:['WebGL 2','WebGPU'],transfer:['Bitmap','Direct'],
   arena:['Матч','Без арены'],models:['JS','GPU']
  };
  const choice=new URLSearchParams(location.search).get('pair');
- const requested=Object.hasOwn(options,choice)?choice:'rink';
- const rink=requested==='rink',mobile=requested==='phone'||rink;
+ const requested=Object.hasOwn(options,choice)?choice:'finish';
+ const rink=requested==='rink',ice=requested==='finish',mobile=requested==='phone'||rink||ice;
+ const detail={'08.03':'full','Царапины':'scratches','Чистый':'clean','Следы':'tracks','Быстрый':'fast'};
  const arenas={'08.02':'classic','Борта':'boards','Лёд':'ice','08.03':'batch','Чистый':'plain'};
  const warm=mobile?1800:2500,target=mobile?4500:7500;
  let pair=requested,mode=5,active=false,index=0,loop,prev,start,warmed,elapsed,cost,upload,times,lock,buffer,transfer,calls;
@@ -43,8 +45,10 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
  const report={wrap,probe,hideArena:false,hideModels:false};
  let note='';
  const explanations={
+  finish:'Сравним фоновые царапины, свежие следы коньков, чистый лёд и быстрый способ рисовать следы. Обычный лёд 08.03 проверим в начале, середине и конце.',
+
   rink:'В каждом матче на льду остаются обе пятёрки, вратари и судья. Проверим прежнюю арену, новые борта, обновлённый лёд и оба изменения вместе. В пробе «Чистый» временно уберём царапины и следы. Каждый вариант повторится дважды.',
-  quick:'Четыре прохода. Старая арена → новая → новая → старая. Одинаковая камера, модели, разметка и разрешение.',
+  quick:'Сравним обычные и быстрые следы на одном старте матча. По два прохода на вариант.',
   phone:'Проверим WebGL 2, доступность WebGPU и способ вывода. Затем временно скроем арену и игроков по очереди. Во второй половине тест повторится в обратном порядке.',
   api:'Сравним WebGL 2 и WebGPU на одинаковых моделях. Если WebGPU недоступен, сравним два способа вывода WebGL 2.',
   transfer:'Сравним передачу через ImageBitmap с прямым выводом в Canvas 2D. Оба режима используют WebGL 2.',
@@ -57,9 +61,10 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
   }
   board.insertAdjacentHTML('beforeend',link)
  }
- board.innerHTML='<b>ЛЁД　/　REV 08.03</b><h2>Проверка на телефоне</h2><p>'+explanations[pair]+'</p><p>'+(mobile?'Около 1,5 минут.':'Около минуты.')+' Камера с трибуны, высокое качество, статичные трибуны, звук выключен. Держи телефон вертикально и не сворачивай окно. Сохранения игры не затрагиваются.</p><p id="probeNote"></p>';
+ board.innerHTML='<b>ЛЁД　/　REV 08.04</b><h2>Проверка на телефоне</h2><p>'+explanations[pair]+'</p><p>'+(mobile?'Около 1,5 минут.':'Около минуты.')+' Камера с трибуны, высокое качество, статичные трибуны, звук выключен. Держи телефон вертикально и не сворачивай окно. Сохранения игры не затрагиваются.</p><p id="probeNote"></p>';
  function lap(){
-  g.scene.setArena(arenas[kind()]||'batch');
+  g.scene.setArena(rink?arenas[kind()]:'batch');
+  g.scene.setFinish(ice||pair==='quick'?detail[kind()]:'full');
   g.main.resetClock();g.quality.set('120');g.quality.setCap(false);g.crowd.set('static');g.tape.set(true);
   report.hideArena=kind()==='Без арены';
   report.hideModels=kind()==='Без фигур';
@@ -78,6 +83,7 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
   if(active)return;
   mode=n;index=0;data.length=0;active=true;
   board.querySelectorAll('button').forEach(b=>b.disabled=true);
+  if(ice)laps.splice(0,laps.length,0,1,2,3,4,0,4,3,2,1,0);
   if(rink)laps.splice(0,laps.length,0,1,2,3,4,4,3,2,1,0);
   if(pair==='api'||pair==='phone'){
    board.querySelector('#probeNote').textContent='Проверяем доступность WebGPU…';
@@ -90,7 +96,7 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
     if(!r.canBitmap)note+=' WebGL 2 работает напрямую.';
    }else if(!ok){pair='transfer';note='WebGPU недоступен. Сравнение WebGL 2.'}
   }
-  if(rink&&!r.canBitmap)note='Этот браузер использует прямой вывод.';
+  if((rink||ice)&&!r.canBitmap)note='Этот браузер использует прямой вывод.';
   if(pair==='transfer'&&!r.canBitmap)return done('Этот браузер поддерживает только прямой вывод.');
   layer.hidden=true;chip.hidden=false;buffer=v.can.width+'×'+v.can.height;
   navigator.wakeLock?.request('screen').then(l=>{if(active)lock=l;else l.release()}).catch(()=>{});
@@ -100,20 +106,22 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
   if(!active)return;
   active=false;lock?.release().catch(()=>{});lock=null;chip.hidden=true;
   layer.hidden=false;
-  board.innerHTML='<b>ЛЁД　/　08.03　/　'+mode+'×'+mode+'</b><h2>'+(reason?'Проверка прервана':'Результат')+'</h2>';
+  board.innerHTML='<b>ЛЁД　/　08.04　/　'+mode+'×'+mode+'</b><h2>'+(reason?'Проверка прервана':'Результат')+'</h2>';
   if(reason||note){
    const text=document.createElement('p');text.textContent=reason||note;board.append(text)
   }
   if(data.length){
    if(mobile){
     const rows=[...new Set(data.map(d=>d.engine))].map(name=>{
-     const [a,b]=data.filter(d=>d.engine===name);
-     return '<tr><td>'+name+'</td><td>'+f(a.fps)+'</td><td>'+(b?f(b.fps):'—')+'</td><td>'+f(Math.max(a.p95,b?.p95||0))+'</td><td>'+f((a.code+(b||a).code)/2)+'</td></tr>'
+     const series=data.filter(d=>d.engine===name);
+     const a=series[0],b=series.length>1?series.at(-1):null;
+     return '<tr><td>'+name+'</td><td>'+f(a.fps)+'</td><td>'+(b?f(b.fps):'—')+'</td><td>'+f(Math.max(...series.map(d=>d.p95)))+'</td><td>'+f(series.reduce((s,d)=>s+d.code,0)/series.length)+'</td></tr>'
     }).join('');
     const gl=data.find(d=>d.api==='webgl2');
     board.insertAdjacentHTML('beforeend','<p class="summary">'+buffer+' · ТВ 100% · Высокие · '+(gl?.multi?'Multi':'без Multi')+'</p>'+
      '<table><tr><th>Тест</th><th>FPS 1</th><th>FPS 2</th><th>p95</th><th>Код</th></tr>'+rows+'</table>'+
-     '<p class="summary">FPS двух проходов, худший p95 и среднее время кода в мс. '+(rink?'08.03 — новые борта и лёд со следами. Чистый — без следов и царапин.':'Direct — вывод WebGL 2 без Bitmap.')+'</p>'+
+     (ice&&data.length>=6?'<p class="summary">08.03 в середине · '+f(data[5].fps)+' FPS</p>':'')+
+     '<p class="summary">FPS двух проходов, худший p95 и среднее время кода в мс. '+(ice?'Для 08.03 в таблице первый и последний замеры, p95 и код учитывают все три.':rink?'08.03 — новые борта и лёд со следами. Чистый — без следов и царапин.':'Direct — вывод WebGL 2 без Bitmap.')+'</p>'+
      '<p class="dim">Сделай снимок таблицы или сохрани JSON.</p>')
    }else board.insertAdjacentHTML('beforeend','<p>'+buffer+' · ТВ 100% · Высокие</p><table><tr><th>Тест</th><th>FPS</th><th>p95</th><th>p99</th><th>Код</th><th>Кадр 3D+2D</th></tr>'+
     data.map(d=>'<tr><td>'+d.engine+'</td><td>'+f(d.fps)+'</td><td>'+f(d.p95)+'</td><td>'+f(d.p99)+'</td><td>'+d.code.toFixed(2)+'</td><td>'+d.draw.toFixed(2)+'</td></tr>').join('')+
@@ -121,13 +129,13 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
    const save=document.createElement('button');save.textContent='Сохранить JSON';
    save.onclick=()=>{
     const a=document.createElement('a');
-    const result={revision:'08.03',requested,pair,skaters:mode,camera:'side',zoom:100,quality:'120',crowd:'static',buffer,webgpu:r.gpuLevel||null,error:r.gpuError||null,aborted:reason||null,rows:data};
+    const result={revision:'08.04',requested,pair,skaters:mode,camera:'side',zoom:100,quality:'120',crowd:'static',buffer,webgpu:r.gpuLevel||null,error:r.gpuError||null,aborted:reason||null,rows:data};
     a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
-    a.download='Led_08.03_'+pair+'_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    a.download='Led_08.04_'+pair+'_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
    };board.append(save)
   }
   const restart=document.createElement('button');restart.textContent='Ещё раз';restart.onclick=()=>location.reload();board.append(restart);
-  board.insertAdjacentHTML('beforeend',link+(data.some(d=>d.api==='webgpu')?'<p><a href="?api=webgpu&lang=ru">Сыграть с WebGPU</a></p>':'')+(rink?'<p><a href="?quality=120&camera=tv&lang=ru">Играть на высоких</a></p>':'<p><a href="?transfer=direct&lang=ru">Сыграть с Direct</a></p>'))
+  board.insertAdjacentHTML('beforeend',link+(data.some(d=>d.api==='webgpu')?'<p><a href="?api=webgpu&lang=ru">Сыграть с WebGPU</a></p>':'')+(ice?'<p><a href="?ice=clean&quality=120&camera=tv&lang=ru">Играть на чистом льду</a></p>':rink?'<p><a href="?quality=120&camera=tv&lang=ru">Играть на высоких</a></p>':'<p><a href="?transfer=direct&lang=ru">Сыграть с Direct</a></p>'))
  }
  function wrap(run){
   buttons();g.replay.open=()=>false;
@@ -165,9 +173,9 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
    if(elapsed<target)return;
    const gaps=times.map(a=>a[0]).sort((a,b)=>a-b),n=gaps.length;
    for(const k of Object.keys(sums))sums[k]=count?sums[k]/count:null;
-   data.push({engine:kind(),arena:g.scene.arenaMode,api:report.hideModels?'none':protocol,transfer:t.transfer,multi:protocol==='webgl2'&&t.rigCalls===1,frames:n,ms:elapsed,fps:n*1000/elapsed,p95:gaps[Math.ceil(.95*n)-1],
+   data.push({engine:kind(),iceFinish:g.scene.finish,arena:g.scene.arenaMode,api:report.hideModels?'none':protocol,transfer:t.transfer,multi:protocol==='webgl2'&&t.rigCalls===1,frames:n,ms:elapsed,fps:n*1000/elapsed,p95:gaps[Math.ceil(.95*n)-1],
     p99:gaps[Math.ceil(.99*n)-1],over25:gaps.filter(t=>t>25).length,code:cost/n,draw:times.reduce((x,a)=>x+a[1],0)/n,
-    bytes:upload/n,calls:calls/n,samples:count,breakdownMs:sums});
+    intervalsMs:times.map(a=>Math.round(a[0]*100)/100),bytes:upload/n,calls:calls/n,samples:count,breakdownMs:sums});
    if(++index===laps.length)done();else lap()
   };
   return loop

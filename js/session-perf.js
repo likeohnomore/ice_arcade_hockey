@@ -1,4 +1,4 @@
-// Длинная сессия Rev 08.03. Отчёт живёт только на этой странице.
+// Длинная сессия Rev 08.04. Отчёт живёт только на этой странице.
 // Не включаем #perf, чтобы сохранить повторы, шоу и штатное управление.
 'use strict';
 (()=>{
@@ -43,7 +43,7 @@
  function start(){
   if(active)return;
   started=new Date().toISOString();initialMemory=memory();active=true;
-  const badge=document.querySelector('.revision');if(badge)badge.textContent='ЗАМЕР   /   REV 08.03';
+  const badge=document.querySelector('.revision');if(badge)badge.textContent='ЗАМЕР   /   REV 08.04';
   document.addEventListener('visibilitychange',interrupt);
   for(const name of ['pagehide','resize','orientationchange','blur'])window.addEventListener(name,interrupt);
   const event=e=>{
@@ -64,12 +64,12 @@
   const c=profiles.current(),m=crowd.mode();
   if(game!==s.events){game=s.events;matchNumber++;dirty=true}
   const a=current?.info;
-  if(!dirty&&a&&a.graphics===q.active&&a.limit===q.frameLimit&&a.crowd===m&&a.control===v.device&&
+  if(!dirty&&a&&a.iceFinish===Rink.scene.finish&&a.graphics===q.active&&a.limit===q.frameLimit&&a.crowd===m&&a.control===v.device&&
    a.renderer===Rink.renderer.label&&a.muted===v.muted&&a.audioRunning===Rink.audio?.isPlaying()&&a.speed===v.playRate&&a.camera===profiles.key()&&
    a.zoom===c.zoom&&a.tilt===c.tilt&&a.persp===c.persp&&a.diag===c.diag&&
    a.replay===Rink.tape.enabled&&a.canvas[0]===v.can.width&&a.canvas[1]===v.can.height&&
    a.qualityChoice===q.choice&&a.crowdChoice===crowd.choice&&a.broadcast===Rink.broadcast.mode)return;
-  const info={match:matchNumber,skaters:s.skaterCount,clubs:s.clubs?.map(x=>x.id),difficulty:s.difficulty,
+  const info={match:matchNumber,iceFinish:Rink.scene.finish,skaters:s.skaterCount,clubs:s.clubs?.map(x=>x.id),difficulty:s.difficulty,
    periodLength:s.rules?.length,stage:s.rules?.stage,rules:s.rules?.rulesetId,control:v.device,
    speed:v.playRate,qualityChoice:q.choice,graphics:q.active,limit:q.frameLimit,crowdChoice:crowd.choice,
    crowd:m,replay:Rink.tape.enabled,broadcast:Rink.broadcast.mode,muted:v.muted,audioRunning:Rink.audio?.isPlaying(),
@@ -87,14 +87,14 @@
   dirty=false
  }
  function snapshot(){
-  return {revision:'08.03',schema:1,started,exported:new Date().toISOString(),installed,
+  return {revision:'08.04',schema:1,started,exported:new Date().toISOString(),installed,
    screen:[screen.width,screen.height],matches:matchNumber,initialMemory,memory:memory(),marks,afterLastMark:report(interval),
    phases:results(phases),overlappingLiveSituations:results(situations),profilesTruncated:limited,
    liveByProfile:groups.filter(g=>g.counts.raf.n).map(g=>({info:g.info,...report(g.counts)}))}
  }
  function save(){
   const link=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}));
-  link.download='Led_08.03_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+  link.download='Led_08.04_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
   link.href=url;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
  }
  function note(){

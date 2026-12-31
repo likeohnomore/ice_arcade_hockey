@@ -1,4 +1,10 @@
-# Лёд — Аркадный хоккей · Rev 08.03
+# Лёд — Аркадный хоккей · Rev 08.04
+
+**[Играть на чистом льду](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.04/?ice=clean&quality=120&camera=tv&lang=ru)** · [Обычный матч](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.04/) · [Сравнить на телефоне](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.04/?compare=1&lang=ru) · [Протокол](Performance_Rev_08.04.md) · [План 118](Plan_Rev_08.04_review_118.md)
+
+В «Параметры → Графика → Дополнительно → Вид льда» можно убрать фоновые царапины и свежие следы коньков вместе или по отдельности. Есть и быстрый вариант с обоими эффектами. По умолчанию сохранён прежний рисунок льда. Качество хоккеистов, размер площадки и управление не меняются.
+
+## Архив · Rev 08.03
 
 **[Тест арены на телефоне](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.03/?compare=1&lang=ru)** · [Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.03/?camera=tv&lang=ru) · [Что изменилось](Performance_Rev_08.03.md) · [План 117](Plan_Rev_08.03_review_117.md)
 

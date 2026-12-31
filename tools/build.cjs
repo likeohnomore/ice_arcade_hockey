@@ -8,7 +8,7 @@ const html=read('index.html')
  .replace(/<link href="(css\/[^"]+)" rel="stylesheet">/g,(_,file)=>'<style>\n'+read(file)+'\n</style>')
  .replace(/<script src="(js\/[^"]+)"><\/script>/g,(_,file)=>'<script>\n'+read(file)+'\n</script>');
 if(/<script\s+src=|<link[^>]+stylesheet/i.test(html))throw Error('Остались внешние зависимости');
-const out=path.join(root,'Led_Rev_08.03.html');
+const out=path.join(root,'Led_Rev_08.04.html');
 fs.writeFileSync(out,html.replace(/<link rel="(?:manifest|apple-touch-icon)"[^>]+>\s*/g,'')+'\n');
 console.log(out);
 if(process.argv[2]){
