@@ -89,10 +89,11 @@ $('pace').onclick=paceMenu;
 const capKey='led.drawcap.v1';
 const quality=Rink.quality,graphicsKey='led.graphics.v1';
 // Прямая ссылка для парных замеров. Она не записывает выбор в профиль.
-const testMode=globalThis.location?.hash==='#perf'&&globalThis.location.search?.match(/^\?quality=(120|60|full|auto)(?:&transfer=(?:bitmap|direct))?$/);
-// Можно сыграть на выбранном профиле без включения замеров и без записи в Rink.storage.
-const quickProfile=globalThis.location?.search?.match(/^\?quality=(120|60)$/);
-quality.set(quickProfile?quickProfile[1]:testMode?testMode[1]:readPreference(graphicsKey,quality.names,'auto'));
+const params=globalThis.location?.search?new URLSearchParams(location.search):null;
+const requested=params?.get('quality');
+const testMode=globalThis.location?.hash==='#perf'&&['120','60','full','auto'].includes(requested);
+const quickProfile=['120','60'].includes(requested);
+quality.set(quickProfile||testMode?requested:readPreference(graphicsKey,quality.names,'auto'));
 let graphicsPaused=false,crowdOpen=false,presentationOpen=false,scenesOpen=false,extraOpen=false;
 function airName(){const a=Rink.broadcast;return a.names[a.profile()]||'Пользовательская'}
 function presentationMenu(focus){
@@ -349,14 +350,14 @@ addEventListener('keydown',e=>{
   return
  }
  if(e.target?.tagName==='INPUT')return;
- if(['home','confirmExit','resumeChoice','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
+ if(['home','confirmExit','confirmNew','language','resumeChoice','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
   const root=$(view.screen==='home'?'home':'panel');
   if(view.screen==='home'&&!$('playA').hidden&&e.code==='Enter'&&document.activeElement===document.body&&!e.repeat){
-   e.preventDefault();$('playFive').click();return
+   e.preventDefault();Rink.interface.preferredStart().click();return
   }
   if(e.code.startsWith('Arrow')){
    const dir=e.code==='ArrowRight'||e.code==='ArrowDown'?1:-1;
-   const buttons=Array.from(root.querySelectorAll('button,summary')).filter(b=>b.offsetHeight&&!b.disabled);
+   const buttons=Array.from(root.querySelectorAll('button,summary,#langChoice')).filter(b=>b.offsetHeight&&!b.disabled);
    if(buttons.length){
     e.preventDefault();
     Rink.interface.navigate(buttons,document.activeElement,e.code==='ArrowLeft'||e.code==='ArrowRight'?dir:0,e.code==='ArrowUp'||e.code==='ArrowDown'?dir:0).focus()
@@ -884,8 +885,8 @@ hooks.finish=()=>{
  Rink.post.final(()=>{showResult();Rink.audio.event(won?'win':'loss')})
 };
 $('skipStop').onclick=()=>Rink.post.skip();
-$('playFive').onclick=()=>startGame('match',false,5);
-$('play').onclick=()=>startGame('match');$('practice').onclick=practices;
+$('playFive').onclick=()=>Rink.interface.newMatch(5);
+$('play').onclick=()=>Rink.interface.newMatch(3);$('practice').onclick=practices;
 $('benchB').onclick=()=>{if(view.screen==='play'&&!view.demonstrating)Rink.benchPanel.open()};
 $('help').onclick=()=>help();$('sound').onclick=()=>audio.open();$('pause').onclick=pauseGame;
 function redo(){

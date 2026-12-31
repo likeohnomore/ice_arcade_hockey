@@ -45,7 +45,7 @@ const padMenu=(()=>{
  const rootFor=()=>view.screen==='lens'?$('lensPanel'):view.screen==='home'?$('home'):$('panel');
  const marker=root=>root.querySelector?.('.bodyC')||root;
  const usable=(b,root)=>!!b&&root.contains(b)&&!b.disabled&&!b.closest('[inert],[hidden]')&&b.offsetHeight>0;
- const options=root=>Array.from(root.querySelectorAll('button,input[type=range],summary')).filter(b=>usable(b,root));
+ const options=root=>Array.from(root.querySelectorAll('button,input[type=range],summary,#langChoice')).filter(b=>usable(b,root));
  const tabGroup=root=>{
   if(view.screen==='cup')return root.querySelector('.stagesE');
   if(view.screen==='bindings')return root.querySelector(document.activeElement?.closest?.('#bindTabs')?'#bindTabs':'#bindModes');
@@ -94,6 +94,7 @@ const padMenu=(()=>{
  function first(root,buttons){
   const focused=buttons.find(b=>b===document.activeElement);
   if(focused&&view.screen!=='review'&&view.screen!=='injury')return focused;
+  if(view.screen==='home'&&buttons.includes($('resumeQuick')))return $('resumeQuick');
   const wanted={
    home:'#playFive, [data-front="settingsA"][aria-pressed=true]',
    review:'.reviewSwitch [aria-pressed=true]',bindings:'#bindTabs [aria-pressed=true]',
@@ -305,6 +306,7 @@ const padMenu=(()=>{
    if(dir)block();
    if(back){Rink.audio?.back();activate(root,el,()=>menuBack(root,view.screen==='lens'),true)}
    else if(tab)switchTab(root,tab);
+   else if(el.id==='langChoice')activate(root,el,Rink.design.languages);
    else if(usable(el,root))activate(root,el,()=>el.click(),el.matches('.backC:not(.benchBtn),#camDone,#camClose,#playBackC'));
    return
   }

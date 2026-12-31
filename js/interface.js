@@ -15,6 +15,33 @@ Rink.interface=(()=>{
   }).join('')
  }
  function home(clubs,pair){Rink.design.home(clubs,pair)}
+ function preferredStart(){
+  return !$('resumeQuick').hidden?$('resumeQuick'):$('playFive')
+ }
+ function newMatch(n){
+  if(view.screen!=='home')return;
+  const cp=Rink.checkpoint,slot=cp.recoverySlot();
+  if(!slot.value){ui.startGame('match',false,n);return}
+  const leave=()=>{ui.lobby();preferredStart().focus?.({preventScroll:true})};
+  const guard=performance.now()+400;
+  const start=()=>{
+   if(view.screen!=='confirmNew'||performance.now()<guard)return;
+   // Re-check the slot before committing, including after switching tabs.
+   if(cp.recoverySlot().raw!==slot.raw){leave();return}
+   ui.startGame('match',false,n);cp.allowReplacement(slot.raw)
+  };
+  const recover=()=>{
+   if(view.screen!=='confirmNew')return;
+   if(cp.recoverySlot().raw!==slot.raw||!cp.resumeBackup())leave()
+  };
+  view.screen='confirmNew';$('home').hidden=true;
+  ui.panels('Начать новый матч?', 'Следующее автосохранение заменит автокопию этого матча.',[
+   ['Продолжить матч',recover,'hot keepGame',cp.describe(slot.value)],
+   [n===5?'Играть 5×5':'Играть 3×3',start,'dangerB confirmNewGame'],
+   ['Отмена',leave,'backA']
+  ],'Лёд  /  Быстрый матч');
+  $('panel').querySelector?.('.keepGame')?.focus?.({preventScroll:true})
+ }
  function resume(){
   const cp=Rink.checkpoint,button=$('resumeQuick'),saved=cp.read(),auto=cp.interrupted(),v=auto||saved;
   button.hidden=!v;
@@ -40,7 +67,7 @@ Rink.interface=(()=>{
   if(v){
    const clubs=v?.clubs&&Rink.rosters.pair(v.clubs);
    const desc=clubs?clubs[0].abbr+' '+v.score.join(' : ')+' '+clubs[1].abbr:v.score.join(' : ');
-   button.innerHTML='<span>Продолжить матч</span><b>'+(auto&&saved?'2 записи':desc+' · '+(v.ot?'ОТ':v.period+' пер.'))+' ›</b>';
+   button.innerHTML='<span>Продолжить матч</span><b>'+(auto&&saved?'Авто + вручную':v.n+'×'+v.n+' · '+desc+' · '+(v.ot?'ОТ':v.period+' пер.'))+' ›</b>';
    button.title=auto&&saved?'Автокопия и ручное сохранение':cp.describe(v)
   }
  }
@@ -124,7 +151,7 @@ Rink.interface=(()=>{
  // после поворота экрана, когда число кнопок в ряду меняется.
  function navigate(buttons,from,dx,dy){
   if(!buttons.length)return;
-  if(!buttons.includes(from))return buttons.includes($('playFive'))?$('playFive'):buttons[0];
+  if(!buttons.includes(from))return buttons.includes(preferredStart())?preferredStart():buttons[0];
   const rects=buttons.map(Rink.chromeUI.point);
   const a=rects[buttons.indexOf(from)];
   const same=p=>Math.abs(p.y-a.y)<10;
@@ -137,5 +164,5 @@ Rink.interface=(()=>{
   const y=candidates.slice().sort((p,q)=>(p.y-q.y)*dy)[0].y;
   return candidates.filter(p=>Math.abs(p.y-y)<10).sort((p,q)=>Math.abs(p.x-a.x)-Math.abs(q.x-a.x))[0].b
  }
- return {home,resume,hud,avoidPuck,heatReport,clubLine,lines,stats,summary,pause,navigate}
+ return {home,resume,newMatch,preferredStart,hud,avoidPuck,heatReport,clubLine,lines,stats,summary,pause,navigate}
 })();

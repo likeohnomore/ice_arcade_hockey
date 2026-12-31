@@ -47,3 +47,15 @@ html[lang="kk"]{--touchPress:"Қысым үшін\a басып тұр";--touchHo
 html[lang="sv"]{--touchPress:"Håll för\a press";--touchHold:"Håll";--touchStick:"Bryt";--touchSprint:"SPRINT"}
 html[lang="fi"]{--touchPress:"Paina\a pitkään";--touchHold:"Pidä";--touchStick:"Riistä";--touchSprint:"SPURTTI"}
 html[lang="sk"]{--touchPress:"Podrž na\a tlak";--touchHold:"Podrž";--touchStick:"Hokejka";--touchSprint:"ŠPRINT"}
+
+/* Keep the browser picker for taps. Pad and keyboard use the same menu shell. */
+#home.revA .localeA{min-height:44px;min-width:46px}
+#langChoice{inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}
+#shade #panel[data-screen=language] .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
+#shade #panel .languageOption{min-height:44px;padding:9px 12px;text-transform:none;font-weight:700}
+#shade #panel .languageOption[aria-pressed=true] i{font-size:0}
+#shade #panel .languageOption[aria-pressed=true] i::after{content:"✓";font-size:18px}
+#shade #panel[data-screen=confirmNew] .list{display:grid;grid-template-columns:1fr}
+#shade #panel[data-screen=confirmNew] .confirmNewGame{color:#ffb496;background:#3a2331;border:1px solid #9a5d5a}
+#home.revA #resumeQuick b{text-align:right;overflow-wrap:anywhere}
+html:is([lang=cs],[lang=sk]) #pad #pass[data-label="ПАС"]{font-size:clamp(10px,3vw,11.5px);letter-spacing:-.3px}

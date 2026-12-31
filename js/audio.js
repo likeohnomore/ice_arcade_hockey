@@ -2,7 +2,9 @@
 // Случайные вариации звука не расходуют последовательность симуляции.
 'use strict';
 (()=>{
- const {state:s,view:v,audio:A,soundData:assets}=Rink;
+ const {state:s,view:v,audio:A}=Rink;
+ let assets=Rink.soundData,bankReady=false,retrying=false;
+ const bankSource=document.querySelector('script[src="js/sound-data.js"]')?.src;
  const $=id=>document.getElementById(id),root=$('mixPanel'),shade=$('mixVeil'),launch=$('sound'),now=()=>performance.now();
  const pref='led.sound.v1',mx={B:100,U:100,A:100},limits={B:.50,U:.25,A:.84};
  let seed=21701;
@@ -22,8 +24,8 @@
  let sleepTimer,suspended=false,mode='',screen='',prior=null,stamp=0,slip=0,wall=0;
  let lastNav=-1e6,lastRange=-1e6,lastCue=-1e6,lastKey='',navNo=0;
  const front=()=>v.screen==='home'&&!$('home').hidden;
- const on=()=>!!ctx&&ctx.state==='running'&&!v.muted&&!suspended&&!document.hidden;
- const blocked=()=>v.muted||suspended||document.hidden||Rink.main.deviceTest;
+ const on=()=>bankReady&&!!ctx&&ctx.state==='running'&&!v.muted&&!suspended&&!document.hidden;
+ const blocked=()=>!bankReady||v.muted||suspended||document.hidden||Rink.main.deviceTest;
  const keys=['B','U','A'];
  const cues={"nav0":[0.005,0.023],"nav1":[0.033,0.023],"nav2":[0.061,0.023],"nav3":[0.089,0.023],"select":[0.117,0.035],"back":[0.157,0.031],"tab":[0.193,0.027],"on":[0.225,0.03],"off":[0.26,0.032],"range":[0.297,0.018],"deny":[0.32,0.044],"club":[0.369,0.036],"kit":[0.41,0.031],"squad":[0.446,0.033],"pause":[0.484,0.039],"resume":[0.528,0.034],"save":[0.567,0.041],"start":[0.613,0.042],"cup":[0.66,0.044],"win":[0.709,1.00935417],"loss":[1.72335417,0.762875],"skate0":[2.49122917,0.544],"skate1":[3.04022917,0.533],"skate2":[3.57822917,0.566],"skate3":[4.14922917,0.483],"skate4":[4.63722917,0.883],"stick0":[5.52522917,0.457],"stick1":[5.98722917,0.56],"stick2":[6.55222917,0.495],"stick3":[7.05222917,0.49],"puck0":[7.54722917,0.59],"puck1":[8.14222917,0.61],"puck2":[8.75722917,0.567],"puck3":[9.32922917,0.577]};
  function gain(parent,init=0){
@@ -59,7 +61,7 @@
    out=gain(ctx.destination,.95);fx=gain(out,level('U'));amb=gain(out,level('B'));icebus=gain(amb);
    arena=gain(ctx.destination,level('A'));room=gain(arena);field=gain(arena);actionBus=gain(arena,1);films=gain(arena,1);
    ctx.onstatechange=()=>{if(ctx.state==='running'){priming=null;sync()}ui()};
-   if(!media.pads)preparePads();
+   if(!media.pads)loadPads();
    updateMix();setTimeout(preload,15)
   }
   if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{});
@@ -89,7 +91,11 @@
  }
  function initBeds(id){
   if(id==='stands'){
-   for(const k of ['base','watch','push','awayPush'])loop(id,k,room,...assets[id].index[k])
+   for(const k of ['base','watch','push','awayPush']){
+    const segment=assets[id]?.index?.[k];
+    if(Array.isArray(segment)&&segment.length>=2)loop(id,k,room,...segment);
+    else failures.add(id)
+   }
   }else if(id==='power'||id==='menuStands')loop(id,id==='power'?'power':'stands',amb,0,assets[id].duration)
  }
  function updateMix(){
@@ -103,9 +109,31 @@
   if(!game){ramp(bed.base,1);for(const n of ['watch','push','awayPush'])ramp(bed[n],0)}
   else if(bed.base)ramp(bed.base,.87,.10)
  }
+ // The mixer, match and menus must remain usable even on a failed cold load.
+ function loadPads(){
+  try{
+   if(!assets?.pads?.data)throw Error('pads');
+   if(window.AudioBuffer||ctx)preparePads();
+   bankReady=true;failures.delete('pads')
+  }catch{
+   bankReady=false;failures.add('pads')
+  }
+ }
+ function retryBank(){
+  if(!bankSource||retrying||bankReady)return;
+  retrying=true;ui();
+  const script=document.createElement('script');
+  script.onload=script.onerror=()=>{
+   script.remove();retrying=false;assets=Rink.soundData;loadPads();
+   if(bankReady){wake();sync();preload()}
+   ui()
+  };
+  script.src=bankSource;document.head.append(script)
+ }
  function preparePads(){
   const data=atob(assets.pads.data),n=data.length/4;
-  const buf=new AudioBuffer({numberOfChannels:2,length:n,sampleRate:48000});
+  if(!Number.isInteger(n)||n<1)throw Error('pads');
+  const buf=window.AudioBuffer?new AudioBuffer({numberOfChannels:2,length:n,sampleRate:48000}):ctx.createBuffer(2,n,48000);
   for(let ch=0;ch<2;ch++){
    const dst=buf.getChannelData(ch);
    for(let j=0,i=ch*n*2;j<n;j++,i+=2){
@@ -378,6 +406,8 @@
  // Controls integrated with the game's Settings and Pause menus.
  function ui(){
   const enabled=!v.muted;
+  $('mxRetry').hidden=bankReady||!bankSource;
+  $('mxRetry').disabled=retrying;
   $('soundLabel').textContent=enabled?'Звук':'Звук выкл.';
   launch.setAttribute('aria-label',enabled?'Настройки звука':'Настройки звука, звук выключен');
   $('mxAudio').setAttribute('aria-pressed',String(enabled));
@@ -389,7 +419,7 @@
    const e=$('mx'+k),value=mx[k]+'%';e.value=mx[k];e.style.setProperty('--v',value);
    e.setAttribute('aria-valuetext',value);$('mx'+k+'V').textContent=value
   }
-  $('mxInfo').textContent=!local?'Настройки действуют до закрытия страницы':
+  $('mxInfo').textContent=retrying?'Загрузка звука…':!bankReady?'Звук недоступен. Можно играть без звука.':!local?'Настройки действуют до закрытия страницы':
    !window.AudioContext&&!window.webkitAudioContext?'Браузер не поддерживает звук':
    failures.size?'Часть звуков недоступна':!enabled?'Все звуки выключены':
    !mx.A&&!mx.B&&!mx.U?'Все шкалы на нуле':v.connected?'↑ ↓  Выбор    ·    ← →  Громкость':''
@@ -610,8 +640,8 @@
  window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show);
  document.addEventListener('visibilitychange',()=>document.hidden?hide():show());
 
- if(window.AudioBuffer)preparePads();
+ $('mxRetry').onclick=retryBank;
  Object.assign(A,{isPlaying:on,unlock:wake,quiet:()=>{flush('ice');ramp(field,0)},sync,mute,pad,event,transition,
   ice,open:()=>panel(true),nav:()=>cue('nav'),back:()=>{if(v.screen!=='pause')cue('back')}});
- Rink.hooks.sound=eventOnIce;ui();
+ Rink.hooks.sound=eventOnIce;loadPads();ui();
 })();

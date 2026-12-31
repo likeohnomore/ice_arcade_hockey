@@ -1,4 +1,22 @@
-# Лёд — Аркадный хоккей · Rev 07.02
+# Лёд — Аркадный хоккей · Rev 07.03a.3
+
+[Играть](https://likeohnomore.github.io/ice_arcade_hockey/play/) · [Тестовая версия 07.03a.3](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/) · [План 112](Plan_Rev_07.03a.3-07_review_112.md) · [Прежняя версия 07.03a.2](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.2/)
+
+В этой сборке Enter на главном экране продолжает сохранённый матч или открывает выбор записи. Чтобы начать новый матч поверх автокопии, подтверди выбор. Формат, счёт и период видны перед продолжением. Во время сетевого сбоя можно начать игру без звука и повторить загрузку в настройках.
+
+К глобусу можно перейти с клавиатуры и геймпада. Нажми Enter или основную кнопку контроллера и выбери один из 13 языков. Для временного просмотра добавь к адресу параметр языка, например [шведский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/?lang=sv). Хоккейные термины и тренировочные задания ещё проходят вычитку.
+
+## Проверка и сборка
+
+При локальной разработке используй отдельный профиль браузера и веб-сервер на localhost. Версия для установки находится по постоянному адресу [play](https://likeohnomore.github.io/ice_arcade_hockey/play/). В отдельной папке ревизии установка отключена.
+
+- `node tools/cache.cjs --check` проверяет список ресурсов для автономной работы.
+- `node tools/build.cjs` собирает автономный файл Led_Rev_07.03a.3.html в корне проекта.
+- `node tests/localization-0703a3.cjs` проверяет справочники и переключение языков.
+- `node tests/release-0703a3.cjs` проверяет отказ звука, восстановление, клавиатуру и виртуальный геймпад. Нужны Playwright и Chromium. Путь к исполняемому файлу можно передать в переменной CHROMIUM.
+- [Меню](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/qa-menu.html), [языки](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/qa-language.html), [звук и ввод](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/qa-input.html), [автономная копия](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/qa-pwa.html) проверяются в браузере.
+
+## История · Rev 07.02
 
 [Играть](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.02/) · [Начать замер](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.02/#session) · [Автономная сборка](Led_Rev_07.02.html) · [План 97](Plan_Rev_07.02-07_review_97.md) · [Результаты и инструкция](Performance_Rev_07.02.md)
 

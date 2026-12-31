@@ -79,3 +79,7 @@
  #mxFaders small{font-size:11px}
  #mxInfo{margin:5px 0 0}
 }
+
+#mixPanel #mxRetry{display:block;margin:8px auto 0;background:#12465d;border:1px solid #54cbbb;border-radius:10px;padding:8px 14px;font-weight:700}
+#mixPanel #mxRetry[hidden]{display:none}
+#mixPanel #mxRetry:disabled{opacity:.55}

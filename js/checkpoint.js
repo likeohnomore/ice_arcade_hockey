@@ -10,9 +10,10 @@ Rink.checkpoint=(()=>{
   try{const raw=Rink.storage.getItem(key)??null;return {raw,value:quick(raw)}}catch{return {unavailable:true}}
  }
  function read(){return slot().value??null}
- function interrupted(){
-  try{return quick(Rink.storage.recover())}catch{return null}
+ function recoverySlot(){
+  try{const raw=Rink.storage.recover();return {raw,value:quick(raw)}}catch{return {unavailable:true}}
  }
+ function interrupted(){return recoverySlot().value??null}
  function describe(v){
   const teams=v.clubs?Rink.rosters.pair(v.clubs).map(c=>c.abbr).join(' — ')+' · ':'';
   const t=Math.max(0,Math.ceil(v.time*v.cfg.clockScale-1e-8));
@@ -60,10 +61,17 @@ Rink.checkpoint=(()=>{
  }
  // Отдельная страховка на случай закрытия вкладки. Не трогаем чужую
  // запись, если с начала матча автокопию уже изменила другая вкладка.
- let game=null,prior=null,owns=false;
+ let game=null,prior=null,owns=false,protectedCopy=false;
  function begin(){
   game=s.events;owns=false;
-  try{prior=Rink.storage.recover()}catch{prior=undefined}
+  const slot=recoverySlot();
+  prior=slot.raw;protectedCopy=!!slot.value||!!slot.unavailable
+ }
+ // Only a deliberate choice on the confirmation screen authorizes a different
+ // match to replace the exact backup that was shown. Keep the existing copy
+ // until a valid snapshot is ready, including if writing to storage fails.
+ function allowReplacement(expected){
+  if(game===s.events&&expected!==undefined&&expected===prior)protectedCopy=false
  }
  function regular(){
   return !s.aiOnly&&s.mode==='match'&&s.rules?.stage==='match'&&!s.contactLab&&
@@ -87,7 +95,10 @@ Rink.checkpoint=(()=>{
    const raw=JSON.stringify(snapshot());
    if(!quick(raw))return 'Доиграй эпизод до вбрасывания.';
    if(raw===Rink.storage.getItem(key)){discard();return 'Матч сохранён'}
-   if(prior===undefined)prior=Rink.storage.recover();
+   if(prior===undefined){
+    prior=Rink.storage.recover();protectedCopy=!!quick(prior)
+   }
+   if(protectedCopy&&!owns)return 'Автокопия другого матча защищена. Сохрани матч вручную.';
    if(!Rink.storage.updateRecovery(prior,raw))return 'Автокопия изменена в другой вкладке. Сохрани матч вручную.';
    prior=raw;owns=true;return 'Автокопия создана'
   }catch{return 'Не удалось создать автокопию. Не закрывай игру.'}
@@ -105,7 +116,7 @@ Rink.checkpoint=(()=>{
   try{raw=Rink.storage.recover()}catch{return false}
   const v=quick(raw);
   if(!v)return false;
-  restore(v);owns=raw===prior;return true
+  restore(v);owns=raw===prior;protectedCopy=!owns;return true
  }
  function restore(v,host=0){
   ui.startGame('match',false,v.n,null,{...v.cfg,resumePeriod:true,clubs:v.clubs??null,medical:v.medical,host,uniform:v.uniform});
@@ -137,5 +148,5 @@ Rink.checkpoint=(()=>{
    (v.clubs?Rink.rosters.pair(v.clubs).map(c=>c.abbr).join(' — ')+' · ':'')+o.profiles[v.cfg.rulesetId]+' · '+v.n+'×'+v.n+' · '+(v.ot?'ОТ':v.period+'-й период')+' · штрафы сохраняются']]
  }
  return {read,save,saveOption,loadOption,snapshot,decode,restore,begin,regular,canSave,
-  backup,discard,hasBackup:()=>owns&&game===s.events,interrupted,resumeBackup,slot,describe}
+  backup,discard,recoverySlot,allowReplacement,hasBackup:()=>owns&&game===s.events,interrupted,resumeBackup,slot,describe}
 })();

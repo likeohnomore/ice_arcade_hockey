@@ -108,7 +108,7 @@ Rink.chromeUI=(()=>{
     (['report','dekeResult','ruleSchool','example'].includes(screen)&&items.find(b=>b!==ret&&b.matches('.hot')&&/^(На лёд|Матч |Далее|Следующ|К результатам|Повторить|Второй момент|К заданию|Попробовать|Новая )/.test(name(b))))||
     find(/^(Продолжить|Сохранить|Применить|Начать Кубок|Заменить Кубок|Жеребьёвка|Играть |Выбрать пару|Участники Кубка|Выбрать клуб|Реванш|Повторить$|На лёд$)/)
     ||(screen==='end'&&find(/^Расширенная/))||items.find(b=>b.matches('.reviewExport'));
-   if(next&&next!==ret){
+   if(next&&next!==ret&&screen!=='confirmNew'){
     const t=name(next);
     const short=/^Далее ·/.test(t)?'Далее':screen==='guideA'?(/Помощь/.test(t)?'Помощь и финты':'Настроить кнопки'):
      /^Расширенная/.test(t)?'Подробнее':/^Заменить Кубок/.test(t)?'Заменить Кубок':next.matches('.reviewExport')?'Скачать JSON':'';
