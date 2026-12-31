@@ -1,21 +1,24 @@
-# Лёд — Аркадный хоккей · Rev 07.03a.4
+# Лёд — Аркадный хоккей · Rev 07.03a.5
 
-[Играть](https://likeohnomore.github.io/ice_arcade_hockey/play/) · [Тестовая версия 07.03a.4](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/) · [План 113](Plan_Rev_07.03a.4-07_review_113.md) · [Прежняя версия 07.03a.3](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/)
+[Играть](https://likeohnomore.github.io/ice_arcade_hockey/play/) · [Тестовая версия 07.03a.5](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.5/) · [План 114](Plan_Rev_07.03a.5-07_review_114.md) · [Прежняя версия 07.03a.4](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/)
 
-Уточнены судейские решения, подсказки для тренировок и пояснения к тактике на 13 языках. Чтобы сверить правила в игре, открой «Параметры» → «Настройки матча» → «Справка по правилам». В упражнении «Гонка за шайбой» сравни, как решается спорный проброс при одновременном подходе и при преимуществе нападающего.
+В этой ревизии исправлены сообщения о победе в Кубке, переназначении кнопок и результатах финтов. Уточнены подсказки выноса шайбы и силовых приёмов. Игровые правила и баланс сохранены.
 
-К глобусу можно перейти с клавиатуры и геймпада. Нажми Enter или основную кнопку контроллера и выбери один из 13 языков. Для временного просмотра добавь к адресу параметр языка, например [шведский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/?lang=sv). Для сравнения доступны [английский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/?lang=en) и [японский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/?lang=ja).
+[Отчёт о проверке](QA_Rev_07.03a.5.md) содержит результаты симуляций, проверок интерфейса и обновления, а также список задач до 1.0. Подготовку к площадкам можно начать параллельно с испытаниями на устройствах и вычиткой носителями.
+
+К глобусу можно перейти с клавиатуры и геймпада. Нажми Enter или основную кнопку контроллера и выбери один из 13 языков. Для временного просмотра добавь к адресу параметр языка, например [шведский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.5/?lang=sv). Для сравнения доступны [английский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.5/?lang=en) и [японский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.5/?lang=ja).
 
 ## Проверка и сборка
 
 При локальной разработке используй отдельный профиль браузера и веб-сервер на localhost. Версия для установки находится по постоянному адресу [play](https://likeohnomore.github.io/ice_arcade_hockey/play/). В отдельной папке ревизии установка отключена.
 
 - `node tools/cache.cjs --check` проверяет список ресурсов для автономной работы.
-- `node tools/build.cjs` собирает автономный файл Led_Rev_07.03a.4.html в корне проекта.
-- `node tests/localization-0703a4.cjs` проверяет справочники и переключение языков.
-- `node tests/terms-0703a4.cjs` проверяет названия нарушений, время, номера игроков, численные составы и кнопку паса через борт.
-- `node tests/release-0703a4.cjs` проверяет отказ звука, восстановление, клавиатуру и виртуальный геймпад. Нужны Playwright и Chromium. Путь к исполняемому файлу можно передать в переменной CHROMIUM.
-- [Меню](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/qa-menu.html), [языки](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/qa-language.html), [звук и ввод](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/qa-input.html), [автономная копия](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/qa-pwa.html) проверяются в браузере.
+- `node tools/build.cjs` собирает автономный файл Led_Rev_07.03a.5.html в корне проекта.
+- `node tests/localization-0703a5.cjs` проверяет справочники и переключение языков.
+- `node tests/terms-0703a5.cjs` проверяет названия нарушений, время, номера игроков, численные составы и кнопку паса через борт.
+- `node tests/messages-0703a5.cjs` проверяет составные фразы с названиями клубов, кнопок и финтов.
+- `node tests/release-0703a5.cjs` проверяет отказ звука, восстановление, клавиатуру и виртуальный геймпад. Нужны Playwright и Chromium. Путь к исполняемому файлу можно передать в переменной CHROMIUM.
+- [Меню](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.5/qa-menu.html), [языки](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.5/qa-language.html), [звук и ввод](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.5/qa-input.html), [автономная копия](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.5/qa-pwa.html) проверяются в браузере.
 
 ## История · Rev 07.02
 

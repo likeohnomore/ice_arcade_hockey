@@ -75,6 +75,9 @@ Rink.i18n=(()=>{
    }
   }
  }
+ // The opening quote may be part of a translated fragment. The closing
+ // delimiter after a variable club, action or move has no Cyrillic token.
+ const quotes={ja:'「」',de:'„“',cs:'„“',sk:'„“',sv:'””',fi:'””',fr:'«»',kk:'«»'};
  function compose(s){
   const lower=s.toLowerCase(),re=/[а-яё]+/g;
   let m,start=0,out='';
@@ -89,7 +92,10 @@ Rink.i18n=(()=>{
     start=to;re.lastIndex=to;break
    }
   }
-  return out+s.slice(start)
+  const result=out+s.slice(start);
+  if(!s.includes('»')||!result.includes('»'))return result;
+  const pair=quotes[language]||'“”';
+  return result.replace(/[«»]/g,char=>pair[char==='«'?0:1])
  }
  function lookup(s){return words.get(s)??casefold.get(s.toLowerCase())}
  function t(value){
