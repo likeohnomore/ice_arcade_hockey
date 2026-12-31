@@ -1,4 +1,4 @@
-// Длинная сессия Rev 07.03. Отчёт живёт только на этой странице.
+// Длинная сессия Rev 07.03a. Отчёт живёт только на этой странице.
 // Не включаем #perf, чтобы сохранить повторы, шоу и штатное управление.
 'use strict';
 (()=>{
@@ -43,7 +43,7 @@
  function start(){
   if(active)return;
   started=new Date().toISOString();initialMemory=memory();active=true;
-  const badge=document.querySelector('.revision');if(badge)badge.textContent='ЗАМЕР   /   REV 07.03';
+  const badge=document.querySelector('.revision');if(badge)badge.textContent='ЗАМЕР   /   REV 07.03a';
   document.addEventListener('visibilitychange',interrupt);
   for(const name of ['pagehide','resize','orientationchange','blur'])window.addEventListener(name,interrupt);
   const event=e=>{
@@ -87,14 +87,14 @@
   dirty=false
  }
  function snapshot(){
-  return {revision:'07.03',schema:1,started,exported:new Date().toISOString(),installed,
+  return {revision:'07.03a',schema:1,started,exported:new Date().toISOString(),installed,
    screen:[screen.width,screen.height],matches:matchNumber,initialMemory,memory:memory(),marks,afterLastMark:report(interval),
    phases:results(phases),overlappingLiveSituations:results(situations),profilesTruncated:limited,
    liveByProfile:groups.filter(g=>g.counts.raf.n).map(g=>({info:g.info,...report(g.counts)}))}
  }
  function save(){
   const link=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}));
-  link.download='Led_07.03_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+  link.download='Led_07.03a_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
   link.href=url;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
  }
  function note(){

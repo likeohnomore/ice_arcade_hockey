@@ -255,7 +255,9 @@ function logoPaths(polys,side){
     return side?[sy,100-sx,0]:[sx,100+sy,0];
   }));
 }
-const logo=[false,true].map(side=>[logoPaths(LOGO_LETTER_POLYS,side),logoPaths(LOGO_DOT_POLYS,side)]);
+const homeLogo=[false,true].map(side=>[logoPaths(LOGO_LETTER_POLYS,side),logoPaths(LOGO_DOT_POLYS,side)]);
+const awayLogo=[false,true].map(side=>Rink.i18n.ice.map(polys=>logoPaths(polys,side)));
+function rinkLogo(){return Rink.i18n.language==='ru'?homeLogo:awayLogo}
 function drawLogoOnIce(csList,fill){
   c.beginPath();
   for(const poly of csList){
@@ -412,8 +414,8 @@ function classicArena(){
     fixedCircle(0,100,15,null,blue,1/6,52);
     fixedCircle(0,100,0.5,blue,null,0,16);
     // Векторный логотип «ЛЁД» по центру в точной перспективе
-    drawLogoOnIce(logo[+sideCam][0],'rgba(25,73,117,0.24)');
-    drawLogoOnIce(logo[+sideCam][1],'rgba(213,53,67,0.38)');
+    drawLogoOnIce(rinkLogo()[+sideCam][0],'rgba(25,73,117,0.24)');
+    drawLogoOnIce(rinkLogo()[+sideCam][1],'rgba(213,53,67,0.38)');
 
     // Обе зоны НХЛ (синие линии на 75 фт, линии ворот на 11 фт, круги, усы, трапеция, площадь ворот)
     for(let end=0;end<2;end++){
@@ -490,7 +492,7 @@ function classicArena(){
             const mx=(p0.sx+p1.sx)*.5,my=(p0.sy+p1.sy)*.5,angTxt=Math.atan2(p1.sy-p0.sy,p1.sx-p0.sx);
             c.save();c.translate(mx,my);c.rotate(Math.abs(angTxt)>pi/2?angTxt+pi:angTxt);
             c.fillStyle='rgba(255,255,255,0.9)';c.font=`900 ${Math.max(7,Math.round(0.85*k*p0.sp))}px system-ui,sans-serif`;
-            c.textAlign='center';c.textBaseline='middle';c.fillText('ЛЁД',0,0);
+            c.textAlign='center';c.textBaseline='middle';c.fillText(Rink.i18n.t('ЛЁД'),0,0);
             c.restore();
           }
         }
@@ -790,8 +792,8 @@ function economyArena(){
       }
       fixedCircle(center,null,blue,1/6);fixedCircle(centerDot,blue,null,0);
       if(!hiddenBox(-11,89,11,111,0,4)){
-        drawLogoOnIce(logo[+sideCam][0],'rgba(25,73,117,0.24)');
-        drawLogoOnIce(logo[+sideCam][1],'rgba(213,53,67,0.38)')
+        drawLogoOnIce(rinkLogo()[+sideCam][0],'rgba(25,73,117,0.24)');
+        drawLogoOnIce(rinkLogo()[+sideCam][1],'rgba(213,53,67,0.38)')
       }
     }
     stripes(blueLines,blue);
@@ -856,7 +858,7 @@ function economyArena(){
     c.rotate(Math.abs(angle)>pi/2?angle+pi:angle);
     c.fillStyle='rgba(255,255,255,0.9)';
     c.font='900 '+Math.max(7,Math.round(.85*k*p.sp))+'px system-ui,sans-serif';
-    c.textAlign='center';c.textBaseline='middle';c.fillText('ЛЁД',0,0);c.restore()
+    c.textAlign='center';c.textBaseline='middle';c.fillText(Rink.i18n.t('ЛЁД'),0,0);c.restore()
   }
   function finishLines(color,width){
     c.lineCap='round';c.lineWidth=width;c.strokeStyle=color;c.stroke()

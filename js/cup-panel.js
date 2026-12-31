@@ -225,10 +225,10 @@ Rink.cupPanel=(()=>{
   const gameAt=(r,i)=>c.rounds[r]?.[i];
   const pos=(n,r)=>n>>(r+1);
   const source=$('panel');
-  const opener=source._items?.findIndex(b=>/^(Вся сетка|Сетка Кубка)/.test(b.textContent.trim()))??-1;
+  const opener=source._items?.findIndex(b=>/^(Вся сетка|Сетка Кубка)/.test(Rink.i18n.raw(b).trim()))??-1;
   const backToCup=()=>{
    done();
-   const b=source._items[opener]||source._items.find(el=>/^(Вся сетка|Сетка Кубка)/.test(el.textContent.trim()));
+   const b=source._items[opener]||source._items.find(el=>/^(Вся сетка|Сетка Кубка)/.test(Rink.i18n.raw(el).trim()));
    if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
   };
   const top=champion?'Обладатель Кубка':c.checkpoint?(warning?'Матч на паузе':'Матч сохранён'):'Твой клуб';

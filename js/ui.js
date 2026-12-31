@@ -430,7 +430,7 @@ function shoulderHUD(d){
  $('status').hidden=false;
  write($('status'),info+(d.finished?' · '+(view.touch?'↻':hint('repeat'))+(d.index===2?' сначала':' дальше'):''))
 }
-function write(el,s){if(el.textContent!==s)el.textContent=s}
+function write(el,s){if(!Rink.i18n.same(el,s))el.textContent=s}
 function heightHUD(q){
  const stopped=!q.started||q.done;
  const pass=hint('pass'),shoot=hint('shoot'),again=view.touch?'↻':hint('repeat');
