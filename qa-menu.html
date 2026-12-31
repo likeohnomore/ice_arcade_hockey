@@ -1,6 +1,6 @@
-<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лёд · Проверка меню 08.06</title>
+<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лёд · Проверка меню 08.07</title>
 <style>body{background:#071d30;color:#eef8ff;font:15px system-ui;margin:16px}h1{font-size:22px}button{padding:10px;border-radius:8px;margin:3px;border:0;background:#75e8d4;color:#082439;font-weight:bold}iframe{border:0;transform-origin:0 0;background:#123;display:block}#stage{overflow:hidden}p{margin:5px 0}.ok{color:#7dfddb}.fail{color:#ffbdb2}small{color:#afd3e8}</style>
-<h1>Лёд · Проверка меню 08.06</h1><p>Размеры окна в CSS-пикселях. Ввод синтетический. Тестовые сохранения остаются в памяти этой страницы.</p>
+<h1>Лёд · Проверка меню 08.07</h1><p>Размеры окна в CSS-пикселях. Ввод синтетический. Тестовые сохранения остаются в памяти этой страницы.</p>
 <div id="bar"><button id="all">Проверить все</button></div><div id="log" aria-live="polite"></div><div id="stage"></div>
 <script>
 const sizes=[[1366,768],[360,674],[375,690],[690,375],[768,1024],[1024,768],[320,568],[844,390]],box=document.getElementById('stage'),out=document.getElementById('log'),bar=document.getElementById('bar');
@@ -10,7 +10,7 @@ async function run(list,manual=false){
  if(busy)return;busy=true;out.replaceChildren();
  try{
  const raw=await fetch('./index.html',{cache:'no-store'}).then(r=>r.text());
- if(!raw.includes('Rev 08.06'))throw Error('Проверьте версию страницы');
+ if(!raw.includes('Rev 08.07'))throw Error('Проверьте версию страницы');
  for(const [w,h] of list){
   const line=document.createElement('p'),name=w+' × '+h;
   out.append(line);line.textContent=name+' · загрузка';

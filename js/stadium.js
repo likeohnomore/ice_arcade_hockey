@@ -3,7 +3,7 @@
 // используют исходный Canvas 2D с собственными эффектами.
 'use strict';
 Rink.stadium=(()=>{
- const REV=6;
+ const REV=7;
  const g=Rink,{state:s,view:v,scene,geo:{FT}}=g;
  const request=globalThis.location?.search||'';
  const chosen=request.match(/[?&]scene=(classic|arena|unified|effects)(?:&|$)/)?.[1];
@@ -351,6 +351,7 @@ Rink.stadium=(()=>{
   }
   const iceMarks=geometry(540*11,[3,3,4,1],true,true),history=new Float32Array(540*11);
   function scratches(){
+   if(method==='effects')return iceFX().marks();
    if(g.quality.economy||scene.finish==='clean'||scene.finish==='scratches'||!s.marks.length)return;
    let i=0;
    for(const m of s.marks){
@@ -415,9 +416,20 @@ Rink.stadium=(()=>{
     void main(){top=cap;gl_Position=project(local+at);}`,
     `in float top;void main(){paint=vec4(mix(vec3(8,17,29),vec3(23,35,53),top)/255.,1.);}`);
   function puck(pk){
-   if(pk.z>.02)ring(pk.x,pk.y,.22,null,0,'#06142661');
+   if(pk.z>.02){
+    ring(pk.x,pk.y,.22,null,0,'#06142661');
+    if(method==='effects'&&!pk.inHand)iceFX().height(pk)
+   }
    const u=use(rubber,puckMesh);gl.uniform3f(u.at,pk.x,pk.y,pk.z);
    gl.drawArrays(gl.TRIANGLES,0,puckMesh.n);frameCalls++
+  }
+  let effects;
+  function iceFX(){
+   if(!effects){
+    effects=g.createIceFX({gl,program,geometry,use,quads,lines,ring,oval,stats,optics:()=>f});
+    check=true
+   }
+   return effects
   }
   const scale=Math.min(12,Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE)/200));
   function ice(){
@@ -432,6 +444,7 @@ Rink.stadium=(()=>{
   }
   function begin(optics,pass){
    f=optics;method=pass;frameCalls=0;
+   stats.tracks=stats.added=stats.trackBytes=stats.dust=0;
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.BLEND);
    U.set([f.worldX,f.worldY,f.sinY,f.cosY,f.Y,f.Z,f.k,f.invD,f.W,f.H,f.cx,f.cy,canvas.width,canvas.height,scale/Math.ceil(85*scale),+g.quality.economy]);
    const key=g.i18n.t('ЛЁД');
@@ -446,7 +459,8 @@ Rink.stadium=(()=>{
    if(check){const error=gl.getError();if(error)throw Error('arena GL '+error);check=false}
    stats.frames++;stats.calls=frameCalls;stats.mode=method;stats.buffer=[canvas.width,canvas.height]
   }
-  return {gl,outline,resizeModels,begin,base,ice,board,net,order,upload,model,puck,ring,end,get method(){return method}}
+  return {gl,outline,resizeModels,begin,base,ice,board,net,order,upload,model,puck,ring,end,get method(){return method},
+   get effects(){return method==='effects'},marker:pk=>iceFX().marker(pk),trail:(p,disc)=>iceFX().trail(p,disc),snow:()=>iceFX().snow()}
  }
  return {get active(){return current},get error(){return problem},get mode(){return choice},
   get label(){return problem?'GL → 2D':choice==='classic'?'2D':'GL · '+choice},

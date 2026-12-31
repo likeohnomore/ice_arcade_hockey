@@ -1,5 +1,5 @@
 // Старая игра и проба интерфейса остаются доступными по прежним адресам.
-// В 08.06 только читаем их слоты. Последующие записи идут в отдельную область.
+// В 08.07 только читаем их слоты. Последующие записи идут в отдельную область.
 'use strict';
 Rink.storage=(()=>{
  // Нейтральная диагностическая сессия не читает и не перезаписывает матчи игрока.
@@ -7,7 +7,7 @@ Rink.storage=(()=>{
   Rink.main.comparing=true;
   return {getItem:()=>null,setItem(){},offer:()=>false,close(){},recover:()=>null,updateRecovery:()=>true}
  }
- const prefix='led.0806.', source805='led.0805.', source804='led.0804.', source803='led.0803.', source802='led.0802.', source801='led.0801.', source703a5='led.0703a5.', source703a4='led.0703a4.', source703a3='led.0703a3.', source703a2='led.0703a2.', source703a1='led.0703a1.', source703a='led.0703a.', source703='led.0703.', source702g1='led.0702g1.', source702g='led.0702g.', source702e='led.0702e.', source702d2='led.0702d2.', source702d1='led.0702d1.', source702d='led.0702d.', source702c='led.0702c.', source702='led.0702.', source701='led.0701.', source10='led.0610.', source09='led.0609.', source08d='led.0608d.', source08c='led.0608c.', source08b='led.0608b.', source08a='led.0608a.', source08='led.0608.', source07c='led.0607c.', source07b='led.0607b.', source07a='led.0607a.', source07='led.0607.', source06='led.0606.', prev='led.0605.', latest='led.0604a.', last='led.0604.', earlier='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
+ const prefix='led.0807.', source806='led.0806.', source805='led.0805.', source804='led.0804.', source803='led.0803.', source802='led.0802.', source801='led.0801.', source703a5='led.0703a5.', source703a4='led.0703a4.', source703a3='led.0703a3.', source703a2='led.0703a2.', source703a1='led.0703a1.', source703a='led.0703a.', source703='led.0703.', source702g1='led.0702g1.', source702g='led.0702g.', source702e='led.0702e.', source702d2='led.0702d2.', source702d1='led.0702d1.', source702d='led.0702d.', source702c='led.0702c.', source702='led.0702.', source701='led.0701.', source10='led.0610.', source09='led.0609.', source08d='led.0608d.', source08c='led.0608c.', source08b='led.0608b.', source08a='led.0608a.', source08='led.0608.', source07c='led.0607c.', source07b='led.0607b.', source07a='led.0607a.', source07='led.0607.', source06='led.0606.', prev='led.0605.', latest='led.0604a.', last='led.0604.', earlier='led.0602.', study='led.0601e.', previous=prefix+'backup', accepted=prefix+'chosen';
  const match='led.match.save.0501',cup='led.cup.0502';
  const legacy=['0405','0404','0403','0402'].map(n=>'led.match.save.'+n);
  const groups=[
@@ -32,6 +32,8 @@ Rink.storage=(()=>{
  function getItem(key){
   const current=read(prefix+key);
   if(current!==null||read(accepted))return current;
+  const base806=read(source806+key);
+  if(base806!==null||read(source806+'chosen'))return base806;
   const base805=read(source805+key);
   if(base805!==null||read(source805+'chosen'))return base805;
   const base804=read(source804+key);
@@ -139,7 +141,7 @@ Rink.storage=(()=>{
  function snapshot(){
   const local=pick(k=>read(prefix+k)),base=pick(k=>raw('',k)),demo=pick(k=>raw(study,k));
   const backup=parse(read(previous))||{};
-  return {local,base,demo,backup,rev805:pick(k=>read(source805+k)),done805:read(source805+'chosen'),rev804:pick(k=>read(source804+k)),done804:read(source804+'chosen'),rev803:pick(k=>read(source803+k)),done803:read(source803+'chosen'),rev802:pick(k=>read(source802+k)),done802:read(source802+'chosen'),rev801:pick(k=>read(source801+k)),done801:read(source801+'chosen'),rev703a5:pick(k=>read(source703a5+k)),done703a5:read(source703a5+'chosen'),rev703a4:pick(k=>read(source703a4+k)),done703a4:read(source703a4+'chosen'),rev703a3:pick(k=>read(source703a3+k)),done703a3:read(source703a3+'chosen'),rev703a2:pick(k=>read(source703a2+k)),done703a2:read(source703a2+'chosen'),rev703a1:pick(k=>read(source703a1+k)),done703a1:read(source703a1+'chosen'),rev703a:pick(k=>read(source703a+k)),done703a:read(source703a+'chosen'),rev703:pick(k=>read(source703+k)),done703:read(source703+'chosen'),rev702g1:pick(k=>read(source702g1+k)),done702g1:read(source702g1+'chosen'),rev702g:pick(k=>read(source702g+k)),done702g:read(source702g+'chosen'),rev702e:pick(k=>read(source702e+k)),done702e:read(source702e+'chosen'),rev702d2:pick(k=>read(source702d2+k)),done702d2:read(source702d2+'chosen'),rev702d1:pick(k=>read(source702d1+k)),done702d1:read(source702d1+'chosen'),rev702d:pick(k=>read(source702d+k)),done702d:read(source702d+'chosen'),rev702c:pick(k=>read(source702c+k)),done702c:read(source702c+'chosen'),rev702:pick(k=>read(source702+k)),done702:read(source702+'chosen'),rev701:pick(k=>read(source701+k)),done701:read(source701+'chosen'),rev10:pick(k=>read(source10+k)),done10:read(source10+'chosen'),rev09:pick(k=>read(source09+k)),done09:read(source09+'chosen'),rev08d:pick(k=>read(source08d+k)),done08d:read(source08d+'chosen'),rev08c:pick(k=>read(source08c+k)),done08c:read(source08c+'chosen'),rev08b:pick(k=>read(source08b+k)),done08b:read(source08b+'chosen'),rev08a:pick(k=>read(source08a+k)),done08a:read(source08a+'chosen'),rev08:pick(k=>read(source08+k)),done08:read(source08+'chosen'),rev07c:pick(k=>read(source07c+k)),done07c:read(source07c+'chosen'),rev07b:pick(k=>read(source07b+k)),done07b:read(source07b+'chosen'),rev07a:pick(k=>read(source07a+k)),done07a:read(source07a+'chosen'),rev07:pick(k=>read(source07+k)),done07:read(source07+'chosen'),rev06:pick(k=>read(source06+k)),done06:read(source06+'chosen'),prev:pick(k=>read(prev+k)),copied:read(prev+'chosen'),recent:pick(k=>read(latest+k)),migrated:read(latest+'chosen'),prior:pick(k=>read(last+k)),older:pick(k=>read(earlier+k)),imported:read(last+'chosen'),combined:read(earlier+'chosen'),chosen:read(accepted)}
+  return {local,base,demo,backup,rev806:pick(k=>read(source806+k)),done806:read(source806+'chosen'),rev805:pick(k=>read(source805+k)),done805:read(source805+'chosen'),rev804:pick(k=>read(source804+k)),done804:read(source804+'chosen'),rev803:pick(k=>read(source803+k)),done803:read(source803+'chosen'),rev802:pick(k=>read(source802+k)),done802:read(source802+'chosen'),rev801:pick(k=>read(source801+k)),done801:read(source801+'chosen'),rev703a5:pick(k=>read(source703a5+k)),done703a5:read(source703a5+'chosen'),rev703a4:pick(k=>read(source703a4+k)),done703a4:read(source703a4+'chosen'),rev703a3:pick(k=>read(source703a3+k)),done703a3:read(source703a3+'chosen'),rev703a2:pick(k=>read(source703a2+k)),done703a2:read(source703a2+'chosen'),rev703a1:pick(k=>read(source703a1+k)),done703a1:read(source703a1+'chosen'),rev703a:pick(k=>read(source703a+k)),done703a:read(source703a+'chosen'),rev703:pick(k=>read(source703+k)),done703:read(source703+'chosen'),rev702g1:pick(k=>read(source702g1+k)),done702g1:read(source702g1+'chosen'),rev702g:pick(k=>read(source702g+k)),done702g:read(source702g+'chosen'),rev702e:pick(k=>read(source702e+k)),done702e:read(source702e+'chosen'),rev702d2:pick(k=>read(source702d2+k)),done702d2:read(source702d2+'chosen'),rev702d1:pick(k=>read(source702d1+k)),done702d1:read(source702d1+'chosen'),rev702d:pick(k=>read(source702d+k)),done702d:read(source702d+'chosen'),rev702c:pick(k=>read(source702c+k)),done702c:read(source702c+'chosen'),rev702:pick(k=>read(source702+k)),done702:read(source702+'chosen'),rev701:pick(k=>read(source701+k)),done701:read(source701+'chosen'),rev10:pick(k=>read(source10+k)),done10:read(source10+'chosen'),rev09:pick(k=>read(source09+k)),done09:read(source09+'chosen'),rev08d:pick(k=>read(source08d+k)),done08d:read(source08d+'chosen'),rev08c:pick(k=>read(source08c+k)),done08c:read(source08c+'chosen'),rev08b:pick(k=>read(source08b+k)),done08b:read(source08b+'chosen'),rev08a:pick(k=>read(source08a+k)),done08a:read(source08a+'chosen'),rev08:pick(k=>read(source08+k)),done08:read(source08+'chosen'),rev07c:pick(k=>read(source07c+k)),done07c:read(source07c+'chosen'),rev07b:pick(k=>read(source07b+k)),done07b:read(source07b+'chosen'),rev07a:pick(k=>read(source07a+k)),done07a:read(source07a+'chosen'),rev07:pick(k=>read(source07+k)),done07:read(source07+'chosen'),rev06:pick(k=>read(source06+k)),done06:read(source06+'chosen'),prev:pick(k=>read(prev+k)),copied:read(prev+'chosen'),recent:pick(k=>read(latest+k)),migrated:read(latest+'chosen'),prior:pick(k=>read(last+k)),older:pick(k=>read(earlier+k)),imported:read(last+'chosen'),combined:read(earlier+'chosen'),chosen:read(accepted)}
  }
  function choices(data){
   return groups.map(([title,list],i)=>{
@@ -152,6 +154,8 @@ Rink.storage=(()=>{
     if(desc)variants.push({label,value,desc})
    }
    if(list.some(k=>k in data.local))add('Текущая',pick(getItem,list));
+   add('08.06',data.rev806);
+   if(!data.done806||data.chosen){
    add('08.05',data.rev805);
    if(!data.done805||data.chosen){
    add('08.04',data.rev804);
@@ -199,6 +203,7 @@ Rink.storage=(()=>{
    if(!data.done703a4&&!data.done703a3&&!data.done703a2&&!data.done703a1&&!data.done703a&&!data.done703&&!data.done702g1&&!data.done702g&&!data.done702e&&!data.done702d2&&!data.done702d1&&!data.done702d&&!data.done702c&&!data.done702&&!data.done701&&!data.done10&&!data.done09&&!data.done08d&&!data.done08c&&!data.done08b&&!data.done08a&&!data.done08&&!data.done07c&&!data.done07b&&!data.done07a&&!data.done07&&!data.done06&&!data.copied&&!data.migrated&&!data.imported&&!data.combined||data.chosen){
     add('05.06f – 05.07a',data.base);
     add('06.01e',data.demo)
+   }
    }
    }
    }
@@ -287,7 +292,7 @@ Rink.storage=(()=>{
    const marker=prefix+'recoveryChecked';
    if(read(marker)===null){
     // Остановиться на первой посещённой версии, даже если автокопия уже удалена.
-    const source=[source805,source804,source803,source802,source801,source703a5,source703a4,source703a3,source703a2,source703a1,source703a,source703,source702g1,source702g,source702e].find(k=>read(k+'recoveryChecked')||read(k+'interrupted'));
+    const source=[source806,source805,source804,source803,source802,source801,source703a5,source703a4,source703a3,source703a2,source703a1,source703a,source703,source702g1,source702g,source702e].find(k=>read(k+'recoveryChecked')||read(k+'interrupted'));
     const old=source&&read(source+'interrupted');
     if(old&&read(recovery)===null){
      localStorage.setItem(recovery,old);

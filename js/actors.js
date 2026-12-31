@@ -251,6 +251,7 @@ function surface(){
  if(state.penaltyShot?.t===0&&p.holder===state.user&&(keys.held||keys.goalX!==null))
   ring({x:actions.aimBias(state.user)*aimLimit,y:Rink.G},.45,'#bc2d19',3,'#ff613599');
  if(p.trail.length&&(p.z||p.shot||p.target||p.bounce||chip||p.thread)){
+  if(Rink.stadium?.active?.effects){Rink.stadium.active.trail(p,disc);return}
   let prev=p.trail[0];
   for(let i=1;i<=p.trail.length;i++){
    const a=p.trail[i]||disc;
@@ -262,7 +263,8 @@ function surface(){
 }
 function overlay(){
  const {W,H}=view.optics;
- if(!Rink.quality.economy){
+ if(Rink.stadium?.active?.effects)Rink.stadium.active.snow();
+ else if(!Rink.quality.economy){
    for(const a of state.dust){
     const q=pos(a,.1);if(!q.clipped)scene.oval(c,q.sx,q.sy,2,2,'#ffffffbf')
    }

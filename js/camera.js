@@ -434,7 +434,10 @@ function drawLayers(f,roster,stage){
   return
  }
  Rink.actors.overlay();
- if(puck)scene.drawPuckAndMarker(pk,true);
+ if(puck){
+  if(stage?.effects)stage.marker(pk);
+  else scene.drawPuckAndMarker(pk,true)
+ }
  if(measure)probe.overlay=performance.now()-at;
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}
 }

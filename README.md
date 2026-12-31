@@ -1,4 +1,12 @@
-# Лёд — Аркадный хоккей · Rev 08.06
+# Лёд — Аркадный хоккей · Rev 08.07
+
+**[Играть с трибуны](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.07/?camera=tv&lang=ru)** · [Контрольная графика](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.07/?scene=classic&camera=tv&lang=ru)
+
+Свежие следы живут в кольцевом буфере на видеокарте. Ледяная крошка рисуется группой частиц. Маркер шайбы и направление её полёта выводятся в общей сцене.
+
+Экспериментальная ветка для обычных матчей 5×5 и 3×3 в WebGL 2. В меню, на повторах, в шоу, на уровне льда и в резервном режиме сохранён прежний вывод. Результаты реальных мобильных измерений пока открыты.
+
+## Архив · Rev 08.06
 
 **[Играть с трибуны](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.06/?camera=tv&lang=ru)** · [Контрольная графика](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.06/?scene=classic&camera=tv&lang=ru)
 
