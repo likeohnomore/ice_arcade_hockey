@@ -108,12 +108,17 @@ Rink.i18n=(()=>{
  function same(el,value){
   return el.textContent===value||(language!=='ru'&&el.childNodes?.length===1&&original(el.firstChild)===value)
  }
+ // In gamepad instructions this is an adverbial phrase, on the Cup dock an action.
+ function caption(el,source){
+  if(language!=='ru'&&source&&source.startsWith('В меню')&&el.closest('.backC'))return t('В главное меню');
+  return t(source)
+ }
  function updateText(n){
   if(!n.parentElement||/^(SCRIPT|STYLE|OPTION|TEXTAREA|NOSCRIPT)$/.test(n.parentElement.tagName))return;
   const source=original(n);
   if(!cyr.test(source)&&!decimal.test(source))return;
   // The self-pass and an icing call share the same Russian caption.
-  let out=t(source);
+  let out=caption(n.parentElement,source);
   if(language!=='ru'&&n.parentElement.id==='pass'){
    if(source==='ПРОБРОС')out=language==='ja'?'バンク':'BANK';
    if(source==='ТОЧНО')out=language==='ja'?'狙う':'AIM'
@@ -125,7 +130,7 @@ Rink.i18n=(()=>{
   const value=el.getAttribute(name);
   if(!value)return;
   let map=attrsMap.get(el);
-  const old=map?.get(name),source=old&&old[1]===value?old[0]:value,out=t(source);
+  const old=map?.get(name),source=old&&old[1]===value?old[0]:value,out=caption(el,source);
   if(out===value)return;
   if(!map)attrsMap.set(el,map=new Map());
   map.set(name,[source,out]);el.setAttribute(name,out)
