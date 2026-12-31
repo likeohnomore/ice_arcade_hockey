@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лёд · Звук и управление · 07.03a.3</title>
+<style>
+*{box-sizing:border-box}body{background:#071d30;color:#eef8ff;font:15px/1.45 system-ui;margin:0 auto;padding:14px;max-width:1060px}h1{font-size:22px;margin:6px 0}
+button{border:none;background:#80f0d7;color:#071d30;border-radius:8px;font-weight:bold;padding:12px 16px;margin:0 6px 6px 0}button:disabled{opacity:.55}
+iframe{border:none;display:block;transform-origin:top left}#box{overflow:hidden}#log{color:#8cf0dc;white-space:pre-wrap;margin:8px 0}#log.bad{color:#ffb6a4}
+</style></head>
+<body><h1>Лёд · Звук и управление · 07.03a.3</h1>
+<p>Тестовая игра хранит данные в памяти вкладки. Проверка звука регистрирует запуски Web Audio, динамики отключены только на стенде.</p>
+<button id="run" disabled>Проверить звук и ввод</button><button id="mouse" disabled>Проверить мышь вручную</button>
+<div id="log" role="status">Загрузка игры…</div><div id="box"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), log=$('log'),box=$('box'),frame=document.createElement('iframe');
+const wait=t=>new Promise(r=>setTimeout(r,t));
+function size(w,h){
+ const scale=Math.min(1,box.clientWidth/w,Math.max(300,innerHeight-245)/h);
+ frame.width=w;frame.height=h;frame.style.transform='scale('+scale+')';box.style.height=Math.ceil(h*scale)+'px'
+}
+function observe(){
+ window.requestAnimationFrame=f=>{window.qaFrame=f;return 1};
+ window.qaAudio=[];window.qaBanks=[];window.qaErrors=[];
+ window.addEventListener('error',e=>qaErrors.push(e.message));
+ const names=new WeakMap(),decode=AudioContext.prototype.decodeAudioData;
+ AudioContext.prototype.decodeAudioData=async function(data){
+  const sample=btoa(String.fromCharCode(...new Uint8Array(data).subarray(0,12288)));
+  const bank=Object.keys(Rink.soundData).find(k=>Rink.soundData[k].data.startsWith(sample));
+  const a=await decode.call(this,data);qaBanks.push(bank);names.set(a,bank);return a
+ };
+ const connect=AudioNode.prototype.connect;
+ AudioNode.prototype.connect=function(node,...rest){
+  if(node===this.context.destination){
+   const silent=this.context.createGain();silent.gain.value=0;connect.call(silent,node);node=silent
+  }
+  return connect.call(this,node,...rest)
+ };
+ const start=AudioBufferSourceNode.prototype.start;
+ AudioBufferSourceNode.prototype.start=function(at=0,offset=0,...rest){
+  const bank=names.get(this.buffer),idx=Rink.soundData[bank]?.index;
+  const name=idx&&Object.keys(idx).find(k=>Math.abs(idx[k][0]-offset)<.001);
+  qaAudio.push({bank,name,loop:this.loop});return start.call(this,at,offset,...rest)
+ }
+}
+function fail(e){log.className='bad';log.textContent+='\nОшибка · '+e.message}
+function check(x,title){if(!x)throw Error(title)}
+async function load(){
+ const raw=await fetch('./index.html',{cache:'no-store'}).then(r=>r.text());
+ check(raw.includes('Rev 07.03a.3'),'Неожиданная версия');
+ const setup='<script>const storeQA=new Map([["led.locale.v1","ru"]]),localStorage={getItem:k=>storeQA.get(k)??null,setItem:(k,v)=>storeQA.set(k,String(v)),removeItem:k=>storeQA.delete(k)};('+observe.toString()+')();<\/script>';
+ const done=new Promise(r=>frame.onload=r);
+ frame.srcdoc=raw.replace(/<link rel="manifest".*?>/,'').replace('<head>','<head>'+setup).replace('</body>','<script>window.g=Rink;window.qaFrame(0);<\/script></body>');
+ box.append(frame);size(960,540);await done;
+ const win=frame.contentWindow,d=frame.contentDocument,g=win.g;
+ check(g&&g.view.screen==='home','Запуск');
+ const {view:v,state:s,keys:k,ui,controls:c}=g;
+ const el=id=>d.getElementById(id);
+ function live(){
+  ui.testMatch(5);s.uniform.host=0;s.phase='live';s.draw.done=true;s.tick++;s.age+=3;
+  s.p.last=s.p.holder=s.user;s.p.x=0;s.p.y=g.opp(0);s.p.frozen=false;g.audio.sync()
+ }
+ let detail='';
+ win.addEventListener('resize',()=>{if(v.screen==='play'){g.camera.resize();g.camera.render();ui.showHUD()}});
+ function manual(){
+  size(960,540);g.camera.resize();c.device('keyboard');live();g.camera.render();ui.showHUD();
+  // Кнопка запуска находится за пределами игры. Передаём игре Esc и клавиши движения.
+  detail='';win.focus();
+  log.className='';log.textContent='Щёлкни по льду, передвинь мышь и нажми Esc. Состояние игры зафиксировано для проверки.';
+  const report=()=>{
+   const p=v.mouse;log.textContent='Захват · '+(d.pointerLockElement===v.can?'активен':'выключен')+'   Экран · '+v.screen+
+    '   Прицел · '+(p?Math.round(p.x)+' × '+Math.round(p.y):'свободно')+'   Кнопки · '+v.heldKeys.size+detail
+  };
+  if(!win.qaWatching){
+   win.qaWatching=true;
+   d.addEventListener('pointerlockchange',()=>{detail='';report()});
+   const request=v.can.requestPointerLock;
+   if(request)v.can.requestPointerLock=function(...args){
+    detail='';
+    const denied=e=>{detail=' · '+e.name+' · '+e.message;report()};
+    try{const p=request.apply(this,args);p?.catch(denied);return p}
+    catch(e){denied(e);throw e}
+   };else{detail=' · Браузер без Pointer Lock';report()}
+   for(const name of ['mousemove','mouseup','keydown','mousedown'])win.addEventListener(name,report)
+  }
+ }
+ async function run(){
+  $('run').disabled=$('mouse').disabled=true;log.className='';log.textContent='Проверяю звук арены…';
+  try{
+   c.device('keyboard');live();g.audio.unlock();g.audio.sync();
+   for(let i=0;i<200&&!['rink','stands'].every(k=>win.qaBanks.includes(k));i++)await wait(60);
+   check(g.audio.isPlaying()&&win.qaBanks.includes('rink')&&win.qaBanks.includes('stands'),'Декодирование дорожек');
+   const a=win.qaAudio;
+   check(a.filter(x=>x.loop&&x.bank==='stands').length===4,'Фон и секторы зрителей');
+   for(let i=0;i<43;i++){await wait(65);g.audio.sync()}
+   const names=()=>a.map(x=>x.name).filter(Boolean);
+   function event(id,items){
+    const from=a.length;s.tick++;g.playSound(id);
+    const list=a.slice(from).map(x=>x.name);
+    check(items.every(key=>list.includes(key)),id+' · '+list.join(', '))
+   }
+   for(const id of ['shot','post','drop','whistle'])event(id,[id]);
+   s.goalTeam=0;event('goal',['goalH','goalLift','home','net']);
+   s.goalTeam=1;event('goal',['goalA','groanA','away','net']);
+   event('end',['end','period']);s.score[0]=2;s.score[1]=1;event('final',['final','victory']);
+   check(!names().some(k=>/^dr\d+$/.test(k)),'Вызван барабан');
+   log.textContent='OK · Трибуны, бросок, штанга, вбрасывание, свисток, оба гола, конец периода и победа. Ударов барабана · 0.';
+   g.bind.setMouseLock(false);check(!g.bind.mouseLock,'Отключение захвата');g.bind.setMouseLock(true);
+   check(JSON.parse(g.storage.getItem('led.input.v3')).mouseLock,'Сохранение захвата');
+   const key=(type,code)=>win.dispatchEvent(new win.KeyboardEvent(type,{bubbles:true,cancelable:true,code}));
+   key('keydown','KeyW');check(v.heldKeys.has('KeyW'),'Клавиатура');key('keyup','KeyW');check(!v.heldKeys.size,'Отпускание');
+   size(375,690);await wait(180);c.device('touch');live();
+   s.p.y=g.M;s.p.target=null;s.p.rebound=0;
+   check(c.touchMode()==='attack','Атака · '+c.touchMode());
+   s.p.holder=s.men.find(p=>p.t===1);check(c.touchMode()==='defend','Защита · '+c.touchMode());
+   const can=v.can;const prev=can.setPointerCapture;
+   can.setPointerCapture=()=>{};
+   try{
+    const e={pointerId:6,pointerType:'touch',clientX:60,clientY:490,timeStamp:3000};
+    can.onpointerdown(e);can.onpointermove({...e,clientY:400,timeStamp:3050});
+    check(v.stickID===6&&k.run,'Стик и рывок');
+    size(690,375);await wait(240);
+    check(v.w===690&&v.h===375&&v.stickID===null&&!k.run&&!k.x&&!k.y,'Поворот со стиком');
+    can.onpointerdown(e);can.onpointercancel({...e,type:'pointercancel'});check(v.stickID===null,'Прерванное касание')
+   }finally{can.setPointerCapture=prev}
+   c.device('keyboard');ui.pauseGame();check(!v.heldKeys.size&&!k.held,'Сброс на паузе');
+   check(!win.qaErrors.length,win.qaErrors.join(', '));
+   log.textContent+='\nOK · Настройка мыши, клавиатура, смена владения, стик, рывок, поворот экрана, отмена касания и пауза.'
+  }catch(e){fail(e)}finally{$('run').disabled=$('mouse').disabled=false}
+ }
+ $('run').disabled=$('mouse').disabled=false;$('run').onclick=run;$('mouse').onclick=manual;log.textContent='Игра готова к проверке.'
+}
+load().catch(fail)
+</script></body></html>

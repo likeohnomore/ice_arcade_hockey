@@ -123,6 +123,10 @@ Rink.i18n=(()=>{
  // In gamepad instructions this is an adverbial phrase, on the Cup dock an action.
  function caption(el,source){
   if(language!=='ru'&&source&&source.startsWith('В меню')&&el.closest('.backC'))return t('В главное меню');
+  if(el.tagName==='SMALL'&&el.parentElement?.id==='benchB'&&source==='Замены'){
+   const compact={fr:'Chang.',tr:'Değiş.',kk:'Ауыс.',sk:'Stried.'};
+   if(compact[language])return compact[language]
+  }
   return t(source)
  }
  function updateText(n){
@@ -183,7 +187,15 @@ Rink.i18n=(()=>{
   const preview=new URLSearchParams(location.search).get('lang');
   apply(choose(supported(preview)||saved,navigator.languages||[navigator.language||'en']),false);
   const select=document.getElementById('langChoice');
-  select.addEventListener('keydown',e=>e.stopPropagation());
+  // Native picker for touch and mouse. The in-game list also works with a pad.
+  select.addEventListener('keydown',e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey||e.code==='Tab')return;
+   if(['Enter','Space'].includes(e.code)){
+    e.preventDefault();e.stopPropagation();if(!e.repeat)Rink.design.languages()
+   }else if(e.code==='Escape'){
+    e.stopPropagation();select.blur()
+   }
+  });
   select.addEventListener('change',()=>{
    apply(select.value,true);select.blur();
    if(preview)try{

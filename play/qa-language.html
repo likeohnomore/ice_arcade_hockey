@@ -1,12 +1,12 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лёд · Языки · 07.03a.2</title>
+<title>Лёд · Языки · 07.03a.3</title>
 <style>
 body{background:#07192d;color:#ddf0ff;font:15px/1.48 system-ui;margin:16px}
 h1{font-size:21px}button{padding:10px 20px;background:#a2e8ff;border:0;border-radius:8px;font-weight:bold}
 iframe{border:0;transform-origin:top left}pre{white-space:pre-wrap;overflow-wrap:anywhere}#out{color:#8bf4ce}
 </style>
-<h1>Лёд · Языки · 07.03a.2</h1>
-<p>13 языков и пять размеров экрана. Ввод синтетический. Настройки и матчи хранятся только в тестовом окне.</p>
+<h1>Лёд · Языки · 07.03a.3</h1>
+<p>13 языков и шесть размеров экрана. Ввод синтетический. Настройки и матчи хранятся только в тестовом окне.</p>
 <button id="run">Запустить</button>
 <pre id="out" role="status"></pre><pre id="info"></pre><div id="box"></div>
 <script>
@@ -19,8 +19,8 @@ run.onclick=async()=>{
  const assert=(test,msg)=>{if(!test)throw Error(stage+' · '+msg);n++};
  try{
   const raw=await fetch('./index.html',{cache:'no-store'}).then(r=>r.text());
-  assert(raw.includes('Rev 07.03a.2'),'версия');
-  for(const [w,h] of [[320,568],[390,844],[844,390],[768,1024],[1366,768]]){
+  assert(raw.includes('Rev 07.03a.3'),'версия');
+  for(const [w,h] of [[320,568],[390,844],[568,320],[844,390],[768,1024],[1366,768]]){
    const f=document.createElement('iframe'),scale=Math.min(1,(innerWidth-34)/w,0.64*innerHeight/h);
    f.width=w;f.height=h;f.style.transform='scale('+scale+')';byId('box').style.height=h*scale+'px';
    const done=new Promise(r=>f.onload=r);
@@ -59,6 +59,12 @@ run.onclick=async()=>{
      if(!r.height||r.left< -2||r.top< -2||r.right>w+2||r.bottom>h+2||el.scrollWidth>el.clientWidth+4)layout.add(stage+' '+sel)
     }
     assert($('#langCode').textContent===lang.split('-')[0].toUpperCase(),'код языка');
+    assert($('#langChoice').offsetHeight>=44&&$('#langChoice').offsetWidth>=44,'область выбора языка');
+    g.design.languages();await wait(12);
+    assert(g.view.screen==='language'&&d.querySelectorAll('.languageOption').length===13,'список языков');
+    assert(d.activeElement?.dataset?.id===lang,'фокус на текущем языке');
+    g.design.back();await wait(12);
+    assert(d.activeElement===$('#langChoice'),'возврат к глобусу');
     if(lang==='ru'){assert($('#home').innerText===before,'восстановление');continue}
     checkText('home');
     const expected=expectedByLocale[lang];
@@ -103,6 +109,11 @@ run.onclick=async()=>{
     }
     for(const sel of ['#playFive','#play']){
      await tap(sel);assert(g.view.screen==='play','матч');checkText('play');
+     if(w!==1366)for(const id of ['#pass','#benchB']){
+      const el=$(id);
+      assert(el.offsetWidth>=44&&el.offsetHeight>=44,id+' область касания');
+      if(el.scrollWidth>el.clientWidth+1)layout.add(stage+' '+id+' '+el.innerText.trim())
+     }
      await tap('#pause');assert(g.view.screen==='pause','пауза');checkText('pause');
      await tap('#panel .tabsA button:nth-child(3)');checkText('options');
      assert($('.pauseAudio')?.offsetHeight,'звук в паузе');

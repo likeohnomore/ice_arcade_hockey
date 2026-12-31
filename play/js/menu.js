@@ -20,11 +20,33 @@ Rink.design=(()=>{
    b.setAttribute('aria-pressed',String(id===b.dataset.front))
   }
  }
+ function closeLanguages(){
+  if(view.screen!=='language')return;
+  view.screen='home';$('shade').hidden=true;$('home').hidden=false;
+  focus($('langChoice'))
+ }
+ function languages(){
+  if(view.screen!=='home')return;
+  const select=$('langChoice'),rows=Array.from(select.options).filter(o=>Rink.i18n.codes.includes(o.value));
+  view.screen='language';$('home').hidden=true;
+  const items=rows.map(o=>[o.textContent,()=>{
+   if(view.screen!=='language')return;
+   select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));closeLanguages()
+  },'languageOption'+(o.selected?' hot':'')]);
+  ui.panels('Язык','',[...items,['Назад',closeLanguages,'backA']],'Лёд  /  Параметры');
+  const buttons=$('panel').querySelectorAll('.languageOption');
+  buttons.forEach((b,i)=>{
+   b.lang=rows[i].lang;b.dataset.id=rows[i].value;
+   b.setAttribute('aria-pressed',String(rows[i].selected));
+   if(rows[i].selected){focus(b);b.scrollIntoView({block:'nearest'})}
+  })
+ }
  function back(){
-  if(view.screen==='resumeChoice'){ui.lobby();focus($('resumeQuick'));return true}
+  if(view.screen==='language'){closeLanguages();return true}
+  if(view.screen==='confirmNew'||view.screen==='resumeChoice'){ui.lobby();focus($('resumeQuick'));return true}
   if(view.screen==='confirmExit'){ui.pauseGame();return true}
   if(['catalog','guideA','end'].includes(view.screen)&&exit){const fn=exit;exit=null;fn();return true}
-  if(view.screen==='home'&&section!=='playA'){front('playA');focus($('playFive'));return true}
+  if(view.screen==='home'&&section!=='playA'){front('playA');focus(Rink.interface.preferredStart());return true}
   return false
  }
  function home(clubs,pair){
@@ -295,5 +317,5 @@ Rink.design=(()=>{
   if(btn.id==='flipA')Rink.rosterPanel.apply(Rink.rosterPanel.ids().reverse());
   if(btn.id==='styleA')Rink.rosterPanel.studio();
  });
- return {home,resetPause,back,saveMatch,confirmExit,choose,chooseClub,guide,group,result,refreshGuide(){ $('commandsA')?.refreshGlyphs?.() }}
+ return {home,resetPause,back,languages,saveMatch,confirmExit,choose,chooseClub,guide,group,result,refreshGuide(){ $('commandsA')?.refreshGlyphs?.() }}
 })();
