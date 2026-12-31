@@ -24,7 +24,10 @@ if(process.argv[2]){
  // Публичная бета содержит только игру и её ресурсы. Старые лаборатории
  // по-прежнему можно собрать локально при помощи --labs.
  if(!process.argv.includes('--labs')){console.log(dir);return}
- const engine=read('index.html').split('<script src="js/view.js">')[0];
+ // На лабораторных страницах нет меню и переключателя языка.
+ const engine=read('index.html').split('<script src="js/view.js">')[0]
+  .replace('<script src="js/lexicon.js"></script>','')
+  .replace('<script src="js/i18n.js"></script>','');
  const scripts=Array.from(engine.matchAll(/<script src="(js\/[^"]+)"><\/script>/g),m=>'<script>\n'+read(m[1])+'\n</script>').join('\n');
  const lab=read('tools/lab.html').replace('<!--ENGINE-->',()=>scripts).replace('/*POSITIONS*/',()=>read('tests/positions.json'));
  // Предыдущая версия уже включена в ветку как автономная игра.
