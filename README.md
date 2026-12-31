@@ -1,20 +1,21 @@
-# Лёд — Аркадный хоккей · Rev 07.03a.3
+# Лёд — Аркадный хоккей · Rev 07.03a.4
 
-[Играть](https://likeohnomore.github.io/ice_arcade_hockey/play/) · [Тестовая версия 07.03a.3](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/) · [План 112](Plan_Rev_07.03a.3-07_review_112.md) · [Прежняя версия 07.03a.2](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.2/)
+[Играть](https://likeohnomore.github.io/ice_arcade_hockey/play/) · [Тестовая версия 07.03a.4](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/) · [План 113](Plan_Rev_07.03a.4-07_review_113.md) · [Прежняя версия 07.03a.3](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/)
 
-В этой сборке Enter на главном экране продолжает сохранённый матч или открывает выбор записи. Чтобы начать новый матч поверх автокопии, подтверди выбор. Формат, счёт и период видны перед продолжением. Во время сетевого сбоя можно начать игру без звука и повторить загрузку в настройках.
+Уточнены судейские решения, подсказки для тренировок и пояснения к тактике на 13 языках. Чтобы сверить правила в игре, открой «Параметры» → «Настройки матча» → «Справка по правилам». В упражнении «Гонка за шайбой» сравни, как решается спорный проброс при одновременном подходе и при преимуществе нападающего.
 
-К глобусу можно перейти с клавиатуры и геймпада. Нажми Enter или основную кнопку контроллера и выбери один из 13 языков. Для временного просмотра добавь к адресу параметр языка, например [шведский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/?lang=sv). Хоккейные термины и тренировочные задания ещё проходят вычитку.
+К глобусу можно перейти с клавиатуры и геймпада. Нажми Enter или основную кнопку контроллера и выбери один из 13 языков. Для временного просмотра добавь к адресу параметр языка, например [шведский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/?lang=sv). Для сравнения доступны [английский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/?lang=en) и [японский](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/?lang=ja).
 
 ## Проверка и сборка
 
 При локальной разработке используй отдельный профиль браузера и веб-сервер на localhost. Версия для установки находится по постоянному адресу [play](https://likeohnomore.github.io/ice_arcade_hockey/play/). В отдельной папке ревизии установка отключена.
 
 - `node tools/cache.cjs --check` проверяет список ресурсов для автономной работы.
-- `node tools/build.cjs` собирает автономный файл Led_Rev_07.03a.3.html в корне проекта.
-- `node tests/localization-0703a3.cjs` проверяет справочники и переключение языков.
-- `node tests/release-0703a3.cjs` проверяет отказ звука, восстановление, клавиатуру и виртуальный геймпад. Нужны Playwright и Chromium. Путь к исполняемому файлу можно передать в переменной CHROMIUM.
-- [Меню](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/qa-menu.html), [языки](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/qa-language.html), [звук и ввод](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/qa-input.html), [автономная копия](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.3/qa-pwa.html) проверяются в браузере.
+- `node tools/build.cjs` собирает автономный файл Led_Rev_07.03a.4.html в корне проекта.
+- `node tests/localization-0703a4.cjs` проверяет справочники и переключение языков.
+- `node tests/terms-0703a4.cjs` проверяет названия нарушений, время, номера игроков, численные составы и кнопку паса через борт.
+- `node tests/release-0703a4.cjs` проверяет отказ звука, восстановление, клавиатуру и виртуальный геймпад. Нужны Playwright и Chromium. Путь к исполняемому файлу можно передать в переменной CHROMIUM.
+- [Меню](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/qa-menu.html), [языки](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/qa-language.html), [звук и ввод](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/qa-input.html), [автономная копия](https://likeohnomore.github.io/ice_arcade_hockey/Rev_07.03a.4/qa-pwa.html) проверяются в браузере.
 
 ## История · Rev 07.02
 
