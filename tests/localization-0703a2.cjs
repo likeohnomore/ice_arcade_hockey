@@ -28,6 +28,12 @@ for(const lang of [...langs,'ja','en','ru']){
  const source=pack?JSON.parse(read('locales/rosters/'+lang+'.json')):null;
  if(pack){
   assert.equal(pack.ui.length,g.lexicon.length);
+  // The guided drill should name the same controls as the buttons on the ice.
+  const drill=l.t('Двигайся к воротам. При входе в зону нажми «Пас». Когда шайба пройдёт середину площадки по ширине, нажми «С ходу».');
+  for(const key of ['Пас','С ходу'])assert(drill.includes(l.t(key)),lang+' '+key+' '+drill);
+  for(const key of ['Отборы клюшкой','Силовые','Броски']){
+   assert.equal(l.t('· '+key),'· '+l.t(key),lang+' '+key)
+  }
   assert.equal(pack.players.length,716);
   assert.equal(source.locale,lang);
   assert.equal(Object.keys(source.players).length,716);
