@@ -14,9 +14,9 @@ Rink.lessons=(()=>{
  const sideLabel=side=>Rink.profiles.side?(side===1?'нижний':'верхний'):(side===1?'правый':'левый');
  const tag=i=>'Командная игра  ·  '+(i+1)+' / '+plays.length+'  ·  '+level();
  function commands(id,live=false){
-  const k=bind.hint,phone=view.touch,pad=view.device==='pad';
+  const k=bind.hint,phone=view.touch;
   const pass=phone?'«Пас»':k('pass'),shot=phone?'«Бросок»':k('shoot');
-  const move=phone?'Стик':pad?'Левый стик':[k('up'),k('left'),k('down'),k('right')].join(' ');
+  const move=phone?'Стик':bind.legend('move')||'Движение';
   const go=Rink.profiles.side?'вправо →':'вверх ↑';
   const one=phone?'«С ходу»':shot;
   const incoming=live&&s.p.target===s.user,passed=live&&s.lesson.passes;

@@ -2,7 +2,7 @@
 // Localize presentation only. The simulation, events, bindings and save schema
 // keep their original values, including while a lobby is being translated.
 Rink.i18n=(()=>{
- const key='led.0809.locale.v1', codes=['ru','en','ja',...Object.keys(Rink.countries)];
+ const key='led.0810.locale.v1', codes=['ru','en','ja',...Object.keys(Rink.countries)];
  const ice=[
   [[[4,28],[88,28],[88,52],[62,52],[62,104],[88,104],[88,128],[4,128],[4,104],[30,104],[30,52],[4,52]],
    [[118,28],[194,28],[194,54],[132,54],[132,102],[194,102],[194,128],[118,128],[100,110],[100,46]],
@@ -189,7 +189,7 @@ Rink.i18n=(()=>{
    }
   });
   let saved;
-  try{saved=localStorage.getItem(key)??localStorage.getItem("led.0808.locale.v1")??localStorage.getItem("led.0807.locale.v1")??localStorage.getItem("led.0806.locale.v1")??localStorage.getItem("led.0805.locale.v1")??localStorage.getItem("led.0804.locale.v1")??localStorage.getItem("led.0803.locale.v1")??localStorage.getItem("led.0802.locale.v1")??localStorage.getItem("led.0801.locale.v1")??localStorage.getItem("led.locale.v1")}catch{}
+  try{saved=localStorage.getItem(key)??localStorage.getItem('led.release.1.locale.v1')??localStorage.getItem("led.0809.locale.v1")??localStorage.getItem("led.0808.locale.v1")??localStorage.getItem("led.0807.locale.v1")??localStorage.getItem("led.0806.locale.v1")??localStorage.getItem("led.0805.locale.v1")??localStorage.getItem("led.0804.locale.v1")??localStorage.getItem("led.0803.locale.v1")??localStorage.getItem("led.0802.locale.v1")??localStorage.getItem("led.0801.locale.v1")??localStorage.getItem("led.locale.v1")}catch{}
   const preview=new URLSearchParams(location.search).get('lang');
   apply(choose(supported(preview)||saved,navigator.languages||[navigator.language||'en']),false);
   const select=document.getElementById('langChoice');

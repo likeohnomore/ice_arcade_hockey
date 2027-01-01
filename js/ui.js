@@ -451,7 +451,34 @@ function shoulderHUD(d){
  $('status').hidden=false;
  write($('status'),info+(d.finished?' · '+(view.touch?'↻':hint('repeat'))+(d.index===2?' сначала':' дальше'):''))
 }
-function write(el,s){if(!Rink.i18n.same(el,s))el.textContent=s}
+let lastHints='';
+function writeKeys(items){
+ const root=$('keys'),text=items.filter(item=>item&&!item.includes('Не назначено')).join('     ');
+ if(!text){root.hidden=true;return}
+ if(!root.replaceChildren||!document.createDocumentFragment){write(root,text);return}
+ if(lastHints===text&&root.firstElementChild?.className==='keyHint')return;
+ lastHints=text;
+ const fragment=document.createDocumentFragment();
+ for(const item of text.split('     ')){
+  const row=document.createElement('span');
+  row.className='keyHint';
+  const split=item.indexOf(' · ');
+  if(split>0){
+   const key=document.createElement('kbd');
+   key.textContent=item.slice(0,split);row.append(key,document.createTextNode(item.slice(split)))
+  }else row.textContent=item;
+  fragment.append(row)
+ }
+ root.replaceChildren(fragment)
+}
+function write(el,s){
+ // Для снятой команды нельзя предлагать нажать «Не назначено».
+ if(typeof s==='string'&&(el.id==='keys'||el.id==='status')&&s.includes('Не назначено')){
+  s=s.split('     ').filter(part=>!part.includes('Не назначено')).join('     ');
+  if(!s){el.hidden=true;return}
+ }
+ if(!Rink.i18n.same(el,s))el.textContent=s
+}
 function heightHUD(q){
  const stopped=!q.started||q.done;
  const pass=hint('pass'),shoot=hint('shoot'),again=view.touch?'↻':hint('repeat');
@@ -626,39 +653,38 @@ function showHUD(){
   outputB.classList.toggle('below',covered)
  }else $('status').classList.toggle('below',false);
  // На телефоне строка клавиш скрыта. Не собираем массив подсказок в каждом кадре.
- if(!$('keys').hidden){
-  const arrows=pad?[]:['up','left','down','right'].map(a=>hint(a));
-  const move=pad?'Левый стик':arrows.join(arrows.some(key=>key.length>1)?' / ':'');
-  const pause=!pad&&['P','Не назначено'].includes(hint('pause'))?'Esc':hint('pause'),repeat=hint('repeat');
-  const fast=hint('run'),brake=hint('brake'),pass=hint('pass'),cut=hint('cut'),trick=hint('trick');
+ if(!$('keys').hidden&&!(state.draw&&state.phase==='ready')){
+  const key=Rink.bind.legend;
+  const move=key('move'),pause=key('pause')||'Не назначено',repeat=key('repeat')||'Не назначено';
+  const fast=key('run'),brake=key('brake'),pass=key('pass'),cut=key('cut'),trick=key('trick');
   const combo=['trio','pair','match','boards'].includes(state.mode);
   const field=state.mode==='free';
-  const shoot=hint('shoot');
-  const casual=Rink.bind.casual,slap=hint('slap'),hit=hint('hit');
+  const shoot=key('shoot');
+  const casual=Rink.bind.casual,slap=key('slap'),hit=key('hit')||'Не назначено';
   const context=Rink.controls.context(touchMode);
   const checkText=state.mode==='match'?'силовой / держи для прессинга':'силовой';
-  const sprint=pad&&casual?(fast==='Не назначено'?'Край стика':fast+' / край стика'):fast;
-  const legend=[move,sprint+' · рывок',brake+' · стоп'];
+  const sprint=pad&&casual?(!fast?'Край стика':fast+' / край стика'):fast;
+  const legend=[move&&move+' · движение',sprint&&sprint+' · рывок',brake&&brake+' · стоп'];
   const command=(name,title)=>{
-   const key=hint(name);
-   if(key&&key!=='Не назначено')legend.push(key+' · '+title)
+   const assigned=key(name);
+   if(assigned)legend.push(assigned+' · '+title)
   };
   if(!field){
    if(context==='attack'){
-    if(combo||state.mode==='solo')command('pass',state.mode==='solo'||['bank','quickBank','bankAim'].includes(touchMode)?'проброс':loft?'подкидка':incoming?'в касание':'пас');
+    if(!state.penaltyShot&&(combo||state.mode==='solo'))command('pass',state.mode==='solo'||['bank','quickBank','bankAim'].includes(touchMode)?'проброс':loft?'подкидка':incoming?'в касание':'пас');
     if(!state.bank||touchMode==='attack')command('shoot',high?'верхом':quick?'вынос / держи для броска':touchMode==='relief'?'вынос':incoming?'с ходу':'бросок');
     if(mine&&(!state.bank||touchMode==='attack')){
-     if(casual)legend.push('Смени направление и вернись · финт');else if(trick!=='Не назначено')legend.push(trick+' + направление · финт');
-     if(aiming&&pass!=='Не назначено')legend.push(shoot+' + '+pass+' · точный вынос');
+     if(casual&&move)legend.push('Смени направление и вернись · финт');else if(!casual&&trick&&move)legend.push(trick+' + направление · финт');
+     if(aiming&&pass&&shoot&&!state.penaltyShot)legend.push(hint('shoot')+' + '+hint('pass')+' · точный вынос');
      else if(slap)command('slap','щелчок');
-     if(cut&&combo)command('cut','выход')
+     if(cut&&combo&&!state.penaltyShot)command('cut','Пас и выход')
     }
    }else if(context==='defense'){
     command('switch','смена');command('hit',checkText);
-    if(hint('poke')!=='Не назначено')command('poke','тычок')
+    command('poke','тычок')
    }else if(context==='net'){
     command('cover',touchMode==='block'?'блок':'вынос');command('netSwitch','смена');
-    if(hint('netPoke')!=='Не назначено')command('netPoke','тычок')
+    command('netPoke','тычок')
    }else if(context==='rebound'){
     command('finish','добить');command('followSwitch','смена')
    }
@@ -670,7 +696,7 @@ function showHUD(){
    const action=(q.index===2?hint('finish'):hint('cover'))+' · '+q.title.toLowerCase();
    write($('keys'),[action,repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
   }else if(state.boardDrill){
-   const action=state.boardDrill.defending?hit+' · силовой':pass+' · пас';
+   const action=state.boardDrill.defending?hit+' · силовой':(pass||'Не назначено')+' · пас';
    write($('keys'),[move,action,repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
   }else if(state.checkDrill){
    const shoulder=hit;
@@ -688,7 +714,7 @@ function showHUD(){
    }
    if(text.startsWith('Восстановление')&&!state.user.cool)text='Силовой готов';
    write($('keys'),label+'   ·   '+text)
-  }else write($('keys'),legend.filter(item=>item&&!item.includes('Не назначено')).join('     '));
+  }else writeKeys(legend);
  }
  if(state.draw)Rink.drawPanel.hud(state.draw,statusB);
  if(state.rules)Rink.rulePanel.hud(statusB);
@@ -773,7 +799,7 @@ function toggleSound(){
  view.muted=!view.muted;
  audio.mute()
 }
-function help(fromPause=false){Rink.design.guide(fromPause)}
+function help(fromPause=false){Rink.design.editControls(fromPause)}
 function mobileHelp(fromPause=false,category=0){
  view.screen='help';
 
@@ -794,7 +820,11 @@ function mobileHelp(fromPause=false,category=0){
  const swaps='Слева кнопка ближе к стику, справа — к краю экрана. Нажми строку для обмена.<div id="mobileSwap">'+
   pairs.map(([key,title])=>'<button data-swap="'+key+'"><b>'+title+'</b><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-5-5M21 16H4l5 5"/></svg><span></span></button>').join('')+
   '</div><div id="swapStatus" role="status"></div>';
- panels('Кнопки телефона',swaps+defense+'<details><summary>Подсказки для телефона</summary>'+gestures+phone+'</details>',[['Назад',()=>Rink.design.guide(fromPause,'touch',category),'hot']]);
+ panels('Кнопки телефона',Rink.design.controlTabs('touch')+swaps+defense+'<details><summary>Подсказки для телефона</summary>'+gestures+phone+'</details>',[
+  ['Подсказки',()=>Rink.design.guide(fromPause,'touch',category),'touchTips'],
+  ['Назад',()=>Rink.design.closeControls(fromPause),'backA']]);
+ Rink.design.wireControls(fromPause,()=>category);
+ $('bindTabs').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
  $('mobileSwap').querySelectorAll('button').forEach((el,i)=>{
   const [key,title,a,b]=pairs[i],[blue,red]=el.querySelectorAll('span');
   function paint(){
@@ -864,7 +894,7 @@ function pauseGame(){
   ...(state.mode==='match'&&!view.demonstrating?[['Тактика · '+plans[state.profilesAI[0]][0],()=>teamMenu(true),'pausePlan']]:[]),
   ...(state.mode==='match'?[]:[['К упражнениям',()=>{lobby();practices()}],['Играть 5×5',()=>startGame('match',false,5)],['Играть 3×3',()=>startGame('match')]]),
   ...(state.rules?[[ 'Почему свисток?',()=>Rink.ruleSchool.last(),'whyCall' ],[ 'Настройки матча · '+state.rules.periods+' × '+state.rules.length+' мин',()=>Rink.rulePanel.open(true),'pausedRules' ]]:[]),
-  ['Управление',()=>help(true)],['Звук',()=>audio.open(),'pauseAudio'],
+  ['Управление',()=>help(true),'pauseControls'],['Звук',()=>audio.open(),'pauseAudio'],
   ...(cup?[]:[['В главное меню',Rink.checkpoint.regular()?()=>Rink.design.confirmExit(true,false):lobby,'muted']])])
 }
 

@@ -127,9 +127,8 @@ Rink.drawPanel=(()=>{
    if(banner.hidden)banner.hidden=false;
    if(!status.hidden)status.hidden=true;
    if(!$('keys').hidden){
-    const move=view.device==='pad'?'Левый стик':['up','left','down','right'].map(a=>bind.hint(a)).join(' ');
-    const pause=view.device==='pad'?bind.hint('pause'):'Esc';
-    ui.write($('keys'),[move.includes(disabled)?'':move+' · движение',profiles.side?'Атака вправо →':'Атака вверх ↑',learn&&!signal?scout:'',pause===disabled?'':pause+' · пауза'].filter(Boolean).join('     '))
+    const move=bind.legend('move'),pause=bind.legend('pause');
+    ui.write($('keys'),[move&&move+' · движение',profiles.side?'Атака вправо →':'Атака вверх ↑',learn&&!signal?scout:'',pause&&pause+' · пауза'].filter(Boolean).join('     '))
    }
    return
   }

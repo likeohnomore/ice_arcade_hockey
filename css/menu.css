@@ -1422,3 +1422,39 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
 #shade #panel[data-screen=autotest] .note p{margin:0 0 8px;line-height:1.4}
 #shade #panel.groupedA[data-screen=pause] .bodyC .list .btn.pauseTest .hint{display:block;color:#a6e7dc;font-size:12px}
 #shade #panel[data-screen=autotest] .testRun .hint{display:block}
+
+/* Редактор открывается сразу на перемещении. */
+#shade #panel.panel .bodyC #bindTabs,
+#shade #panel.panel[data-screen=guideA] .bodyC .tabsA[aria-label="Устройство"]{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px
+}
+#shade #panel.panel .bodyC #bindTabs button{
+ min-width:0;min-height:42px;padding:5px 3px;border-radius:8px;line-height:1.15;overflow-wrap:anywhere
+}
+#shade #panel.panel .bodyC #bindModes,
+#shade #panel.panel.mouseEditor[data-screen=guideA] .bodyC .tabsA[aria-label="Ситуация"]{
+ grid-template-columns:repeat(6,minmax(0,1fr))
+}
+#shade #panel.panel .bodyC #bindModes button:nth-child(n),
+#shade #panel.panel.mouseEditor[data-screen=guideA] .bodyC .tabsA[aria-label="Ситуация"] button:nth-child(n){
+ grid-column:auto;overflow-wrap:anywhere
+}
+#shade #panel.panel .bodyC .bindRow .cap:hover{border-color:var(--mint);color:var(--mint)}
+#shade #panel .bodyC .bindRow .cap{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+#shade #panel.panel .bodyC #bindRows .bindRow>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#shade #panel.panel .bodyC #bindRows .bindRow>div .cap{margin:0}
+#shade #panel .bodyC #bindTips{color:#8df2dd}
+#shade #panel #commandsA kbd{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#shade #panel[data-screen=help] #bindTabs{margin-bottom:14px}
+#keys .keyHint{display:inline-block;vertical-align:middle;line-height:1.75;overflow-wrap:anywhere;max-width:100%}
+#keys .keyHint:not(:last-child){margin-right:15px}
+#keys .keyHint kbd{font:inherit;font-weight:700;color:#87f4dd}
+@media(max-width:760px){
+ #shade #panel.panel .bodyC #bindModes,
+ #shade #panel.panel.mouseEditor[data-screen=guideA] .bodyC .tabsA[aria-label="Ситуация"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #shade #panel.panel .bodyC #bindTabs button{font-size:13px}
+}
+@media(max-width:500px){
+ #shade #panel.panel .bodyC #bindTabs,
+ #shade #panel.panel[data-screen=guideA] .bodyC .tabsA[aria-label="Устройство"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
