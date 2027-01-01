@@ -101,7 +101,6 @@ Rink.replay=(()=>{
   $('rpGlyph').setAttribute('d',paused?'M7 5l11 7-11 7Z':'M8 5v14m8-14v14');
   $('rpPause').setAttribute('aria-label',ended?(series?'Повторить серию':'Ещё раз'):paused?'Продолжить повтор':'Пауза повтора');
   const pad=v.device==='pad',glyph=i=>Rink.bind.label(i,'pad');
-  const action=ended?'Ещё раз':paused?'Смотреть':'Пауза';
   root.classList.toggle('padReplay',pad);
   $('rpExitKey').textContent=pad?glyph(1):'';
   $('rpPlayKey').textContent=pad?glyph(0):'';
@@ -110,9 +109,6 @@ Rink.replay=(()=>{
   $('rpSpeedText').textContent=speed?label(speeds[speed]):'Авто';
   $('rpPrev').textContent=pad?glyph(4):'‹';
   $('rpNext').textContent=pad?glyph(5):'›';
-  $('rpKeys').textContent=v.touch?'':pad?
-   glyph(0)+'  '+action+'   ·   Левый стик — ракурс   ·   Правый или '+glyph(6)+' / '+glyph(7)+' — перемотка   ·   ↓  Гол':
-   '← →  Ракурс     ·     P  Пауза     ·     R  Сначала     ·     Пробел  В матч';
   lastDevice=v.device
  }
  function suspend(){

@@ -91,33 +91,28 @@ Rink.drawPanel=(()=>{
    }
   }
   if(ready){
-   const {pass,tie,steer}=controls(),cmd=q.accepted||f.choice();
-   const chosen=f.moves[cmd.kind]+(cmd.kind==='back'?'':' '+arrow(cmd.side));
    const signal=f.open();
    const early=q.early&&keys.earlyUntil>s.age&&!signal;
    const title=q.accepted?'ПРИНЯТО':signal?'СЕЙЧАС!':early?'РАНО':s.ot?'ОВЕРТАЙМ':'ВБРАСЫВАНИЕ';
-   const show=chosen+(cmd.kind==='tie'?'':' · №'+f.pick(0,cmd).man.number);
-   const disabled='Не назначено',canPass=pass!==disabled,canTie=tie!==disabled;
-   const lane=view.touch?arrow(-1)+arrow(1):steer;
-   const hints=[];
-   if(canPass){
-    if(signal||cmd.kind!=='back')hints.push(pass+' · '+chosen);
-    else{
-     hints.push(pass+' · назад');
-     if(!lane.includes(disabled))hints.push(lane+' + '+pass+' · фланг')
-    }
-   }
-   if(canTie)hints.push(view.touch?'Борьба':tie+' · борьба');
-   const r=f.readRival(q);
-   const scout=!r?'':r.kind==='back'?'Соперник мешает оттяжке':(r.kind==='wing'?'Соперник закрывает фланг ':'Соперник идёт на подбор ')+arrow(r.side);
+   // В матче только сигнал, место и результат вбрасывания. Обучение — в упражнении.
    const label=Rink.rulePanel.heading();
-   const learn=q.practice||q.reason==='start';
-   const note=learn&&!signal?'Жди сигнала «Сейчас!»':scout;
-   const detail=q.accepted?show:!hints.length?'Пауза → Управление → Вбрасывание':early?'Отпусти и нажми снова по сигналу':
-    hints.join('　')+(note?'<span class="drawRead">'+note+'</span>':'');
+   let detail='';
+   if(q.accepted){
+    const cmd=q.accepted;
+    detail=f.moves[cmd.kind]+(cmd.kind==='back'?'':' '+arrow(cmd.side))+(cmd.kind==='tie'?'':' · №'+f.pick(0,cmd).man.number)
+   }else if(q.practice){
+    const {pass,tie,steer}=controls(),hints=[],disabled='Не назначено';
+    if(pass!==disabled){
+     hints.push(pass+' · назад');
+     if(!steer.includes(disabled))hints.push(steer+' + '+pass+' · фланг')
+    }
+    if(tie!==disabled)hints.push(view.touch?'Борьба':tie+' · борьба');
+    detail=early?'Отпусти и нажми снова по сигналу':hints.join('　')
+   }
    const id=title+detail+label;
    if(view.lastUi!==id){
-    banner.innerHTML=title+'<small>'+(label&&!signal&&!early&&!q.accepted?'<span class="ruleCause">'+label+'</span>':'')+detail+'</small><span class="drawRail"><i></i></span>';
+    const extra=(label&&!signal&&!early&&!q.accepted?'<span class="ruleCause">'+label+'</span>':'')+detail;
+    banner.innerHTML=title+(extra?'<small>'+extra+'</small>':'')+'<span class="drawRail"><i></i></span>';
     view.lastUi=id
    }
    const windowStart=100*(1-tune.faceoffWindow/q.duration);
@@ -126,13 +121,9 @@ Rink.drawPanel=(()=>{
    const signalB=q.accepted?'ok':signal?'go':early?'early':'wait';if(banner.dataset.signal!==signalB)banner.dataset.signal=signalB;
    if(banner.hidden)banner.hidden=false;
    if(!status.hidden)status.hidden=true;
-   if(!$('keys').hidden){
-    const move=bind.legend('move'),pause=bind.legend('pause');
-    ui.write($('keys'),[move&&move+' · движение',profiles.side?'Атака вправо →':'Атака вверх ↑',learn&&!signal?scout:'',pause&&pause+' · пауза'].filter(Boolean).join('     '))
-   }
    return
   }
-  if(!q.released||s.phase!=='live'||s.noticeT>0||s.p.frozen||q.done&&s.age>q.until)return;
+  if(!q.practice||!q.released||s.phase!=='live'||s.noticeT>0||s.p.frozen||q.done&&s.age>q.until)return;
   if(status.hidden)status.hidden=false;
   const note=q.accepted&&q.team===0?timing(q):f.feedback(q);
   ui.write(status,outcome(q)+' · '+note)

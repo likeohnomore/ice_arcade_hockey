@@ -4,12 +4,12 @@
  const g=Rink,session=g.main.session;
  if(!session||!globalThis.document?.documentElement)return;
  const {view:v,ui}=g,{$}=v;
- const automatic=!!g.main.autoPlay,slot='led.0810.fps.'+(automatic?'auto':'last');
+ const automatic=!!g.main.autoPlay,slot='led.0811.fps.'+(automatic?'auto':'last');
  let paused=false,temporary=false,last=null;
  function previous(){
   if(!last)try{
    const data=JSON.parse(localStorage.getItem(slot));
-   if(data?.test==='real-match'&&data.revision==='08.10'&&data.schema===2&&Number.isFinite(data.phases?.live?.canvasFps)&&
+   if(data?.test==='real-match'&&data.revision==='08.11'&&data.schema===2&&Number.isFinite(data.phases?.live?.canvasFps)&&
       Number.isFinite(data.phases.live.durationMs)&&data.phases.live.drawIntervals)last=data
   }catch{}
   return last
@@ -23,14 +23,14 @@
   const data=session.active&&session.live?.draws?{...session.snapshot(),reason:session.match?.complete?'final':'export'}:previous();
   if(!data)return;
   const link=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-  link.download='Led_08.10_'+(automatic?'auto_':'match_')+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+  link.download='Led_08.11_'+(automatic?'auto_':'match_')+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
   link.href=url;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
  }
  function refresh(){
   $('matchTest').hidden=false;
   $('testState').textContent=session.active?'Вкл':'Выкл';
   $('matchTest').classList.toggle('testing',session.active);
-  document.querySelector('.revision').textContent=session.active?'ЗАМЕР   /   REV 08.10':'БЕТА   /   REV 08.10'
+  document.querySelector('.revision').textContent=session.active?'ЗАМЕР   /   REV 08.11':'БЕТА   /   REV 08.11'
  }
  const clock=t=>Math.floor(t/60000)+':'+String(Math.floor(t/1000)%60).padStart(2,'0');
  const brief=t=>clock(t.durationMs)+' · '+t.canvasFps.toFixed(1)+' FPS';

@@ -294,7 +294,7 @@
 #hud.gameScore.uneven #status:not(.below){top:calc(var(--edge) + var(--plate) + 25px)}
 #hud.gameScore #banner:not(.goal):not([data-dock=middle]){top:max(9vh,calc(var(--edge) + var(--plate) + 8px))}
 #hud.gameScore.uneven #banner.faceoff:not(.goal):not([data-dock=middle]){top:calc(var(--edge) + var(--plate) + 25px)}
-#hud.puckNear #status,#hud.puckNear #keys{visibility:hidden}
+#hud.puckNear #status{visibility:hidden}
 #hud.puckTop .scorebox,#hud.puckNear #strength{opacity:.13}
 #hud.puckTop #banner:not(.goal){opacity:.12}
 @media(max-width:560px),(max-height:530px){

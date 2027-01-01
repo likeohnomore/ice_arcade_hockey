@@ -1,4 +1,4 @@
-// Вкладка мыши редактирует те же назначения, что и общий экран раскладки ПК.
+// Кнопки мыши и захват курсора в общем редакторе клавиатуры и мыши.
 'use strict';
 Rink.mouseMenu=(()=>{
  const {view:{ $ },bind}=Rink;
@@ -9,10 +9,11 @@ Rink.mouseMenu=(()=>{
   </div>
   <div class="mouseCapture"><button id="lockD"></button><p id="lockTipD"></p></div>
  </section>`;
- const commands=`<div id="mouseActions">
-  <p id="mouseNote" role="status"></p><div id="mouseRows"></div>
+ const commands=`<div id="mouseActions"><details id="mouseTuning"><summary>Прицел и захват</summary>${settings}
+
   <button id="mouseReset">Сбросить кнопки мыши</button>
   <p id="mouseConfirm" role="status" hidden>Вернуть кнопки мыши во всех ситуациях этой схемы? Клавиши и чувствительность сохранятся.</p>
+  </details>
   <dialog id="mouseListen" aria-labelledby="mouseName" aria-describedby="mousePrompt">
    <div class="mouseCaptureBox">
     <div id="mouseTopic"></div><h3 id="mouseName"></h3>
@@ -26,11 +27,13 @@ Rink.mouseMenu=(()=>{
    </div>
   </dialog>
  </div>`;
- function mount(){
+ function mount(repaint,notify){
   const lock=$('lockD'),speed=$('mouseSpeed'),def=$('mouseDefault'),reset=$('mouseReset');
   const ok=Rink.mouseLock.supported;
-  const tip=$('lockTipD'),note=$('mouseNote'),rows=$('mouseRows');
-  let category=0,confirm=false,editing=null,proposal=null,held=null;
+  const tuning=$('mouseTuning');
+  tuning.ontoggle=()=>{if(tuning.open)tuning.querySelector('.mouseD').scrollIntoView({block:'nearest'})};
+  const tip=$('lockTipD');
+  let confirm=false,editing=null,proposal=null,held=null;
   const dialog=$('mouseListen'),prompt=$('mousePrompt'),clear=$('mouseClear'),accept=$('mouseAccept');
   const label=v=>bind.label(v,'pc');
   function paint(saved=true){
@@ -48,34 +51,18 @@ Rink.mouseMenu=(()=>{
    confirm=false;reset.textContent='Сбросить кнопки мыши';$('mouseConfirm').hidden=true
   }
   function status(msg){
-   stopReset();note.textContent=msg||'Выбери действие, затем нажми нужную кнопку мыши.'
+   stopReset();if(msg)notify(msg)
   }
   lock.onclick=()=>{paint(bind.setMouseLock(!bind.mouseLock));Rink.mouseLock.sync();status()};
   speed.oninput=()=>{paint(bind.setMouseSpeed(speed.valueAsNumber));status()};
   def.onclick=()=>{paint(bind.setMouseSpeed(100));status()};
-  function render(msg,focusAction){
-   const groups=bind.mouseRows(category);
-   rows.innerHTML=groups.map(({title,actions})=>`<section>${groups.length>1?'<h3>'+title+'</h3>':''}${actions.map(({action,name,buttons})=>
-    `<button class="mouseAction" data-action="${action}" aria-haspopup="dialog">
-      <span>${name}</span><kbd class="${buttons.length?'bound':''}">${buttons.map(label).join(' / ')||'Назначить'}</kbd>
-     </button>`).join('')}</section>`).join('');
-   for(const group of groups)for(const item of group.actions){
-    const row=rows.querySelector('[data-action="'+item.action+'"]');
-    row.onclick=()=>begin(group.title,item)
-   }
-   status(msg);
-   if(focusAction){
-    const b=rows.querySelector('[data-action="'+focusAction+'"]')||rows.querySelector('button');
-    b?.focus({preventScroll:true})
-   }
-  }
   function finish(msg){
    if(!editing)return;
    const action=editing.action;
    editing=held=proposal=null;
    window.removeEventListener('blur',cancel);
    dialog.close();
-   if(msg)render(msg,action)
+   if(msg){repaint();notify(msg);$('bindRows').querySelector('[data-mouse="'+action+'"]')?.focus({preventScroll:true})}
   }
   function cancel(){finish()}
   function begin(title,item){
@@ -131,10 +118,10 @@ Rink.mouseMenu=(()=>{
     confirm=true;reset.textContent='Подтвердить сброс';
     $('mouseConfirm').hidden=false;$('mouseConfirm').scrollIntoView({block:'nearest'});return
    }
-   const result=bind.resetMouse();render(result.message||result.error)
+   const result=bind.resetMouse();repaint();status(result.message||result.error)
   };
   paint();
-  return i=>{category=i;render()}
+  return {begin,stopReset}
  }
- return {settings,commands,mount}
+ return {commands,mount}
 })();

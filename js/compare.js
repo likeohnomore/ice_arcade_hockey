@@ -67,7 +67,7 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
   }
   board.insertAdjacentHTML('beforeend',link)
  }
- board.innerHTML='<b>ЛЁД　/　REV 08.10</b><h2>Проверка на телефоне</h2><p>'+explanations[pair]+'</p><p>'+(mobile?'Около 1,5 минут.':'Около минуты.')+' Камера с трибуны, высокое качество, статичные трибуны, звук выключен. Держи телефон вертикально и не сворачивай окно. Сохранения игры не затрагиваются.</p><p id="probeNote"></p>';
+ board.innerHTML='<b>ЛЁД　/　REV 08.11</b><h2>Проверка на телефоне</h2><p>'+explanations[pair]+'</p><p>'+(mobile?'Около 1,5 минут.':'Около минуты.')+' Камера с трибуны, высокое качество, статичные трибуны, звук выключен. Держи телефон вертикально и не сворачивай окно. Сохранения игры не затрагиваются.</p><p id="probeNote"></p>';
  function lap(){
   sceneCalls=atlasFrames=markBytes=markCount=snowCount=ringDraws=0;
   g.stadium.set(sceneTest?route[kind()]:'classic');
@@ -116,7 +116,7 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
   if(!active)return;
   active=false;lock?.release().catch(()=>{});lock=null;chip.hidden=true;
   layer.hidden=false;
-  board.innerHTML='<b>ЛЁД　/　08.10　/　'+mode+'×'+mode+'</b><h2>'+(reason?'Проверка прервана':'Результат')+'</h2>';
+  board.innerHTML='<b>ЛЁД　/　08.11　/　'+mode+'×'+mode+'</b><h2>'+(reason?'Проверка прервана':'Результат')+'</h2>';
   if(reason||note){
    const text=document.createElement('p');text.textContent=reason||note;board.append(text)
   }
@@ -140,9 +140,9 @@ if(Rink.main.comparing)Rink.main.compare=(()=>{
    const save=document.createElement('button');save.textContent='Сохранить JSON';
    save.onclick=()=>{
     const a=document.createElement('a');
-    const result={revision:'08.10',requested,pair,skaters:mode,camera:'side',zoom:100,quality:'120',crowd:'static',buffer,webgpu:r.gpuLevel||null,error:g.stadium.error||r.gpuError||null,aborted:reason||null,rows:data};
+    const result={revision:'08.11',requested,pair,skaters:mode,camera:'side',zoom:100,quality:'120',crowd:'static',buffer,webgpu:r.gpuLevel||null,error:g.stadium.error||r.gpuError||null,aborted:reason||null,rows:data};
     a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
-    a.download='Led_08.10_'+pair+'_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    a.download='Led_08.11_'+pair+'_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
    };board.append(save)
   }
   const restart=document.createElement('button');restart.textContent='Ещё раз';restart.onclick=()=>location.reload();board.append(restart);

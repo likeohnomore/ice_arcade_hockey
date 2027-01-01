@@ -1,4 +1,10 @@
-# Лёд — Аркадный хоккей · Rev 08.10
+# Лёд — Аркадный хоккей · Rev 08.11
+
+**[Играть в 08.11](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.11/?lang=ru)** · [Публичная игра 1.0.2](https://likeohnomore.github.io/ice_arcade_hockey_release/play/) · [Проверка управления](QA_Rev_08.11.md)
+
+Во время матча больше нет строки с назначениями клавиш и инструкций по управлению на вбрасывании. В редакторе «Клавиатура + мышь» назначения собраны в одной строке для каждого действия. Во всех режимах управления можно восстановить исходные кнопки.
+
+## Архив · Rev 08.10
 
 **[Играть в 08.10](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.10/?lang=ru)** · [Публичная игра](https://likeohnomore.github.io/ice_arcade_hockey_release/play/) · [Проверка управления](QA_Rev_08.10.md)
 

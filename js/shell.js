@@ -85,6 +85,7 @@ Rink.chromeUI=(()=>{
   };
   if(old&&screen==='bindings'){
    move(old.querySelector('#bindDone'),'back','Назад');
+   dock.append(old.querySelector('#bindReset'));
    old.className='bindToolsC'
   }
   const find=re=>items.find(b=>re.test(name(b)));
@@ -114,6 +115,10 @@ Rink.chromeUI=(()=>{
      /^Расширенная/.test(t)?'Подробнее':/^Заменить Кубок/.test(t)?'Заменить Кубок':next.matches('.reviewExport')?'Скачать JSON':'';
     move(next,'next',short,/^Сохран|Готово|Применить/.test(t)?'check':/Играть|Реванш|Продолжить|Повторить/.test(t)?'play':'right')
    }
+  }
+  if(screen==='help'){
+   const reset=list.querySelector('.touchReset');
+   if(reset)dock.append(reset)
   }
   if(screen==='rules'){
    const note=body.querySelector('.note'),discipline=note?.querySelector('.fairPlay');

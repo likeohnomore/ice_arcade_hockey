@@ -57,12 +57,11 @@ Rink.bind=(()=>{
  const isMouse=v=>typeof v==='string'&&(rawMouse.test(v)||mouseKey.test(v));
  const physical=v=>typeof v==='string'&&v.startsWith('MouseKey:')?v.slice(9):v;
  const mouseButton=n=>Number.isInteger(n)&&n>=0&&n<=31?'Mouse'+n:null;
- const commonMouse=['run','brake','bench','pause'];
  // До трёх дополнительных полей в прежних пользовательских профилях.
  const extraSlots=4;
  const sensitivity=value=>Number.isFinite(value)?Math.min(250,Math.max(25,Math.round(value/5)*5)):100;
  const glyphMode=()=>glyph==='auto'?detected:glyph;
- let current='pc',category=0,back,editing,testing=false,resetting=false,expires=0,writable=true;
+ let current='pc',category=0,back,editing,testing=false,resetting=false,expires=0,writable=true,mouseEditor=null;
  const copy=v=>JSON.parse(JSON.stringify(v));
  const valid=(dev,code)=>dev==='pad'?Number.isInteger(code)&&code>=0&&code<pads.length:
   typeof code==='string'&&(isMouse(code)||Object.hasOwn(labels,code)||/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Enter|Backspace|CapsLock|Delete|Insert|Home|End|PageUp|PageDown)$/.test(code));
@@ -92,9 +91,18 @@ Rink.bind=(()=>{
   const concat=(...actions)=>actions.flatMap(a=>old[a]||[]);
   const swap=casual?old.shoot:concat('pass','cut');
   const contact=casual?concat('pass','trick'):concat('hit','trick','slap');
-  const poke=casual?[null]:old.shoot;
-  return copy({...old,switch:swap,hit:contact,poke,drawPass:concat('pass','cut'),drawTie:old.shoot,
-   finish:concat('shoot','slap'),followSwitch:concat('pass','cut'),cover:contact,netSwitch:swap,netPoke:poke})
+  const poke=casual?(dev==='pad'?[1]:['KeyC','Mouse1']):old.shoot;
+  const group=copy({...old,switch:swap,hit:contact,poke,drawPass:concat('pass','cut'),drawTie:old.shoot,
+   finish:concat('shoot','slap'),followSwitch:concat('pass','cut'),cover:contact,netSwitch:swap,netPoke:poke});
+  // Дополнительные кнопки относятся к определённой ситуации, а не ко всем действиям сразу.
+  if(dev==='pc'&&!casual){
+   for(const action of ['hit','cover','slap']){
+    const slots=group[action];
+    if(!slots||slots.some(isMouse)||[...contexts.common,...contexts[contextOf[action]]].some(a=>group[a]?.includes('Mouse1')))continue;
+    slots.push('Mouse1')
+   }
+  }
+  return group
  }
  function set(dev,group){
   const next={},index={};
@@ -115,6 +123,13 @@ Rink.bind=(()=>{
  }
  function read(k){try{return JSON.parse(Rink.storage.getItem(k))}catch{return null}}
  const v3=read(key),saved=v3||read('led.input.v2'),old=read('led.input.v1');
+ // Движение и прицел используют один профиль ПК. Нажатие WASD не меняет режим подсказок.
+ let savedDesktop=saved?.desktop==='pc'?'pc':'mouse',desktop=savedDesktop;
+ function setDesktop(mode,persist=true){
+  if(!['pc','mouse'].includes(mode)||desktop===mode&&(!persist||savedDesktop===mode))return;
+  desktop=mode;
+  if(persist){savedDesktop=mode;save()}
+ }
  if(saved?.profiles?.legacy||old?.pc||old?.pad)presets.legacy=legacy;
  if(['xbox','ps'].includes(saved?.glyph))glyph=saved.glyph;
  const mobileSwap={attack:false,defense:false,draw:false};
@@ -123,12 +138,17 @@ Rink.bind=(()=>{
  mouseLock=saved?.mouseLock!==false;
  let mouseSpeed=sensitivity(saved?.mouseSpeed);
  function fromProfile(name,dev){
-  const src=saved?.profiles?.[name]?.[dev]??(name==='legacy'?old?.[dev]:null);
+  let src=saved?.profiles?.[name]?.[dev]??(name==='legacy'?old?.[dev]:null);
   if(!v3||!src){
    // В первой версии не было отдельной кнопки щелчка на геймпаде.
    return split(name,dev,name==='legacy'&&dev==='pad'&&src&&!src.slap?{...src,slap:[null]}:src)
   }
   const base=split(name,dev),out={};
+  if(name==='casual'&&!v3.desktop){
+   // До 08.11 тычок в казуальном режиме по умолчанию был пустым.
+   src={...src};
+   for(const a of ['poke','netPoke'])if(src[a]?.length===1&&src[a][0]===null)delete src[a]
+  }
   for(const items of Object.values(contexts)){
    const same=Object.fromEntries(items.filter(a=>base[a]).map(a=>[a,base[a]]));
    // Дополнительные слоты мыши не вытесняют пользовательские клавиши.
@@ -154,7 +174,7 @@ Rink.bind=(()=>{
  }
  function save(){
   for(const dev of ['pc','pad'])profiles[schemes[dev]][dev]=copy(map[dev]);
-  try{Rink.storage.setItem(key,JSON.stringify({schemes,glyph,profiles,mobileSwap,mobileAssist,mouseLock,mouseSpeed}));writable=true}catch{writable=false}
+  try{Rink.storage.setItem(key,JSON.stringify({schemes,glyph,profiles,desktop:savedDesktop,mobileSwap,mobileAssist,mouseLock,mouseSpeed}));writable=true}catch{writable=false}
  }
  function select(name,dev){
   if(!Object.hasOwn(presets,name))return;
@@ -181,23 +201,29 @@ Rink.bind=(()=>{
   if(mouseKey.test(code))return 'Клавиша '+label(physical(code),'pc');
   return labels[code]||code.replace(/^Key|^Digit/,'').replace(/^Numpad/,'Num ')
  }
- function hint(action,dev=view.device==='pad'?'pad':'pc'){
-  return map[dev][action]?label(map[dev][action].find(v=>v!=null),dev):''
+ function resetTouch(){
+  for(const key in mobileSwap)mobileSwap[key]=false;
+  return setMobileAssist(true)
+ }
+ function hint(action,dev=device()){
+  if(!map[dev]?.[action])return '';
+  return legend(action,dev)||'Не назначено'
  }
  // Один источник для редактора, справки и нижней строки. Пересборка только при смене раскладки.
  function legend(action,dev=device()){
-  const variant=dev==='pad'?glyphMode():'pc';
+  const variant=dev==='pad'?glyphMode():desktop;
   let names=legends.get(variant);
   if(!names){
    names={};
    for(const [a,slots] of Object.entries(map[dev])){
-    const buttons=slots.filter(v=>v!=null).map(v=>label(v,dev));
-    if(dev==='pc'&&a==='pause')buttons.unshift('Esc');
-    names[a]=buttons.join(' / ')
+    const mouse=dev==='pc'&&variant==='mouse'?slots.find(isMouse):null;
+    const primary=mouse??slots.find(v=>v!=null&&!isMouse(v));
+    names[a]=primary==null?'':label(primary,dev);
+    if(dev==='pc'&&a==='pause'&&!names[a])names[a]='Esc'
    }
    if(dev==='pc'){
     const arrows=['↑','←','↓','→'];
-    const rows=directions.map(a=>map.pc[a].filter(v=>v!=null).map(v=>label(v,'pc')));
+    const rows=directions.map(a=>map.pc[a].filter(v=>v!=null&&(variant==='mouse'||!isMouse(v))).map(v=>label(v,'pc')));
     const basic=rows.every((r,i)=>r.length===2&&r[0]==='WASD'[i]&&r[1]===arrows[i]);
     names.move=basic?rows.map(r=>r[0]).join('')+' / '+arrows.join(''):
      rows.map((r,i)=>r.length?arrows[i]+' '+r.join('/'):'').filter(Boolean).join('  ')
@@ -210,20 +236,6 @@ Rink.bind=(()=>{
  const assigned=(dev,code)=>Object.values(lookup[dev]).some(m=>m.has(code));
  const held=(dev,a,test)=>map[dev][a]?.some(v=>v!=null&&test(physical(v)))??false;
  const driverKey=(action,code)=>map.pc[action]?.includes('MouseKey:'+code)??false;
- function mouseRows(i){
-  if(sections[i]==='movement')return [{title:'Движение',actions:directions.map(action=>({
-   action,name:names[action],buttons:map.pc[action].filter(isMouse)
-  }))}];
-  const groups=sections[i]==='special'?['rebound','net']:[sections[i]];
-  return groups.map(k=>{
-   // Прежние назначения доступны, даже если команда ушла из короткого списка.
-   const extra=a=>!commonMouse.includes(a)&&!directions.includes(a)&&map.pc[a]?.some(isMouse);
-   const actions=k==='common'?[...commonMouse,...contexts.common.filter(extra)]:contexts[k];
-   return {title:headings[k],actions:actions.filter(a=>map.pc[a]).map(a=>({
-    action:a,name:names[a],buttons:map.pc[a].filter(isMouse)
-   }))}
-  })
- }
  function addMouse(group,action,code){
   const slots=group[action],empty=slots.indexOf(null);
   if(empty>=0)slots[empty]=code;
@@ -280,7 +292,7 @@ Rink.bind=(()=>{
   el.textContent=text;el.className=style
  }
  function idle(){
-  note(current==='pc'?'Выбери назначение, затем нажми клавишу или кнопку мыши.':
+  note(current==='pc'?(mouseEditor?'Клавиши слева, кнопка мыши справа. Нажми «+», чтобы добавить кнопку мыши.':'Выбери назначение и нажми клавишу.'):
     view.connected?'Выбери назначение и нажми кнопку геймпада. Стики отвечают за движение и прицел.':'Подключи геймпад и нажми любую кнопку.')
  }
  function inspect(code,pad){
@@ -296,7 +308,7 @@ Rink.bind=(()=>{
   if(!editing&&!resetting&&!testing)return false;
   testing=false;
   clearTimeout(expires);editing=null;resetting=false;
-  if($('emptyA'))$('emptyA').remove();$('bindCover').hidden=true;$('bindReset').textContent='Сбросить';
+  if($('emptyA'))$('emptyA').remove();$('bindCover').hidden=true;$('bindReset').textContent='По умолчанию';
   idle();return true
  }
  function close(){
@@ -317,9 +329,23 @@ Rink.bind=(()=>{
   common:'Эти кнопки работают во всех игровых ситуациях. Чтобы использовать их в другой вкладке, сначала освободи здесь.',
   special:'При отскоке у чужих ворот нажми «Добивание» до подбора. У своих ворот одна кнопка ставит блок на линии броска или заказывает вынос до подбора. После подбора снова действуют кнопки атаки.'
  };
+ function keyFields(action,slots,title,defaults){
+  const keyboard=slots.map((code,i)=>({code,i})).filter(({code})=>!isMouse(code));
+  const count=defaults.filter(c=>!isMouse(c)).length||1;
+  const keys=keyboard.filter(({code},i)=>code!=null||i<count);
+  if(!keys.length)keys.push({code:null,i:slots.length});
+  const keycaps=keys.map(({code,i})=>
+   '<button class="cap'+(code==null?' emptyKey':'')+'" data-action="'+action+'" data-idx="'+i+'" aria-label="'+title+' · '+names[action]+' · '+(i+1)+' · '+label(code)+'">'+label(code)+'</button>').join('');
+  if(!mouseEditor)return keycaps;
+  const buttons=slots.filter(isMouse).map(b=>label(b,'pc')).join(' / ');
+  const caption=buttons||'Назначить';
+  const icon='<svg aria-hidden="true" width="13" height="17" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="1.5" y="1" width="13" height="20" rx="6.5"/><path d="M8 1v7M2 9h12"/></svg>';
+  return keycaps+'<button class="mouseAction'+(buttons?' bound':'')+'" data-mouse="'+action+'" aria-haspopup="dialog" aria-label="'+names[action]+' · Мышь · '+caption+'">'+icon+'<span>'+(buttons||'+')+'</span></button>'
+ }
  function paint(){
   const section=sections[category],scheme=selected(current),group=map[current];
-  const missing=['pass','shoot','switch','hit','drawPass','drawTie','finish','cover','pause','run','brake',...(current==='pc'?['up','down','left','right']:[])].filter(a=>!group[a]?.some(v=>v!=null));
+  const defaults=split(scheme,current);mouseEditor?.stopReset();
+  const missing=['pass','shoot','switch','hit','drawPass','drawTie','finish','cover','pause','run','brake',...(current==='pc'?['up','down','left','right']:[])].filter(a=>!group[a]?.some(v=>v!=null&&(mouseEditor||!isMouse(v))));
   const warning=$('bindWarning');
   warning.hidden=!missing.length;
   warning.textContent=missing.length?'Нет кнопки — '+missing.map(a=>names[a]).join(', ')+'.':'';
@@ -329,12 +355,14 @@ Rink.bind=(()=>{
    el.classList.toggle('missing',columns[sections[i]].some(([,actions])=>actions.some(a=>missing.includes(a))))
   }
   $('bindRows').innerHTML=columns[section].map(([title,items])=>'<section><h3>'+title+'</h3>'+items.filter(a=>group[a]).map(a=>
-    '<div class="bindRow"><span>'+actionName(a)+'</span><div>'+group[a].map((code,i)=>
-     '<button class="cap'+(code==null?' emptyKey':'')+'" data-action="'+a+'" data-idx="'+i+'" aria-label="'+title+' · '+actionName(a)+' · '+(i+1)+' · '+label(code)+'">'+label(code)+'</button>').join('')+'</div></div>').join('')+'</section>').join('');
+    '<div class="bindRow"><span>'+actionName(a)+'</span><div>'+keyFields(a,group[a],title,defaults[a])+'</div></div>').join('')+'</section>').join('');
   for(const el of $('bindRows').querySelectorAll('button')){
-   el.onclick=()=>begin(el.dataset.action,Number(el.dataset.idx))
+   const a=el.dataset.mouse;
+   el.onclick=a?()=>{
+    cancel();mouseEditor.begin(sectionName(a),{action:a,name:names[a],buttons:group[a].filter(isMouse)})
+   }:()=>begin(el.dataset.action,Number(el.dataset.idx))
   }
-  for(const tab of $('bindTabs').querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.dev===current));
+  for(const tab of $('bindTabs').querySelectorAll('button'))tab.setAttribute('aria-pressed',String(tab.dataset.dev===(mouseEditor?'mouse':current)));
   $('bindTest').hidden=$('bindGlyphs').hidden=current!=='pad';
   for(const el of $('bindScheme').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.scheme===scheme));
   for(const el of $('bindGlyphs').querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.glyph===glyph));
@@ -356,7 +384,7 @@ Rink.bind=(()=>{
   };
   $('bindExplanation').textContent='Занятая кнопка перейдёт к этой команде только в текущей ситуации.'+(current==='pad'?' Чтобы очистить это поле, держи любую кнопку геймпада одну секунду.':'');
   $('bindName').textContent=sectionName(action)+' · '+actionName(action);
-  $('bindPrompt').textContent=current==='pc'?'Нажми клавишу или кнопку мыши':'Нажми кнопку геймпада';
+  $('bindPrompt').textContent=current==='pc'?'Нажми клавишу':'Нажми кнопку геймпада';
   expires=setTimeout(cancel,14000)
  }
  function capturePad(buttons,press,now){
@@ -397,14 +425,14 @@ Rink.bind=(()=>{
   restoreFocus(action,index);
   return true
  }
- function show(fromPause,tab=device(),initial=5){
+ function show(fromPause,tab=device()==='pc'?desktop:'pad',initial=5){
   if(!fromPause||!view.demonstrating)ui.clearInput();
   $('home').hidden=true;
-  current=tab;category=initial;back=()=>Rink.design.closeControls(fromPause);view.screen='bindings';
+  setDesktop(tab,false);current=tab==='mouse'?'pc':tab;category=initial;back=()=>Rink.design.closeControls(fromPause);view.screen='bindings';
   ui.panels('Управление','',[]);
   const panel=$('panel');panel.classList.add('mapping');panel.querySelector('.list').remove();
   panel.insertAdjacentHTML('beforeend',`
-   ${Rink.design.controlTabs(current)}
+   ${Rink.design.controlTabs(tab)}
    <div class="bindOptions">
    <div id="bindScheme" role="group" aria-label="Схема управления"><button data-scheme="casual">Казуал</button><button data-scheme="standard">Стандарт</button></div>
    <div id="bindGlyphs" role="group" aria-label="Обозначения кнопок"><button data-glyph="auto">Авто</button><button data-glyph="xbox">Xbox</button><button data-glyph="ps">PlayStation</button></div>
@@ -412,9 +440,11 @@ Rink.bind=(()=>{
    <div id="bindModes" role="group" aria-label="Ситуация"></div>
    <div id="bindWarning" role="status" hidden></div>
    <div id="bindNote" aria-live="polite"></div><div id="bindRows"></div>
+   ${tab==='mouse'?Rink.mouseMenu.commands:''}
    <p id="bindHelp"></p>
-   <footer><button id="bindTips">Подсказки</button><button id="bindReset">Сбросить</button><button id="bindTest">Проверить кнопки</button><button id="bindDone">Назад</button></footer>
+   <footer><button id="bindTips">Подсказки</button><button id="bindReset">По умолчанию</button><button id="bindTest">Проверить кнопки</button><button id="bindDone">Назад</button></footer>
    <div id="bindCover" hidden><div><h3 id="bindName"></h3><b id="bindPrompt" aria-live="polite"></b><p id="bindExplanation"></p><button id="bindCancel">Отмена · Esc</button></div></div>`);
+  mouseEditor=tab==='mouse'?Rink.mouseMenu.mount(paint,note):null;
   order.forEach(i=>{
    const b=document.createElement('button');b.textContent=titles[i];b.dataset.context=i;
    b.onclick=()=>{cancel();category=i;paint()};$('bindModes').append(b)
@@ -428,15 +458,24 @@ Rink.bind=(()=>{
   };
   Rink.design.wireControls(fromPause,()=>category);
   $('bindTips').onclick=()=>{
-   cancel();panel.classList.remove('mapping');Rink.design.guide(fromPause,current,category)
+   cancel();panel.classList.remove('mapping');Rink.design.guide(fromPause,tab,category)
   };
   $('bindReset').onclick=()=>{
    if(!resetting){
     resetting=true;$('bindReset').textContent='Подтвердить сброс';
-    note('Сбросить все ситуации для '+(current==='pad'?'геймпада':'клавиатуры и мыши')+' в этой схеме?','warn');
+    note(current==='pc'&&!mouseEditor?'Вернуть клавиши по умолчанию? Кнопки мыши сохранятся.':
+     'Сбросить все ситуации для '+(current==='pad'?'геймпада':'клавиатуры и мыши')+' в этой схеме?','warn');
     expires=setTimeout(cancel,5000);return
    }
-   set(current,split(selected(current),current));save();cancel();paint();
+   const defaults=split(selected(current),current);
+   if(current==='pc'&&!mouseEditor){
+    for(const a in defaults){
+     defaults[a]=defaults[a].map(v=>isMouse(v)?null:v);
+     for(const v of map.pc[a].filter(isMouse))addMouse(defaults,a,v)
+    }
+   }
+   if(!set(current,defaults)){cancel();note('Назначения пересекаются. Выбери другую кнопку.','warn');return}
+   save();cancel();paint();
    note(writable?'Исходные кнопки восстановлены':'Исходные кнопки восстановлены до закрытия страницы',writable?'ok':'warn')
   };
   $('bindTest').onclick=()=>{
@@ -455,7 +494,7 @@ Rink.bind=(()=>{
   $('bindTabs').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
  }
  addEventListener('keydown',e=>{
-  if(view.screen!=='bindings')return;
+  if(view.screen!=='bindings'||$('mouseListen')?.open)return;
   if(e.code==='Escape'){
    e.preventDefault();e.stopImmediatePropagation();
    if(!e.repeat&&!cancel())close();return
@@ -470,17 +509,11 @@ Rink.bind=(()=>{
  addEventListener('pointerdown',e=>{
   if(!editing||e.target===$('emptyA')||e.target===$('bindCancel'))return;
   e.preventDefault();e.stopImmediatePropagation();
-  if(e.pointerType==='mouse'&&current==='pc'){
-   // Убираем перекрытие только после отпускания, чтобы щелчок не изменил соседний пункт.
-   const was=editing;
-   addEventListener('pointerup',up=>{
-    if(editing===was){up.preventDefault();setTimeout(()=>{if(editing===was)capture('pc','Mouse'+e.button)},0)}
-   },{once:true,capture:true})
-  }
+  if(e.pointerType==='mouse'&&current==='pc')$('bindPrompt').textContent='Нажми клавишу';
  },true);
  addEventListener('blur',()=>{if(view.screen==='bindings')cancel()});
  return {hint,label,lookupCode,assigned,selected,held,show,cancel,close,capture,capturePad,idle,detect,select,swapMobile,setMobileAssist,
-  mouseButton,driverKey,mouseRows,assignMouse,resetMouse,order,titles,legend,
+  mouseButton,driverKey,assignMouse,resetMouse,order,titles,legend,resetTouch,setDesktop,get desktop(){return desktop},
   get mouseSpeed(){return mouseSpeed},setMouseSpeed(value){mouseSpeed=sensitivity(value);save();return writable},
   get mouseLock(){return mouseLock},setMouseLock(on){mouseLock=!!on;save();return writable},
   get mobileAssist(){return mobileAssist},

@@ -45,8 +45,7 @@
 #rpCount{font-size:10px;font-weight:700;color:var(--rp-mint);font-variant-numeric:tabular-nums}
 #rpPrev,#rpNext{font:600 26px/1 Arial,sans-serif;color:var(--rp-mint);width:44px}
 #replay #rpSpeed{width:72px;color:var(--rp-mint);font-size:14px;font-weight:800}
-#rpKeys{text-align:center;color:#b1c9df;font:600 11px/1.2 'Segoe UI',system-ui,sans-serif;margin:8px 0 1px}
-#rpKeys:empty{display:none}
+
 @media(hover:hover){#replay button:hover{background:#2b587c}#replay #rpExit:hover{background:#163d60}}
 @media(max-width:540px){
  #replay{padding-inline: max(7px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-right));font-size:12px}
@@ -67,7 +66,7 @@
 @media(max-height:500px){
  #replay{padding-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))}
  .rpBottom{width:min(100%,460px);padding:5px 9px 4px;border-radius:13px}
- .rpTrack{height:23px}#rpKeys{display:none}
+ .rpTrack{height:23px}
  #rpCredit,#rpMoment{font-size:11px}
  .rpBug{height:36px;font-size:12px}
  #replay #rpExit{min-height:38px;font-size:12px}
@@ -110,7 +109,6 @@
 #replay.padReplay #rpSpeed{width:97px}
 #replay.padReplay #rpPrev,#replay.padReplay #rpNext{font:800 13px/1 'Segoe UI',system-ui,sans-serif}
 #replay.padReplay .rpKey{display:inline-grid;place-items:center;min-width:22px;height:22px;border:1.6px solid currentColor;border-radius:50%;font:800 14px/1 'Segoe UI',system-ui,sans-serif}
-#replay.padReplay #rpKeys{font-size:12px;font-weight:650;word-spacing:1px;color:#d0e1ee}
 #replay.padReplay #rpExit b{display:none}
 #replay.padReplay #rpFirstKey{color:#ffda83}
 #replay.padReplay #rpRateKey{color:#a1d3ff}
@@ -119,7 +117,6 @@
  #replay.padReplay #rpSpeed{width:49px}
  #replay.padReplay .rpControls svg{height:16px}
  #replay.padReplay .rpKey{font-size:12px;min-width:17px;height:17px}
- #replay.padReplay #rpKeys{font-size:10px;word-spacing:0}
  #replay.padReplay #rpPrev,#replay.padReplay #rpNext{font-size:11px;width:26px}
 }
 @media(max-height:500px) and (min-width:541px){

@@ -193,8 +193,8 @@ Rink.broadcast=(()=>{
     f.cy=Math.min(f.cy,bottom-edge-12);
     f.cy=Math.max(f.H*.31,f.cy)
    }
-   skipB.textContent=(v.touch?'':v.device==='pad'?Rink.bind.label(0,'pad')+'  ·  ':'Пробел  ·  ')+(a.preview?'Назад':a.fest?'К итогам':'Пропустить');
-   if(a.fest)$('airAward').textContent=(v.touch?'':v.device==='pad'?Rink.bind.label(3,'pad')+'  ·  ':'N  ·  ')+'К награждению'
+   skipB.textContent=(a.preview?'Назад':a.fest?'К итогам':'Пропустить');
+   if(a.fest)$('airAward').textContent='К награждению'
   }else if(a.paused||a.elapsed<a.drawAt)return;
   a.drawAt=a.elapsed+1/(Rink.quality.economy?30:60)-.001;
   const time=a.elapsed,end=a.duration-time;

@@ -5,7 +5,6 @@ This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://scripts.sil.org/OFL
 
-
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------
@@ -1342,23 +1341,6 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
 #shade #panel .mouseD #lockD{min-height:38px;color:#dfefff;background:#0e2641}
 #shade #panel .mouseD #lockD[aria-pressed=true]{color:#87ffe1;background:#0a3b46;border-color:#50debc88}
 #shade #panel .mouseD p{font-size:13px;margin:5px 0 0}
-#shade #panel #mouseNote{min-height:18px;margin:13px 0 9px;color:#b8d5ed;font:14px/1.3 Arial,sans-serif}
-#shade #panel #mouseRows{display:grid;gap:10px}
-#shade #panel #mouseRows section{padding:3px 14px;background:#102d4a;border-radius:12px;border:1px solid #6fa7dd4d}
-#shade #panel #mouseRows h3{margin:10px 0 5px;color:#85e6d6;font:700 14px/1.25 Arial,sans-serif}
-/* 07.02d.2 · Одна строка на действие, назначение по фактическому нажатию. */
-#shade #panel #mouseRows .mouseAction{
- display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;
- min-height:48px;padding:5px 8px;border:0;border-radius:6px;box-shadow:none;background:transparent;
- color:#f1f8ff;font:700 15px/1.2 Arial,sans-serif;overflow-wrap:anywhere
-}
-#shade #panel #mouseRows .mouseAction+.mouseAction{border-top:1px solid #91c9ef26}
-#shade #panel #mouseRows .mouseAction:is(:hover,:focus-visible){background:#194163}
-#shade #panel .mouseAction kbd{
- min-width:105px;max-width:52%;box-sizing:border-box;padding:7px 10px;border:1px dashed #7ca7cd;
- color:#c7e4f9;font:700 14px/1.2 Arial,sans-serif;text-align:center;background:#0b223b;border-radius:7px
-}
-#shade #panel .mouseAction kbd.bound{border:1px solid #67e5cbaa;color:#9effe1;background:#0a3b46;box-shadow:0 2px #23776c}
 #shade #panel #mouseListen{
  margin:auto;box-sizing:border-box;width:min(458px,92vw);max-height:90dvh;padding:0;
  background:linear-gradient(130deg,#133554,#0b223b);color:white;text-align:center;
@@ -1446,9 +1428,6 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
 #shade #panel .bodyC #bindTips{color:#8df2dd}
 #shade #panel #commandsA kbd{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 #shade #panel[data-screen=help] #bindTabs{margin-bottom:14px}
-#keys .keyHint{display:inline-block;vertical-align:middle;line-height:1.75;overflow-wrap:anywhere;max-width:100%}
-#keys .keyHint:not(:last-child){margin-right:15px}
-#keys .keyHint kbd{font:inherit;font-weight:700;color:#87f4dd}
 @media(max-width:760px){
  #shade #panel.panel .bodyC #bindModes,
  #shade #panel.panel.mouseEditor[data-screen=guideA] .bodyC .tabsA[aria-label="Ситуация"]{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1457,4 +1436,36 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
 @media(max-width:500px){
  #shade #panel.panel .bodyC #bindTabs,
  #shade #panel.panel[data-screen=guideA] .bodyC .tabsA[aria-label="Устройство"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Назначения клавиатуры и мыши расположены в одной строке действия. */
+#shade #panel.panel .bodyC #bindTabs,
+#shade #panel.panel[data-screen=guideA] .bodyC .tabsA[aria-label="Устройство"]{
+ grid-template-columns:1fr 1.48fr 1fr 1fr
+}
+#shade #panel.panel .bodyC #bindRows .mouseAction{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:72px;
+ border:1px dashed #6892ae;color:#b5d4eb;background:#091f35;box-shadow:none
+}
+#shade #panel.panel .bodyC #bindRows .mouseAction.bound{
+ border:1px solid #67e5cbaa;color:#a3ffe3;background:#0a3b46;box-shadow:0 2px #23776c
+}
+#shade #panel.panel .bodyC #bindRows .mouseAction:hover{color:white;border-color:#94ffe6}
+#shade #panel #mouseTuning{border:1px solid #5b97b84f;border-radius:12px;background:#102e48;margin:10px 0}
+#shade #panel #mouseTuning summary{padding:12px 14px;cursor:pointer;color:#a4f5e1;font-weight:700}
+#shade #panel #mouseTuning .mouseD{margin:0;border:0}
+#shade #panel #mouseTuning #mouseReset{margin:0 12px 12px;max-width:calc(100% - 24px)}
+#shade #panel #mouseConfirm{padding:0 12px 12px}
+#shade #panel #mouseActions{margin:0}
+@media(max-width:620px){
+ #shade #panel.panel .bodyC #bindTabs,
+ #shade #panel.panel[data-screen=guideA] .bodyC .tabsA[aria-label="Устройство"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #shade #panel.panel .bodyC #bindRows .mouseAction{min-width:60px}
+}
+
+#shade #panel.panel .dockC :is(#bindReset,.touchReset){width:auto;max-width:60%;padding-inline:16px;overflow-wrap:anywhere}
+#shade #panel.panel .dockC .touchReset i{display:none}
+#shade #panel.panel .dockC #bindReset{flex:0 1 auto}
+@media(max-width:480px){
+ #shade #panel.panel .dockC :is(#bindReset,.touchReset){font-size:13px;padding-inline:8px;white-space:normal}
 }

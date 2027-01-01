@@ -101,13 +101,14 @@ Rink.design=(()=>{
   paint();focus(row.querySelector('button'))
  }
  const devices=['pc','mouse','pad','touch'];
- const deviceNames=['Клавиатура','Мышь','Геймпад','Телефон'];
+ const deviceNames=['Клавиатура','Клавиатура + мышь','Геймпад','Телефон'];
  function controlTabs(device){
   return '<div id="bindTabs" role="group" aria-label="Устройство">'+devices.map((d,i)=>
    '<button data-dev="'+d+'" aria-pressed="'+(d===device)+'">'+deviceNames[i]+'</button>').join('')+'</div>'
  }
  function wireControls(paused,category){
   for(const button of $('bindTabs').querySelectorAll('button'))button.onclick=()=>{
+   Rink.bind.setDesktop(button.dataset.dev);
    if(button.getAttribute('aria-pressed')!=='true')editControls(paused,button.dataset.dev,category())
   }
  }
@@ -115,30 +116,29 @@ Rink.design=(()=>{
   if(paused){ui.pauseGame();focus($('panel').querySelector('.pauseControls'));return}
   view.screen='home';$('shade').hidden=true;$('home').hidden=false;focus($('help'))
  }
- function editControls(paused,device=view.touch?'touch':view.device==='pad'?'pad':'pc',category=5){
+ function editControls(paused,device=view.touch?'touch':view.device==='pad'?'pad':Rink.bind.desktop,category=5){
   if(view.screen==='bindings')Rink.bind.cancel();
   $('panel').classList.remove('mapping');$('home').hidden=true;exit=null;
   if(device==='touch')return ui.mobileHelp(paused,category);
-  if(device==='mouse')return guide(paused,device,category);
   Rink.bind.show(paused,device,category)
  }
  function guide(paused,device=view.touch?'touch':view.device==='pad'?'pad':'pc',category=0){
   const startCategory=category;
-  if(device!=='mouse'&&category===5)category=3;
+  if(category===5)category=3;
   const editorTab=()=>startCategory===5&&category===3?5:category;
-  const bind=Rink.bind,mobile=device==='touch',mouse=device==='mouse',profile=mouse?'pc':device;
+  const bind=Rink.bind,mobile=device==='touch',profile=device==='mouse'?'pc':device;
   const info=(action,text)=>mobile?text:bind.legend(action,profile)||bind.hint(action,profile);
   const casual=mobile||bind.selected(profile)==='casual';
   const format=paused&&state.mode==='match'&&state.skaterCount===3?'В 3×3 вместо вратаря выйдет четвёртый полевой.':'Выбери звено, игрока или вратаря.';
   function topics(){
    const shot=info('shoot','Бросок'),contact=info('hit','Силовой'),drawKey=info('drawPass','Пас');
    const flank=Rink.profiles.side?['up','down']:['left','right'];
-   const lane=device==='pc'?flank.map(a=>bind.legend(a,profile)).filter(Boolean).join(' / '):'';
+   const lane=profile==='pc'?flank.map(a=>bind.legend(a,profile)).filter(Boolean).join(' / '):'';
    return [
    [['Пас',info('pass','Пас'),'Укажи партнёра или доверь выбор игре. На свободном льду пас пойдёт на ход.'],
     ['Бросок',shot,'Нажми коротко для броска низом или удерживай для верхового. Пока пас в пути, нажми для броска с ходу.'],
     ['Вынос',shot,'За своей синей нажми коротко и укажи борт. Для броска удерживай.'],
-    ['Финт',casual?(device==='pc'?'Движение':device==='pad'?'Левый стик':'Стик'):info('trick'),casual?'Едешь вправо → коротко смени курс влево и сразу вернись вправо. Финт работает и на рывке.':'Нажми с направлением. Удерживай для связки финтов.'],
+    ['Финт',casual?(profile==='pc'?'Движение':device==='pad'?'Левый стик':'Стик'):info('trick'),casual?'Едешь вправо → коротко смени курс влево и сразу вернись вправо. Финт работает и на рывке.':'Нажми с направлением. Удерживай для связки финтов.'],
     ...(!mobile&&info('slap')?[['Щелчок',info('slap'),'Сразу начинай сильный бросок.']]:[]),
     ...(!mobile&&info('cut')?[['Пас и выход',info('cut'),'Партнёр откроется для обратной передачи.']]:[])],
    [['Силовой',contact,'Сблизься с соперником. Коротко нажми и отпусти.'],
@@ -146,7 +146,7 @@ Rink.design=(()=>{
     ['Смена игрока',info('switch','Смена'),'Переключает управление на партнёра. Действует и при свободной шайбе.'],
     ...(!mobile?[['Тычок клюшкой',info('poke'),'Нажми и отпусти рядом с шайбой соперника.']]:[])],
    [['Пас назад',drawKey,'Нажми по сигналу «Сейчас!».'],
-    ['На фланг',device!=='pc'?drawKey:lane&&drawKey!=='Не назначено'?'('+lane+') + '+drawKey:'Не назначено','По сигналу одновременно укажи направление поперёк льда '+(Rink.profiles.side?'↑ или ↓.':'← или →.')],
+    ['На фланг',profile!=='pc'?drawKey:lane&&drawKey!=='Не назначено'?'('+lane+') + '+drawKey:'Не назначено','По сигналу одновременно укажи направление поперёк льда '+(Rink.profiles.side?'↑ или ↓.':'← или →.')],
     ['Борьба',info('drawTie','Борьба'),'По сигналу свяжи клюшку соперника. За свободную шайбу поборются крайние.']],
    [['Замены',info('bench','⇄ Замены'),(mobile?'У табло или в паузе. ':'Скамейка также доступна в паузе. ')+format],
     ['Движение',mobile?'Стик':bind.legend('move',profile)||'Не назначено','Под выбранным игроком видна дуга выносливости. Атака '+(Rink.profiles.side?'вправо →.':'вверх ↑.')],
@@ -160,16 +160,15 @@ Rink.design=(()=>{
     ...(!mobile?[['Тычок у ворот',info('netPoke'),'Выбей шайбу клюшкой при угрозе своим воротам.']]:[])]
   ]}
   view.screen='guideA';$('home').hidden=true;
-  exit=mouse?()=>closeControls(paused):()=>editControls(paused,device,editorTab());
-  const options=mouse?[]:[['Настроить кнопки',()=>editControls(paused,device,editorTab())]];
-  const aid=!mouse&&(mobile||casual)?'<button id="gestureC" aria-expanded="false">Помощь и жесты ⌄</button><div id="helpersC" hidden>'+
+  exit=()=>editControls(paused,device,editorTab());
+  const options=[['Настроить кнопки',()=>editControls(paused,device,editorTab())]];
+  const aid=mobile||casual?'<button id="gestureC" aria-expanded="false">Помощь и жесты ⌄</button><div id="helpersC" hidden>'+
    (mobile?'<button id="assistC"></button>':'')+'<button id="looseC"></button></div>':'';
-  const sections=mouse?bind.order:[0,1,2,3,4];
-  ui.panels(mouse?'Управление':'Подсказки',tabs('Устройство',deviceNames,devices.indexOf(device))+
+  const sections=[0,1,2,3,4];
+  ui.panels('Подсказки',tabs('Устройство',deviceNames,devices.indexOf(device))+
     '<div class="subA">'+(casual?'Казуал':bind.selected(profile)==='standard'?'Стандарт':'Моя схема')+'</div>'+
-    (mouse?Rink.mouseMenu.settings:'')+tabs('Ситуация',sections.map(i=>bind.titles[i]),sections.indexOf(category))+(mouse?Rink.mouseMenu.commands:'<div id="commandsA"></div>')+aid,
-   [...options.map(([txt,fn])=>[txt,()=>{exit=null;fn()},'hot']),['Назад',()=>back()]],mouse?'Настройка кнопок':'Лёд   /   Подсказки');
-  $('panel').classList.toggle('mouseEditor',mouse);
+    tabs('Ситуация',sections.map(i=>bind.titles[i]),sections.indexOf(category))+'<div id="commandsA"></div>'+aid,
+   [...options.map(([txt,fn])=>[txt,()=>{exit=null;fn()},'hot']),['Назад',()=>back()]],'Лёд   /   Подсказки');
   if(aid){
    const paint=()=>{
     if(mobile)$('assistC').textContent='Помощь в защите · '+(bind.mobileAssist?'Вкл':'Выкл');
@@ -185,16 +184,14 @@ Rink.design=(()=>{
    paint()
   }
   const rows=$('panel').querySelectorAll('.tabsA');
-  const mouseDraw=mouse&&Rink.mouseMenu.mount();
   const draw=i=>{
    category=i;
-   if(mouse)return mouseDraw(i);
    $('commandsA').innerHTML=topics()[i].map(([title,key,detail])=>{
     const missing=!key||key==='Не назначено';
     return `<div><b>${title}</b><kbd${missing?' class="missingKey"':''}>${key||'Не назначено'}</kbd><p>${missing?'Открой «Настроить кнопки» и выбери свободную кнопку.':detail}</p></div>`
    }).join('')
   };
-  wire(rows[0],i=>editControls(paused,devices[i],mouse?category:editorTab()));wire(rows[1],i=>draw(sections[i]));draw(category);
+  wire(rows[0],i=>{bind.setDesktop(devices[i]);editControls(paused,devices[i],editorTab())});wire(rows[1],i=>draw(sections[i]));draw(category);
   if(device==='pad')$('commandsA').refreshGlyphs=()=>draw(category);
   focus(rows[0].querySelector('[aria-pressed="true"]'))
  }

@@ -1,13 +1,13 @@
 'use strict';
 // Stable game strings are kept separate from displayed text. Columns: ru, en, ja.
 Rink.lexicon=[
-["Лёд — Аркадный хоккей · Бета · Rev 08.10","ICE — Arcade Hockey · Beta · Rev 08.10","ICE — アーケードホッケー · ベータ · Rev 08.10"],
+["Лёд — Аркадный хоккей · Бета · Rev 08.11","ICE — Arcade Hockey · Beta · Rev 08.11","ICE — アーケードホッケー · ベータ · Rev 08.11"],
 ["Лёд","ICE","ICE"],
 ["Аркадный хоккей 5 на 5 и 3 на 3. Выбери команды из 32 клубов, изучи составы и выходи на лёд.","Play 5-on-5 or 3-on-3. Pick from 32 clubs, check the rosters and hit the ice.","全32クラブから選んで5対5、3対3のホッケーを楽しもう。"],
 ["Хоккейная площадка","Hockey rink","リンク"],
 ["Прервать текущий тест","Stop test","テストを中止"],
 ["АРКАДНЫЙ ХОККЕЙ","ARCADE HOCKEY","アーケードホッケー"],
-["БЕТА / REV 08.10","BETA / REV 08.10","ベータ / REV 08.10"],
+["БЕТА / REV 08.11","BETA / REV 08.11","ベータ / REV 08.11"],
 ["Главное меню","Main menu","メインメニュー"],
 ["Игра","Play","プレイ"],
 ["Параметры","Settings","設定"],
@@ -777,7 +777,7 @@ Rink.lexicon=[
 ["Частота отрисовки в кадрах/с. В A и B — вызовы браузера в секунду. Сохрани файл до закрытия страницы.","Frames per second. A and B count browser callbacks. Save before closing.","毎秒のフレーム数。AとBはブラウザ呼び出し回数。閉じる前に保存。"],
 ["Диагностика 60 FPS","60 FPS test","60 FPS診断"],
 ["Серия готова","Tests complete","テスト完了"],
-["Лёд · 08.10 · Honor 10 · Экономный ·","ICE · 08.10 · Honor 10 · Low ·","ICE · 08.10 · Honor 10 · 低 ·"],
+["Лёд · 08.11 · Honor 10 · Экономный ·","ICE · 08.11 · Honor 10 · Low ·","ICE · 08.11 · Honor 10 · 低 ·"],
 ["из","of","/"],
 ["Тест прерван.","Test interrupted.","テスト中断。"],
 ["Прогрев ·","Warm-up ·","準備 ·"],
@@ -1413,7 +1413,7 @@ Rink.lexicon=[
 ["JSON содержит все разделы. Файл сохраняется на устройстве без отправки данных.","All sections are saved as JSON on your device. Nothing is sent.","全項目を端末にJSON保存。送信はありません。"],
 ["Разбор матча","Game analysis","試合分析"],
 ["Скачать отчёт (.json)","Download report (.json)","レポート保存 (.json)"],
-["Лёд / Аналитика / 08.10","ICE / Analysis / 08.10","ICE / 分析 / 08.10"],
+["Лёд / Аналитика / 08.11","ICE / Analysis / 08.11","ICE / 分析 / 08.11"],
 ["Крайний","Winger","ウイング"],
 ["КР","W","W"],
 ["Ц","C","C"],
@@ -1813,7 +1813,7 @@ Rink.lexicon=[
 ["Тянется к свитеру","Reaching for jersey","ユニフォームに手を伸ばした"],
 ["После двух грубых приёмов","After two rough hits","ラフプレー2回の後"],
 ["Чистая борьба · следи за №97","Clean play · watch #97","フェアプレー・97番に注目"],
-["ЗАМЕР / REV 08.10","SESSION / REV 08.10","計測 / REV 08.10"],
+["ЗАМЕР / REV 08.11","SESSION / REV 08.11","計測 / REV 08.11"],
 ["За всю игру ·","Entire game ·","試合全体・"],
 ["кадр/с","fps","fps"],
 ["Паузы, повторы и шоу исключены из среднего. Сохрани отчёт до перезагрузки страницы.","Pauses, replays and shows are excluded. Save the report before reloading.","一時停止、リプレイ、ショーは平均から除外。再読み込み前に保存。"],
@@ -2242,5 +2242,11 @@ Rink.lexicon=[
 ["Играй как обычно. Средний FPS считается только во время активной игры.","Play as usual. Average FPS only counts live play.","いつも通りにプレイしてください。平均FPSはプレイ中のみ計測します。"],
 ["Паузы и повторы исключены. Для проверки после прогрева набери 15 минут игры в одной вкладке.","Pauses and replays are excluded. Play for 15 minutes in one tab to check performance after warm-up.","一時停止とリプレイは除外されます。端末が温まった後の性能を確認するには、同じタブで15分間プレイしてください。"],
 ["Автопрогон","Hands-free test","自動プレイテスト"],
-["Игра сама управляет хоккеистом. Оставь вкладку открытой до финальной сирены.","The game controls the skater. Keep this tab open until the final horn.","選手は自動で動きます。試合終了のブザーまでこのタブを開いたままにしてください。"]
+["Игра сама управляет хоккеистом. Оставь вкладку открытой до финальной сирены.","The game controls the skater. Keep this tab open until the final horn.","選手は自動で動きます。試合終了のブザーまでこのタブを開いたままにしてください。"],
+["Клавиатура + мышь","Keyboard + mouse","キーボード＋マウス"],
+["По умолчанию","Restore defaults","初期設定に戻す"],
+["Нажми клавишу","Press a key","キーを押す"],
+["Выбери назначение и нажми клавишу.","Choose a slot and press a key.","変更する項目を選んでキーを押してください。"],
+["Клавиши слева, кнопка мыши справа. Нажми «+», чтобы добавить кнопку мыши.","Keys on the left, mouse button on the right. Select + to add a mouse button.","左がキー、右がマウスボタンです。＋でマウスボタンを追加します。"],
+["Вернуть клавиши по умолчанию? Кнопки мыши сохранятся.","Restore the default keys? Mouse buttons will stay unchanged.","キーを初期設定に戻しますか？マウスボタンの設定は保持されます。"]
 ];

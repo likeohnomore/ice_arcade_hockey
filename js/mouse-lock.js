@@ -5,7 +5,7 @@ Rink.mouseLock=(()=>{
  const marker=$('aimD'),hint=$('mouseHintD');
  const supported=typeof can.requestPointerLock==='function'&&typeof document.exitPointerLock==='function';
  let locked=false,pending=false,cancelled=false,leaving=false,declined=false,escapeUntil=0;
- let x=0,y=0,shown=false,timer;
+ let x=0,y=0,timer;
  const owns=()=>document.pointerLockElement===can;
  const playable=()=>bind.mouseLock&&v.screen==='play'&&!v.touch&&v.device==='keyboard'&&
    !v.demonstrating&&!s.dekeDrill?.demo&&!document.hidden&&!Rink.main.deviceTest&&
@@ -47,7 +47,6 @@ Rink.mouseLock=(()=>{
    pending=false;
    if(!accept){release();return}
    locked=true;marker.hidden=false;
-   if(!shown){notice('Мышь в игре · Esc — пауза и выход из захвата');shown=true}
    return
   }
   const escaped=locked&&!leaving;

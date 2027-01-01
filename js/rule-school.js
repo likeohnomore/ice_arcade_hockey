@@ -131,7 +131,7 @@ Rink.ruleSchool=(()=>{
  }
  function hud(q){
   $('clock').dataset.period='';ui.write($('clock'),q.id==='contact'?(q.part+1)+' / 3':'УРОК');
-  for(const id of ['scoreR','red','scoreB','blue','banner','keys'])$(id).hidden=true;
+  for(const id of ['scoreR','red','scoreB','blue','banner'])$(id).hidden=true;
   const status=$('status');status.hidden=false;
   ui.write(status,q.press?'Прессинг · продолжай удерживать':command(q.id,q.part,q.out));
   const p=Rink.camera.project(s.p);

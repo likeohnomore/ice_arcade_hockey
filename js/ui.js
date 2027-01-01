@@ -451,29 +451,9 @@ function shoulderHUD(d){
  $('status').hidden=false;
  write($('status'),info+(d.finished?' · '+(view.touch?'↻':hint('repeat'))+(d.index===2?' сначала':' дальше'):''))
 }
-let lastHints='';
-function writeKeys(items){
- const root=$('keys'),text=items.filter(item=>item&&!item.includes('Не назначено')).join('     ');
- if(!text){root.hidden=true;return}
- if(!root.replaceChildren||!document.createDocumentFragment){write(root,text);return}
- if(lastHints===text&&root.firstElementChild?.className==='keyHint')return;
- lastHints=text;
- const fragment=document.createDocumentFragment();
- for(const item of text.split('     ')){
-  const row=document.createElement('span');
-  row.className='keyHint';
-  const split=item.indexOf(' · ');
-  if(split>0){
-   const key=document.createElement('kbd');
-   key.textContent=item.slice(0,split);row.append(key,document.createTextNode(item.slice(split)))
-  }else row.textContent=item;
-  fragment.append(row)
- }
- root.replaceChildren(fragment)
-}
 function write(el,s){
  // Для снятой команды нельзя предлагать нажать «Не назначено».
- if(typeof s==='string'&&(el.id==='keys'||el.id==='status')&&s.includes('Не назначено')){
+ if(typeof s==='string'&&el.id==='status'&&s.includes('Не назначено')){
   s=s.split('     ').filter(part=>!part.includes('Не назначено')).join('     ');
   if(!s){el.hidden=true;return}
  }
@@ -481,7 +461,7 @@ function write(el,s){
 }
 function heightHUD(q){
  const stopped=!q.started||q.done;
- const pass=hint('pass'),shoot=hint('shoot'),again=view.touch?'↻':hint('repeat');
+ const again=view.touch?'↻':hint('repeat');
  const height=Math.round(state.p.z*30.48/Rink.geo.FT);
  $('hud').classList.add('practiceHit');$('pad').classList.remove('waiting');
  $('pad').classList.add('airLesson');$('pad').classList.remove('swapped');
@@ -495,8 +475,7 @@ function heightHUD(q){
  $('main').classList.remove('charge','armed');$('pass').classList.remove('bank','holding','pursuit','checkChoice','armed');
  $('pass').dataset.label='';$('main').dataset.mode='height';$('main').dataset.label='';
  write($('pass'),q.low.toUpperCase());write($('main'),q.high.toUpperCase());
- $('keys').hidden=view.touch||view.w<460;
- write($('keys'),pass+' · '+q.low+'     '+shoot+' · '+q.high+'     '+again+' · следующий эпизод     '+hint('pause')+' · пауза')
+
 }
 function staminaHUD(){
  const m=state.user,bar=$('energy');
@@ -510,7 +489,7 @@ function showHUD(){
  hideB($('pause'),!!Rink.post.focus);
  const skip=$('skipStop');
  hideB(skip,!Rink.post.canSkip());
- if(!skip.hidden)write(skip,(view.touch?'':(view.device==='pad'?Rink.bind.label(0,'pad'):'Пробел')+'  ·  ')+(Rink.post.focus?'К итогам':Rink.tape.pending?'К повтору':'Пропустить'));
+ if(!skip.hidden)write(skip,(Rink.post.focus?'К итогам':Rink.tape.pending?'К повтору':'Пропустить'));
  staminaHUD();Rink.interface.hud();
  hideB($('benchB'),!view.touch||view.demonstrating||!!state.benchPractice||state.mode!=='match'||!Rink.bench.open());
  if(!state.rules||state.penaltyShot||!['ready','live'].includes(state.phase)){
@@ -557,7 +536,7 @@ function showHUD(){
   statusB.hidden=false;write(statusB,hints[state.bank.stage])
  }
  if(state.checkDrill)shoulderHUD(state.checkDrill);
- if(state.waiting){
+ if(drill&&state.waiting){
   statusB.hidden=false;
   write(statusB,(hasResult?state.resultText+' · ':'')+(view.touch||Rink.bind.casual?'Начни движение или отдай пас':hint('cut')+'  ·  Пас и выход. Дождись рывка и верни шайбу'))
  }
@@ -567,20 +546,13 @@ function showHUD(){
  if(drill&&state.p.rebound>0&&state.p.attackSide===0&&state.phase==='live'){
   statusB.hidden=false;write(statusB,view.touch?'Добей шайбу до подъёма вратаря!':hint('finish')+'  ·  Добей шайбу до подъёма вратаря!')
  }
- if(state.run?.manual&&state.p.holder===state.user&&state.phase==='live'){
+ if(drill&&state.run?.manual&&state.p.holder===state.user&&state.phase==='live'){
   statusB.hidden=false;write(statusB,hint('pass')+'  ·  Вернуть № '+state.run.runner.number)
  }
  if((keys.returnPass||keys.queue>0)&&state.p.target===state.user){
   statusB.hidden=false;write(statusB,keys.returnPass?'Пас в одно касание':'Бросок в одно касание')
  }
- if(state.mode==='match'&&touchMode==='bank'){
-  statusB.hidden=false;write(statusB,(view.touch?'«Проброс»':hint('pass'))+'  ·  Себе через борт')
- }
  if(state.boardDrill)boardHUD(state.boardDrill);
- if(state.mode==='match'&&state.pin&&!state.aiOnly&&(state.user===state.pin.h||state.user===state.pin.d)){
-  statusB.hidden=false;
-  write(statusB,state.user===state.pin.h?'Прижим · вдоль борта или пас':'Прижим · отойди для выхода')
- }
  let title='',note='';
  if(state.noticeT>0&&state.phase!=='ready'){title=state.notice.title;note=state.notice.note}
  $('banner').classList.toggle('faceoff',state.phase==='ready');
@@ -619,7 +591,7 @@ function showHUD(){
  if($('main').dataset.mode!==touchMode||$('main').dataset.label!==shotLabel||$('main').dataset.high!==String(high)){
   $('main').dataset.high=String(high);
   $('main').dataset.mode=touchMode;$('main').dataset.label=shotLabel;
-  $('main').innerHTML=shotLabel+(high?'<small>↑ верхом</small>':quick?'<small>держи · бросок</small>':mine&&touchMode!=='relief'?'<small>держи · выше</small>':'')
+  $('main').innerHTML=shotLabel+(high?'<small>↑ верхом</small>':state.mode==='match'?'':quick?'<small>держи · бросок</small>':mine&&touchMode!=='relief'?'<small>держи · выше</small>':'')
  }
  $('main').classList.toggle('charge',keys.held&&mine);
  if(keys.held&&mine)$('main').style.setProperty('--power',actions.shotPower()*360+'deg');
@@ -627,7 +599,6 @@ function showHUD(){
  hideB($('pass'),done||state.creaseDrill?.index===2||state.pin?.d===state.user||!!state.checkDrill?.kind||state.mode==='duel'||!!state.bank&&touchMode!=='bank'&&touchMode!=='bankAim');
  hideB($('main'),done||!!state.creaseDrill&&state.creaseDrill.index!==2||!!state.checkDrill||!!state.bank&&touchMode!=='attack');
  $('pass').classList.toggle('bank',touchMode==='bank'||touchMode==='quickBank');
- hideB($('keys'),view.touch||view.w<620||view.demonstrating);
  if(state.p.frozen){statusB.hidden=false;write(statusB,state.mode==='match'?state.eventText:'Вратарь поймал шайбу')}
  if(state.creaseDrill)creaseHUD(state.creaseDrill);
  if(view.demonstrating){
@@ -636,7 +607,7 @@ function showHUD(){
   const n=view.demoFrame;
   write(statusB,n<104?'1 / 3  ·  Идём по флангу, тянем защитника за собой':n<123?'2 / 3  ·  Пас на свободный фланг':n<174?'3 / 3  ·  Бросаем до приёма шайбы':state.score[0]?'Гол в одно касание!':'Бросок с ходу');
  }
- if(lesson){Rink.lessons.hud(lesson);if(!lesson.guided)$('keys').hidden=true}
+ if(lesson)Rink.lessons.hud(lesson);
  // При смене управления ненадолго подписываем игрока. Сигналы правил важнее.
  const current=state.penaltyShot?.t?state.penaltyShot.g:state.user;
  if(view.named!==current||state.phase==='ready'){view.named=current;view.nameUntil=state.age+1.15}
@@ -652,73 +623,9 @@ function showHUD(){
   const covered=sy*view.h/H<112&&Math.abs(sx-W/2)*view.h/H<192;
   outputB.classList.toggle('below',covered)
  }else $('status').classList.toggle('below',false);
- // На телефоне строка клавиш скрыта. Не собираем массив подсказок в каждом кадре.
- if(!$('keys').hidden&&!(state.draw&&state.phase==='ready')){
-  const key=Rink.bind.legend;
-  const move=key('move'),pause=key('pause')||'Не назначено',repeat=key('repeat')||'Не назначено';
-  const fast=key('run'),brake=key('brake'),pass=key('pass'),cut=key('cut'),trick=key('trick');
-  const combo=['trio','pair','match','boards'].includes(state.mode);
-  const field=state.mode==='free';
-  const shoot=key('shoot');
-  const casual=Rink.bind.casual,slap=key('slap'),hit=key('hit')||'Не назначено';
-  const context=Rink.controls.context(touchMode);
-  const checkText=state.mode==='match'?'силовой / держи для прессинга':'силовой';
-  const sprint=pad&&casual?(!fast?'Край стика':fast+' / край стика'):fast;
-  const legend=[move&&move+' · движение',sprint&&sprint+' · рывок',brake&&brake+' · стоп'];
-  const command=(name,title)=>{
-   const assigned=key(name);
-   if(assigned)legend.push(assigned+' · '+title)
-  };
-  if(!field){
-   if(context==='attack'){
-    if(!state.penaltyShot&&(combo||state.mode==='solo'))command('pass',state.mode==='solo'||['bank','quickBank','bankAim'].includes(touchMode)?'проброс':loft?'подкидка':incoming?'в касание':'пас');
-    if(!state.bank||touchMode==='attack')command('shoot',high?'верхом':quick?'вынос / держи для броска':touchMode==='relief'?'вынос':incoming?'с ходу':'бросок');
-    if(mine&&(!state.bank||touchMode==='attack')){
-     if(casual&&move)legend.push('Смени направление и вернись · финт');else if(!casual&&trick&&move)legend.push(trick+' + направление · финт');
-     if(aiming&&pass&&shoot&&!state.penaltyShot)legend.push(hint('shoot')+' + '+hint('pass')+' · точный вынос');
-     else if(slap)command('slap','щелчок');
-     if(cut&&combo&&!state.penaltyShot)command('cut','Пас и выход')
-    }
-   }else if(context==='defense'){
-    command('switch','смена');command('hit',checkText);
-    command('poke','тычок')
-   }else if(context==='net'){
-    command('cover',touchMode==='block'?'блок':'вынос');command('netSwitch','смена');
-    command('netPoke','тычок')
-   }else if(context==='rebound'){
-    command('finish','добить');command('followSwitch','смена')
-   }
-  }
-  if(drill)legend.push(repeat+' · повтор');
-  legend.push(pause+' · пауза');
-  if(state.creaseDrill){
-   const q=state.creaseDrill;
-   const action=(q.index===2?hint('finish'):hint('cover'))+' · '+q.title.toLowerCase();
-   write($('keys'),[action,repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
-  }else if(state.boardDrill){
-   const action=state.boardDrill.defending?hit+' · силовой':(pass||'Не назначено')+' · пас';
-   write($('keys'),[move,action,repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
-  }else if(state.checkDrill){
-   const shoulder=hit;
-   write($('keys'),[move,shoulder+' · силовой',repeat+' · следующий эпизод',pause+' · пауза'].join('     '))
-  }else if(contest&&state.phase==='live'){
-   const message=pressing?(contest.blocked?'Прессинг · путь перекрыт':state.user.poke?'Прессинг · клюшка':'Прессинг · отпусти для выхода'):'Отпусти для силового · держи для прессинга';
-   write($('keys'),contest.label+'   ·   '+message)
-  }else if(view.padFeedback&&state.phase==='live'&&state.age<view.padFeedback.until&&state.user===view.padFeedback.user){
-   const {request,label,message}=view.padFeedback;
-   let text=message;
-   if(request){
-    if(keys.defense!==request)text=request.launched?'Рывок плечом':'Сближение отменено';
-    else if(request.obstacle)text='Путь перекрыт';
-    else if(!state.user.cool)text='Сближение'
-   }
-   if(text.startsWith('Восстановление')&&!state.user.cool)text='Силовой готов';
-   write($('keys'),label+'   ·   '+text)
-  }else writeKeys(legend);
- }
  if(state.draw)Rink.drawPanel.hud(state.draw,statusB);
  if(state.rules)Rink.rulePanel.hud(statusB);
- if(Rink.post.active){hideB($('pad'),true);hideB($('keys'),true);statusB.hidden=true}
+ if(Rink.post.active){hideB($('pad'),true);statusB.hidden=true}
  if(statusB===slotB){hideB(outputB,statusB.hidden);if(!statusB.hidden)write(outputB,statusB.textContent)}
  if(task)Rink.ruleSchool.hud(task);
  if(state.dekeDrill)Rink.dekeSchool.hud(state.dekeDrill);
@@ -822,7 +729,20 @@ function mobileHelp(fromPause=false,category=0){
   '</div><div id="swapStatus" role="status"></div>';
  panels('Кнопки телефона',Rink.design.controlTabs('touch')+swaps+defense+'<details><summary>Подсказки для телефона</summary>'+gestures+phone+'</details>',[
   ['Подсказки',()=>Rink.design.guide(fromPause,'touch',category),'touchTips'],
+  ['По умолчанию',resetTouch,'touchReset'],
   ['Назад',()=>Rink.design.closeControls(fromPause),'backA']]);
+ let confirming=false;
+ function resetTouch(){
+  const button=$('panel').querySelector('.touchReset');
+  if(!confirming){
+   confirming=true;button.querySelector('span').textContent='Подтвердить сброс';
+   setTimeout(()=>{if(button.isConnected){confirming=false;button.querySelector('span').textContent='По умолчанию'}},5000);
+   return
+  }
+  const ok=Rink.bind.resetTouch();
+  mobileHelp(fromPause,category);
+  write($('swapStatus'),ok?'Исходные кнопки восстановлены':'Исходные кнопки восстановлены до закрытия страницы')
+ }
  Rink.design.wireControls(fromPause,()=>category);
  $('bindTabs').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
  $('mobileSwap').querySelectorAll('button').forEach((el,i)=>{

@@ -1,4 +1,4 @@
-// Rev 08.10. Независимый наблюдатель обычной игры, без подмены ввода и настроек.
+// Rev 08.11. Независимый наблюдатель обычной игры, без подмены ввода и настроек.
 'use strict';
 (()=>{
  const loc=globalThis.location,explicit=loc?.hash==='#session';
@@ -130,7 +130,7 @@
  }
  function snapshot(){
   if(!live)return null;
-  return {revision:'08.10',schema:2,test:'real-match',inputMode:Rink.main.autoPlay?'scripted':'player',started,exported:new Date().toISOString(),installed,
+  return {revision:'08.11',schema:2,test:'real-match',inputMode:Rink.main.autoPlay?'scripted':'player',started,exported:new Date().toISOString(),installed,
    screen:[screen.width,screen.height],matches:matchNumber,initialMemory,memory:memory(),marks,afterLastMark:report(interval),
    phases:results(phases),overlappingLiveSituations:results(situations),profilesTruncated:limited,
    liveByProfile:groups.filter(g=>g.counts.raf.n).map(g=>({id:g.id,info:g.info,...report(g.counts)})),

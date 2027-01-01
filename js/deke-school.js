@@ -130,7 +130,7 @@ Rink.dekeSchool=(()=>{
  function hud(q){
   const {id,side,run}=q;
   $('clock').dataset.period='';ui.write($('clock'),run?(run.attempts.length+1)+' / 10':q.demo?'ПОКАЗ':'0'+(q.index+1)+' / 6');
-  for(const id of ['scoreR','red','scoreB','blue','banner','keys'])$(id).hidden=true;
+  for(const id of ['scoreR','red','scoreB','blue','banner'])$(id).hidden=true;
   const status=$('status');status.hidden=false;
   const shooting=v.touch?'Бросок':bind.hint('shoot');
   if(q.demo)$('pad').hidden=true;

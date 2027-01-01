@@ -55,6 +55,7 @@ function press(code,mouse=false,stamp){
  const common=lookupCode('pc',code,'common');
  const action=common||(view.screen==='play'&&!view.demonstrating?lookupCode('pc',code,context()):null);
  if(!action&&code!=='Escape')return;
+ if(action&&view.screen==='play'&&(mouse||Rink.bind.driverKey(action,code)))Rink.bind.setDesktop('mouse',false);
  if(code==='Escape'||action==='pause'){
   if(view.screen==='play')ui.pauseGame();
   else if(view.screen==='pause')ui.resumeGame();
