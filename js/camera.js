@@ -339,6 +339,12 @@ function replayFrame(lens,roster){
  try{drawScene(lens,roster)}finally{view.optics=previous;scene.frame(previous)}
 }
 function drawScene(f,roster=state){
+ const session=Rink.main.session;
+ const begin=session?.active?performance.now():null;
+ drawWorld(f,roster);
+ if(begin!==null)session.draw(performance.now()-begin)
+}
+function drawWorld(f,roster){
  const stage=Rink.stadium?.open(f);
  if(!stage)return drawLayers(f,roster,null);
  try{
@@ -349,7 +355,6 @@ function drawScene(f,roster=state){
  }
 }
 function drawLayers(f,roster,stage){
- Rink.main.session?.draw();
  c.setTransform(can.width/f.W,0,0,can.height/f.H,0,0);
  if(stage)c.clearRect(0,0,f.W,f.H);
  // Сначала отправляем модели. Пока GPU занят, готовим лёд и борта без чтения атласа.

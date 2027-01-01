@@ -1415,3 +1415,10 @@ body.gamepad #shade #panel.panel .dockC{position:relative}
  #shade #panel[data-screen="install"] .list{grid-template-columns:repeat(2,minmax(0,1fr))}
  #shade #panel[data-screen="install"] .list button{font-size:14px}
 }
+#home.revA #matchTest.testing,#home.revA #matchTest.testing span{color:var(--mint)}
+#shade #panel .matchSample{font-variant-numeric:tabular-nums;line-height:1.55;text-align:left}
+#shade #panel .matchSample b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-size:15px}
+#shade #panel .testExport{color:#7ef1da;border-color:#427f8a}
+#shade #panel[data-screen=autotest] .note p{margin:0 0 8px;line-height:1.4}
+#shade #panel.groupedA[data-screen=pause] .bodyC .list .btn.pauseTest .hint{display:block;color:#a6e7dc;font-size:12px}
+#shade #panel[data-screen=autotest] .testRun .hint{display:block}

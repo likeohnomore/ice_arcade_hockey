@@ -1,6 +1,6 @@
 // Publish only to a new version directory, never overwrite play or historical builds.
 const fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'..'),parent=path.resolve(process.argv[2]||'../Pages_08.08');
+const root=path.resolve(__dirname,'..'),parent=path.resolve(process.argv[2]||'../Pages_08.09');
 const worker=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 const pack=require('./cache.cjs')(root,worker);
 if(pack.worker!==worker)throw Error('Run node tools/cache.cjs first');

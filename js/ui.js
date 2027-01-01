@@ -49,7 +49,7 @@ function refreshMenu(r=Rink.rulePanel?.selected){
  $('camName').textContent=Rink.profiles.side?'С трибуны':'За воротами';
  $('qualityName').textContent=Rink.quality.names[Rink.quality.choice];
  $('airName').textContent=Rink.broadcast?airName():'';
- $('pace').hidden=!(Rink.main.session||Rink.main.perf||Rink.main.deviceTest)
+ $('pace').hidden=!(Rink.main.session?.legacy||Rink.main.perf||Rink.main.deviceTest)
 }
 function setPace(id,save=true){
  if(!Object.hasOwn(paces,id))id='regular';
@@ -158,7 +158,7 @@ function extraGraphics(){
   ...(!Rink.main.deviceTest&&!Rink.main.perf&&Rink.renderer.enabled&&Rink.renderer.id==='webgl2'&&!Rink.renderer.rigError?[
    ['3D · '+(Rink.renderer.preferRig?'GPU':'JS'),()=>{Rink.renderer.setRig(!Rink.renderer.preferRig);extraGraphics();$('panel').querySelector('.rigMode')?.focus()},'rigMode','GPU ↔ JS']
   ]:[]),
-  ...(Rink.main.session||Rink.main.perf?[['Модели · '+Rink.renderer.label,()=>{Rink.renderer.toggle();extraGraphics()},'modelMode','Временное переключение отрисовки для диагностики.']]:[]),
+  ...(Rink.main.session?.legacy||Rink.main.perf?[['Модели · '+Rink.renderer.label,()=>{Rink.renderer.toggle();extraGraphics()},'modelMode','Временное переключение отрисовки для диагностики.']]:[]),
   ['Назад',closeGraphics,'muted']
  ],'Лёд  /  Графика');
  $('panel').querySelector?.('button')?.focus?.()
@@ -370,7 +370,7 @@ addEventListener('keydown',e=>{
   return
  }
  if(e.target?.tagName==='INPUT')return;
- if(['home','confirmExit','confirmNew','language','resumeChoice','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
+ if(['home','confirmExit','confirmNew','language','autotest','resumeChoice','drills','pause','end','review','catalog','guideA','bindings','help','bench','roster','cup','injury','strategy','specialPlan','pace','difficulty','rules','graphics','benchDrills','ruleSchool','penaltyMenu','example','install','transfer'].includes(view.screen)){
   const root=$(view.screen==='home'?'home':'panel');
   if(view.screen==='home'&&!$('playA').hidden&&e.code==='Enter'&&document.activeElement===document.body&&!e.repeat){
    e.preventDefault();Rink.interface.preferredStart().click();return
@@ -739,7 +739,8 @@ function lobby(){
  audio.quiet();view.demonstrating=false;
  clearInput();view.screen='home';$('home').hidden=false;$('pad').hidden=$('hud').hidden=$('shade').hidden=true;
  match.begin('match',true);
- state.uniform=Rink.kits.resolve(Rink.rosterPanel.selected());Rink.interface.resume();refreshMenu();lens.updateCam(1)
+ state.uniform=Rink.kits.resolve(Rink.rosterPanel.selected());Rink.interface.resume();refreshMenu();lens.updateCam(1);
+ if(Rink.main.autoPlay)Rink.main.matchTest.runs()
 }
 
 function practices(){
@@ -821,7 +822,7 @@ function mobileHelp(fromPause=false,category=0){
 
 function pauseGame(){
  Rink.mouseLock?.release();
- Rink.main.session?.interrupt();
+ Rink.main.session?.checkpoint('pause');
  if(Rink.broadcast?.active){Rink.broadcast.suspend();return}
  if(Rink.replay?.active){Rink.replay.resetPad();Rink.replay.pause(true);return}
  if(Rink.post.focus)return Rink.post.finish();
@@ -850,6 +851,7 @@ function pauseGame(){
  const scheme=shape?'<div class="gameFacts">'+(empty?'Расстановка':situations[Rink.penalties.short(0)?'kill':'power'])+' · '+special.titles[shape]+'</div>':'';
  panels(cup?Rink.cupPanel.matchTitle():'Пауза',(state.clubs&&state.rules?Rink.interface.pause():info)+scheme+(Rink.squad?.report()||'')+Rink.reactions.report()+(penalties?'<div class="ruleCard"><b>На скамейке штрафников</b>'+penalties+'</div>':''),[
   ['Продолжить',resumeGame,'hot resumeMatch'],
+  ...(Rink.main.matchTest?.pause()||[]),
   ...(cup?[Rink.cupPanel.exitOption()]:[]),
   ...Rink.review.options(pauseGame),
   ...(Rink.bench.open()&&!view.demonstrating?[['Замены · '+Rink.benchPanel.title(),Rink.benchPanel.open,'benchBtn',
@@ -897,9 +899,10 @@ hooks.finish=()=>{
   (state.clubs?Rink.reactions.report():'');
  const passes=state.stats.lead[0]+state.stats.stick[0];
  const smart=passes?'<p>Твои умные пасы · на ход '+state.stats.lead[0]+' · под крюк '+state.stats.stick[0]+'</p>':'';
+ Rink.main.session?.finish();
  if(state.rules?.stage==='cup'){Rink.cupPanel.finish(table+smart);return}
  const review=Rink.review.capture();
- const showResult=()=>{if(!review){view.screen='end';panels('Матч завершён',table+smart,[['Реванш',()=>startGame('match',false,state.skaterCount,null,{...state.rules,uniform:Rink.kits.snapshot(state.uniform),clubs:state.clubs?.map(c=>c.id)??null}),'hot'],['В главное меню',lobby]]);return}
+ const showResult=()=>{if(!review){view.screen='end';panels('Матч завершён',table+smart+(Rink.main.matchTest?.result()||''),[...(Rink.main.matchTest?.actions()||[]),['Реванш',()=>startGame('match',false,state.skaterCount,null,{...state.rules,uniform:Rink.kits.snapshot(state.uniform),clubs:state.clubs?.map(c=>c.id)??null}),'hot'],['В главное меню',lobby]]);return}
    Rink.design.result(review,table+smart,()=>startGame('match',false,state.skaterCount,null,{...state.rules,uniform:Rink.kits.snapshot(state.uniform),clubs:state.clubs?.map(c=>c.id)??null}),lobby)};
  const won=state.score[0]>state.score[1];
  Rink.post.final(()=>{showResult();Rink.audio.event(won?'win':'loss')})

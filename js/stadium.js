@@ -3,17 +3,16 @@
 // используют исходный Canvas 2D с собственными эффектами.
 'use strict';
 Rink.stadium=(()=>{
- const REV=8;
  const g=Rink,{state:s,view:v,scene,geo:{FT}}=g;
  const request=globalThis.location?.search||'';
  const chosen=request.match(/[?&]scene=(classic|arena|unified|effects)(?:&|$)/)?.[1];
  const levels=['classic','arena','unified','effects'];
- const max=Math.min(3,REV-4);
- let choice=chosen&&levels.indexOf(chosen)<=max?chosen:levels[max];
+ // Основная архитектура зафиксирована на 08.07. Остальные пути нужны для сравнения.
+ let choice=chosen||'effects';
  let stage=null,current=null,problem='',surface=null;
  const stats={frames:0,builds:0,atlasUploads:0};
  function set(name){
-  if(!levels.includes(name)||levels.indexOf(name)>max)return false;
+  if(!levels.includes(name))return false;
   choice=name;g.main.clearFrameStats?.();v.redraw=true;return true
  }
  function hide(){current=null;if(surface&&surface.style.display!=='none')surface.style.display='none'}

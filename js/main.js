@@ -132,6 +132,7 @@ function runFrame(now){
    // В одном кадре бывает несколько тактов. Для каждого берём момент
    // его окончания, чтобы не включить прессинг раньше порога.
    if(scene&&acc+1e-10<dt)motion.before(scale);
+   if(Rink.main.autoPlay&&view.screen==='play')Rink.main.matchTest.drive(now-acc*1000/scale);
    match.tick(dt/pace,dt/scale,now-acc*1000/scale);
    Rink.main.session?.step();
    if(scene)lens.stepInput(dt/scale);
