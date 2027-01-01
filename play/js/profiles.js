@@ -18,7 +18,7 @@ const PRESETS={
 };
 
 const seed=cam=>({...PRESETS[cam][1],mode:1});
-let side=false,profiles={end:seed('end'),side:seed('side')};
+let side=true,profiles={end:seed('end'),side:seed('side')};
 const markers=['always','loose','off'];
 const current=()=>profiles[side?'side':'end'];
 const key=()=>side?'side':'end';
@@ -31,7 +31,7 @@ function clean(p,k){
 try{
  const data=JSON.parse(Rink.storage.getItem(storage));
  if(data){
-  side=data.active==='side';
+  if(data.active==='side'||data.active==='end')side=data.active==='side';
   for(const cam of ['end','side']){
    const p=data[cam];profiles[cam]=clean(p,cam);
    if(p?.prev)profiles[cam].prev=clean(p.prev,cam);
@@ -39,7 +39,10 @@ try{
   }
  }
 }catch{}
+// A one-launch override for shared test links. No write until a manual edit.
+if(/[?&]camera=tv(?:&|$)/.test(globalThis.location?.search||''))side=true;
 function save(){
+ Rink.main.clearFrameStats?.();
  try{Rink.storage.setItem(storage,JSON.stringify({...profiles,active:key()}))}catch{}
  Rink.view.viewWide=current().mode===3;
  if(Rink.view.w)Rink.camera.updateCam(1);

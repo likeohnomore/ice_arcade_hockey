@@ -3,7 +3,7 @@
 (()=>{
  const {view,ui}=Rink,{$}=view,button=$('install');
  const channel=document.querySelector('meta[name="led-channel"]')?.content;
- if(!channel&&!document.querySelector('link[rel=manifest]'))return;
+ if(Rink.main.comparing||(!channel&&!document.querySelector('link[rel=manifest]')))return;
  if(window!==window.top||!isSecureContext||!/^https?:$/.test(location.protocol))return;
  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const display=matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)');

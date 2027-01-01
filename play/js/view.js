@@ -3,7 +3,8 @@
 Object.assign(Rink.view,{
  $:id=>document.getElementById(id),
  can:document.getElementById('rink'),
- c:document.getElementById('rink').getContext('2d',{alpha:false}),
+ // Прозрачный верхний слой для разметки управления и подсказок.
+ c:document.getElementById('rink').getContext('2d',{alpha:true}),
  w:0, h:0, dpr:1, touch:matchMedia('(pointer:coarse)').matches,
  reduce:matchMedia('(prefers-reduced-motion: reduce)').matches,
  screen:'home',muted:false,viewWide:false,camera:{x:0,y:Rink.M,z:1,cx:0,cy:0},

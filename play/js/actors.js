@@ -8,6 +8,7 @@ const angles=scene.iceCirclePts(0,0,1,30),markers=angles.map(()=>[0,0,0]);
 function ring(s,r,ink,w=3,fill=null){
  s=motion.at(s);
  const x=s.x/FT,y=s.y/FT;
+ if(Rink.stadium?.active)return Rink.stadium.active.ring(x,y,r,ink,w,fill,c.globalAlpha);
  for(let i=0;i<angles.length;i++){
   markers[i][0]=x+angles[i][0]*r;markers[i][1]=y+angles[i][1]*r
  }
@@ -100,9 +101,19 @@ function draw(s,collect=false){
   renderer.start(s);painter.draw(s,model,pt,zoom);renderer.end();return
  }
  renderer.stats.models++;
+ if(Rink.stadium?.active){
+  const sample=Rink.main.perf||Rink.main.compare?.probe;
+  const start=sample?.measuring?performance.now():0;
+  renderer.paintStage(s,pt,zoom,s.referee?s.opacity:1);
+  if(sample?.measuring){
+   const duration=performance.now()-start;
+   sample.composite+=duration;sample.models+=duration;sample.visible++
+  }
+  return
+ }
  c.save();if(f.iceShow)c.globalAlpha=s.arrival;else if(s.referee)c.globalAlpha=s.opacity;
  c.translate(pt.sx,pt.sy);c.scale(zoom,zoom);
- const probe=Rink.main.perf;
+ const probe=Rink.main.perf||Rink.main.compare?.probe;
  if(probe?.measuring){
   const start=performance.now();
   const gl=renderer.paint(s,c);
@@ -123,10 +134,7 @@ function badge(s,text,color){
 }
 function surface(){
  const p=state.p,disc=motion.at(p),f=view.optics;
- if(!Rink.quality.economy)for(const m of state.marks){
-  c.globalAlpha=clamp(m.life*(m.cut?.069:.035),0,1);
-  scene.strokeLine3D(m.x/FT,m.y/FT,0,(m.x-m.vx)/FT,(m.y-m.vy)/FT,0,'#264667',m.cut?2:1)
- }
+ if(!Rink.stadium?.active)scene.tracks(state.marks);
  c.globalAlpha=1;
  const r=state.rules;
  if(r&&r.helpLevel===2){
@@ -249,6 +257,7 @@ function surface(){
  if(state.penaltyShot?.t===0&&p.holder===state.user&&(keys.held||keys.goalX!==null))
   ring({x:actions.aimBias(state.user)*aimLimit,y:Rink.G},.45,'#bc2d19',3,'#ff613599');
  if(p.trail.length&&(p.z||p.shot||p.target||p.bounce||chip||p.thread)){
+  if(Rink.stadium?.active?.effects){Rink.stadium.active.trail(p,disc);return}
   let prev=p.trail[0];
   for(let i=1;i<=p.trail.length;i++){
    const a=p.trail[i]||disc;
@@ -260,7 +269,8 @@ function surface(){
 }
 function overlay(){
  const {W,H}=view.optics;
- if(!Rink.quality.economy){
+ if(Rink.stadium?.active?.effects)Rink.stadium.active.snow();
+ else if(!Rink.quality.economy){
    for(const a of state.dust){
     const q=pos(a,.1);if(!q.clipped)scene.oval(c,q.sx,q.sy,2,2,'#ffffffbf')
    }

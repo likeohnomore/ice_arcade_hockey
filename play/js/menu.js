@@ -42,6 +42,7 @@ Rink.design=(()=>{
   })
  }
  function back(){
+  if(view.screen==='autotest'){Rink.main.matchTest.close();return true}
   if(view.screen==='language'){closeLanguages();return true}
   if(view.screen==='confirmNew'||view.screen==='resumeChoice'){ui.lobby();focus($('resumeQuick'));return true}
   if(view.screen==='confirmExit'){ui.pauseGame();return true}
@@ -182,8 +183,8 @@ Rink.design=(()=>{
   $('home').hidden=true;view.screen='end';exit=leave;
   const options=Rink.review.options(summary,data,full);
   options[0][0]='Расширенная статистика';
-  ui.panels(a===b?'Ничья':a>b?'Победа!':'Поражение',score+basic+(data.tracking?.partial?'<p class="partial">* Владение за время ведения журнала. Полный счёт сохранён.</p>':''),
-    [...(replay?[['Реванш',()=>{exit=null;replay()},'hot']]:[]),...options,
+  ui.panels(a===b?'Ничья':a>b?'Победа!':'Поражение',score+basic+(Rink.main.matchTest?.result()||'')+(data.tracking?.partial?'<p class="partial">* Владение за время ведения журнала. Полный счёт сохранён.</p>':''),
+    [...(replay?[['Реванш',()=>{exit=null;replay()},'hot']]:[]),...(Rink.main.matchTest?.actions()||[]),...options,
      [replay?'В главное меню':'К Кубку',()=>back(),replay?'':'hot']],
     (replay?'Матч':'Кубок')+'   /   '+(data.ot?'Овертайм':'Финальная сирена'))
  }

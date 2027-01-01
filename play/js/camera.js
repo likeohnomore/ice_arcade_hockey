@@ -339,21 +339,38 @@ function replayFrame(lens,roster){
  try{drawScene(lens,roster)}finally{view.optics=previous;scene.frame(previous)}
 }
 function drawScene(f,roster=state){
- Rink.main.session?.draw();
+ const session=Rink.main.session;
+ const begin=session?.active?performance.now():null;
+ drawWorld(f,roster);
+ if(begin!==null)session.draw(performance.now()-begin)
+}
+function drawWorld(f,roster){
+ const stage=Rink.stadium?.open(f);
+ if(!stage)return drawLayers(f,roster,null);
+ try{
+  drawLayers(f,roster,stage);stage.end()
+ }catch(err){
+  Rink.stadium.fail(err);Rink.renderer.release();
+  drawLayers(f,roster,null)
+ }
+}
+function drawLayers(f,roster,stage){
  c.setTransform(can.width/f.W,0,0,can.height/f.H,0,0);
+ if(stage)c.clearRect(0,0,f.W,f.H);
  // Сначала отправляем модели. Пока GPU занят, готовим лёд и борта без чтения атласа.
  const test=Rink.main.deviceTest?.current;
- const models=!test||test.models,arena=!test||test.arena,full=models&&arena;
+ const models=test?test.models:!Rink.main.compare?.hideModels;
+ const arena=test?test.arena:!Rink.main.compare?.hideArena,full=!test||models&&arena;
  const official=models&&!test&&!f.iceShow?Rink.referee?.onIce(f,roster):null;
  if(models)Rink.renderer.prepare(f,roster,official);
- const probe=Rink.main.perf,measure=probe?.measuring;
+ const probe=Rink.main.perf||Rink.main.compare?.probe,measure=probe?.measuring;
  const started=measure?performance.now():0;
  let at=started;
  if(arena){
   scene.drawArenaBackdrop();
   if(measure){at=performance.now();probe.stands=at-started}
-  scene.drawIceAndMarkings();
-  scene.drawNetShadow(0);scene.drawNetShadow(1);
+  if(stage)stage.ice();
+  else{scene.drawIceAndMarkings();scene.drawNetShadow(0);scene.drawNetShadow(1)}
   if(f.iceShow)Rink.iceShow.floor(f);
   if(measure){const end=performance.now();probe.ice=end-at;at=end}
   if(full&&!f.replay)Rink.actors.surface()
@@ -393,20 +410,21 @@ function drawScene(f,roster=state){
  if(puck)queue(pk.inHand?Infinity:depth(pk.x,pk.y,pk.z)+.5,'puck',pk);
  try{
   ordered.sort(byDepth);
+  if(stage)stage.order(ordered);
   if(measure)probe.sort=performance.now()-at;
   for(let i=0;i<ordered.length;i++){
    const o=ordered[i];
    if(measure&&o.kind!=='player')at=performance.now();
    switch(o.kind){
     case 'player':Rink.actors.draw(o.a);break;
-    case 'net':scene.netPart(o.a,o.b);break;
+    case 'net':if(stage)stage.net(o.a,o.b);else scene.netPart(o.a,o.b);break;
     case 'gate':Rink.iceShow.panel(f,o);break;
     case 'board':
      if(f.iceShow){c.save();c.globalAlpha=1-.60*f.fade}
-     i=scene.drawBoardSegment(ordered,i);
+     i=stage?stage.board(ordered,i):scene.drawBoardSegment(ordered,i);
      if(f.iceShow)c.restore();
      break;
-    case 'puck':scene.drawPuckAndMarker(o.a);break
+    case 'puck':if(stage)stage.puck(o.a);else scene.drawPuckAndMarker(o.a);break
    }
    if(measure&&o.kind!=='player')probe[o.kind]+=performance.now()-at
   }
@@ -421,7 +439,10 @@ function drawScene(f,roster=state){
   return
  }
  Rink.actors.overlay();
- if(puck)scene.drawPuckAndMarker(pk,true);
+ if(puck){
+  if(stage?.effects)stage.marker(pk);
+  else scene.drawPuckAndMarker(pk,true)
+ }
  if(measure)probe.overlay=performance.now()-at;
  if(state.flash>0&&!view.reduce){c.fillStyle='rgba(255,230,167,'+state.flash*.34+')';c.fillRect(0,0,f.W,f.H)}
 }

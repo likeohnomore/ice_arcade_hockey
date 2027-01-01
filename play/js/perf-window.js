@@ -149,7 +149,7 @@
   reset();
   match=s.events;samples=[];sequence=0;stepsSinceDraw=0;
   const p=profiles.current();
-  run={version:document.querySelector('.revision').textContent,source:'requestAnimationFrame',
+  run={version:document.querySelector('.revision').textContent,source:'requestAnimationFrame',iceFinish:Rink.scene.finish,stageRenderer:Rink.stadium?.label,
    rate:v.playRate,players:s.skaterCount,clubs:s.clubs?.map(c=>c.id),rules:s.rules.rulesetId,
    camera:[profiles.key(),p.mode,p.zoom,p.tilt,p.persp,p.diag],device:v.device,
    canvas:[v.can.width,v.can.height],dpr:v.dpr,muted:v.muted,
@@ -215,9 +215,10 @@
   if(Rink.main.deviceTest?.current?.models===false){
    r.frames++;r.paths.arena=r.frames;r.transfers.none=r.frames;return
   }
-  const transfer=d.path==='webgl2'?d.transfer:'cpu';
+  const accelerated=d.path==='webgl2'||d.path==='webgpu';
+  const transfer=accelerated?d.transfer:'cpu';
   r.transfers[transfer]=(r.transfers[transfer]||0)+1;
-  if(d.path==='webgl2'&&d.grouped)r.groupedFrames++;
+  if(accelerated&&d.grouped)r.groupedFrames++;
   r.frames++;r.paths[d.path]=(r.paths[d.path]||0)+1;
   for(const name of ['models','sprites','bakes','webglModels','compactModels','triangles',
    'drawCalls','uploadBytes','atlasPixels','viewportPixels','fullPixels','rectPixels'])r[name]+=d[name]||0;
@@ -307,7 +308,7 @@
   const target60=live?{hz:60,over25ms:run.rows.filter(([ms,,active])=>active&&ms>25).length,
    passesRafWindow:run.status==='complete'&&live.rafHz>=59.4&&live.p95<=1100/60&&live.p99<=25&&
     live.late[60].pct<=1&&live.late[60].longest<=2&&live.over50ms===0}:null;
-  return {...run,buffers:{...run.buffers,events},costs:costs(),cadence:cadence(),all:summary(false),live,render:output(live),target60}
+  return {...run,models0801:Rink.renderer.label,rigError:Rink.renderer.rigError||null,buffers:{...run.buffers,events},costs:costs(),cadence:cadence(),all:summary(false),live,render:output(live),target60}
  }
  function download(data,filename){
   const link=document.createElement('a');
@@ -319,7 +320,7 @@
   if(!run?.rows.length||match!==s.events)return;
   const paths=Object.keys(run.renderer.transfers).filter(k=>k!=='none');
   const route=paths.length===1?paths[0]:paths.length?'mixed':'none';
-  download(exportRun(),'Led_07.03a.5_'+run.quality.choice+'_'+route)
+  download(exportRun(),'Led_08.09_'+run.quality.choice+'_'+route)
  }
  function options(){
   const again=['Новый замер',()=>{reset();Rink.ui.resumeGame()},'perfStart',

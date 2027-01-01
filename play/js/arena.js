@@ -1,7 +1,8 @@
 // Общая проекция макета V4. Координаты арены в футах.
 'use strict';
 Rink.scene=(()=>{
-const {c,$}=Rink.view,pi=Math.PI;
+const {$}=Rink.view,pi=Math.PI;
+let c=Rink.view.c,baking=false;
 let W,H,k,worldX,worldY,Y,Z,sinY,cosY,invD,D_clip,camX,camY,sideCam,markerMode,cx,cy;
 function frame(f){({W,H,k,worldX,worldY,Y,Z,sinY,cosY,invD,D_clip,camX,camY,sideCam,markerMode,cx,cy}=f)}
 function parseSvgPolys(d){
@@ -280,9 +281,8 @@ function oval(g,x,y,rx,ry,fill,stroke,w=1){
 }
 
 // Отрисовка 05.06d.6 для «Высокие» и «Максимум». Формируем ресурсы при первом кадре.
-function classicArena(){
-  // Предвычисленные царапины льда в мировых координатах (без перерисовки текстуры!)
-  const SCRATCHES=(()=>{
+// Общие исходные штрихи для сравнения двух способов вывода одного льда.
+function makeScratches(){
     let seed=42;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
     const arr=[];
     for(let i=0;i<680;i++){
@@ -291,7 +291,9 @@ function classicArena(){
       arr.push([x,y,x+Math.cos(a)*len,y+Math.sin(a)*len,i%3===0?0:1]);
     }
     return arr;
-  })();
+}
+function classicArena(){
+  const SCRATCHES=makeScratches();
 
   // Кэшируем только статические координаты разметки в футах. Ракурс может
   // меняться каждый кадр. Рисунки катка и движущихся объектов здесь не хранятся.
@@ -382,7 +384,7 @@ function classicArena(){
     c.strokeStyle='rgba(70,115,152,0.08)';
     c.beginPath();
     const economy=Rink.quality.active==='60';
-    for(let i=0;i<SCRATCHES.length;i++){
+    for(let i=0,n=hasScratches()?SCRATCHES.length:0;i<n;i++){
       const s=SCRATCHES[i];
       // Обе точки лежат на льду. Сохраняем порядок вычислений project без
       // создания массивов и объектов для каждого конца отрезка.
@@ -628,8 +630,8 @@ function classicArena(){
     }}
 }
 
-// Объединённые контуры и мягкая палитра только для экономного режима.
-function economyArena(){
+// Одинаковые группы контуров на обоих профилях. Палитры и следы различаются.
+function groupedArena(){
   function strokeLine3D(x0,y0,z0,x1,y1,z1,stroke,lw=1,cap='round'){
     c.beginPath();appendLine(x0,y0,z0,x1,y1,z1);
     c.lineCap=cap;c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();
@@ -653,10 +655,24 @@ function economyArena(){
     }
     return points
   }
+  // Дополнительная экранная линия нужна для тонких полос. Её ось тоже
+  // подрезаем по борту при создании площадки, включая скругления у ворот.
+  function cutLine(x,y,x1,y1){
+    const dx=x1-x,dy=y1-y;
+    let lo=0,hi=1;
+    for(const p of RINK_LOOP){
+      const d=(x-p.x)*p.nx+(y-p.y)*p.ny,delta=dx*p.nx+dy*p.ny;
+      if(delta>0)lo=Math.max(lo,-d/delta);
+      else if(delta<0)hi=Math.min(hi,-d/delta);
+      else if(d<0)return null;
+      if(lo>=hi)return null
+    }
+    return [x+dx*lo,y+dy*lo,x+dx*hi,y+dy*hi]
+  }
   function stripe(group,x0,y0,x1,y1,w=1/6){
     const dx=x1-x0,dy=y1-y0,s=w*.5/Math.hypot(dx,dy),u=-dy*s,v=dx*s;
     const pts=cutStripe([[x0-u,y0-v,0],[x1-u,y1-v,0],[x1+u,y1+v,0],[x0+u,y0+v,0]]);
-    group.push({x0,y0,x1,y1,w,pts,l:Math.min(x0,x1)-1,r:Math.max(x0,x1)+1,
+    group.push({x0,y0,x1,y1,w,pts,axis:cutLine(x0,y0,x1,y1),l:Math.min(x0,x1)-1,r:Math.max(x0,x1)+1,
      t:Math.min(y0,y1)-1,b:Math.max(y0,y1)+1})
   }
   function stripes(group,color){
@@ -670,7 +686,10 @@ function economyArena(){
     if(any){c.fillStyle=color;c.fill()}
     if(thin){
       c.beginPath();
-      for(const l of group)if(l.w*k*Y<1&&!hiddenBox(l.l,l.t,l.r,l.b,0,4))appendLine(l.x0,l.y0,0,l.x1,l.y1,0);
+      for(const l of group)if(l.w*k*Y<1&&!hiddenBox(l.l,l.t,l.r,l.b,0,4)){
+        if(Rink.quality.economy)appendLine(l.x0,l.y0,0,l.x1,l.y1,0);
+        else if(l.axis)appendLine(l.axis[0],l.axis[1],0,l.axis[2],l.axis[3],0)
+      }
       c.strokeStyle=color;c.lineCap='butt';c.lineWidth=.72;c.stroke()
     }
   }
@@ -715,14 +734,16 @@ function economyArena(){
   // ОТРИСОВКА ТРИБУН, ЛЬДА, РАЗМЕТКИ НХЛ, ЛОГОТИПА, БОРТОВ И СТЕКЛА
   // ============================================================================
   // Цвет в экранных координатах не зависит от движения камеры.
-  let bg,ice,gradientHeight;
+  let bg,ice,highIce,gradientHeight;
   function gradients(){
     if(gradientHeight===H)return;
     gradientHeight=H;
     bg=c.createLinearGradient(0,0,0,H);
     bg.addColorStop(0,'#060f1d');bg.addColorStop(.55,'#0a1a2e');bg.addColorStop(1,'#050e1c');
     ice=c.createLinearGradient(0,0,0,H);
-    ice.addColorStop(0,'#cadde9');ice.addColorStop(.45,'#dfeaf1');ice.addColorStop(1,'#d2e2ed')
+    ice.addColorStop(0,'#cadde9');ice.addColorStop(.45,'#dfeaf1');ice.addColorStop(1,'#d2e2ed');
+    highIce=c.createLinearGradient(0,0,0,H);
+    highIce.addColorStop(0,'#d8ebf6');highIce.addColorStop(.45,'#f3fbff');highIce.addColorStop(1,'#e2f1fa')
   }
   const seats=['#1f3a58','#8c282b','#1a558c','#4c6278','#7c6042'].map(color=>({color,xy:[]}));
   for(const [r,ring] of STAND_RINGS.entries()){
@@ -767,24 +788,43 @@ function economyArena(){
     }
   }
 
+  // Граница площадки неподвижна в мировых координатах. Один раз подрезаем
+  // 680 отрезков по выпуклому контуру, а в кадре отсекаем невидимые штрихи.
+  let scratches;
+  function prepareScratches(){
+    const clipped=[];
+    for(const [x,y,x1,y1] of makeScratches()){
+      const line=cutLine(x,y,x1,y1);
+      if(line)clipped.push(...line)
+    }
+    return new Float64Array(clipped)
+  }
+  function texture(){
+    const a=scratches??=prepareScratches();
+    c.beginPath();c.strokeStyle='rgba(70,115,152,0.08)';c.lineWidth=1;
+    for(let i=0;i<a.length;i+=4)iceSegment(a[i],a[i+1],a[i+2],a[i+3],false);
+    c.stroke()
+  }
   function drawIceAndMarkings(){
+    const high=!Rink.quality.economy;
     if(Y<0.005){
-      // Чистый вид с уровня льда (0°) — без NaN и схлопнувшихся полигонов
       const [u0]=camSpace(sideCam?0:-RH,sideCam?200:0,0);
       const [u1]=camSpace(sideCam?0:RH,sideCam?0:0,0);
       const p0=projectCS(u0,0,0),p1=projectCS(u1,0,0);
       const lx=Math.min(p0.sx,p1.sx),rw=Math.abs(p1.sx-p0.sx);
-      c.fillStyle='#d5e5ee';c.fillRect(lx,cy-1.5,rw,3);
+      c.fillStyle=high?'#e8f4fc':'#d5e5ee';c.fillRect(lx,cy-1.5,rw,3);
       c.fillStyle='#f4bd44';c.fillRect(lx,cy+1.5,rw,2.5);
       return;
     }
 
     if(!tracePolyIce(RINK_ICE_POLY))return;
-    gradients();c.save();c.fillStyle=ice;c.fill();
-    if(k*Y<6)c.clip();
+    gradients();c.save();
+    if(!baking){c.fillStyle=high?highIce:ice;c.fill()}
+    if(!high&&k*Y<6)c.clip();
+    if(high&&hasScratches())texture();
     const red='#d63d52',blue='#1e6eb4';
     if(!hiddenBox(-RH,84,RH,116,0,k+4)){
-      stripes(centerLine,red);stripes(checks,'#f1f7fa');
+      stripes(centerLine,red);stripes(checks,high?'#f7fcff':'#f1f7fa');
       if(!hiddenBox(-RH,90,10-RH,110,0,k+4)){
         c.beginPath();
         for(let i=1;i<refPts.length;i++)appendLine(...refPts[i-1],...refPts[i]);
@@ -1035,19 +1075,116 @@ function economyArena(){
   return {drawArenaBackdrop,drawIceAndMarkings,drawNetShadow,netPart,drawBoardSegment,drawPuckAndMarker}
 }
 
-let standard,economy,active;
+// Без выделения массивов на двух концах каждого штриха. Отрезки у
+// ближней плоскости используют то же отсечение, что и исходная арена.
+function iceSegment(x,y,bx,by,clip){
+ const ax=x-worldX,ay=y-worldY,dx=bx-worldX,dy=by-worldY;
+ const a=ax*sinY+ay*cosY,b=dx*sinY+dy*cosY,da=a*Z,db=b*Z;
+ if(invD>0&&(da>D_clip||db>D_clip)){
+  if(clip&&(da<=D_clip||db<=D_clip))appendLine(x,y,0,bx,by,0);
+  return
+ }
+ const pa=invD>0?1/Math.max(.16,1-da*invD):1,pb=invD>0?1/Math.max(.16,1-db*invD):1;
+ const x0=cx+(ax*cosY-ay*sinY)*k*pa,y0=cy+a*Y*k*pa;
+ const x1=cx+(dx*cosY-dy*sinY)*k*pb,y1=cy+b*Y*k*pb;
+ if((x0<-4&&x1<-4)||(x0>W+4&&x1>W+4)||(y0<-4&&y1<-4)||(y0>H+4&&y1>H+4))return;
+ c.moveTo(x0,y0);c.lineTo(x1,y1)
+}
+// Настройка поверхности не меняет детализацию фигур и бортов.
+const finishes=['full','clean','fast','tracks','scratches'];
+let finish='full';
+function setFinish(id){
+ if(!finishes.includes(id)||id===finish)return;
+ finish=id;Rink.main.clearFrameStats?.();Rink.view.redraw=true
+}
+const hasScratches=()=>mode!=='plain'&&finish!=='clean'&&finish!=='tracks';
+// Эксперимент. Сохраняем обе ширины и привязку штрихов к точкам на льду,
+// объединяем по прозрачности с шагом 1/64. Внутри одной группы совпадающие
+// штрихи покрывают пиксель один раз. В обычном режиме алгоритм 08.03.
+const bands=Array.from({length:40},()=>[]);
+function fastTracks(marks){
+ for(const m of marks){
+  const alpha=Math.round(Rink.clamp(m.life*(m.cut?.069:.035),0,.29)*64);
+  if(alpha)bands[alpha+(m.cut?20:0)].push(m)
+ }
+ c.strokeStyle='#264667';c.lineCap='round';
+ for(let i=0;i<bands.length;i++){
+  const a=bands[i];if(!a.length)continue;
+  c.beginPath();c.globalAlpha=(i%20)/64;c.lineWidth=i>=20?2:1;
+  for(const m of a)iceSegment(m.x/FT,m.y/FT,(m.x-m.vx)/FT,(m.y-m.vy)/FT,true);
+  c.stroke();a.length=0
+ }
+ c.globalAlpha=1
+}
+function tracks(marks){
+ if(Rink.quality.economy||mode==='plain'||finish==='clean'||finish==='scratches'||!marks.length)return;
+ if(finish==='fast')return fastTracks(marks);
+ if(!batchIce){
+  for(const m of marks){
+   c.globalAlpha=Rink.clamp(m.life*(m.cut?.069:.035),0,1);
+   strokeLine3D(m.x/FT,m.y/FT,0,(m.x-m.vx)/FT,(m.y-m.vy)/FT,0,'#264667',m.cut?2:1)
+  }
+ }else{
+  // Метки одного такта с равными шириной и прозрачностью составляют один путь.
+  // Возраст, число и расположение следов не изменяются.
+  let age=-1,cut=false,started=false;
+  c.strokeStyle='#264667';c.lineCap='round';
+  for(const m of marks){
+   if(!started||age!==m.life||cut!==m.cut){
+    if(started)c.stroke();
+    started=true;age=m.life;cut=m.cut;
+    c.beginPath();c.lineWidth=cut?2:1;c.globalAlpha=Rink.clamp(age*(cut?.069:.035),0,1)
+   }
+   iceSegment(m.x/FT,m.y/FT,(m.x-m.vx)/FT,(m.y-m.vy)/FT,true)
+  }
+  if(started)c.stroke()
+ }
+ c.globalAlpha=1
+}
+const modes=['classic','boards','ice','batch','plain'];
+let mode='batch',standard,grouped,active,iceLayer,boards,batchIce=false;
+function setArena(id){
+ if(!modes.includes(id)||id===mode)return;
+ mode=id;Rink.main.clearFrameStats?.();Rink.view.redraw=true
+}
+if(/[?&]rink=classic(?:&|$)/.test(globalThis.location?.search||''))mode='classic';
 function drawArenaBackdrop(){
-  active=Rink.quality.economy?(economy??=economyArena()):(standard??=classicArena());
-  const optics=Rink.view.optics,mode=Y<.025?'off':optics.iceShow?optics.crowd:Rink.crowd.mode();
-  active.drawArenaBackdrop(mode!=='off');
-  if(mode!=='off')Rink.crowd.draw(mode);
+  const optics=Rink.view.optics,stands=Y<.025?'off':optics.iceShow?optics.crowd:Rink.crowd.mode();
+  const low=Rink.quality.economy;
+  // Крупные планы, шоу, уровень льда и просмотр повторов сохраняют свой исходный вывод.
+  const game=!optics.replay&&!optics.iceShow&&Y>=.025&&Rink.view.screen==='play';
+  batchIce=low||(game&&mode!=='classic'&&mode!=='boards');
+  const batchBoards=low||(game&&mode!=='classic'&&mode!=='ice');
+  if(batchBoards||batchIce)grouped??=groupedArena();
+  if(!low)standard??=classicArena();
+  active=low?grouped:standard;
+  iceLayer=batchIce?grouped:standard;
+  boards=batchBoards?grouped:standard;
+  if(Rink.stadium?.active){Rink.stadium.active.base(stands);return}
+  boards.drawArenaBackdrop(stands!=='off');
+  if(stands!=='off')Rink.crowd.draw(stands);
   if(optics.iceShow)Rink.iceShow.stands(optics)
 }
-return {frame,camSpace,depthAt,project,inverseIce,drawArenaBackdrop,
- drawIceAndMarkings:()=>active.drawIceAndMarkings(),
+// Разметка в координатах площадки без цвета льда. Камера и рабочий холст
+// восстанавливаются синхронно, даже если создание текстуры не удалось.
+function bakeLines(scale){
+ const src=document.createElement('canvas'),original=c,old=Rink.view.optics;
+ src.width=Math.ceil(2*RH*scale);src.height=Math.round(200*scale);
+ try{
+  c=src.getContext('2d');baking=true;
+  frame({W:src.width,H:src.height,k:scale,worldX:0,worldY:100,Y:1,Z:0,
+   sinY:0,cosY:1,invD:0,D_clip:1e9,sideCam:old.sideCam,cx:src.width/2,cy:src.height/2});
+  (grouped??=groupedArena()).drawIceAndMarkings();
+  return src
+ }finally{c=original;baking=false;frame(old)}
+}
+return {frame,camSpace,depthAt,project,inverseIce,drawArenaBackdrop,tracks,setArena,get arenaMode(){return mode},
+ bakeLines,standRings:STAND_RINGS,
+ setFinish,get finish(){return finish},
+ drawIceAndMarkings:()=>iceLayer.drawIceAndMarkings(),
  drawNetShadow:t=>active.drawNetShadow(t),
  netPart:(t,part)=>active.netPart(t,part),
- drawBoardSegment:(queue,i)=>active.drawBoardSegment(queue,i),
+ drawBoardSegment:(queue,i)=>boards.drawBoardSegment(queue,i),
  drawPuckAndMarker:(pk,overlay)=>active.drawPuckAndMarker(pk,overlay),
  visibleBoard,isInnerFacing,RINK_LOOP,fillPoly3D,iceCirclePts,strokeLine3D,drawIceCircle,oval};
 })();

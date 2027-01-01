@@ -223,7 +223,10 @@ Rink.replay=(()=>{
     // Даже при редких кадрах показать саму точку пересечения.
     if(at<clip.tick&&next>=clip.tick){at=clip.tick;dirty=true}
     else at=Math.min(clip.end,next);
-    if(done())pause(true);
+    if(done()){
+     if(Rink.main.autoPlay){paint();finish();return}
+     pause(true)
+    }
     if(paintGame||at===clip.end)dirty=true
    }
   }

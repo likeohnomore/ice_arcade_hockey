@@ -195,7 +195,7 @@ Rink.squad=(()=>{
   let index=0,dist=Infinity;
   Rink.faceoff.spots.forEach((v,i)=>{const d=Rink.dist(v,s.p);if(d<dist){index=i;dist=d}});
   if(!Rink.official.blow('injury',t,index,'',n))return;
-  if(!t&&!s.aiOnly&&!auto&&Rink.hooks.chooseReserve&&Rink.view.screen==='play'){
+  if(!t&&!s.aiOnly&&!auto&&!Rink.main.autoPlay&&Rink.hooks.chooseReserve&&Rink.view.screen==='play'){
    med.choice={n,left};
    Rink.hooks.chooseReserve();
    return

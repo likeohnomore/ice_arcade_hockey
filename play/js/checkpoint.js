@@ -76,7 +76,7 @@ Rink.checkpoint=(()=>{
  function regular(){
   return !s.aiOnly&&s.mode==='match'&&s.rules?.stage==='match'&&!s.contactLab&&
    !s.benchPractice&&!s.penaltyPractice&&!s.ruleDrill&&!s.lesson&&!s.dekeDrill&&!s.draw?.practice&&
-   !Rink.main.deviceTest&&!Rink.view.demonstrating
+   !Rink.main.deviceTest&&!Rink.main.autoPlay&&!Rink.view.demonstrating
  }
  function canSave(){
   return regular()&&!s.penaltyShot&&!s.rules.award&&!s.rules.box.pending.length&&
