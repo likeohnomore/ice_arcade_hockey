@@ -1,6 +1,10 @@
 # Лёд — Аркадный хоккей · Rev 08.09
 
-**[Играть с замером FPS](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?autotest=1&lang=ru)** · **[Автопрогон без касаний](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?autotest=run&quality=120&camera=tv&ice=full&lang=ru)** · [Обычная игра](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?lang=ru) · [Протокол и проверки](Performance_Rev_08.09.md) · [План 120](Plan_Rev_08.09_review_120.md)
+**[▶ Играть](https://likeohnomore.github.io/ice_arcade_hockey/play/)** · [Страница игры](https://likeohnomore.github.io/ice_arcade_hockey_final/) · [Результаты на телефонах](QA_Rev_08.09.md) · [План 121](Plan_Rev_08.09_review_121.md)
+
+Финальная ревизия этапа мобильной оптимизации. В длинном автопрогоне 5×5 на высоком качестве активная игра показала в среднем 58,73 FPS на Honor 10 и 59,80 на P60. Статус игры до 1.0 — бета.
+
+**[Играть с замером FPS](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?autotest=1&lang=ru)** · **[Автопрогон без касаний](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?autotest=run&quality=120&camera=tv&ice=full&lang=ru)** · [Обычная игра](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?lang=ru) · [Протокол и проверки](Performance_Rev_08.09.md)
 
 Основной вариант отрисовки — 08.07. Арена и модели используют общий контекст WebGL 2, следы, крошка и эффекты шайбы работают на GPU. Резервный вывод сохранён. В отчёте видно, какой способ фактически работал на телефоне.
 

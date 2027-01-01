@@ -1,6 +1,6 @@
 # Лёд · Rev 08.09 · Производительность в матче
 
-[Сыграть с замером](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?autotest=1&lang=ru) · [Прогнать без касаний](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?autotest=run&quality=120&camera=tv&ice=full&lang=ru) · [План 120](Plan_Rev_08.09_review_120.md)
+[Сыграть с замером](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?autotest=1&lang=ru) · [Прогнать без касаний](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?autotest=run&quality=120&camera=tv&ice=full&lang=ru) · [Результаты на телефонах](QA_Rev_08.09.md) · [План 121](Plan_Rev_08.09_review_121.md)
 
 ## Два способа проверки
 
@@ -23,7 +23,7 @@
 | P60 | 08.04 | 59,61 | 16,8 | 0,50% | 3,984 |
 | P60 | 08.07 | 59,58 | 16,8 | 0,56% | 2,611 |
 
-В 08.09 по умолчанию выбран [effects](js/stadium.js) независимо от номера версии. Арена, общий буфер моделей и эффекты льда работают в WebGL 2. Сохраняются штатные 2D-слои, отдельный вывод в повторах и резервная отрисовка для неподдерживаемых режимов и ошибок. Контрольные варианты остаются в [коротком сравнении](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?compare=1&lang=ru). Новые результаты на физических телефонах ещё предстоит собрать.
+В 08.09 по умолчанию выбран [effects](js/stadium.js) независимо от номера версии. Арена, общий буфер моделей и эффекты льда работают в WebGL 2. Сохраняются штатные 2D-слои, отдельный вывод в повторах и резервная отрисовка для неподдерживаемых режимов и ошибок. Контрольные варианты остаются в [коротком сравнении](https://likeohnomore.github.io/ice_arcade_hockey/Rev_08.09/?compare=1&lang=ru). Итоги длинных прогонов 08.09 на физических телефонах собраны в [отчёте о выпуске](QA_Rev_08.09.md).
 
 ## Как читать JSON
 
