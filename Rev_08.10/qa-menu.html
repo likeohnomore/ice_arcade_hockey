@@ -1,0 +1,141 @@
+<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лёд · Проверка меню 08.10</title>
+<style>body{background:#071d30;color:#eef8ff;font:15px system-ui;margin:16px}h1{font-size:22px}button{padding:10px;border-radius:8px;margin:3px;border:0;background:#75e8d4;color:#082439;font-weight:bold}iframe{border:0;transform-origin:0 0;background:#123;display:block}#stage{overflow:hidden}p{margin:5px 0}.ok{color:#7dfddb}.fail{color:#ffbdb2}small{color:#afd3e8}</style>
+<h1>Лёд · Проверка меню 08.10</h1><p>Размеры окна в CSS-пикселях. Ввод синтетический. Тестовые сохранения остаются в памяти этой страницы.</p>
+<div id="bar"><button id="all">Проверить все</button></div><div id="log" aria-live="polite"></div><div id="stage"></div>
+<script>
+const sizes=[[1366,768],[360,674],[375,690],[690,375],[768,1024],[1024,768],[320,568],[844,390]],box=document.getElementById('stage'),out=document.getElementById('log'),bar=document.getElementById('bar');
+let busy=false;
+const pause=t=>new Promise(r=>setTimeout(r,t))
+async function run(list,manual=false){
+ if(busy)return;busy=true;out.replaceChildren();
+ try{
+ const raw=await fetch('./index.html',{cache:'no-store'}).then(r=>r.text());
+ if(!raw.includes('Rev 08.10'))throw Error('Проверьте версию страницы');
+ for(const [w,h] of list){
+  const line=document.createElement('p'),name=w+' × '+h;
+  out.append(line);line.textContent=name+' · загрузка';
+  const frame=document.createElement('iframe'),scale=Math.min(1,(innerWidth-32)/w,(innerHeight-165)/h);
+  frame.width=w;frame.height=h;frame.style.transform='scale('+Math.max(.25,scale)+')';box.style.height=(h*Math.max(.25,scale)+2)+'px';
+  const touch=w!==1366;
+  const setup='<script>const storeQA=new Map([["led.locale.v1","ru"]]),localStorage={getItem:k=>storeQA.get(k)??null,setItem:(k,v)=>{if(window.noWriteQA)throw Error("quota");storeQA.set(k,String(v))},removeItem:k=>storeQA.delete(k)};window.qaErrors=[];addEventListener("error",e=>qaErrors.push(e.message+" @"+e.filename?.split("/").pop()+":"+e.lineno));<\/script>';
+  const done=new Promise(resolve=>frame.onload=resolve);
+  frame.srcdoc=raw.replace(/<link rel="manifest".*?>/,'').replace('<head>','<head>'+setup).replace('</body>','<script>window.gameQA=Rink; Rink.controls.device("'+(touch?'touch':'keyboard')+'");<\/script></body>');
+  box.replaceChildren(frame);
+  await Promise.race([done,pause(35000)]);
+  const win=frame.contentWindow,d=frame.contentDocument,g=win.gameQA;
+  let step='старт',n=0,warnings=[];
+  try{
+   function check(x,msg){if(!x)throw Error(msg);n++}
+   check(g?.view.screen==='home','запуск');
+   const $=sel=>d.querySelector(sel);
+   const get=sel=>sel.startsWith('~')?[...d.querySelectorAll('#panel button')].find(x=>x.offsetHeight&&x.textContent.trim().startsWith(sel.slice(1))):$(sel)
+   function tap(sel){
+    step=sel;const b=get(sel);
+    check(b&&b.offsetHeight&&!b.disabled,'недоступно '+sel);
+    b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    let r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    const hit=d.elementFromPoint(x,y);
+    if(!hit||!b.contains(hit))warnings.push(sel+' перекрыт '+(hit?.id||hit?.className||'-'));
+    if(touch)for(const type of ['pointerdown','pointerup'])b.dispatchEvent(new win.PointerEvent(type,{bubbles:true,clientX:x,clientY:y,pointerType:'touch',pointerId:5,isPrimary:true}));
+    b.click();
+   }
+   function contactSettings(before,after){
+    const matches=flag=>g.state.rules.reactions===flag&&g.reactions.enabled()===!!flag&&g.state.rules.enabledFeatures.includes('reactions')===!!flag;
+    check(matches(before),'исходные ответы ИИ');
+    tap('~Параметры');tap('.pausedRules');tap('#contactC');
+    check(get('#opt-reactions-'+before)?.getAttribute('aria-pressed')==='true','ответы в паузе');
+    tap('#opt-discipline-careful');tap('#opt-reactions-'+after);tap('.dockC .nextC');
+    check(g.view.screen==='pause'&&g.state.rules.discipline==='careful'&&matches(after),'настройки паузы')
+   }
+   function fit(sel){let el=$(sel);check(!!el,sel);let r=el.getBoundingClientRect();if(r.right>w+1||r.left< -1||r.bottom>h+1||r.top< -1||el.scrollWidth>el.clientWidth+3)warnings.push(sel+' '+Math.round(r.right)+'×'+Math.round(r.bottom)+' Δ'+(el.scrollWidth-el.clientWidth))}
+   for(const name of ['#quickC','#playFive','#play','#cup','#practice'])fit(name);
+   if(manual){line.textContent=name+' · '+(warnings.join(' / ')||'ручной просмотр');break}
+   check(win.innerWidth===w&&win.innerHeight===h,'размер');
+   check($('#qPace').textContent==='Классика','темп');
+   tap('#quickC');fit('.dockC .nextC');tap('#opt-length-1');tap('#opt-level-pro');tap('#opt-pace-slow');tap('.dockC .nextC');
+   check(g.state.difficulty==='pro'&&g.view.playRate===.5&&g.rulePanel.selected.length===1,'быстрые настройки');
+   tap('#quickC');tap('#opt-pace-turbo');tap('.dockC .backC');check(g.view.playRate===.5,'отмена');
+   tap('[data-front="settingsA"]');tap('#rules');tap('#contactC');check(get('#opt-reactions-0')?.getAttribute('aria-pressed')==='true','по умолчанию выкл');tap('#opt-reactions-1');tap('#opt-pace-regular');tap('.dockC .nextC');
+   check(g.rulePanel.selected.reactions===1&&g.view.playRate===.75,'правила');
+   tap('#airMenu');tap('.air-arcade');check(!g.tape.enabled,'аркада');tap('[data-repeat="1"]');check(g.tape.enabled&&!g.broadcast.series,'один повтор');tap('.air-tv');check(g.broadcast.series&&g.broadcast.intro,'телевизионная');
+   tap('.scene-award');check(!g.broadcast.award&&!g.broadcast.profile(),'свои настройки');tap('.airTryList');tap('.dockC .backC');tap('.dockC .backC');
+   tap('#graphics');tap('.extraEntry');tap('.dockC .backC');tap('.dockC .backC');
+   tap('#cameraButton');tap('#camFine');check(!$('#row-tilt').hidden,'наклон');tap('#camFine');check($('#row-tilt').hidden,'скрыть наклон');tap('#camDone');
+   tap('#teamPlan');tap('.autoInjuryC');check(g.squad.auto,'автозамена');tap('.dockC .backC');
+   tap('#playBackC');tap('#help');check(g.view.screen===(touch?'help':'bindings'),'редактор сразу');tap('~Мышь');fit('.tabsA[aria-label="Устройство"]');fit('.mouseD');
+   const mouse=a=>'#mouseRows [data-action="'+a+'"]';
+   const has=(a,code)=>$(mouse(a)+' kbd')?.textContent===code;
+   const listen=()=>$('#mouseListen').open;
+   function begin(a){tap(mouse(a));check(listen(),'ожидание кнопки');fit('#mouseListen')}
+   async function button(n){
+    for(const event of ['mousedown','mouseup'])$('#mousePrompt').dispatchEvent(new win.MouseEvent(event,{button:n,cancelable:true,bubbles:true}));
+    await pause(12)
+   }
+   function key(code){$('#mouseCancel').dispatchEvent(new win.KeyboardEvent('keydown',{code,bubbles:true,cancelable:true}))}
+   check(['up','down','right','left'].every(a=>has(a,'Назначить')),'все направления мыши');tap('~С шайбой');
+   check(has('shoot','ЛКМ')&&has('pass','ПКМ'),'исходные кнопки');
+   check($('#mouseSpeed').value==='100','скорость по умолчанию');
+   if(g.mouseLock.supported){
+    tap('#lockD');check($('#mouseSpeed').disabled,'свободная мышь');tap('#lockD');
+    $('#mouseSpeed').value='65';$('#mouseSpeed').dispatchEvent(new win.Event('input',{bubbles:true}));
+    check(g.bind.mouseSpeed===65&&$('#mouseValue').textContent==='65%','чувствительность');
+    tap('#mouseDefault');check(g.bind.mouseSpeed===100,'сброс скорости')
+   }
+   begin('shoot');await button(2);
+   check(listen()&&!$('#mouseAccept').hidden&&has('shoot','ЛКМ'),'ожидание подтверждения');
+   tap('#mouseAccept');check(!listen()&&has('shoot','ПКМ')&&has('pass','ЛКМ'),'обмен');
+   begin('trick');await button(1);check(g.bind.lookupCode('pc','KeyE')==='trick'&&has('trick','СКМ'),'клавиша и колесо');
+   begin('trick');await button(11);check(has('trick','Мышь 12')&&!g.bind.assigned('pc','Mouse1'),'замена кнопки');
+   begin('trick');key('Escape');check(!listen()&&has('trick','Мышь 12'),'отмена');
+   begin('cut');key('Digit9');check(has('cut','Клавиша 9'),'кнопка через драйвер');
+   begin('cut');tap('#mouseClear');check(has('cut','Назначить')&&g.bind.lookupCode('pc','KeyI')==='cut','снять назначение');
+   tap('~Без шайбы');check(has('poke','ЛКМ'),'защита');tap('~Вбрасывание');check(has('drawTie','ЛКМ'),'вбрасывание');
+   tap('~Общее');check(d.querySelectorAll('#mouseRows button').length===4,'четыре команды');
+   begin('run');await button(11);check(listen()&&$('#mousePrompt').textContent.includes('освободи'),'конфликт');
+   await button(3);check(!listen()&&has('run','Мышь 4'),'боковая кнопка');
+   tap('~У ворот');check(has('finish','ЛКМ')&&has('netPoke','ЛКМ'),'у ворот');
+   tap('~С шайбой');tap('#mouseReset');check(has('shoot','ПКМ'),'подтверждение сброса');tap('#mouseReset');
+   check(has('shoot','ЛКМ')&&has('trick','Назначить'),'возврат кнопок');check($('.bodyC').scrollWidth<=$('.bodyC').clientWidth+2,'ширина управления');
+   tap('~Клавиатура');check(g.view.screen==='bindings','клавиатура');tap('~Движение');check($('#bindRows [data-action=up]')?.textContent==='W','движение клавиатуры');
+   tap('~Телефон');tap('.touchTips');tap('#gestureC');tap('#assistC');tap('#looseC');tap('.dockC .backC');tap('.dockC .backC');
+   tap('#playFive');check(g.state.skaterCount===5&&g.view.screen==='play','5×5');if(touch)check(!$('#pad').hidden,'сенсорное управление');
+   tap('#pause');contactSettings(1,0);tap('~Параметры');tap('~Управление');tap('~Мышь');tap('~С шайбой');check(g.view.screen==='guideA'&&has('shoot','ЛКМ'),'мышь из паузы');tap('.dockC .backC');check(g.view.screen==='pause','возврат в паузу');
+   tap('~Матч');tap('.matchReview');check($('.reviewCaption').textContent.endsWith('Классика'),'темп в разборе');tap('.reviewBack');tap('~В главное меню');check(g.view.screen==='confirmExit','защита выхода');
+   $('.saveExitC').click();check(g.view.screen==='confirmExit'&&!g.checkpoint.read(),'защита от второго нажатия');
+   win.noWriteQA=true;await pause(500);tap('.saveExitC');check(g.view.screen==='confirmExit'&&!!$('.saveWarningE')&&!g.checkpoint.read(),'отказ записи');
+   win.noWriteQA=false;await pause(500);const twice=$('.saveExitC');tap('.saveExitC');twice.click();check(g.view.screen==='home'&&g.checkpoint.read()?.n===5,'повторная запись');
+   tap('#resumeQuick');check(g.view.screen==='play'&&!g.state.rules.reactions,'продолжение с выключенными ответами');tap('#pause');tap('~В главное меню');await pause(480);tap('.dangerB');
+   tap('#play');check(g.state.skaterCount===3,'3×3');
+   const event=name=>win.dispatchEvent(new win.Event(name));
+   event('blur');event('pagehide');event('focus');event('pageshow');
+   const tick=g.state.tick;
+   await pause(100);
+   check(g.view.screen==='pause'&&g.state.tick===tick&&$('.kicker').textContent.includes('Автопауза'),'ручной возврат');
+   check(g.checkpoint.read().n===5&&g.checkpoint.interrupted()?.n===3,'автокопия отдельно');
+   fit('.resumeMatch');tap('.resumeMatch');check(g.view.screen==='play','возврат после потери фокуса');
+   tap('#pause');tap('~В главное меню');await pause(480);tap('.saveExitC');check($('#modalHead').textContent.includes('Заменить'),'замена слота');
+   $('.saveExitC').click();check(g.checkpoint.read().n===5,'двойное нажатие при замене');
+   tap('.dockC .backC');check(g.checkpoint.read().n===5,'исходный слот');
+   g.ui.lobby();tap('#resumeQuick');check(g.view.screen==='resumeChoice','выбор записи');
+   check($('.manualResume').textContent.includes('5×5')&&$('.autoResume').textContent.includes('3×3'),'описания записей');
+   tap('.dockC .backC');tap('#resumeQuick');tap('.autoResume');check(g.state.skaterCount===3&&g.view.screen==='play','возврат автокопии');
+   tap('#pause');tap('~В главное меню');await pause(480);tap('.dangerB');
+   check(g.view.screen==='home'&&!g.checkpoint.interrupted()&&g.checkpoint.read().n===5,'выход без записи');
+   tap('#cup');tap('~Жеребьёвка');tap('~Начать Кубок');tap('~Играть 5×5');if(!$('#onAir').hidden)tap('#airSkip');check($('#onAir').hidden,'пропуск заставки');tap('#pause');contactSettings(0,1);tap('~Матч');tap('.cupExit');tap('~В меню');check(g.view.screen==='home'&&g.checkpoint.read().n===5,'Кубок и слот');fit('#cup');fit('#resumeQuick');fit('#cupStage');fit('#practice');
+   const stage=$('#cupStage').getBoundingClientRect(),card=$('#cup').getBoundingClientRect();
+   if(stage.bottom>card.bottom+1)warnings.push('подпись Кубка');
+   tap('#cup');tap('~Продолжить матч');if(!$('#onAir').hidden)tap('#airSkip');check(g.view.screen==='play'&&g.reactions.enabled()&&!g.rulePanel.selected.reactions,'ответы в Кубке и независимость быстрого матча');
+   win.noWriteQA=true;event('blur');tap('.cupExit');
+   check(g.view.screen==='confirmExit'&&!!$('.retryCupE'),'ошибка записи Кубка');
+   win.noWriteQA=false;tap('.retryCupE');check(g.view.screen==='cup','повторная запись Кубка');tap('~В меню');
+   tap('#play');tap('#pause');tap('.saveMatch');
+   check(g.view.screen==='confirmExit'&&!!$('.oldSlotE'),'подтверждение замены');
+   await pause(470);tap('.saveExitC');check(g.view.screen==='pause'&&g.checkpoint.read().n===3&&$('.saveMatch').disabled,'запись подтверждена');
+   check(!win.qaErrors.length,'ошибки страницы');line.className=warnings.length?'fail':'ok';line.textContent=name+' · '+'проверок: '+n+' · '+(warnings.join(' / ')||'OK')
+  }catch(e){line.className='fail';line.textContent=name+' · '+step+' · '+e.message+' '+(win.qaErrors||[]).slice(0,3).join(' / ');if(!g)break}
+ }
+ }catch(e){out.textContent=e.message}finally{busy=false}
+}
+document.getElementById('all').onclick=()=>run(sizes);
+for(const s of sizes){const b=document.createElement('button');b.textContent=s.join('×');b.onclick=()=>run([s],true);bar.append(b)}
+</script></html>
