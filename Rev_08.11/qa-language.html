@@ -1,0 +1,140 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лёд · Языки · 08.11</title>
+<style>
+body{background:#07192d;color:#ddf0ff;font:15px/1.48 system-ui;margin:16px}
+h1{font-size:21px}button{padding:10px 20px;background:#a2e8ff;border:0;border-radius:8px;font-weight:bold}
+iframe{border:0;transform-origin:top left}pre{white-space:pre-wrap;overflow-wrap:anywhere}#out{color:#8bf4ce}
+</style>
+<h1>Лёд · Языки · 08.11</h1>
+<p>13 языков и шесть размеров экрана. Ввод синтетический. Настройки и матчи хранятся только в тестовом окне.</p>
+<button id="run">Запустить</button>
+<pre id="out" role="status"></pre><pre id="info"></pre><div id="box"></div>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id),run=byId('run'),out=byId('out'),info=byId('info');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+run.onclick=async()=>{
+ run.disabled=true;out.textContent='';info.textContent='';
+ let n=0,stage='старт',errors=new Set(),gaps=new Set(),layout=new Set();
+ const assert=(test,msg)=>{if(!test)throw Error(stage+' · '+msg);n++};
+ try{
+  const raw=await fetch('./index.html',{cache:'no-store'}).then(r=>r.text());
+  assert(raw.includes('Rev 08.11'),'версия');
+  for(const [w,h] of [[320,568],[390,844],[568,320],[844,390],[768,1024],[1366,768]]){
+   const f=document.createElement('iframe'),scale=Math.min(1,(innerWidth-34)/w,0.64*innerHeight/h);
+   f.width=w;f.height=h;f.style.transform='scale('+scale+')';byId('box').style.height=h*scale+'px';
+   const done=new Promise(r=>f.onload=r);
+   const setup='<script>const storeQA=new Map([["led.locale.v1","ru"]]),localStorage={getItem:k=>storeQA.get(k)??null,setItem:(k,v)=>{if(window.deny)throw Error("quota");storeQA.set(k,String(v))},removeItem:k=>storeQA.delete(k)};window.readLang=()=>storeQA.get("led.locale.v1");window.fail=[];addEventListener("error",e=>fail.push(e.message+" "+e.lineno));<\/script>';
+   f.srcdoc=raw.replace(/<link rel="manifest".*?>/,'').replace('<head>','<head>'+setup).replace('</body>','<script>window.g=Rink; Rink.controls.device("'+(w===1366?'keyboard':'touch')+'");<\/script></body>');
+   byId('box').replaceChildren(f);await Promise.race([done,wait(35000)]);
+   const win=f.contentWindow,d=f.contentDocument,g=win.g,$=s=>d.querySelector(s);
+   assert(g?.view.screen==='home','загрузка '+win.fail);
+   const pick=async l=>{const el=$('#langChoice');el.value=l;el.dispatchEvent(new win.Event('change',{bubbles:true}));await wait(12)};
+   const tap=async s=>{const el=$(s);assert(el&&!el.disabled&&el.offsetHeight,s);el.click();await wait(12)};
+   const checkText=place=>{
+    if(d.documentElement.lang==='ru')return;
+    const cyr=d.documentElement.lang==='kk'?/(?:Быстрые настройки|вернуться в|Ваш клуб|вратарь|продолжить|Управление|играть|сложность|бросок|разминка|Экипировка|упражнение|изменение|удаление|период|соперник|загрузить|выбрать|передача|защита|Параметры|победитель|статистика матча|команда соперника|обновить|правила игры|выход из игры|пауза матча)/i:/[А-ЯЁа-яё]/,tw=d.createTreeWalker(d.body,4);
+    for(let node;node=tw.nextNode();){
+     const el=node.parentElement;
+     if(!el||/^(SCRIPT|STYLE|OPTION)$/.test(el.tagName)||!cyr.test(node.data)||!el.getClientRects().length)continue;
+     gaps.add(stage+' '+place+' '+g.i18n.raw(node).trim().slice(0,100))
+    }
+    for(const el of d.querySelectorAll('[aria-label],[placeholder],[title]')){
+     if(!el.getClientRects().length)continue;
+     for(const k of ['aria-label','placeholder','title'])if(cyr.test(el.getAttribute(k)||''))gaps.add(stage+' '+place+' '+el.getAttribute(k).slice(0,90))
+    }
+   };
+   const home=async()=>{g.ui.lobby();$('[data-front=playA]').click();await wait(10)};
+   assert(g.i18n.choose(null,['ja-JP'])==='ja'&&g.i18n.choose(null,['fr','ru'])==='fr'&&g.i18n.choose(null,['it'])==='en','автовыбор');
+   const pair=g.rosterPanel.ids().join('/'),before=$('#home').innerText;
+   const expectedByLocale={"en": ["Anchorage Grizzlies", "ANC", "Bennett"], "ja": ["札幌エゾベアーズ", "SPK", "佐藤"], "de": ["Harzer Braunbären", "HRZ", "S. Schiller"], "fr": ["Ours du Jura", "JUR", "J. Berger"], "cs": ["Šumavští medvědi", "SUM", "L. Dohnal"], "tr": ["Bolu Ayıları", "BOL", "A. Boz"], "zh-Hans": ["长白山黑熊", "CBS", "高瑞泽"], "ko": ["설악 반달곰", "SEO", "민지석"], "kk": ["Алтай аюлары", "ALT", "М. Омаров"], "sv": ["Östersunds Brunbjörnar", "OST", "P. Berggren"], "fi": ["Kuusamon Karhut", "KUU", "S. Oksanen"], "sk": ["Medvede Liptov", "LIP", "V. Šťastný"]};
+   for(const lang of [...Object.keys(expectedByLocale),'ru']){
+    stage=w+'×'+h+' '+lang;await pick(lang);
+    assert(d.documentElement.lang===lang&&win.readLang()===lang,'выбор');
+    assert(g.rosterPanel.ids().join('/')===pair,'команды');
+    assert($('#qPace').textContent===g.i18n.t('Классика'),'темп');
+    assert($('#playFive').textContent.includes(g.i18n.t('Играть 5×5')),'главный экран');
+    for(const sel of ['#langChoice','#quickC','#choose0','#choose1','#play','#playFive','#practice','#cup']){
+     const el=$(sel),r=el.getBoundingClientRect();
+     if(!r.height||r.left< -2||r.top< -2||r.right>w+2||r.bottom>h+2||el.scrollWidth>el.clientWidth+4)layout.add(stage+' '+sel)
+    }
+    assert($('#langCode').textContent===lang.split('-')[0].toUpperCase(),'код языка');
+    assert($('#langChoice').offsetHeight>=44&&$('#langChoice').offsetWidth>=44,'область выбора языка');
+    g.design.languages();await wait(12);
+    assert(g.view.screen==='language'&&d.querySelectorAll('.languageOption').length===13,'список языков');
+    assert(d.activeElement?.dataset?.id===lang,'фокус на текущем языке');
+    g.design.back();await wait(12);
+    assert(d.activeElement===$('#langChoice'),'возврат к глобусу');
+    if(lang==='ru'){assert($('#home').innerText===before,'восстановление');continue}
+    checkText('home');
+    const expected=expectedByLocale[lang];
+    const bears=g.rosters.clubs.find(c=>c.id==='bears');
+    assert([bears.name,bears.abbr,bears.byNo.get(91).name].every((v,k)=>g.i18n.t(v)===expected[k]),'клуб и игрок №91');
+    assert($('#choose0 strong').textContent===expected[0],'локальное название');
+    const codes=g.rosters.ranked.map(c=>g.i18n.t(c.abbr));
+    assert(codes.length===32&&new Set(codes).size===32&&codes.every(x=>/^[A-Z]{3}$/.test(x)),'коды клуба');
+    await tap('#choose0');checkText('clubs');
+    const input=$('#queryA');
+    for(const c of g.rosters.ranked){
+    input.value=g.i18n.t(c.name);input.dispatchEvent(new win.Event('input'));
+    assert([...d.querySelectorAll('#poolA button')].some(b=>b.dataset.id===c.id),'поиск '+c.id);
+    }
+    for(const search of (lang==='ja'?['札幌','さっぽろ','サッポロ','Sapporo','SPK']:[expected[1],lang==='kk'?expected[0]:expected[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC')])){
+     input.value=search;input.dispatchEvent(new win.Event('input'));
+     assert(d.querySelector('#poolA button[data-id=bears]'),'поиск '+search)
+    }
+    await home();
+    for(const sel of ['#quickC','#clubs','#help','#cup','#practice','#styleA']){
+     await tap(sel);checkText(sel);
+     if(sel==='#clubs'){
+      assert($('#panel').textContent.includes(expected[2]),'фамилия в заявке');
+      assert(!$('#panel').textContent.includes('Gromov'),'нет транслитерации')
+     }
+     if(sel==='#practice'||sel==='#help'){
+      for(const b of [...d.querySelectorAll('#panel .tabsA button')]){
+       if(!b.isConnected||!b.offsetHeight)continue;
+       b.click();await wait(15);checkText(sel+'-tab')
+      }
+     }
+     await home()
+    }
+    for(const sel of ['#rules','#teamPlan','#graphics','#airMenu','#cameraButton','#sound']){
+     await tap('[data-front=settingsA]');checkText('settings');await tap(sel);checkText(sel);
+     if(sel==='#sound')await tap('#mxFold');
+     if(sel==='#rules'){
+      await tap('#contactC');checkText('contact');
+      if($('#guideOpen')?.offsetHeight){
+       await tap('#guideOpen');checkText('rules-help');
+       const cards=[...d.querySelectorAll('#panel .ruleCard')];
+       for(const id of [1516,1518,1519,1520,1521,1522,1524,1532,1533]){
+        const phrase=g.i18n.t(g.lexicon[id][0]);
+        assert(cards.some(c=>c.textContent.includes(phrase)),lang+' · текст правила '+id)
+       }
+      }
+     }
+     await home()
+    }
+    for(const sel of ['#playFive','#play']){
+     await tap(sel);assert(g.view.screen==='play','матч');checkText('play');
+     if(w!==1366)for(const id of ['#pass','#benchB']){
+      const el=$(id);
+      assert(el.offsetWidth>=44&&el.offsetHeight>=44,id+' область касания');
+      if(el.scrollWidth>el.clientWidth+1)layout.add(stage+' '+id+' '+el.innerText.trim())
+     }
+     await tap('#pause');assert(g.view.screen==='pause','пауза');checkText('pause');
+     await tap('#panel .tabsA button:nth-child(3)');checkText('options');
+     assert($('.pauseAudio')?.offsetHeight,'звук в паузе');
+     await tap('#panel .tabsA button:nth-child(1)');
+     if($('.matchReview')?.offsetHeight){await tap('.matchReview');checkText('review')}
+     await home()
+    }
+    for(const msg of win.fail)errors.add(msg);
+   }
+   win.deny=true;await pick('ja');assert(g.i18n.language==='ja'&&win.readLang()==='ru','запись заблокирована');
+   out.textContent+=w+'×'+h+' · пройдено · '+n+'\n';
+  }
+  out.textContent+='Готово · '+n+' проверок\nОшибки JS '+errors.size+' · остатки русского текста '+gaps.size+' · размеры '+layout.size;
+ }catch(e){out.textContent+='ОШИБКА · '+e.message+'\n'+e.stack}
+ finally{info.textContent=[...errors,...layout,...gaps].join('\n');run.disabled=false}
+};
+</script></html>

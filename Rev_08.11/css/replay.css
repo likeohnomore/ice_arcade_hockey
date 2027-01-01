@@ -1,0 +1,133 @@
+/* Пульт видеоповтора находится поверх льда только во время просмотра. */
+#replay{
+ position:fixed;inset:0;z-index:25;isolation:isolate;color:#f2faff;font:700 14px/1.2 'Segoe UI',system-ui,sans-serif;
+ display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+ background:linear-gradient(to bottom,#03122566,transparent 17%,transparent 73%,#031225a8);
+ padding: max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ --rp-navy:#071d34f5;--rp-edge:#9ec9f34d;--rp-mint:#63f1d8;--rp-gold:#ffcf6a;--rp-goal:94%;touch-action:none
+}
+#replay button{display:grid;place-items:center;min-height:44px;border-radius:10px;touch-action:manipulation;white-space:nowrap;transition:background .12s}
+#replay button:active{background:#318691}
+#replay button:focus-visible,#rpSeek:focus-visible{outline:2px solid var(--rp-gold);outline-offset:-2px}
+.rpTop,.rpBug,.rpControls,.rpAngles,.rpInfo{display:flex;align-items:center}
+.rpTop{width:100%;justify-content:space-between;gap:6px}
+.rpBug,#replay #rpExit,.rpBottom{background:var(--rp-navy);border:1px solid var(--rp-edge);box-shadow:0 4px 14px #02102342}
+.rpBug{border-radius:11px;overflow:hidden;height:44px;font-weight:900}
+.rpBug strong{display:flex;align-items:center;height:100%;background:linear-gradient(115deg,#c22e43,#f04a45);padding:0 14px;font-style:italic;letter-spacing:.07em;color:#fff;gap:8px;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
+.rpBug i{width:9px;height:12px;transform:skewX(-17deg);border-inline:3px solid white}
+#rpTeam{padding:0 11px 0 8px;letter-spacing:.05em}
+#rpScore{color:var(--rp-gold);padding-right:14px;font:900 19px/1 'Segoe UI',system-ui,sans-serif}
+#replay #rpExit{display:flex;gap:8px;align-items:center;padding:0 15px}
+#rpExit b{font-size:23px;color:var(--rp-mint);margin-top:-3px}
+.rpBottom{width:min(100%,538px);border-radius:18px;padding:11px 12px 9px;box-shadow:0 8px 26px #0111245c;background:linear-gradient(130deg,#12324efc,#06192ffb 75%)}
+.rpInfo{justify-content:space-between;gap:6px;padding:0 5px}
+#rpCredit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:800}
+#rpMoment{white-space:nowrap;color:var(--rp-gold);font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.025em}
+.rpTrack{position:relative;height:31px;margin:0 7px;--rp-fill:0%}
+#rpSeek{position:absolute;inset:0;appearance:none;-webkit-appearance:none;background:transparent;width:100%;height:100%;margin:0;cursor:pointer;touch-action:none}
+#rpSeek::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--rp-mint) var(--rp-fill),#45627d var(--rp-fill));border-radius:3px}
+#rpSeek::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--rp-mint) var(--rp-fill),#45627d var(--rp-fill));border-radius:3px}
+#rpSeek::-webkit-slider-thumb{appearance:none;width:13px;height:13px;margin-top:-4.5px;background:white;border-radius:50%;box-shadow:0 1px 5px #031022b5}
+#rpSeek::-moz-range-thumb{width:13px;height:13px;background:white;border:none;border-radius:50%}
+#replay #rpLine{position:absolute;left:var(--rp-goal);top:50%;transform:translate(-50%,-50%);min-height:30px;width:24px;padding:0}
+#rpLine:before{content:'';height:11px;width:11px;border:2px solid var(--rp-gold);background:#674320;transform:rotate(45deg);box-shadow:0 0 0 1px #081727}
+#rpLine.on:before{background:var(--rp-gold)}
+.rpControls{gap:6px}
+.rpControls>button,.rpAngles{border:1px solid var(--rp-edge);background:#1b3d5c;border-radius:11px}
+.rpControls>button{width:49px}
+.rpControls svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#replay #rpPause{background:var(--rp-mint);color:#082e38}
+#rpPause svg{stroke-width:3.6}
+.rpAngles{flex:1;min-width:0;justify-content:space-between}
+#replay .rpAngles button{min-height:42px}
+#replay #rpCamera{display:flex;flex-direction:column;justify-content:center;gap:3px;line-height:1.04}
+#rpCamera{flex:1;font-weight:800;min-width:0;font-size:14px}
+#rpCount{font-size:10px;font-weight:700;color:var(--rp-mint);font-variant-numeric:tabular-nums}
+#rpPrev,#rpNext{font:600 26px/1 Arial,sans-serif;color:var(--rp-mint);width:44px}
+#replay #rpSpeed{width:72px;color:var(--rp-mint);font-size:14px;font-weight:800}
+
+@media(hover:hover){#replay button:hover{background:#2b587c}#replay #rpExit:hover{background:#163d60}}
+@media(max-width:540px){
+ #replay{padding-inline: max(7px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-right));font-size:12px}
+ .rpBug strong{padding:0 10px 0 8px;font-size:11px;gap:5px}
+ #rpScore{font-size:16px;padding-right:9px}
+ #replay #rpExit{font-size:12px;padding:0 9px;gap:5px}
+ #rpTeam{padding:0 6px}
+ .rpBottom{padding:10px 7px 7px;border-radius:15px}
+ .rpControls{gap:4px}
+ .rpControls>button{width:43px}
+ #rpCamera{font-size:12px}
+ #rpPrev,#rpNext{width:33px}
+ #replay #rpSpeed{width:54px;font-size:12px}
+ #rpCredit{font-size:12px}
+ #rpMoment{font-size:11px}
+}
+@media(max-width:360px){#rpCamera{font-size:11px}#rpPrev,#rpNext{width:26px}.rpControls>button{width:40px}#replay #rpSpeed{width:48px}.rpBug i{display:none}}
+@media(max-height:500px){
+ #replay{padding-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))}
+ .rpBottom{width:min(100%,460px);padding:5px 9px 4px;border-radius:13px}
+ .rpTrack{height:23px}
+ #rpCredit,#rpMoment{font-size:11px}
+ .rpBug{height:36px;font-size:12px}
+ #replay #rpExit{min-height:38px;font-size:12px}
+}
+
+/* Перебивка трансляции. Смена картинки идёт под непрозрачной частью щита. */
+#rpWipe{position:fixed;inset:0;z-index:90;overflow:hidden;isolation:isolate;touch-action:none;pointer-events:auto}
+#rpWipe:has(~ #onAir:not([hidden])){pointer-events:none}
+#rpSheet{position:absolute;inset:-1% calc(-15vw - 15vh);transform:translateX(-120%) skewX(-15deg);
+ background:linear-gradient(90deg,#f94343 0 1%,#790f27 1% 2%,#0a1c37 2% 5%,#39ecdb 5% 5.3%,transparent 5.3% 94.7%,#affffc 94.7% 95%,#0c4967 95% 98%,#38d3d5 98% 99.3%,#cdf9ff 99.3%),
+ radial-gradient(ellipse at 50% 70%,#126290,#092b50 38%,#03142e 75%);
+ will-change:transform}
+#rpSheet:before,#rpSheet:after{content:"";position:absolute;inset:0 6%;
+ background:repeating-linear-gradient(90deg,transparent 0 7%,#0d365688 7% 10%,#54c3f846 10% 10.1%,transparent 10.1% 15%);
+ mask-image:linear-gradient(90deg,black,transparent 44% 56%,black)}
+#rpSheet:after{background:linear-gradient(0deg,#071d3c,transparent 45%,#60dbff36 50%,transparent 55%,#02305b);
+ mask-image:none}
+.rpRays{position:absolute;left:8%;top:50%;width:84%;height:2px;transform:rotate(-5deg);
+ background:#e9ffff;box-shadow:0 0 16px 3px #68eaff,-25vw 7vh #37dacc,25vw -7vh #37dacc,-28vw 9vh #3188c0,28vw -9vh #3188c0,-34vw 12vh #ee524a,34vw -12vh #ee524a;
+ mask-image:linear-gradient(90deg,transparent,black 16%,transparent 42% 58%,black 84%,transparent)}
+.rpRays:before,.rpRays:after{content:"";position:absolute;height:1.3vmin;width:26%;top:-4.4vmin;
+ background:linear-gradient(90deg,transparent 0%,#175ba3 25%,#46dfed 73%,transparent 100%);
+ box-shadow:0 2vmin #1696c866,0 2.8vmin #f0464259;transform:skewX(-40deg)}
+.rpRays:after{right:0;top:3.6vmin;transform:rotate(180deg) skewX(-40deg)}
+#rpStamp{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1vmin;will-change:transform,opacity}
+#rpStamp svg{width:min(47vw,58vh,430px);display:block;filter:drop-shadow(0 1.2vmin 0 #031531)}
+.rpRibbon{position:relative;display:grid;place-items:center;transform:skewX(-13deg);background:linear-gradient(105deg,#c5193a,#ff5240);color:white;
+ width:min(38vw,46vh,338px);height:min(8vw,9vh,60px);box-shadow:0 .6vmin 0 #610d23;font:900 min(4.5vw,5.2vh,34px)/1 Ice,system-ui,sans-serif;letter-spacing:.14em;text-indent:.14em}
+.rpRibbon:before,.rpRibbon:after{content:"";position:absolute;top:0;width:5%;height:100%;border-inline:.7vmin solid #6afff4}
+.rpRibbon:before{right:104%}.rpRibbon:after{left:104%}
+#rpExit{min-width:94px}
+#replay.done #rpExit{background:var(--rp-mint);color:#082e38;border-color:#a1fff1}
+#replay.done #rpExit b{color:#082e38}
+#replay.done #rpPause{background:#1b3d5c;color:var(--rp-mint)}
+
+/* На геймпаде назначение видно на самой кнопке. */
+.rpKey:empty{display:none}
+#replay.padReplay .rpBottom{width:min(100%,630px)}
+#replay.padReplay .rpControls>button{width:77px;display:flex;align-items:center;justify-content:center;gap:7px}
+#replay.padReplay #rpSpeed{width:97px}
+#replay.padReplay #rpPrev,#replay.padReplay #rpNext{font:800 13px/1 'Segoe UI',system-ui,sans-serif}
+#replay.padReplay .rpKey{display:inline-grid;place-items:center;min-width:22px;height:22px;border:1.6px solid currentColor;border-radius:50%;font:800 14px/1 'Segoe UI',system-ui,sans-serif}
+#replay.padReplay #rpExit b{display:none}
+#replay.padReplay #rpFirstKey{color:#ffda83}
+#replay.padReplay #rpRateKey{color:#a1d3ff}
+@media(max-width:540px){
+ #replay.padReplay .rpControls>button{width:41px;flex-direction:column;gap:1px}
+ #replay.padReplay #rpSpeed{width:49px}
+ #replay.padReplay .rpControls svg{height:16px}
+ #replay.padReplay .rpKey{font-size:12px;min-width:17px;height:17px}
+ #replay.padReplay #rpPrev,#replay.padReplay #rpNext{font-size:11px;width:26px}
+}
+@media(max-height:500px) and (min-width:541px){
+ #replay.padReplay .rpBottom{width:min(100%,520px)}
+ #replay.padReplay .rpControls>button{width:56px}
+ #replay.padReplay #rpSpeed{width:82px}
+}
+
+/* Силуэт решётки виден только на периферии обзора от маски. */
+.rpVisor{display:none;position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse 66% 80% at 50% 46%,transparent 61%,#03192f22 76%,#020e20c9)}
+.throughMask .rpVisor{display:block}
+.rpVisor svg{width:100%;height:100%;opacity:.48;filter:blur(1.6px)}
+@media(orientation:portrait){.rpVisor svg{opacity:.42;filter:blur(1px)}}
